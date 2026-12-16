@@ -1,0 +1,22 @@
+body.mce-content-body {
+	margin: 14px 16px;
+	max-width: none;
+	color: #18181b;
+	font: 16px/1.6 Geist, Inter, system-ui, sans-serif;
+}
+
+body.mce-content-body a {
+	color: #18181b;
+}
+
+body.mce-content-body img {
+	max-width: 100%;
+	height: auto;
+}
+
+body.mce-content-body blockquote {
+	margin-inline: 0;
+	padding-inline-start: 20px;
+	border-inline-start: 1px solid #c9c9cf;
+	color: #52525b;
+}

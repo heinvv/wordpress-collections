@@ -1,0 +1,47 @@
+import TableContainer from '@mui/material/TableContainer';
+import { styled } from '@mui/material/styles';
+import { Link } from 'react-router';
+
+export const TableFrame = styled(TableContainer)(({ theme }) => ({
+  border: '1px solid #e0e0e4',
+  borderRadius: 10,
+  '& tbody tr:last-child > *': { borderBottom: 0 },
+  '& tbody tr': { cursor: 'pointer' },
+  '& tbody tr:hover': { backgroundColor: theme.palette.surface.subtle },
+}));
+
+export const NameCell = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1.5), minWidth: 220 }));
+
+export const Thumbnail = styled('span')(({ theme }) => ({
+  width: 48,
+  height: 34,
+  flex: 'none',
+  borderRadius: 5,
+  overflow: 'hidden',
+  backgroundColor: theme.palette.surface.selected,
+  '& img': { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+}));
+
+export const NameText = styled('span')({ minWidth: 0, display: 'flex', flexDirection: 'column' });
+
+export const TitleLine = styled('span')(({ theme }) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1) }));
+
+export const EntryLink = styled(Link)(({ theme }) => ({ ...theme.typography.subtitle2, textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }));
+
+export const CellText = styled('span')({ display: 'block', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' });
+
+export const PhoneList = styled('ul')(({ theme }) => ({ margin: theme.spacing(0, -2), padding: 0, listStyle: 'none', borderTop: `1px solid ${theme.palette.divider}` }));
+
+export const PhoneRow = styled(Link)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1.5),
+  padding: theme.spacing(1.5, 2),
+  borderBottom: `1px solid ${theme.palette.divider}`,
+  textDecoration: 'none',
+  '& > span:first-of-type': { width: 64, height: 46 },
+}));
+
+export const Footer = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing(1.5) }));
+
+export const FilterForm = styled('div')(({ theme }) => ({ width: 280, display: 'flex', flexDirection: 'column', gap: theme.spacing(2), padding: theme.spacing(2) }));

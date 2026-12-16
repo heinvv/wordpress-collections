@@ -1,0 +1,215 @@
+export type FieldId = string;
+
+export interface Choice {
+  value: string;
+  label: string;
+}
+
+export interface ConditionRule {
+  field: string;
+  operator: string;
+  value: string;
+}
+
+export interface SubField {
+  key: string;
+  name: string;
+  label: string;
+  type: string;
+  instructions: string;
+  required: boolean;
+  supported: boolean;
+  multiple: boolean;
+  conditions: ConditionRule[][];
+  choices?: Choice[];
+  allowCustom?: boolean;
+  allowNothing?: boolean;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
+  prepend?: string;
+  append?: string;
+  placeholder?: string;
+  default_value?: unknown;
+  storageFormat?: string;
+  mimeTypes?: string;
+  subFields?: SubField[];
+  layouts?: Layout[];
+  buttonLabel?: string;
+}
+
+export interface Layout {
+  name: string;
+  label: string;
+  subFields: SubField[];
+}
+
+export interface Field extends SubField {
+  id: FieldId;
+  source: 'wordpress' | 'taxonomy' | 'acf' | 'meta';
+  group: string;
+  section: string;
+  inForm: boolean;
+  inList: boolean;
+  listable: boolean;
+  sortable: boolean;
+  notice?: string;
+}
+
+export type Values = Record<string, unknown>;
+
+export interface MediaFile {
+  id: number;
+  title: string;
+  fileName: string;
+  alt: string;
+  isImage: boolean;
+  url: string;
+  thumbnail: string | null;
+  large: string | null;
+  width: number;
+  height: number;
+  size: string;
+}
+
+export interface References {
+  media: Record<string, MediaFile | null>;
+  posts: Record<string, string>;
+  terms: Record<string, string>;
+  users: Record<string, string>;
+}
+
+export type EntryState = 'unchanged' | 'edited' | 'new';
+
+export interface EntrySummary {
+  id: number;
+  collection: string;
+  title: string;
+  slug: string;
+  visible: boolean;
+  state: EntryState;
+  modified: string;
+  link: string | null;
+  image: string | null;
+  values: Values;
+}
+
+export interface EntryList {
+  entries: EntrySummary[];
+  references: References;
+  total: number;
+  page: number;
+  pages: number;
+  perPage: number;
+}
+
+export interface HistoryLine {
+  time: string;
+  person: string;
+  action: 'created' | 'saved' | 'published' | 'discarded';
+  labels: string[];
+}
+
+export type ItemKind = 'entry' | 'single';
+
+export interface ItemDetail {
+  kind: ItemKind;
+  id: number | string;
+  collection: string | null;
+  title: string;
+  slug: string;
+  visible: boolean;
+  state: EntryState;
+  modified: string | null;
+  link: string | null;
+  fields: Field[];
+  values: Values;
+  changed: FieldId[];
+  references: References;
+  history: HistoryLine[];
+}
+
+export interface CollectionSummary {
+  name: string;
+  label: string;
+  singular: string;
+  enabled: boolean;
+  count: number;
+}
+
+export interface SingleSummary {
+  name: string;
+  label: string;
+  enabled: boolean;
+}
+
+export interface StartData {
+  siteName: string;
+  siteUrl: string;
+  icon: string | null;
+  address: string;
+  person: { name: string; email: string };
+  canAdminister: boolean;
+  hasAcf: boolean;
+  collections: CollectionSummary[];
+  singles: SingleSummary[];
+  mediaCount: number;
+  waiting: number;
+  uploadLimit: number;
+}
+
+export interface CollectionSchema {
+  name: string;
+  fields: Field[];
+  columns: Field[];
+  filters: { id: FieldId; label: string; choices: Choice[] }[];
+  hasImages: boolean;
+}
+
+export interface WaitingItem {
+  kind: ItemKind;
+  id: string;
+  collection: string | null;
+  title: string;
+  state: EntryState;
+  person: string;
+  time: string;
+  fields: Field[];
+  before: Values;
+  after: Values;
+  references: References;
+}
+
+export interface PublishResult {
+  kind: ItemKind;
+  id: string;
+  status: 'published' | 'conflict' | 'failed' | 'unchanged';
+  message?: string;
+}
+
+export interface Person {
+  id: number;
+  name: string;
+  email: string;
+  role: string;
+  emailed?: boolean;
+}
+
+export interface ReferenceChoice {
+  id: number;
+  label: string;
+  hint: string;
+}
+
+export interface SetupData {
+  path: string;
+  homeUrl: string;
+  collections: CollectionSummary[];
+  singles: SingleSummary[];
+}
+
+export interface CollectionSetup {
+  name: string;
+  enabled: boolean;
+  fields: Field[];
+}

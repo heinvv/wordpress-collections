@@ -1,0 +1,45 @@
+import UploadIcon from '@mui/icons-material/FileUploadOutlined';
+import Button from '@mui/material/Button';
+import { useRef } from 'react';
+import { useUpload } from '../queries';
+import type { MediaFile } from '../types';
+import { useMessages } from './Messages';
+
+interface UploadButtonProps {
+  kind: 'image' | 'all';
+  isMultiple: boolean;
+  onUploaded?: (files: MediaFile[]) => void;
+}
+
+export const UploadButton = ({ kind, isMultiple, onUploaded }: UploadButtonProps) => {
+  const input = useRef<HTMLInputElement>(null);
+  const upload = useUpload();
+  const { tell, tellProblem } = useMessages();
+  return (
+    <>
+      <input
+        ref={input}
+        type="file"
+        hidden
+        multiple={isMultiple}
+        accept={kind === 'image' ? 'image/*' : undefined}
+        onChange={(event) => {
+          const files = [...(event.target.files ?? [])];
+          event.target.value = '';
+          if (files.length > 0) {
+            upload.mutate(files, {
+              onSuccess: (uploaded) => {
+                tell(uploaded.length === 1 ? 'File uploaded' : `${uploaded.length} files uploaded`);
+                onUploaded?.(uploaded);
+              },
+              onError: tellProblem,
+            });
+          }
+        }}
+      />
+      <Button startIcon={<UploadIcon />} loading={upload.isPending} loadingPosition="start" onClick={() => input.current?.click()}>
+        Upload
+      </Button>
+    </>
+  );
+};

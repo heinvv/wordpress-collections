@@ -1,0 +1,47 @@
+import { styled } from '@mui/material/styles';
+
+export const Grid = styled('ul')(({ theme }) => ({ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 45%), 1fr))', gap: theme.spacing(1.75) }));
+
+export const Tile = styled('button')(({ theme }) => ({
+  width: '100%',
+  padding: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(0.75),
+  border: 0,
+  background: 'none',
+  color: 'inherit',
+  font: 'inherit',
+  textAlign: 'left',
+  cursor: 'pointer',
+  '&:focus-visible': { outline: 'none' },
+  '&:focus-visible > span:first-of-type': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2 },
+}));
+
+export const TileImage = styled('span', { shouldForwardProp: (property) => property !== 'isPicked' })<{ isPicked: boolean }>(({ theme, isPicked }) => ({
+  position: 'relative',
+  display: 'grid',
+  placeItems: 'center',
+  aspectRatio: '3 / 2',
+  borderRadius: 7,
+  overflow: 'hidden',
+  backgroundColor: theme.palette.surface.sidebar,
+  boxShadow: isPicked ? `0 0 0 2px #ffffff, 0 0 0 4px ${theme.palette.primary.main}` : undefined,
+  '& img': { width: '100%', height: '100%', objectFit: 'cover' },
+}));
+
+export const PickedMark = styled('span')(({ theme }) => ({
+  position: 'absolute',
+  top: 6,
+  right: 6,
+  width: 24,
+  height: 24,
+  display: 'grid',
+  placeItems: 'center',
+  borderRadius: '50%',
+  backgroundColor: theme.palette.primary.main,
+  color: theme.palette.primary.contrastText,
+  ...theme.typography.caption,
+}));
+
+export const TileName = styled('span')(({ theme }) => ({ ...theme.typography.body2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }));

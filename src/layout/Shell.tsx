@@ -1,0 +1,52 @@
+import MenuIcon from '@mui/icons-material/MenuOutlined';
+import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
+import { useEffect, useState } from 'react';
+import { Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { Loading, Problem } from '../components/Notices';
+import { useStart } from '../queries';
+import { DesktopSidebar, Frame, Main, PhoneBar, PhoneSidebar } from './Shell.styles';
+import { SidebarContent } from './SidebarContent';
+import { WaitingBar } from './WaitingBar';
+
+export const Shell = () => {
+  const start = useStart();
+  const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  useEffect(() => setIsMenuOpen(false), [location.pathname]);
+
+  if (start.isPending) {
+    return <Loading />;
+  }
+  if (start.isError) {
+    return <Problem error={start.error} onRetry={() => void start.refetch()} />;
+  }
+
+  const isEditing = /^\/(content\/[^/]+\/|single\/)/.test(location.pathname);
+  const showsWaiting = start.data.waiting > 0 && !isEditing && location.pathname !== '/changes';
+
+  return (
+    <Frame>
+      <DesktopSidebar>
+        <SidebarContent start={start.data} />
+      </DesktopSidebar>
+      <PhoneSidebar open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
+        <SidebarContent start={start.data} />
+      </PhoneSidebar>
+      <Main>
+        <PhoneBar>
+          <IconButton aria-label="Show menu" onClick={() => setIsMenuOpen(true)}>
+            <MenuIcon />
+          </IconButton>
+          <Typography variant="h3" component="span">
+            {start.data.siteName}
+          </Typography>
+        </PhoneBar>
+        {showsWaiting && <WaitingBar count={start.data.waiting} />}
+        <Outlet context={start.data} />
+      </Main>
+      <ScrollRestoration />
+    </Frame>
+  );
+};

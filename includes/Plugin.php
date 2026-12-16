@@ -1,0 +1,22 @@
+<?php
+
+namespace WordPressCollections;
+
+final class Plugin {
+
+	public static function start(): void {
+		$settings       = new Settings();
+		$field_detector = new FieldDetector( $settings );
+		$field_values   = new FieldValues();
+		$staged_changes = new StagedChanges();
+		$entries        = new Entries( $settings, $field_detector, $field_values, $staged_changes );
+		$people         = new People( $settings );
+
+		( new Access( $settings ) )->register();
+		( new SignIn( $settings ) )->register();
+		( new Screen( $settings ) )->register();
+		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries, $people ) )->register();
+
+		add_action( 'init', array( Role::class, 'ensure' ) );
+	}
+}

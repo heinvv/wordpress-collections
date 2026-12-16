@@ -1,0 +1,28 @@
+import CloseIcon from '@mui/icons-material/CloseOutlined';
+import DownIcon from '@mui/icons-material/KeyboardArrowDownOutlined';
+import UpIcon from '@mui/icons-material/KeyboardArrowUpOutlined';
+import IconButton from '@mui/material/IconButton';
+import { RowTools } from './fields.styles';
+
+interface RowToolbarProps {
+  name: string;
+  isFirst: boolean;
+  isLast: boolean;
+  canRemove: boolean;
+  onMove: (distance: -1 | 1) => void;
+  onRemove: () => void;
+}
+
+export const RowToolbar = ({ name, isFirst, isLast, canRemove, onMove, onRemove }: RowToolbarProps) => (
+  <RowTools>
+    <IconButton size="small" aria-label={`Move ${name} up`} disabled={isFirst} onClick={() => onMove(-1)}>
+      <UpIcon fontSize="small" />
+    </IconButton>
+    <IconButton size="small" aria-label={`Move ${name} down`} disabled={isLast} onClick={() => onMove(1)}>
+      <DownIcon fontSize="small" />
+    </IconButton>
+    <IconButton size="small" aria-label={`Remove ${name}`} disabled={!canRemove} onClick={onRemove}>
+      <CloseIcon fontSize="small" />
+    </IconButton>
+  </RowTools>
+);

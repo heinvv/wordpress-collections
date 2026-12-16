@@ -1,0 +1,117 @@
+import Drawer from '@mui/material/Drawer';
+import { styled } from '@mui/material/styles';
+import { NavLink } from 'react-router';
+
+const sidebarWidth = 252;
+
+export const Frame = styled('div')({ display: 'flex', minHeight: '100dvh' });
+
+export const DesktopSidebar = styled('div')(({ theme }) => ({
+  width: sidebarWidth,
+  flex: 'none',
+  position: 'sticky',
+  top: 0,
+  height: '100dvh',
+  borderRight: `1px solid ${theme.palette.divider}`,
+  [theme.breakpoints.down('md')]: { display: 'none' },
+}));
+
+export const PhoneSidebar = styled(Drawer)({ '& .MuiDrawer-paper': { width: sidebarWidth + 28 } });
+
+export const Main = styled('main')({ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' });
+
+export const PhoneBar = styled('div')(({ theme }) => ({
+  display: 'none',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  padding: theme.spacing(0.75, 1),
+  borderBottom: `1px solid ${theme.palette.divider}`,
+  [theme.breakpoints.down('md')]: { display: 'flex' },
+}));
+
+export const Sidebar = styled('nav')(({ theme }) => ({
+  height: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(2.5),
+  padding: theme.spacing(1.75, 1.5),
+  overflowY: 'auto',
+  backgroundColor: theme.palette.surface.sidebar,
+}));
+
+export const SiteLink = styled('a')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1.25),
+  padding: theme.spacing(1),
+  border: `1px solid #e0e0e4`,
+  borderRadius: 8,
+  backgroundColor: theme.palette.background.paper,
+  textDecoration: 'none',
+  '&:hover': { borderColor: '#b5b5bd' },
+}));
+
+export const SiteMark = styled('span')(({ theme }) => ({
+  width: 30,
+  height: 30,
+  flex: 'none',
+  display: 'grid',
+  placeItems: 'center',
+  borderRadius: 6,
+  backgroundColor: theme.palette.primary.main,
+  color: theme.palette.primary.contrastText,
+  fontWeight: 600,
+  '& img': { width: '100%', height: '100%', borderRadius: 6 },
+}));
+
+export const Stacked = styled('span')({ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', '& > *': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } });
+
+export const NavGroup = styled('div')({ display: 'flex', flexDirection: 'column' });
+
+export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.25, 0.75), color: theme.palette.text.secondary }));
+
+export const NavItem = styled(NavLink)(({ theme }) => ({
+  ...theme.typography.body1,
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1.25),
+  minHeight: 34,
+  paddingInline: theme.spacing(1.25),
+  borderRadius: 6,
+  color: '#3f3f46',
+  textDecoration: 'none',
+  '& svg': { fontSize: 18, color: '#5b5b64' },
+  '&:hover': { backgroundColor: '#efeff1' },
+  '&.active': { backgroundColor: theme.palette.surface.selected, color: theme.palette.text.primary, fontWeight: 500 },
+  '@media (pointer: coarse)': { minHeight: 44 },
+}));
+
+export const NavName = styled('span')({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });
+
+export const PersonRow = styled('div')(({ theme }) => ({
+  marginTop: 'auto',
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  padding: theme.spacing(1.25, 0.5, 0, 1.25),
+  borderTop: `1px solid ${theme.palette.divider}`,
+}));
+
+export const WaitingRow = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: theme.spacing(1, 1.5),
+  minHeight: 65,
+  padding: theme.spacing(1.5, 3.5),
+  borderBottom: `1px solid ${theme.palette.divider}`,
+  [theme.breakpoints.down('md')]: { paddingInline: theme.spacing(2) },
+}));
+
+export const WaitingText = styled('div')(({ theme }) => ({
+  flex: '1 1 200px',
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  '&::before': { content: '""', width: 8, height: 8, flex: 'none', borderRadius: 2, backgroundColor: theme.palette.waiting.main },
+}));

@@ -1,0 +1,119 @@
+import { styled } from '@mui/material/styles';
+
+export const FieldGrid = styled('div')(({ theme }) => ({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
+  alignItems: 'start',
+  gap: theme.spacing(2.5),
+}));
+
+export const FieldBox = styled('div', { shouldForwardProp: (property) => property !== 'isWide' })<{ isWide: boolean }>(({ theme, isWide }) => ({
+  minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(0.75),
+  ...(isWide ? { gridColumn: '1 / -1' } : {}),
+}));
+
+export const LabelRow = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: theme.spacing(1.5), minWidth: 0, '& > span:last-child': { overflow: 'hidden', textOverflow: 'ellipsis' } }));
+
+export const Rows = styled('div')(({ theme }) => ({
+  border: `1px solid #d6d6db`,
+  borderRadius: 8,
+  overflow: 'hidden',
+  backgroundColor: theme.palette.surface.subtle,
+}));
+
+export const InlineRow = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  padding: theme.spacing(1),
+  borderBottom: `1px solid ${theme.palette.divider}`,
+  [theme.breakpoints.down('sm')]: { flexWrap: 'wrap' },
+}));
+
+export const InlineCell = styled('div')(({ theme }) => ({ flex: '1 1 0', minWidth: 0, [theme.breakpoints.down('sm')]: { flexBasis: '100%' } }));
+
+export const BlockRow = styled('div')(({ theme }) => ({ borderBottom: `1px solid ${theme.palette.divider}`, backgroundColor: theme.palette.background.paper }));
+
+export const BlockTop = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(0.5), padding: theme.spacing(0.75, 1) }));
+
+export const BlockTitle = styled('button')(({ theme }) => ({
+  flex: 1,
+  minWidth: 0,
+  minHeight: 36,
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  border: 0,
+  borderRadius: 6,
+  background: 'none',
+  color: 'inherit',
+  font: 'inherit',
+  textAlign: 'left',
+  cursor: 'pointer',
+  '& > span:last-child': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+}));
+
+export const BlockBody = styled('div')(({ theme }) => ({ padding: theme.spacing(1, 2, 2.5) }));
+
+export const RowTools = styled('div')({ display: 'flex', flex: 'none' });
+
+export const AddRow = styled('div')(({ theme }) => ({ padding: theme.spacing(0.75), display: 'flex', justifyContent: 'center' }));
+
+export const GroupBox = styled('div')(({ theme }) => ({ padding: theme.spacing(2), border: '1px solid #d6d6db', borderRadius: 8 }));
+
+export const PhotoGrid = styled('div')({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(150px, 46%), 1fr))', gap: 10 });
+
+export const SingleImage = styled('div')({ width: '100%', maxWidth: 260 });
+
+export const Photo = styled('div')(({ theme }) => ({
+  position: 'relative',
+  aspectRatio: '3 / 2',
+  borderRadius: 7,
+  overflow: 'hidden',
+  backgroundColor: theme.palette.surface.selected,
+  '& > img': { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
+}));
+
+export const PhotoTools = styled('div')(({ theme }) => ({
+  position: 'absolute',
+  right: 6,
+  bottom: 6,
+  display: 'flex',
+  borderRadius: 7,
+  backgroundColor: theme.palette.background.paper,
+  boxShadow: '0 1px 3px rgb(0 0 0 / 0.25)',
+}));
+
+export const AddPhoto = styled('button')(({ theme }) => ({
+  ...theme.typography.body2,
+  width: '100%',
+  aspectRatio: '3 / 2',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: theme.spacing(0.75),
+  border: '1px dashed #8f8f99',
+  borderRadius: 7,
+  backgroundColor: theme.palette.surface.subtle,
+  color: 'inherit',
+  cursor: 'pointer',
+  '&:hover': { backgroundColor: theme.palette.surface.sidebar },
+}));
+
+export const FileRow = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1), minHeight: 40, padding: theme.spacing(0.25, 0.5, 0.25, 1.5), border: '1px solid #d6d6db', borderRadius: 7, '& > a': { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }));
+
+export const ReadOnly = styled('div')(({ theme }) => ({ ...theme.typography.body2, padding: theme.spacing(1.25, 1.5), borderRadius: 7, backgroundColor: theme.palette.surface.sidebar, color: '#52525b' }));
+
+export const ColorRow = styled('div')(({ theme }) => ({ display: 'flex', gap: theme.spacing(1), '& input[type="color"]': { width: 44, height: 40, flex: 'none', padding: 4, border: '1px solid #d6d6db', borderRadius: 7, background: '#ffffff', cursor: 'pointer' } }));
+
+export const EditorFrame = styled('div')({
+  width: '100%',
+  '& .mce-tinymce': { boxSizing: 'border-box', borderRadius: 7, overflow: 'hidden', border: '1px solid #d6d6db !important', boxShadow: 'none !important' },
+  '& .mce-top-part::before': { boxShadow: 'none !important' },
+  '& .mce-toolbar-grp': { background: '#fafafa !important', borderBottom: '1px solid #e6e6e9 !important', padding: '3px !important' },
+  '& .mce-statusbar': { borderTop: '0 !important' },
+  '& textarea': { width: '100%', minHeight: 200, boxSizing: 'border-box' },
+});

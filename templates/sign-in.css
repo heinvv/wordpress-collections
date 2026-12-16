@@ -1,0 +1,170 @@
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	min-height: 100vh;
+	min-height: 100dvh;
+	margin: 0;
+	padding: 40px;
+	display: flex;
+	flex-direction: column;
+	gap: 48px;
+	background: #ffffff;
+	color: #18181b;
+	font: 15px/1.5 "Geist Variable", Inter, system-ui, sans-serif;
+}
+
+header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-weight: 600;
+}
+
+header img,
+.mark {
+	width: 32px;
+	height: 32px;
+	border-radius: 7px;
+}
+
+.mark {
+	display: grid;
+	place-items: center;
+	background: #18181b;
+	color: #ffffff;
+}
+
+a {
+	color: inherit;
+}
+
+header a {
+	text-decoration: none;
+}
+
+main {
+	width: 100%;
+	max-width: 360px;
+	margin: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+h1 {
+	margin: 0;
+	font-size: 28px;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.025em;
+	text-wrap: balance;
+}
+
+p {
+	margin: 0;
+}
+
+form {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.field label {
+	font-size: 14px;
+	font-weight: 500;
+}
+
+.field span,
+.label-row a,
+footer {
+	font-size: 14px;
+	color: #52525b;
+}
+
+.label-row {
+	display: flex;
+	justify-content: space-between;
+}
+
+input:not([type="checkbox"]) {
+	width: 100%;
+	min-height: 46px;
+	padding: 9px 12px;
+	border: 1px solid #c9c9cf;
+	border-radius: 7px;
+	background: #ffffff;
+	color: inherit;
+	font: inherit;
+	font-size: 16px;
+}
+
+.checkbox {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 14px;
+}
+
+.checkbox input {
+	width: 18px;
+	height: 18px;
+	margin: 0;
+	accent-color: #18181b;
+}
+
+button,
+.button {
+	min-height: 46px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0 16px;
+	border: 1px solid #18181b;
+	border-radius: 7px;
+	background: #18181b;
+	color: #ffffff;
+	font: inherit;
+	font-weight: 500;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.button.quiet {
+	border-color: #dcdce0;
+	background: #ffffff;
+	color: #18181b;
+}
+
+:focus-visible {
+	outline: 2px solid #18181b;
+	outline-offset: 2px;
+}
+
+.notice {
+	padding: 12px 14px;
+	border-radius: 7px;
+	background: #f1f1f3;
+	font-size: 14px;
+}
+
+.notice.error {
+	background: #fdecea;
+	color: #8f1d14;
+}
+
+@media (max-width: 480px) {
+	body {
+		padding: 24px;
+	}
+}
