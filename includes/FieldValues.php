@@ -172,6 +172,21 @@ final class FieldValues {
 		return $this->clean_text( (string) $this->scalar( $value ) );
 	}
 
+	/**
+	 * Cleaning empties a value it cannot accept. For fields where that cannot be
+	 * the person's intent, say so instead of quietly clearing the field.
+	 * Text-like fields are left out: cleaning HTML to nothing is a valid outcome there.
+	 */
+	public function rejection( array $field, mixed $submitted, mixed $clean ): ?string {
+		$is_empty = static fn( mixed $value ): bool => null === $value || '' === $value || array() === $value;
+		$skipped  = array( 'text', 'textarea', 'wysiwyg', 'password', 'true_false', 'link', 'group', 'repeater', 'flexible_content' );
+		if ( in_array( $field['type'], $skipped, true ) || $is_empty( $submitted ) || ! $is_empty( $clean ) ) {
+			return null;
+		}
+		/* translators: %s: field label */
+		return sprintf( __( '%s is not valid.', 'wordpress-collections' ), $field['label'] );
+	}
+
 	private function scalar( mixed $value ): string|int|float|bool {
 		return is_scalar( $value ) ? $value : '';
 	}
