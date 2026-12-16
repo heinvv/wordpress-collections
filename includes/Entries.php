@@ -321,6 +321,7 @@ final class Entries {
 		$is_new    = $is_new || ( 'entry' === $kind && 'new' === $this->state( get_post( $object_id ), $existing ) );
 		$labels    = array();
 		$effective = array();
+		$problems  = array();
 
 		if ( $is_new && ! isset( array_column( $fields, null, 'id' )['core:post_status'] ) ) {
 			$fields[] = array_column( $this->detector->fields( get_post_type( $object_id ) ), null, 'id' )['core:post_status'];
@@ -331,6 +332,12 @@ final class Entries {
 			$live     = $this->values->read( $field, $object_id );
 			if ( $field['supported'] && array_key_exists( $field_id, $values ) ) {
 				$clean    = $this->values->clean( $field, $values[ $field_id ], $live );
+				$rejected = $this->values->rejection( $field, $values[ $field_id ], $clean );
+				if ( $rejected ) {
+					$problems[ $field_id ]      = $rejected;
+					$effective[ $field['key'] ] = array_key_exists( $field_id, $staged ) ? $staged[ $field_id ] : $live;
+					continue;
+				}
 				$previous = array_key_exists( $field_id, $staged ) ? $staged[ $field_id ] : $live;
 				if ( ! FieldValues::is_same( $previous, $clean ) ) {
 					$labels[ $field_id ] = $field['label'];
@@ -345,8 +352,10 @@ final class Entries {
 			$effective[ $field['key'] ] = array_key_exists( $field_id, $staged ) ? $staged[ $field_id ] : $live;
 		}
 
-		$problems = array();
 		foreach ( $fields as $field ) {
+			if ( isset( $problems[ $field['id'] ] ) ) {
+				continue;
+			}
 			$must_check = $is_new || array_key_exists( $field['id'], $staged ) || $this->depends_on( $field, $staged );
 			if ( ! $must_check || ! $field['supported'] || ! Conditions::are_met( $field['conditions'], $effective ) ) {
 				continue;
