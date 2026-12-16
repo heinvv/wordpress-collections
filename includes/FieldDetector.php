@@ -290,7 +290,7 @@ final class FieldDetector {
 			'type'           => $type,
 			'instructions'   => wp_strip_all_tags( $acf_field['instructions'] ?? '' ),
 			'required'       => ! empty( $acf_field['required'] ),
-			'supported'      => in_array( $type, self::SUPPORTED_ACF_TYPES, true ),
+			'supported'      => in_array( $type, self::SUPPORTED_ACF_TYPES, true ) && (bool) acf_get_field_type( $type ),
 			'shownByDefault' => true,
 			'conditions'     => is_array( $acf_field['conditional_logic'] ?? null ) ? array_values( $acf_field['conditional_logic'] ) : array(),
 		);
@@ -446,6 +446,10 @@ final class FieldDetector {
 					return true;
 				}
 			}
+		}
+		// Rows of a repeater are called "name_0_sub_name". Without ACF Pro their own fields are unknown.
+		if ( preg_match( '/^_?(.+?)_\d+_/', $meta_key, $row ) && isset( $in_use[ '_' . $row[1] ] ) && $this->belongs_to_acf( $post_type, $row[1], $in_use ) ) {
+			return true;
 		}
 		if ( isset( $in_use[ '_' . $meta_key ] ) ) {
 			foreach ( $this->sample_values( $post_type, '_' . $meta_key ) as $value ) {
