@@ -190,9 +190,12 @@ final class Entries {
 			$staged = $this->staged_changes->get( 'entry', (string) $post->ID );
 			$values = array();
 			foreach ( $columns as $field ) {
-				$values[ $field['id'] ] = $staged && array_key_exists( $field['id'], $staged['values'] )
-					? $staged['values'][ $field['id'] ]
-					: $this->values->read( $field, $post->ID );
+				$values[ $field['id'] ] = $this->values->for_form(
+					$field,
+					$staged && array_key_exists( $field['id'], $staged['values'] )
+						? $staged['values'][ $field['id'] ]
+						: $this->values->read( $field, $post->ID )
+				);
 			}
 			foreach ( $this->values->references( $columns, $values ) as $kind => $found ) {
 				$references[ $kind ] += (array) $found;
@@ -261,9 +264,12 @@ final class Entries {
 		$staged    = $this->staged_changes->get( $kind, $id );
 		$values    = array();
 		foreach ( $fields as $field ) {
-			$values[ $field['id'] ] = $staged && array_key_exists( $field['id'], $staged['values'] )
-				? $staged['values'][ $field['id'] ]
-				: ( $field['supported'] ? $this->values->read( $field, $object_id ) : null );
+			$values[ $field['id'] ] = $this->values->for_form(
+				$field,
+				$staged && array_key_exists( $field['id'], $staged['values'] )
+					? $staged['values'][ $field['id'] ]
+					: ( $field['supported'] ? $this->values->read( $field, $object_id ) : null )
+			);
 		}
 		$header = 'single' === $kind
 			? array(
