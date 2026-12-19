@@ -1,5 +1,6 @@
-import { areConditionsMet } from '../conditions';
+import { areConditionsMet, withGroupValues } from '../conditions';
 import type { SubField, Values } from '../types';
+import { FieldContext, useFieldContext } from './FieldContext';
 import { FieldFrame } from './FieldFrame';
 import { FieldGrid } from './fields.styles';
 
@@ -9,15 +10,21 @@ interface SubFieldsProps {
   onChange: (values: Values) => void;
 }
 
-export const SubFields = ({ subFields, values, onChange }: SubFieldsProps) => (
-  <FieldGrid>
-    {subFields
-      .filter((subField) => areConditionsMet(subField.conditions, values))
-      .map((subField) => (
-        <FieldFrame key={subField.key} field={subField} value={values[subField.key]} onChange={(value) => onChange({ ...values, [subField.key]: value })} />
-      ))}
-  </FieldGrid>
-);
+export const SubFields = ({ subFields, values, onChange }: SubFieldsProps) => {
+  const context = useFieldContext();
+  const conditionValues = withGroupValues(subFields, { ...context.conditionValues, ...values });
+  return (
+    <FieldContext.Provider value={{ ...context, conditionValues }}>
+      <FieldGrid>
+        {subFields
+          .filter((subField) => areConditionsMet(subField.conditions, conditionValues))
+          .map((subField) => (
+            <FieldFrame key={subField.key} field={subField} value={values[subField.key]} onChange={(value) => onChange({ ...values, [subField.key]: value })} />
+          ))}
+      </FieldGrid>
+    </FieldContext.Provider>
+  );
+};
 
 export const emptyRow = (subFields: SubField[]): Values =>
   Object.fromEntries(

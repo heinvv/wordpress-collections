@@ -5,6 +5,7 @@ import CloseIcon from '@mui/icons-material/CloseOutlined';
 import SwapIcon from '@mui/icons-material/SwapHorizOutlined';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
+import Typography from '@mui/material/Typography';
 import { useState } from 'react';
 import { MediaPicker } from '../components/MediaPicker';
 import type { MediaFile } from '../types';
@@ -64,9 +65,11 @@ export const ImageControl = ({ value, onChange }: ControlProps) => {
   );
 };
 
-export const GalleryControl = ({ value, onChange }: ControlProps) => {
+export const GalleryControl = ({ field, value, onChange }: ControlProps) => {
   const picking = useMediaPicking();
   const ids = (value as number[] | null) ?? [];
+  const maximum = Number(field.max) || Infinity;
+  const isFull = ids.length >= maximum;
   const apply = (next: number[]) => onChange(next.length > 0 ? next : null);
   const move = (index: number, distance: -1 | 1) => {
     const next = [...ids];
@@ -92,11 +95,18 @@ export const GalleryControl = ({ value, onChange }: ControlProps) => {
             </PhotoTools>
           </Photo>
         ))}
-        <AddPhoto type="button" onClick={picking.open}>
-          <AddIcon fontSize="small" />
-          Add photos
-        </AddPhoto>
+        {!isFull && (
+          <AddPhoto type="button" onClick={picking.open}>
+            <AddIcon fontSize="small" />
+            Add photos
+          </AddPhoto>
+        )}
       </PhotoGrid>
+      {maximum !== Infinity && (
+        <Typography variant="caption" color="textSecondary">
+          {ids.length} of at most {maximum}
+        </Typography>
+      )}
       <MediaPicker
         isOpen={picking.isOpen}
         kind="image"
@@ -104,7 +114,7 @@ export const GalleryControl = ({ value, onChange }: ControlProps) => {
         onClose={picking.close}
         onPick={(files) => {
           picking.remember(files);
-          apply([...ids, ...files.map((file) => file.id).filter((id) => !ids.includes(id))]);
+          apply([...ids, ...files.map((file) => file.id).filter((id) => !ids.includes(id))].slice(0, maximum));
         }}
       />
     </>
