@@ -308,6 +308,10 @@ final class FieldValues {
 		);
 	}
 
+	private static function is_registered_meta( string $meta_key, int $post_id ): bool {
+		return registered_meta_key_exists( 'post', $meta_key ) || registered_meta_key_exists( 'post', $meta_key, (string) get_post_type( $post_id ) );
+	}
+
 	public function write( array $field, int|string $object_id, mixed $value ): void {
 		if ( ! $field['supported'] ) {
 			return;
@@ -321,6 +325,11 @@ final class FieldValues {
 				wp_set_object_terms( (int) $object_id, array_map( 'intval', (array) $value ), $field['taxonomy'] );
 				return;
 			case 'meta':
+				if ( null === $value && 'true_false' !== $field['type'] && self::is_registered_meta( $field['name'], (int) $object_id ) ) {
+					// Without a row, WordPress falls back to the registered default again.
+					delete_post_meta( (int) $object_id, $field['name'] );
+					return;
+				}
 				if ( null === $value && 'true_false' !== $field['type'] ) {
 					metadata_exists( 'post', (int) $object_id, $field['name'] ) && update_post_meta( (int) $object_id, $field['name'], '' );
 					return;
