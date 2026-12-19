@@ -64,11 +64,26 @@ final class FieldDetector {
 		return apply_filters( 'wpcollections_post_types', $post_types );
 	}
 
+	/** Whether a collection is on: the Setup choice, else its default. Options pages are on by default. */
+	public function is_enabled( string $collection ): bool {
+		$object = get_post_type_object( $collection );
+		return $this->settings->is_enabled( $collection, $object ? $this->enabled_by_default( $object ) : true );
+	}
+
+	/**
+	 * Post types with pages on the website are on until an admin turns them off.
+	 * Internal ones (orders, form entries, logs) wait in Setup until an admin turns them on.
+	 */
+	public function enabled_by_default( \WP_Post_Type $post_type ): bool {
+		/** Lets a site choose which collections are on before anyone saves Setup. */
+		return (bool) apply_filters( 'wpcollections_enabled_by_default', is_post_type_viewable( $post_type ), $post_type );
+	}
+
 	/** @return array<int, array<string, mixed>> */
 	public function collections( bool $include_disabled = false ): array {
 		$collections = array();
 		foreach ( $this->post_types() as $post_type ) {
-			$enabled = $this->settings->is_enabled( $post_type->name );
+			$enabled = $this->is_enabled( $post_type->name );
 			if ( ! $enabled && ! $include_disabled ) {
 				continue;
 			}

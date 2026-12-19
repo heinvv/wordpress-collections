@@ -24,8 +24,8 @@ final class Settings {
 		return home_url( '/' . $this->path() . ( '' === $suffix ? '' : '/' . ltrim( $suffix, '/' ) ) );
 	}
 
-	public function is_enabled( string $collection ): bool {
-		return (bool) ( $this->all()['collections'][ $collection ]['enabled'] ?? true );
+	public function is_enabled( string $collection, bool $by_default = true ): bool {
+		return (bool) ( $this->all()['collections'][ $collection ]['enabled'] ?? $by_default );
 	}
 
 	/** @return array{form: bool, list: bool} */
