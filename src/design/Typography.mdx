@@ -1,0 +1,34 @@
+import { Meta, Typeset } from '@storybook/addon-docs/blocks';
+import { font, radius } from './tokens';
+
+<Meta title="Design system/Type and shape" />
+
+# Type
+
+Geist for text, Geist Mono for web addresses, slugs and field keys. Both are bundled with the plugin. Sentence case everywhere, buttons included.
+
+<Typeset fontFamily={font.text} fontSizes={[24, 16, 14, 13, 12]} fontWeight={600} sampleText="Boats for sale" />
+<Typeset fontFamily={font.text} fontSizes={[14, 13]} fontWeight={400} sampleText="Saved. It is not on the website yet." />
+<Typeset fontFamily={font.code} fontSizes={[12]} fontWeight={400} sampleText="/boats/tender-640" />
+
+| Style | Size | Weight | Use |
+|---|---|---|---|
+| `h1` | 24 px | 600 | Page and entry title |
+| `h2` | 16 px | 600 | Section titles |
+| `h3` | 14 px | 600 | Aside titles, site name |
+| `subtitle2` | 14 px | 500 | Field labels, entry names |
+| `body1` | 14 px | 400 | Default text |
+| `body2` | 13 px | 400 | Instructions, secondary lines |
+| `caption` | 12 px | 400 | Tags, sidebar group names |
+| `code` | 12 px | 400 | Slugs, keys, addresses |
+
+# Corners
+
+<div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+  {Object.entries(radius).map(([name, value]) => (
+    <div key={name} style={{ textAlign: 'center', fontFamily: font.text, fontSize: 13 }}>
+      <div style={{ width: 72, height: 48, border: '1px solid #b5b5bd', borderRadius: value, marginBottom: 8 }} />
+      <code>{name}</code> {value} px
+    </div>
+  ))}
+</div>
