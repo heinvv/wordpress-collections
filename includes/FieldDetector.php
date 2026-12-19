@@ -389,9 +389,10 @@ final class FieldDetector {
 				$meta_key,
 				array(
 					'supported'      => 'structured' !== $detected['type'],
-					'shownByDefault' => 'structured' !== $detected['type'] && ! is_protected_meta( $meta_key, 'post' ),
+					'shownByDefault' => 'structured' !== $detected['type'] && ( $detected['inRest'] || ! is_protected_meta( $meta_key, 'post' ) ),
 					'storageFormat'  => $detected['format'] ?? '',
-				)
+					'instructions'   => $detected['description'],
+				) + array_intersect_key( $detected, array_flip( array( 'choices', 'default_value' ) ) )
 			);
 		}
 		return $fields;
@@ -436,9 +437,33 @@ final class FieldDetector {
 			$detected[ $meta_key ]['label'] = ! empty( $registered[ $meta_key ]['label'] )
 				? $registered[ $meta_key ]['label']
 				: ucfirst( trim( str_replace( array( '_', '-' ), ' ', $meta_key ) ) );
+			$detected[ $meta_key ] = array_merge( $detected[ $meta_key ], $this->registered_details( $registered[ $meta_key ] ?? array(), $detected[ $meta_key ]['type'] ) );
 		}
 		$this->meta_cache[ $post_type ] = $detected;
 		return $detected;
+	}
+
+	/**
+	 * What register_post_meta() tells about a key: its description, default and,
+	 * through its REST schema, the values it allows.
+	 */
+	private function registered_details( array $arguments, string $type ): array {
+		$schema  = is_array( $arguments['show_in_rest'] ?? null ) ? (array) ( $arguments['show_in_rest']['schema'] ?? array() ) : array();
+		$details = array(
+			'description' => wp_strip_all_tags( (string) ( $arguments['description'] ?? '' ) ),
+			'inRest'      => ! empty( $arguments['show_in_rest'] ),
+		);
+		if ( 'structured' === $type ) {
+			return $details;
+		}
+		if ( ! empty( $schema['enum'] ) && is_array( $schema['enum'] ) ) {
+			$details['type']    = 'select';
+			$details['choices'] = $this->choices( array_combine( array_map( 'strval', $schema['enum'] ), array_map( 'strval', $schema['enum'] ) ) );
+		}
+		if ( isset( $arguments['default'] ) && is_scalar( $arguments['default'] ) ) {
+			$details['default_value'] = $arguments['default'];
+		}
+		return $details;
 	}
 
 	/** ACF keeps a "_name" row with the field key next to every "name" row. */
