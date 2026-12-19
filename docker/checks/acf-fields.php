@@ -21,7 +21,9 @@ wp_set_current_user( get_user_by( 'login', 'data_manager' )->ID );
 
 $fields = array();
 foreach ( ( new FieldDetector( new Settings() ) )->fields( 'field_test' ) as $field ) {
-	$fields[ $field['name'] ] = $field;
+	if ( 'Every field' === $field['group'] ) {
+		$fields[ $field['name'] ] = $field;
+	}
 }
 $values = new FieldValues();
 
