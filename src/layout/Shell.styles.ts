@@ -1,6 +1,7 @@
 import Drawer from '@mui/material/Drawer';
 import { styled } from '@mui/material/styles';
 import { NavLink } from 'react-router';
+import { color } from '../design/tokens';
 
 const sidebarWidth = 252;
 
@@ -44,11 +45,11 @@ export const SiteLink = styled('a')(({ theme }) => ({
   alignItems: 'center',
   gap: theme.spacing(1.25),
   padding: theme.spacing(1),
-  border: `1px solid #e0e0e4`,
+  border: `1px solid ${color.lineFrame}`,
   borderRadius: 8,
   backgroundColor: theme.palette.background.paper,
   textDecoration: 'none',
-  '&:hover': { borderColor: '#b5b5bd' },
+  '&:hover': { borderColor: color.lineHover },
 }));
 
 export const SiteMark = styled('span')(({ theme }) => ({
@@ -78,10 +79,10 @@ export const NavItem = styled(NavLink)(({ theme }) => ({
   minHeight: 34,
   paddingInline: theme.spacing(1.25),
   borderRadius: 6,
-  color: '#3f3f46',
+  color: color.inkSoft,
   textDecoration: 'none',
-  '& svg': { fontSize: 18, color: '#5b5b64' },
-  '&:hover': { backgroundColor: '#efeff1' },
+  '& svg': { fontSize: 18, color: color.textSecondary },
+  '&:hover': { backgroundColor: color.hover },
   '&.active': { backgroundColor: theme.palette.surface.selected, color: theme.palette.text.primary, fontWeight: 500 },
   '@media (pointer: coarse)': { minHeight: 44 },
 }));
