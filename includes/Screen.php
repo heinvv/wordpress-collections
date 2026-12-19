@@ -22,6 +22,30 @@ final class Screen {
 		return trim( rawurldecode( $request_path ), '/' );
 	}
 
+	/**
+	 * Sign-in used to live on the app's own address. Links in older emails and
+	 * bookmarks go to the WordPress login screen instead.
+	 */
+	private function send_old_addresses_to_wordpress( string $view ): void {
+		$target = match ( $view ) {
+			'sign-in', 'sign-out' => wp_login_url( $this->settings->url() ),
+			'forgot-password'     => wp_lostpassword_url( $this->settings->url() ),
+			'choose-password'     => add_query_arg(
+				array(
+					'action' => 'rp',
+					'key'    => rawurlencode( sanitize_text_field( wp_unslash( $_GET['key'] ?? '' ) ) ), // phpcs:ignore WordPress.Security.NonceVerification
+					'login'  => rawurlencode( sanitize_user( wp_unslash( $_GET['login'] ?? '' ) ) ), // phpcs:ignore WordPress.Security.NonceVerification
+				),
+				network_site_url( 'wp-login.php', 'login' )
+			),
+			default               => null,
+		};
+		if ( $target ) {
+			wp_safe_redirect( $target );
+			exit;
+		}
+	}
+
 	public function maybe_show(): void {
 		$path = $this->settings->path();
 		$here = self::requested_path();
@@ -35,22 +59,29 @@ final class Screen {
 		header( 'X-Robots-Tag: noindex, nofollow' );
 		header( 'Referrer-Policy: same-origin' );
 
-		do_action( 'wpcollections_show_screen', trim( substr( $here, strlen( $path ) ), '/' ) );
+		$this->send_old_addresses_to_wordpress( trim( substr( $here, strlen( $path ) ), '/' ) );
 
 		if ( ! is_user_logged_in() ) {
-			wp_safe_redirect( $this->settings->url( 'sign-in' ) );
+			wp_safe_redirect( wp_login_url( home_url( '/' . $here ) ) );
 			exit;
 		}
 		if ( ! current_user_can( Role::ACCESS ) ) {
-			status_header( 403 );
-			SignIn::render(
-				array(
-					'view'    => 'no-access',
-					'url'     => $this->settings->url(),
-					'message' => '',
-				)
+			wp_die(
+				sprintf(
+					'<p>%s</p><p><a href="%s">%s</a></p>',
+					esc_html(
+						sprintf(
+							/* translators: %s: name */
+							__( 'You are signed in as %s. Ask the administrator of this site for access.', 'wordpress-collections' ),
+							wp_get_current_user()->display_name
+						)
+					),
+					esc_url( wp_logout_url( $this->settings->url() ) ),
+					esc_html__( 'Sign in as someone else', 'wordpress-collections' )
+				),
+				esc_html__( 'You have no access here', 'wordpress-collections' ),
+				array( 'response' => 403 )
 			);
-			exit;
 		}
 
 		status_header( 200 );

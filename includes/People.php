@@ -87,7 +87,7 @@ final class People {
 			return false;
 		}
 		$site_name = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
-		$link      = ( new SignIn( $this->settings ) )->password_link( $key, $user->user_login );
+		$link      = network_site_url( 'wp-login.php?action=rp&key=' . rawurlencode( $key ) . '&login=' . rawurlencode( $user->user_login ), 'login' );
 		return wp_mail(
 			$user->user_email,
 			/* translators: %s: site name */

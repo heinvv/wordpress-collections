@@ -11,7 +11,7 @@ import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { config } from '../api';
 import type { StartData } from '../types';
-import { NavGroup, NavItem, NavLabel, NavName, PersonRow, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
+import { NavExternal, NavGroup, NavItem, NavLabel, NavName, PersonRow, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
 
 interface ItemProps {
   to: string;
@@ -73,7 +73,11 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
     {start.canAdminister && (
       <NavGroup>
         <NavLabel>Administrator</NavLabel>
-        <Item to="/people" icon={<PeopleIcon />} label="People" />
+        <NavExternal href={start.permissionsUrl}>
+          <PeopleIcon />
+          <NavName>People</NavName>
+          <OpenIcon fontSize="inherit" />
+        </NavExternal>
         <Item to="/setup" icon={<TuneIcon />} label="Setup" />
       </NavGroup>
     )}
