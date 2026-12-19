@@ -2,6 +2,7 @@ import ImageIcon from '@mui/icons-material/ImageOutlined';
 import Button from '@mui/material/Button';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import Stack from '@mui/material/Stack';
+import { useColorScheme } from '@mui/material/styles';
 import { useEffect, useRef, useState } from 'react';
 import { config } from '../api';
 import { MediaPicker } from '../components/MediaPicker';
@@ -12,7 +13,11 @@ import { EditorFrame } from './fields.styles';
 interface TinyEditor {
   on: (events: string, handler: () => void) => void;
   insertContent: (html: string) => void;
+  getBody: () => HTMLElement | null;
 }
+
+/** Class on the editor's body in dark mode, styled in public/editor.css. */
+const darkClass = 'wpc-dark';
 
 interface WordPressEditor {
   initialize: (id: string, settings: object) => void;
@@ -38,6 +43,7 @@ export const RichTextControl = ({ value, onChange, controlId, hasProblem }: Cont
   const onChangeRef = useRef(onChange);
   const editorRef = useRef<TinyEditor | null>(null);
   const [isPicking, setIsPicking] = useState(false);
+  const { colorScheme } = useColorScheme();
   const hasEditor = Boolean(wordPressEditor()?.initialize);
   onChangeRef.current = onChange;
 
@@ -65,6 +71,7 @@ export const RichTextControl = ({ value, onChange, controlId, hasProblem }: Cont
         toolbar2: '',
         block_formats: 'Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4',
         content_css: config.editorCss,
+        body_class: document.documentElement.getAttribute('data-color-scheme') === 'dark' ? darkClass : '',
         min_height: 180,
         autoresize_min_height: 180,
         wp_autoresize_on: true,
@@ -82,6 +89,10 @@ export const RichTextControl = ({ value, onChange, controlId, hasProblem }: Cont
       wordPress.remove(editorId);
     };
   }, [editorId]);
+
+  useEffect(() => {
+    editorRef.current?.getBody()?.classList.toggle(darkClass, colorScheme === 'dark');
+  }, [colorScheme]);
 
   if (!hasEditor) {
     return <OutlinedInput id={controlId} multiline minRows={8} fullWidth error={hasProblem} value={value ?? ''} onChange={(event) => onChange(event.target.value || null)} />;

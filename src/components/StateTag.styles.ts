@@ -7,6 +7,6 @@ export const Tag = styled('span', { shouldForwardProp: (property) => property !=
   fontWeight: 500,
   padding: '1px 6px',
   borderRadius: 4,
-  backgroundColor: isWaiting ? theme.palette.waiting.background : theme.palette.surface.selected,
-  color: isWaiting ? theme.palette.waiting.text : color.inkSoft,
+  backgroundColor: isWaiting ? theme.vars.palette.waiting.background : theme.vars.palette.surface.selected,
+  color: isWaiting ? theme.vars.palette.waiting.text : color.inkSoft,
 }));

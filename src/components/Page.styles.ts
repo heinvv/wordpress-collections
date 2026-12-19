@@ -27,7 +27,7 @@ export const Center = styled('div')(({ theme }) => ({
 }));
 
 export const Panel = styled('div')(({ theme }) => ({
-  border: `1px solid ${theme.palette.divider}`,
+  border: `1px solid ${theme.vars.palette.divider}`,
   borderRadius: 10,
   overflow: 'hidden',
 }));
