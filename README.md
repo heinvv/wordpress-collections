@@ -52,3 +52,13 @@ Google Map, clone (group display) and third-party ACF field types, block content
 ## Design system
 
 Tokens, type, components and conventions: [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md). Values live in `src/design/tokens.ts`.
+
+## Storybook and component tests
+
+```sh
+npm run storybook        # the design system and components at http://localhost:6006
+npm run test:stories     # every story as a test in headless Chromium: renders, play functions, accessibility
+npm run storybook:build  # a static Storybook in storybook-static/
+```
+
+Stories sit next to their component as `*.stories.tsx`; the design system pages are `src/design/*.mdx`. The first `test:stories` run may ask for `npx playwright install chromium`. How to write a story: the Introduction page in Storybook.

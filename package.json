@@ -10,7 +10,10 @@
     "env:start": "docker compose up -d --wait && docker compose run --rm --no-deps cli sh /setup.sh",
     "env:stop": "docker compose stop",
     "env:reset": "docker compose down -v && npm run env:start",
-    "wp": "docker compose run --rm --no-deps cli wp"
+    "wp": "docker compose run --rm --no-deps cli wp",
+    "storybook": "storybook dev -p 6006",
+    "storybook:build": "storybook build -o storybook-static",
+    "test:stories": "vitest run --project storybook"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -25,10 +28,19 @@
     "react-router": "^8.5.4"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/addon-vitest": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@typescript/native": "npm:typescript@^7.1.2",
     "@vitejs/plugin-react": "^6.3.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.4"
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.66.1",
+    "storybook": "^11.0.7",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }
