@@ -1,4 +1,5 @@
-export const color = {
+/** Colours in light mode. Styles use `color` below, which follows the chosen mode. */
+export const lightColor = {
   ink: '#18181b',
   inkHover: '#333338',
   inkSoft: '#3f3f46',
@@ -17,12 +18,46 @@ export const color = {
   subtle: '#fafafa',
   background: '#ffffff',
   error: '#b3261e',
-  errorText: '#8f1d14',
-  errorBackground: '#fdecea',
   waiting: '#d97706',
   waitingText: '#8a4b08',
   waitingBackground: '#fdf0d5',
 } as const;
+
+export type ColorToken = keyof typeof lightColor;
+
+/** The same colours in dark mode: near-black surfaces, light ink, a brighter amber. */
+export const darkColor: Record<ColorToken, string> = {
+  ink: '#ececee',
+  inkHover: '#d4d4d8',
+  inkSoft: '#d4d4d8',
+  muted: '#a8a8b0',
+  textSecondary: '#a1a1aa',
+  dot: '#71717a',
+  dashed: '#7a7a84',
+  lineHover: '#7a7a84',
+  lineStrong: '#62626c',
+  lineFrame: '#2e2e33',
+  line: '#2a2a2f',
+  lineSoft: '#232327',
+  hover: '#232327',
+  selected: '#2a2a2f',
+  sidebar: '#18181b',
+  subtle: '#18181b',
+  background: '#111113',
+  error: '#f2857c',
+  waiting: '#f59e0b',
+  waitingText: '#fbc46a',
+  waitingBackground: '#3a2606',
+};
+
+const variableName = (token: string) => `--wpc-${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+
+/** The colours of one mode as CSS custom properties, such as `--wpc-line-strong`. */
+export const colorVariables = (values: Record<ColorToken, string>) =>
+  Object.fromEntries(Object.entries(values).map(([token, value]) => [variableName(token), value]));
+
+/** Colours for styles. Each is a CSS variable, so it changes with light and dark mode. */
+export const color = Object.fromEntries(Object.keys(lightColor).map((token) => [token, `var(${variableName(token)})`])) as Record<ColorToken, string>;
 
 export const font = {
   text: '"Geist Variable", Inter, system-ui, sans-serif',

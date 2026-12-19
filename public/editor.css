@@ -20,3 +20,19 @@ body.mce-content-body blockquote {
 	border-inline-start: 1px solid #c9c9cf;
 	color: #52525b;
 }
+
+/* Dark mode: the app adds this class while it is dark. Colours match darkColor in src/design/tokens.ts. */
+body.mce-content-body.wpc-dark {
+	color: #ececee;
+	background: #111113;
+	color-scheme: dark;
+}
+
+body.mce-content-body.wpc-dark a {
+	color: #ececee;
+}
+
+body.mce-content-body.wpc-dark blockquote {
+	border-inline-start-color: #62626c;
+	color: #a8a8b0;
+}

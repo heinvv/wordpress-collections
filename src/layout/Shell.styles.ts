@@ -13,7 +13,7 @@ export const DesktopSidebar = styled('div')(({ theme }) => ({
   position: 'sticky',
   top: 0,
   height: '100dvh',
-  borderRight: `1px solid ${theme.palette.divider}`,
+  borderRight: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { display: 'none' },
 }));
 
@@ -26,7 +26,7 @@ export const PhoneBar = styled('div')(({ theme }) => ({
   alignItems: 'center',
   gap: theme.spacing(1),
   padding: theme.spacing(0.75, 1),
-  borderBottom: `1px solid ${theme.palette.divider}`,
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { display: 'flex' },
 }));
 
@@ -37,7 +37,7 @@ export const Sidebar = styled('nav')(({ theme }) => ({
   gap: theme.spacing(2.5),
   padding: theme.spacing(1.75, 1.5),
   overflowY: 'auto',
-  backgroundColor: theme.palette.surface.sidebar,
+  backgroundColor: theme.vars.palette.surface.sidebar,
 }));
 
 export const SiteLink = styled('a')(({ theme }) => ({
@@ -47,7 +47,7 @@ export const SiteLink = styled('a')(({ theme }) => ({
   padding: theme.spacing(1),
   border: `1px solid ${color.lineFrame}`,
   borderRadius: 8,
-  backgroundColor: theme.palette.background.paper,
+  backgroundColor: theme.vars.palette.background.paper,
   textDecoration: 'none',
   '&:hover': { borderColor: color.lineHover },
 }));
@@ -59,8 +59,8 @@ export const SiteMark = styled('span')(({ theme }) => ({
   display: 'grid',
   placeItems: 'center',
   borderRadius: 6,
-  backgroundColor: theme.palette.primary.main,
-  color: theme.palette.primary.contrastText,
+  backgroundColor: theme.vars.palette.primary.main,
+  color: theme.vars.palette.primary.contrastText,
   fontWeight: 600,
   '& img': { width: '100%', height: '100%', borderRadius: 6 },
 }));
@@ -69,7 +69,7 @@ export const Stacked = styled('span')({ flex: 1, minWidth: 0, display: 'flex', f
 
 export const NavGroup = styled('div')({ display: 'flex', flexDirection: 'column' });
 
-export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.25, 0.75), color: theme.palette.text.secondary }));
+export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.25, 0.75), color: theme.vars.palette.text.secondary }));
 
 export const NavItem = styled(NavLink)(({ theme }) => ({
   ...theme.typography.body1,
@@ -83,7 +83,7 @@ export const NavItem = styled(NavLink)(({ theme }) => ({
   textDecoration: 'none',
   '& svg': { fontSize: 18, color: color.textSecondary },
   '&:hover': { backgroundColor: color.hover },
-  '&.active': { backgroundColor: theme.palette.surface.selected, color: theme.palette.text.primary, fontWeight: 500 },
+  '&.active': { backgroundColor: theme.vars.palette.surface.selected, color: theme.vars.palette.text.primary, fontWeight: 500 },
   '@media (pointer: coarse)': { minHeight: 44 },
 }));
 
@@ -95,7 +95,7 @@ export const PersonRow = styled('div')(({ theme }) => ({
   alignItems: 'center',
   gap: theme.spacing(1),
   padding: theme.spacing(1.25, 0.5, 0, 1.25),
-  borderTop: `1px solid ${theme.palette.divider}`,
+  borderTop: `1px solid ${theme.vars.palette.divider}`,
 }));
 
 export const WaitingRow = styled('div')(({ theme }) => ({
@@ -105,7 +105,7 @@ export const WaitingRow = styled('div')(({ theme }) => ({
   gap: theme.spacing(1, 1.5),
   minHeight: 65,
   padding: theme.spacing(1.5, 3.5),
-  borderBottom: `1px solid ${theme.palette.divider}`,
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { paddingInline: theme.spacing(2) },
 }));
 
@@ -114,5 +114,5 @@ export const WaitingText = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(1),
-  '&::before': { content: '""', width: 8, height: 8, flex: 'none', borderRadius: 2, backgroundColor: theme.palette.waiting.main },
+  '&::before': { content: '""', width: 8, height: 8, flex: 'none', borderRadius: 2, backgroundColor: theme.vars.palette.waiting.main },
 }));

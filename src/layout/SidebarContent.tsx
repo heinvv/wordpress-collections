@@ -11,6 +11,7 @@ import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { config } from '../api';
 import type { StartData } from '../types';
+import { ColorModeMenu } from './ColorModeMenu';
 import { NavGroup, NavItem, NavLabel, NavName, PersonRow, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
 
 interface ItemProps {
@@ -85,6 +86,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
           {start.canAdminister ? 'Administrator' : 'Data manager'}
         </Typography>
       </Stacked>
+      <ColorModeMenu />
       <Tooltip title="Sign out">
         <IconButton href={config.signOutUrl} aria-label="Sign out">
           <LogoutIcon fontSize="small" />

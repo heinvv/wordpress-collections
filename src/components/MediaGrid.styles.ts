@@ -16,7 +16,7 @@ export const Tile = styled('button')(({ theme }) => ({
   textAlign: 'left',
   cursor: 'pointer',
   '&:focus-visible': { outline: 'none' },
-  '&:focus-visible > span:first-of-type': { outline: `2px solid ${theme.palette.primary.main}`, outlineOffset: 2 },
+  '&:focus-visible > span:first-of-type': { outline: `2px solid ${theme.vars.palette.primary.main}`, outlineOffset: 2 },
 }));
 
 export const TileImage = styled('span', { shouldForwardProp: (property) => property !== 'isPicked' })<{ isPicked: boolean }>(({ theme, isPicked }) => ({
@@ -26,8 +26,8 @@ export const TileImage = styled('span', { shouldForwardProp: (property) => prope
   aspectRatio: '3 / 2',
   borderRadius: 7,
   overflow: 'hidden',
-  backgroundColor: theme.palette.surface.sidebar,
-  boxShadow: isPicked ? `0 0 0 2px ${color.background}, 0 0 0 4px ${theme.palette.primary.main}` : undefined,
+  backgroundColor: theme.vars.palette.surface.sidebar,
+  boxShadow: isPicked ? `0 0 0 2px ${color.background}, 0 0 0 4px ${theme.vars.palette.primary.main}` : undefined,
   '& img': { width: '100%', height: '100%', objectFit: 'cover' },
 }));
 
@@ -40,8 +40,8 @@ export const PickedMark = styled('span')(({ theme }) => ({
   display: 'grid',
   placeItems: 'center',
   borderRadius: '50%',
-  backgroundColor: theme.palette.primary.main,
-  color: theme.palette.primary.contrastText,
+  backgroundColor: theme.vars.palette.primary.main,
+  color: theme.vars.palette.primary.contrastText,
   ...theme.typography.caption,
 }));
 

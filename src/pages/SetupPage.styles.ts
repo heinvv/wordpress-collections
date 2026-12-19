@@ -15,8 +15,8 @@ export const SetupLink = styled(NavLink)(({ theme }) => ({
   paddingInline: theme.spacing(1.25),
   borderRadius: 6,
   textDecoration: 'none',
-  '&:hover': { backgroundColor: theme.palette.surface.sidebar },
-  '&.active': { backgroundColor: theme.palette.surface.selected, fontWeight: 500 },
+  '&:hover': { backgroundColor: theme.vars.palette.surface.sidebar },
+  '&.active': { backgroundColor: theme.vars.palette.surface.selected, fontWeight: 500 },
 }));
 
 export const SetupMain = styled('div')(({ theme }) => ({ flex: '999 1 520px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: theme.spacing(2) }));

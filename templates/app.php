@@ -25,6 +25,16 @@ wp_enqueue_editor();
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light dark">
+	<script>
+		/* Apply the chosen light or dark mode before the app loads, so the page does not flash. Same key as src/theme.ts. */
+		( function () {
+			var mode = 'system';
+			try { mode = localStorage.getItem( 'wordpress-collections-mode' ) || mode; } catch ( e ) {}
+			var dark = 'dark' === mode || ( 'light' !== mode && window.matchMedia( '(prefers-color-scheme: dark)' ).matches );
+			document.documentElement.setAttribute( 'data-color-scheme', dark ? 'dark' : 'light' );
+		} )();
+	</script>
 	<title><?php echo esc_html( get_bloginfo( 'name' ) ); ?></title>
 	<?php wp_site_icon(); ?>
 	<link rel="stylesheet" href="<?php echo esc_url( $version( 'app.css' ) ); ?>">

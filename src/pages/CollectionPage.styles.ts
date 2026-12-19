@@ -8,7 +8,7 @@ export const TableFrame = styled(TableContainer)(({ theme }) => ({
   borderRadius: 10,
   '& tbody tr:last-child > *': { borderBottom: 0 },
   '& tbody tr': { cursor: 'pointer' },
-  '& tbody tr:hover': { backgroundColor: theme.palette.surface.subtle },
+  '& tbody tr:hover': { backgroundColor: theme.vars.palette.surface.subtle },
 }));
 
 export const NameCell = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1.5), minWidth: 220 }));
@@ -19,7 +19,7 @@ export const Thumbnail = styled('span')(({ theme }) => ({
   flex: 'none',
   borderRadius: 5,
   overflow: 'hidden',
-  backgroundColor: theme.palette.surface.selected,
+  backgroundColor: theme.vars.palette.surface.selected,
   '& img': { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },
 }));
 
@@ -31,14 +31,14 @@ export const EntryLink = styled(Link)(({ theme }) => ({ ...theme.typography.subt
 
 export const CellText = styled('span')({ display: 'block', maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' });
 
-export const PhoneList = styled('ul')(({ theme }) => ({ margin: theme.spacing(0, -2), padding: 0, listStyle: 'none', borderTop: `1px solid ${theme.palette.divider}` }));
+export const PhoneList = styled('ul')(({ theme }) => ({ margin: theme.spacing(0, -2), padding: 0, listStyle: 'none', borderTop: `1px solid ${theme.vars.palette.divider}` }));
 
 export const PhoneRow = styled(Link)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(1.5),
   padding: theme.spacing(1.5, 2),
-  borderBottom: `1px solid ${theme.palette.divider}`,
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
   textDecoration: 'none',
   '& > span:first-of-type': { width: 64, height: 46 },
 }));

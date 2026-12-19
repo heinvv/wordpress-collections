@@ -33,8 +33,6 @@ The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.
 | `subtle` | `#fafafa` | Table headers, row hover, repeater background |
 | `background` | `#ffffff` | Page and inputs |
 | `error` | `#b3261e` | Field problems, "Remove" actions |
-| `errorText` | `#8f1d14` | Error text on `errorBackground` (sign-in) |
-| `errorBackground` | `#fdecea` | Error notice (sign-in) |
 | `waiting` | `#d97706` | Square and dots for unpublished changes |
 | `waitingText` | `#8a4b08` | Text of "Edited" and "New" tags |
 | `waitingBackground` | `#fdf0d5` | Background of "Edited" and "New" tags |
@@ -54,6 +52,44 @@ Contrast of text pairs, checked against WCAG 2.2:
 `waiting` (`#d97706`) is 3.2:1 on white, so it is only used for shapes next to text, never for text itself.
 
 Known gap: input borders (`lineStrong`) are 1.4:1 against white, below the 3:1 that WCAG asks for component boundaries. The label above every input makes the field findable, but a darker border is worth trying.
+
+## Light and dark mode
+
+The app follows the device by default and has a menu next to "Sign out" with three choices: "Same as device", "Light" and "Dark". This is the common pattern of GitHub, MDN and the MUI docs.
+
+- **Kept per browser.** The choice is stored in `localStorage` under `wordpress-collections-mode`. Without a choice, the app follows `prefers-color-scheme` and changes along with the device.
+- **No flash.** A small script in [`templates/app.php`](../templates/app.php) sets `data-color-scheme` on `<html>` before the app loads, and the page declares `<meta name="color-scheme" content="light dark">` so scroll bars and native controls match.
+- **One set of names.** `lightColor` and `darkColor` in [`src/design/tokens.ts`](../src/design/tokens.ts) have the same tokens. Styles use `color.<token>`, which is a CSS variable such as `var(--wpc-line-strong)`, or `theme.vars.palette`. Both change with the mode without a re-render. Do not use `theme.palette` in styles: it always holds the light values.
+- **The rich text editor** gets the class `wpc-dark` on its content in dark mode, styled in [`public/editor.css`](../public/editor.css). The WordPress media library window keeps its own WordPress look.
+
+| Token | Dark value | Token | Dark value |
+|---|---|---|---|
+| `ink` | `#ececee` | `lineFrame` | `#2e2e33` |
+| `inkHover` | `#d4d4d8` | `line` | `#2a2a2f` |
+| `inkSoft` | `#d4d4d8` | `lineSoft` | `#232327` |
+| `muted` | `#a8a8b0` | `hover` | `#232327` |
+| `textSecondary` | `#a1a1aa` | `selected` | `#2a2a2f` |
+| `dot` | `#71717a` | `sidebar` | `#18181b` |
+| `dashed` | `#7a7a84` | `subtle` | `#18181b` |
+| `lineHover` | `#7a7a84` | `background` | `#111113` |
+| `lineStrong` | `#62626c` | `error` | `#f2857c` |
+| `waiting` | `#f59e0b` | `waitingText` | `#fbc46a` |
+| | | `waitingBackground` | `#3a2606` |
+
+Contrast in dark mode, checked against WCAG 2.2:
+
+| Text on background | Ratio |
+|---|---|
+| `ink` on `background` | 16.0:1 |
+| `textSecondary` on `background` | 7.4:1 |
+| `textSecondary` on `sidebar` | 6.9:1 |
+| `muted` on `subtle` | 7.5:1 |
+| `inkSoft` on `selected` | 9.7:1 |
+| `waitingText` on `waitingBackground` | 9.0:1 |
+| `error` on `background` | 7.6:1 |
+| `lineStrong` (input border) on `background` | 3.1:1 |
+
+In dark mode the primary button turns light with dark text, so "one filled button per screen" still holds. Input borders meet the 3:1 for component boundaries here, unlike in light mode.
 
 ## Type
 
