@@ -41,8 +41,12 @@ final class FieldValues {
 				return (bool) $value;
 			case 'image':
 			case 'file':
-				return is_array( $value ) ? (int) ( $value['ID'] ?? $value['id'] ?? 0 ) : (int) $value;
+				// Like ACF's get_field(), leave out files that were deleted from the library.
+				$id = is_array( $value ) ? (int) ( $value['ID'] ?? $value['id'] ?? 0 ) : (int) $value;
+				return 'attachment' === get_post_type( $id ) ? $id : null;
 			case 'gallery':
+				$ids = array_values( array_filter( array_map( 'intval', array_values( (array) $value ) ), static fn( int $id ) => 'attachment' === get_post_type( $id ) ) );
+				return $ids ?: null;
 			case 'terms':
 			case 'relationship':
 				return array_map( 'intval', array_values( (array) $value ) );
