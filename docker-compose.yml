@@ -1,0 +1,81 @@
+# Local WordPress for developing and testing WordPress Collections.
+#
+#   npm run env:start   start the site and set it up the first time
+#   npm run env:stop    stop it, keeping the data
+#   npm run env:reset   throw the data away and start over
+#
+# Site:  http://localhost:8891       (admin / admin)
+# App:   http://localhost:8891/data
+# Mail:  http://localhost:8892       (every email the site sends)
+#
+# The repository is mounted as the plugin, so `npm run dev` changes show up on reload.
+
+name: wordpress-collections
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_ROOT_PASSWORD: wordpress
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8891:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DEBUG: 1
+      WORDPRESS_CONFIG_EXTRA: |
+        define( 'WP_DEBUG_LOG', true );
+        define( 'WP_DEBUG_DISPLAY', false );
+        define( 'WP_ENVIRONMENT_TYPE', 'local' );
+    volumes:
+      - wordpress:/var/www/html
+      - .:/var/www/html/wp-content/plugins/wordpress-collections
+      - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins
+
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: ["tools"]
+    user: "33:33"
+    depends_on:
+      - wordpress
+    environment:
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wordpress:/var/www/html
+      - .:/var/www/html/wp-content/plugins/wordpress-collections
+      - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins
+      - ./docker/setup.sh:/setup.sh:ro
+
+  mail:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "8892:8025"
+
+volumes:
+  db:
+  wordpress:

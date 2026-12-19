@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "vite build --watch",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build",
+    "env:start": "docker compose up -d --wait && docker compose run --rm cli sh /setup.sh",
+    "env:stop": "docker compose stop",
+    "env:reset": "docker compose down -v && npm run env:start",
+    "wp": "docker compose run --rm cli wp"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

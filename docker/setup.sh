@@ -1,0 +1,27 @@
+#!/bin/sh
+# Runs inside the cli container. Safe to run again: it only does what is missing.
+set -e
+
+URL="${WP_URL:-http://localhost:8891}"
+
+if ! wp core is-installed 2>/dev/null; then
+	wp core install --url="$URL" --title="Collections Dev" \
+		--admin_user=admin --admin_password=admin --admin_email=admin@example.com --skip-email
+fi
+
+wp rewrite structure '/%postname%/' --hard
+wp plugin is-installed advanced-custom-fields || wp plugin install advanced-custom-fields
+# ACF Pro cannot be downloaded without a license. Drop its zip in docker/plugins/ to use it.
+for zip in /var/www/html/wp-content/plugins/wordpress-collections/docker/plugins/*.zip; do
+	[ -e "$zip" ] && wp plugin install "$zip" --force
+done
+wp plugin activate advanced-custom-fields wordpress-collections
+
+# People to test access with, one for each core role plus a data manager.
+for role in editor author contributor subscriber data_manager; do
+	wp user get "$role" >/dev/null 2>&1 || wp user create "$role" "$role@example.com" --role="$role" --user_pass="$role"
+done
+
+echo
+echo "Ready: $URL/data  (admin / admin, or <role> / <role>)"
+echo "Mail:  http://localhost:8892"
