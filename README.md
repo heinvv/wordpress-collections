@@ -22,6 +22,25 @@ npm run dev
 npm run build
 ```
 
+## Local site
+
+Needs Docker.
+
+```sh
+npm run env:start   # WordPress + ACF + this plugin, set up the first time
+npm run env:stop
+npm run env:reset   # start over with an empty site
+npm run wp -- user list
+```
+
+| | |
+|---|---|
+| Site | http://localhost:8891 (`admin` / `admin`) |
+| App | http://localhost:8891/data |
+| Mail | http://localhost:8892, every email the site sends |
+
+There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again.
+
 ## Not editable yet
 
 Google Map, clone (group display) and third-party ACF field types, block content, Elementor pages and structured meta are shown read-only, and kept as they are on save. ACF fields on terms and users are not shown.
