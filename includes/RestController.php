@@ -15,8 +15,7 @@ final class RestController {
 		private FieldDetector $detector,
 		private FieldValues $values,
 		private StagedChanges $staged_changes,
-		private Entries $entries,
-		private People $people
+		private Entries $entries
 	) {}
 
 	public function register(): void {
@@ -41,11 +40,6 @@ final class RestController {
 		$this->route( 'POST', '/media', 'upload_media' );
 		$this->route( 'PUT', '/media/(?P<id>\d+)', 'describe_media' );
 
-		$this->route( 'GET', '/people', 'list_people', Role::ADMINISTER );
-		$this->route( 'GET', '/people/search', 'search_people', Role::ADMINISTER );
-		$this->route( 'POST', '/people/connect', 'connect_person', Role::ADMINISTER );
-		$this->route( 'POST', '/people/invite', 'invite_person', Role::ADMINISTER );
-		$this->route( 'DELETE', '/people/(?P<id>\d+)', 'disconnect_person', Role::ADMINISTER );
 		$this->route( 'GET', '/setup', 'setup', Role::ADMINISTER );
 		$this->route( 'PUT', '/setup/address', 'save_address', Role::ADMINISTER );
 		$this->route( 'GET', '/setup/(?P<collection>[\w\-.:]+)', 'setup_collection', Role::ADMINISTER );
@@ -80,6 +74,7 @@ final class RestController {
 				'email' => $user->user_email,
 			),
 			'canAdminister' => current_user_can( Role::ADMINISTER ),
+			'permissionsUrl' => AdminMenu::permissions_url(),
 			'hasAcf'       => FieldDetector::has_acf(),
 			'collections'  => $this->detector->collections(),
 			'singles'      => array_map( static fn( array $single ) => array_diff_key( $single, array( 'postId' => 1 ) ), $this->detector->singles() ),
@@ -361,28 +356,6 @@ final class RestController {
 		}
 		update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( (string) ( $request->get_json_params()['alt'] ?? '' ) ) ) );
 		return FieldValues::describe_media( $attachment_id );
-	}
-
-	public function list_people(): array {
-		return $this->people->all();
-	}
-
-	public function search_people( WP_REST_Request $request ): array {
-		return $this->people->search( sanitize_text_field( (string) ( $request['search'] ?? '' ) ) );
-	}
-
-	public function connect_person( WP_REST_Request $request ): array|WP_Error {
-		return $this->people->connect( (int) ( $request->get_json_params()['id'] ?? 0 ) );
-	}
-
-	public function invite_person( WP_REST_Request $request ): array|WP_Error {
-		$body = $request->get_json_params();
-		return $this->people->invite( (string) ( $body['name'] ?? '' ), (string) ( $body['email'] ?? '' ) );
-	}
-
-	public function disconnect_person( WP_REST_Request $request ): array|WP_Error {
-		$result = $this->people->disconnect( (int) $request['id'] );
-		return is_wp_error( $result ) ? $result : array( 'done' => true );
 	}
 
 	public function setup(): array {

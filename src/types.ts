@@ -150,6 +150,7 @@ export interface StartData {
   address: string;
   person: { name: string; email: string };
   canAdminister: boolean;
+  permissionsUrl: string;
   hasAcf: boolean;
   collections: CollectionSummary[];
   singles: SingleSummary[];
@@ -185,14 +186,6 @@ export interface PublishResult {
   id: string;
   status: 'published' | 'conflict' | 'failed' | 'unchanged';
   message?: string;
-}
-
-export interface Person {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-  emailed?: boolean;
 }
 
 export interface ReferenceChoice {
