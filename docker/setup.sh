@@ -19,7 +19,8 @@ wp plugin activate advanced-custom-fields wordpress-collections
 
 # People to test access with, one for each core role plus a data manager.
 for role in editor author contributor subscriber data_manager; do
-	wp user get "$role" >/dev/null 2>&1 || wp user create "$role" "$role@example.com" --role="$role" --user_pass="$role"
+	# Tests may change these roles; put them back.
+	wp user get "$role" >/dev/null 2>&1 && wp user set-role "$role" "$role" >/dev/null || wp user create "$role" "$role@example.com" --role="$role" --user_pass="$role"
 done
 
 echo
