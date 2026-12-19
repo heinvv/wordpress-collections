@@ -131,13 +131,15 @@ final class FieldValues {
 			case 'taxonomy':
 				return $this->one_or_many( $field, $this->clean_ids( $value, static fn( int $id ) => (bool) term_exists( $id, $field['taxonomy'] ) ) );
 			case 'user':
-				return $this->one_or_many( $field, $this->clean_ids( $value, static fn( int $id ) => (bool) get_userdata( $id ) ) );
+				return $this->one_or_many( $field, $this->clean_ids( $value, static fn( int $id ) => self::user_fits( $field, $id ) || in_array( $id, array_map( 'intval', (array) $current ), true ) ) );
 			case 'post_object':
 			case 'relationship':
 				return $this->one_or_many( $field, $this->clean_ids( $value, static fn( int $id ) => in_array( get_post_type( $id ), $field['postTypes'], true ) || in_array( $id, (array) $current, true ) ) );
 			case 'page_link':
 				$links = array_map( static fn( $link ) => is_numeric( $link ) ? absint( $link ) : sanitize_url( (string) $link ), array_filter( array_values( (array) $value ), 'is_scalar' ) );
-				return $this->one_or_many( $field, array_values( array_filter( $links ) ) );
+				$known = array_map( static fn( $link ) => is_numeric( $link ) ? (int) $link : (string) $link, (array) $current );
+				$links = array_filter( $links, static fn( $link ) => in_array( $link, $known, true ) || self::page_link_fits( $field, $link ) );
+				return $this->one_or_many( $field, array_values( array_unique( $links, SORT_REGULAR ) ) );
 			case 'select':
 			case 'radio':
 			case 'button_group':
@@ -186,6 +188,24 @@ final class FieldValues {
 		}
 		/* translators: %s: field label */
 		return sprintf( __( '%s is not valid.', 'wordpress-collections' ), $field['label'] );
+	}
+
+	/** A user field may limit which roles can be chosen. */
+	private static function user_fits( array $field, int $id ): bool {
+		$user = get_userdata( $id );
+		return $user && ( empty( $field['roles'] ) || array_intersect( $field['roles'], (array) $user->roles ) );
+	}
+
+	/** A page link is an entry of one of the field's post types, or one of their archive pages when the field allows that. */
+	private static function page_link_fits( array $field, int|string $link ): bool {
+		if ( is_int( $link ) ) {
+			return $link > 0 && in_array( get_post_type( $link ), $field['postTypes'] ?? array(), true );
+		}
+		if ( empty( $field['allowArchives'] ) ) {
+			return false;
+		}
+		$archives = array_filter( array_map( 'get_post_type_archive_link', $field['postTypes'] ?? array() ) );
+		return in_array( $link, $archives, true );
 	}
 
 	private function scalar( mixed $value ): string|int|float|bool {
@@ -296,6 +316,11 @@ final class FieldValues {
 		if ( 'acf' !== $field['source'] ) {
 			/* translators: %s: field label */
 			return $field['required'] && $is_empty ? sprintf( __( '%s is required.', 'wordpress-collections' ), $field['label'] ) : null;
+		}
+		$maximum = (int) ( $field['max'] ?? 0 );
+		if ( $maximum > 0 && in_array( $field['type'], array( 'relationship', 'gallery' ), true ) && count( (array) $value ) > $maximum ) {
+			/* translators: 1: field label, 2: largest number of choices */
+			return sprintf( _n( '%1$s takes at most %2$d item.', '%1$s takes at most %2$d items.', $maximum, 'wordpress-collections' ), $field['label'], $maximum );
 		}
 		acf_reset_validation_errors();
 		acf_validate_value( $this->without_hidden_sub_fields( $field, $value ) ?? '', acf_get_field( $field['key'] ), 'acf[' . $field['key'] . ']' );
