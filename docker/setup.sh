@@ -23,6 +23,11 @@ for role in editor author contributor subscriber data_manager; do
 	wp user get "$role" >/dev/null 2>&1 && wp user set-role "$role" "$role" >/dev/null || wp user create "$role" "$role@example.com" --role="$role" --user_pass="$role"
 done
 
+# A Field test entry with sample values, and permalinks for the post types the fixtures add.
+wp eval-file /var/www/html/wp-content/plugins/wordpress-collections/docker/sample-content.php
+wp rewrite flush
+
 echo
 echo "Ready: $URL/data  (admin / admin, or <role> / <role>)"
 echo "Mail:  http://localhost:8892"
+echo "Test page: $URL/field_test/every-field/  (edit it in Collections under Field tests)"
