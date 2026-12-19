@@ -13,3 +13,6 @@ add_action(
 		$mailer->SMTPAuth = false;
 	}
 );
+
+// "wordpress@localhost" is not a valid address, so PHPMailer refuses to send.
+add_filter( 'wp_mail_from', static fn() => 'wordpress@example.com' );

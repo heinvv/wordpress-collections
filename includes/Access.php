@@ -32,7 +32,12 @@ final class Access {
 	}
 
 	public function after_sign_in( string $redirect_to, string $requested, $user ): string {
-		return $user instanceof \WP_User && Role::is_locked_out_of_wordpress( $user ) ? $this->settings->url() : $redirect_to;
+		if ( ! $user instanceof \WP_User || ! Role::is_locked_out_of_wordpress( $user ) ) {
+			return $redirect_to;
+		}
+		// Keep a link into the app, such as an entry someone was sent; anything else goes to the app's start.
+		$app = $this->settings->url();
+		return $redirect_to === $app || str_starts_with( $redirect_to, $app . '/' ) ? $redirect_to : $app;
 	}
 
 	public function application_passwords( bool $available, \WP_User $user ): bool {

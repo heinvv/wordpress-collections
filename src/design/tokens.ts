@@ -17,8 +17,6 @@ export const color = {
   subtle: '#fafafa',
   background: '#ffffff',
   error: '#b3261e',
-  errorText: '#8f1d14',
-  errorBackground: '#fdecea',
   waiting: '#d97706',
   waitingText: '#8a4b08',
   waitingBackground: '#fdf0d5',

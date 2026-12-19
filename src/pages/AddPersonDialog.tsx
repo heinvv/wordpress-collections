@@ -53,7 +53,7 @@ export const AddPersonDialog = ({ isOpen, onClose }: { isOpen: boolean; onClose:
             if (invited.emailed) {
               tell(`Invitation sent to ${invited.email}.`);
             } else {
-              tellProblem(`${invited.email} was added, but the email could not be sent. Ask them to use "Forgot it?" on the sign-in page.`);
+              tellProblem(`${invited.email} was added, but the email could not be sent. Ask them to use "Lost your password?" on the login page.`);
             }
             onClose();
           },
