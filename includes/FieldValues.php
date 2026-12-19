@@ -122,9 +122,10 @@ final class FieldValues {
 				return sanitize_url( trim( (string) $this->scalar( $value ) ) );
 			case 'image':
 			case 'file':
-				return 'attachment' === get_post_type( absint( $this->scalar( $value ) ) ) ? absint( $value ) : null;
+				$attachment_id = absint( $this->scalar( $value ) );
+				return $this->fits_media_field( $field, $attachment_id ) || $attachment_id === (int) $current ? $attachment_id : null;
 			case 'gallery':
-				return $this->clean_ids( $value, static fn( int $id ) => 'attachment' === get_post_type( $id ) );
+				return $this->clean_ids( $value, fn( int $id ) => $this->fits_media_field( $field, $id ) || in_array( $id, array_map( 'intval', (array) $current ), true ) );
 			case 'terms':
 				return $this->clean_ids( $value, static fn( int $id ) => (bool) term_exists( $id, $field['taxonomy'] ) );
 			case 'taxonomy':
@@ -215,6 +216,25 @@ final class FieldValues {
 		$allowed = function_exists( 'acf_allow_unfiltered_html' ) ? acf_allow_unfiltered_html() : current_user_can( 'unfiltered_html' );
 		$value   = wp_check_invalid_utf8( $value );
 		return $allowed ? $value : wp_kses_post( $value );
+	}
+
+	/**
+	 * An image field takes images only, and an ACF field with "Allowed file types"
+	 * takes only those extensions.
+	 */
+	private function fits_media_field( array $field, int $attachment_id ): bool {
+		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
+			return false;
+		}
+		if ( in_array( $field['type'], array( 'image', 'gallery' ), true ) && ! wp_attachment_is_image( $attachment_id ) ) {
+			return false;
+		}
+		$allowed = array_filter( array_map( static fn( string $type ) => strtolower( trim( $type, " .\t" ) ), explode( ',', (string) ( $field['mimeTypes'] ?? '' ) ) ) );
+		if ( ! $allowed ) {
+			return true;
+		}
+		$extension = strtolower( pathinfo( (string) get_attached_file( $attachment_id ), PATHINFO_EXTENSION ) );
+		return in_array( $extension, $allowed, true );
 	}
 
 	private function clean_ids( mixed $value, callable $exists ): array {
