@@ -43,7 +43,9 @@ npm run wp -- user list
 | App | http://localhost:8891/data |
 | Mail | http://localhost:8892, every email the site sends |
 
-There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again. Without one, test the Pro field types with Secure Custom Fields, the free fork that includes them:
+There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again.
+
+Without a license, test the Pro field types with Secure Custom Fields, the free fork that includes them:
 
 ```sh
 npm run wp -- plugin install secure-custom-fields
