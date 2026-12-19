@@ -3,7 +3,10 @@
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
 foreach ( get_users( array( 'role' => 'data_manager' ) ) as $wordpress_collections_user ) {
-	$wordpress_collections_user->set_role( 'subscriber' );
+	$wordpress_collections_user->remove_role( 'data_manager' );
+	if ( ! $wordpress_collections_user->roles ) {
+		$wordpress_collections_user->set_role( 'subscriber' );
+	}
 }
 remove_role( 'data_manager' );
 
