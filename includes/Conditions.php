@@ -27,6 +27,22 @@ final class Conditions {
 		return false;
 	}
 
+	/**
+	 * Values by field key, with the fields inside groups added, because ACF lets a condition
+	 * point at a field in a group, and a field in a group at one outside it.
+	 *
+	 * @param array<string, mixed> $values Values by ACF field key.
+	 */
+	public static function with_group_values( array $fields, array $values ): array {
+		foreach ( $fields as $field ) {
+			$group = $values[ $field['key'] ] ?? null;
+			if ( 'group' === $field['type'] && is_array( $group ) ) {
+				$values = array_merge( $values, self::with_group_values( $field['subFields'] ?? array(), $group ) );
+			}
+		}
+		return $values;
+	}
+
 	private static function matches( array $rule, mixed $value ): bool {
 		$list     = array_map( static fn( $item ) => is_scalar( $item ) ? (string) ( true === $item ? '1' : $item ) : 'filled', array_filter( (array) $value, static fn( $item ) => null !== $item && '' !== $item && false !== $item ) );
 		$expected = (string) ( $rule['value'] ?? '' );

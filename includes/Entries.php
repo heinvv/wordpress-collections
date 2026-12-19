@@ -352,15 +352,16 @@ final class Entries {
 			$effective[ $field['key'] ] = array_key_exists( $field_id, $staged ) ? $staged[ $field_id ] : $live;
 		}
 
+		$context = Conditions::with_group_values( $fields, $effective );
 		foreach ( $fields as $field ) {
 			if ( isset( $problems[ $field['id'] ] ) ) {
 				continue;
 			}
-			$must_check = $is_new || array_key_exists( $field['id'], $staged ) || $this->depends_on( $field, $staged );
-			if ( ! $must_check || ! $field['supported'] || ! Conditions::are_met( $field['conditions'], $effective ) ) {
+			$must_check = $is_new || array_key_exists( $field['id'], $staged ) || $this->depends_on( $field, $staged, $fields );
+			if ( ! $must_check || ! $field['supported'] || ! Conditions::are_met( $field['conditions'], $context ) ) {
 				continue;
 			}
-			$problem = $this->values->problem( $field, $effective[ $field['key'] ] );
+			$problem = $this->values->problem( $field, $effective[ $field['key'] ], $context );
 			if ( $problem ) {
 				$problems[ $field['id'] ] = $problem;
 			}
@@ -388,12 +389,41 @@ final class Entries {
 	}
 
 	/** A field can appear, and become required, because another field changed. */
-	private function depends_on( array $field, array $staged ): bool {
-		foreach ( $field['conditions'] as $rules ) {
-			foreach ( (array) $rules as $rule ) {
-				if ( array_key_exists( 'acf:' . ( $rule['field'] ?? '' ), $staged ) ) {
-					return true;
+	/**
+	 * Whether a condition of this field, or of a field inside it, points at a field that is
+	 * about to change. Such a rule may point inside a group, whose value is saved as the group's.
+	 */
+	private function depends_on( array $field, array $staged, array $fields ): bool {
+		$owners = array();
+		$own    = static function ( array $list, string $owner ) use ( &$own, &$owners ): void {
+			foreach ( $list as $item ) {
+				$owners[ $item['key'] ] = $owner;
+				$own( $item['subFields'] ?? array(), $owner );
+				foreach ( $item['layouts'] ?? array() as $layout ) {
+					$own( $layout['subFields'], $owner );
 				}
+			}
+		};
+		foreach ( $fields as $top ) {
+			$own( array( $top ), $top['id'] );
+		}
+		$rules   = array();
+		$collect = static function ( array $item ) use ( &$collect, &$rules ): void {
+			foreach ( $item['conditions'] ?? array() as $group ) {
+				array_push( $rules, ...(array) $group );
+			}
+			foreach ( $item['subFields'] ?? array() as $sub_field ) {
+				$collect( $sub_field );
+			}
+			foreach ( $item['layouts'] ?? array() as $layout ) {
+				array_map( $collect, $layout['subFields'] );
+			}
+		};
+		$collect( $field );
+		foreach ( $rules as $rule ) {
+			$owner = $owners[ $rule['field'] ?? '' ] ?? null;
+			if ( null !== $owner && $owner !== $field['id'] && array_key_exists( $owner, $staged ) ) {
+				return true;
 			}
 		}
 		return false;

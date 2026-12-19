@@ -293,7 +293,8 @@ final class FieldValues {
 	}
 
 	/** Runs ACF's own checks, and the basic ones for other fields. Returns a message when something is wrong. */
-	public function problem( array $field, mixed $value ): ?string {
+	/** $context holds the values around the field by key, for conditions that point outside a group or row. */
+	public function problem( array $field, mixed $value, array $context = array() ): ?string {
 		$is_empty = null === $value || '' === $value || array() === $value;
 		if ( 'acf' !== $field['source'] ) {
 			/* translators: %s: field label */
@@ -304,7 +305,7 @@ final class FieldValues {
 			return $too_many;
 		}
 		acf_reset_validation_errors();
-		acf_validate_value( $this->without_hidden_sub_fields( $field, $value ) ?? '', self::acf_field( $field ), 'acf[' . $field['key'] . ']' );
+		acf_validate_value( $this->without_hidden_sub_fields( $field, $value, $context ) ?? '', self::acf_field( $field ), 'acf[' . $field['key'] . ']' );
 		$errors = acf_get_validation_errors();
 		acf_reset_validation_errors();
 		return $errors ? implode( ' ', array_unique( array_map( static fn( array $error ) => wp_strip_all_tags( $error['message'] ), $errors ) ) ) : null;
@@ -354,16 +355,17 @@ final class FieldValues {
 	}
 
 	/** Sub fields that are hidden by a condition must not be reported as missing. */
-	private function without_hidden_sub_fields( array $field, mixed $value ): mixed {
+	private function without_hidden_sub_fields( array $field, mixed $value, array $context = array() ): mixed {
 		if ( ! is_array( $value ) || ! in_array( $field['type'], array( 'group', 'repeater', 'flexible_content' ), true ) ) {
 			return $value;
 		}
-		$clean_row = function ( array $sub_fields, array $row ) {
+		$clean_row = function ( array $sub_fields, array $row ) use ( $context ) {
+			$scope = Conditions::with_group_values( $sub_fields, array_merge( $context, $row ) );
 			foreach ( $sub_fields as $sub_field ) {
-				if ( ! Conditions::are_met( $sub_field['conditions'], $row ) ) {
+				if ( ! Conditions::are_met( $sub_field['conditions'], $scope ) ) {
 					unset( $row[ $sub_field['key'] ] );
 				} else {
-					$row[ $sub_field['key'] ] = $this->without_hidden_sub_fields( $sub_field, $row[ $sub_field['key'] ] ?? '' ) ?? '';
+					$row[ $sub_field['key'] ] = $this->without_hidden_sub_fields( $sub_field, $row[ $sub_field['key'] ] ?? '', $scope ) ?? '';
 				}
 			}
 			return $row;

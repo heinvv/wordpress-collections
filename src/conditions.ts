@@ -1,4 +1,4 @@
-import type { ConditionRule, Values } from './types';
+import type { ConditionRule, SubField, Values } from './types';
 
 const isFilled = (value: unknown): boolean => value !== null && value !== undefined && value !== '' && value !== false;
 
@@ -39,3 +39,15 @@ const matches = (rule: ConditionRule, value: unknown): boolean => {
 
 export const areConditionsMet = (groups: ConditionRule[][], valuesByKey: Values): boolean =>
   groups.length === 0 || groups.some((rules) => rules.every((rule) => !(rule.field in valuesByKey) || matches(rule, valuesByKey[rule.field])));
+
+/**
+ * Values by field key, with the fields inside groups added: ACF lets a condition point at a
+ * field in a group, and a field in a group at one outside it.
+ */
+export const withGroupValues = (fields: SubField[], valuesByKey: Values): Values =>
+  fields.reduce<Values>((all, field) => {
+    const group = valuesByKey[field.key];
+    return field.type === 'group' && group && typeof group === 'object' && !Array.isArray(group)
+      ? { ...all, ...withGroupValues(field.subFields ?? [], group as Values) }
+      : all;
+  }, valuesByKey);
