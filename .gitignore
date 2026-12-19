@@ -1,5 +1,5 @@
 node_modules
 *.zip
-.DS_Store
 /storybook-static/
 *storybook.log
+.DS_Store
