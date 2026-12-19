@@ -2,6 +2,10 @@
 
 WordPress plugin. A content manager at `/data`, outside wp-admin, that detects post types, ACF fields, options pages, taxonomies and meta fields.
 
+## Identity
+
+What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md](docs/IDENTITY.md).
+
 ## Structure
 
 | Path | What |
@@ -46,3 +50,7 @@ There is a user per role to test access with: `editor`, `author`, `contributor`,
 ## Not editable yet
 
 Google Map, clone (group display) and third-party ACF field types, block content, Elementor pages and structured meta are shown read-only, and kept as they are on save. ACF fields on terms and users are not shown.
+
+## Design system
+
+Tokens, type, components and conventions: [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md). Values live in `src/design/tokens.ts`.

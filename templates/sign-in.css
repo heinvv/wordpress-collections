@@ -1,3 +1,15 @@
+:root {
+	--ink: #18181b;
+	--muted: #52525b;
+	--line-strong: #d6d6db;
+	--selected: #e9e9ec;
+	--background: #ffffff;
+	--error-text: #8f1d14;
+	--error-background: #fdecea;
+	--radius-control: 7px;
+	--font-text: "Geist Variable", Inter, system-ui, sans-serif;
+}
+
 *,
 *::before,
 *::after {
@@ -12,9 +24,9 @@ body {
 	display: flex;
 	flex-direction: column;
 	gap: 48px;
-	background: #ffffff;
-	color: #18181b;
-	font: 15px/1.5 "Geist Variable", Inter, system-ui, sans-serif;
+	background: var(--background);
+	color: var(--ink);
+	font: 15px/1.5 var(--font-text);
 }
 
 header {
@@ -28,14 +40,14 @@ header img,
 .mark {
 	width: 32px;
 	height: 32px;
-	border-radius: 7px;
+	border-radius: var(--radius-control);
 }
 
 .mark {
 	display: grid;
 	place-items: center;
-	background: #18181b;
-	color: #ffffff;
+	background: var(--ink);
+	color: var(--background);
 }
 
 a {
@@ -89,7 +101,7 @@ form {
 .label-row a,
 footer {
 	font-size: 14px;
-	color: #52525b;
+	color: var(--muted);
 }
 
 .label-row {
@@ -101,9 +113,9 @@ input:not([type="checkbox"]) {
 	width: 100%;
 	min-height: 46px;
 	padding: 9px 12px;
-	border: 1px solid #c9c9cf;
-	border-radius: 7px;
-	background: #ffffff;
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-control);
+	background: var(--background);
 	color: inherit;
 	font: inherit;
 	font-size: 16px;
@@ -120,7 +132,7 @@ input:not([type="checkbox"]) {
 	width: 18px;
 	height: 18px;
 	margin: 0;
-	accent-color: #18181b;
+	accent-color: var(--ink);
 }
 
 button,
@@ -130,10 +142,10 @@ button,
 	align-items: center;
 	justify-content: center;
 	padding: 0 16px;
-	border: 1px solid #18181b;
-	border-radius: 7px;
-	background: #18181b;
-	color: #ffffff;
+	border: 1px solid var(--ink);
+	border-radius: var(--radius-control);
+	background: var(--ink);
+	color: var(--background);
 	font: inherit;
 	font-weight: 500;
 	text-decoration: none;
@@ -141,26 +153,26 @@ button,
 }
 
 .button.quiet {
-	border-color: #dcdce0;
-	background: #ffffff;
-	color: #18181b;
+	border-color: var(--line-strong);
+	background: var(--background);
+	color: var(--ink);
 }
 
 :focus-visible {
-	outline: 2px solid #18181b;
+	outline: 2px solid var(--ink);
 	outline-offset: 2px;
 }
 
 .notice {
 	padding: 12px 14px;
-	border-radius: 7px;
-	background: #f1f1f3;
+	border-radius: var(--radius-control);
+	background: var(--selected);
 	font-size: 14px;
 }
 
 .notice.error {
-	background: #fdecea;
-	color: #8f1d14;
+	background: var(--error-background);
+	color: var(--error-text);
 }
 
 @media (max-width: 480px) {

@@ -316,6 +316,12 @@ final class FieldDetector {
 		if ( 'taxonomy' === $type ) {
 			$field['taxonomy'] = $acf_field['taxonomy'];
 		}
+		if ( 'user' === $type ) {
+			$field['roles'] = array_values( array_filter( (array) ( $acf_field['role'] ?? array() ) ) );
+		}
+		if ( 'page_link' === $type ) {
+			$field['allowArchives'] = ! empty( $acf_field['allow_archives'] );
+		}
 		if ( in_array( $type, array( 'post_object', 'relationship', 'page_link' ), true ) ) {
 			$post_types         = array_filter( (array) ( $acf_field['post_type'] ?? array() ) );
 			$field['postTypes'] = array_values( $post_types ?: array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );

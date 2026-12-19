@@ -1,9 +1,10 @@
 import TableContainer from '@mui/material/TableContainer';
 import { styled } from '@mui/material/styles';
 import { Link } from 'react-router';
+import { color } from '../design/tokens';
 
 export const TableFrame = styled(TableContainer)(({ theme }) => ({
-  border: '1px solid #e0e0e4',
+  border: `1px solid ${color.lineFrame}`,
   borderRadius: 10,
   '& tbody tr:last-child > *': { borderBottom: 0 },
   '& tbody tr': { cursor: 'pointer' },
