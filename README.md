@@ -41,8 +41,6 @@ npm run wp -- user list
 
 Checks that run against the site live in `docker/checks/`, for example `npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/post-meta.php`. Fixtures that register test content are the `fixture-*.php` files in `docker/mu-plugins/`.
 
-If you switch to a branch without `docker/`, the site loses its mu-plugins until you run `docker compose up -d --force-recreate wordpress`.
-
 There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again.
 
 ## Not editable yet
