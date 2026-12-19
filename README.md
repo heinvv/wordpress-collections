@@ -2,6 +2,10 @@
 
 WordPress plugin. A content manager at `/data`, outside wp-admin, that detects post types, ACF fields, options pages, taxonomies and meta fields.
 
+## Identity
+
+What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md](docs/IDENTITY.md).
+
 ## Structure
 
 | Path | What |
