@@ -43,11 +43,19 @@ npm run wp -- user list
 | App | http://localhost:8891/data |
 | Mail | http://localhost:8892, every email the site sends |
 
-There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again.
+There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again. Without one, test the Pro field types with Secure Custom Fields, the free fork that includes them:
+
+```sh
+npm run wp -- plugin install secure-custom-fields
+npm run wp -- plugin deactivate advanced-custom-fields
+npm run wp -- plugin activate secure-custom-fields
+```
+
+The *Field tests* post type (from `docker/mu-plugins/fixture-acf-*.php`) has every field type, and `docker/checks/acf-fields.php` and `docker/checks/acf-pro-fields.php` check them: `npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-pro-fields.php`.
 
 ## Not editable yet
 
-Google Map, clone (group display) and third-party ACF field types, block content, Elementor pages and structured meta are shown read-only, and kept as they are on save. ACF fields on terms and users are not shown.
+Google Map, icon picker, nav menu and third-party ACF field types, block content, Elementor pages and structured meta are shown read-only, and kept as they are on save. ACF fields on terms and users are not shown.
 
 ## Design system
 

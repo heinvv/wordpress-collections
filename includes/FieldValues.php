@@ -13,7 +13,9 @@ final class FieldValues {
 		$value = match ( $field['source'] ) {
 			'wordpress' => $this->read_wordpress( $field['name'], (int) $object_id ),
 			'taxonomy'  => wp_get_object_terms( (int) $object_id, $field['taxonomy'], array( 'fields' => 'ids' ) ),
-			'acf'       => acf_get_value( $object_id, acf_get_field( $field['key'] ) ),
+			'acf'       => empty( $field['cloneOf'] )
+				? acf_get_value( $object_id, acf_get_field( $field['key'] ) )
+				: ( acf_get_value( $object_id, acf_get_field( $field['cloneOf'] ) )[ $field['key'] ] ?? null ),
 			'meta'      => 'structured' === $field['type'] ? null : get_post_meta( (int) $object_id, $field['name'], true ),
 		};
 		return is_wp_error( $value ) ? null : $this->for_client( $field, $value );
@@ -297,16 +299,58 @@ final class FieldValues {
 			/* translators: %s: field label */
 			return $field['required'] && $is_empty ? sprintf( __( '%s is required.', 'wordpress-collections' ), $field['label'] ) : null;
 		}
-		$maximum = (int) ( $field['max'] ?? 0 );
-		if ( $maximum > 0 && in_array( $field['type'], array( 'relationship', 'gallery' ), true ) && count( (array) $value ) > $maximum ) {
-			/* translators: 1: field label, 2: largest number of choices */
-			return sprintf( _n( '%1$s takes at most %2$d item.', '%1$s takes at most %2$d items.', $maximum, 'wordpress-collections' ), $field['label'], $maximum );
+		$too_many = $this->too_many( $field, $value );
+		if ( null !== $too_many ) {
+			return $too_many;
 		}
 		acf_reset_validation_errors();
-		acf_validate_value( $this->without_hidden_sub_fields( $field, $value ) ?? '', acf_get_field( $field['key'] ), 'acf[' . $field['key'] . ']' );
+		acf_validate_value( $this->without_hidden_sub_fields( $field, $value ) ?? '', self::acf_field( $field ), 'acf[' . $field['key'] . ']' );
 		$errors = acf_get_validation_errors();
 		acf_reset_validation_errors();
 		return $errors ? implode( ' ', array_unique( array_map( static fn( array $error ) => wp_strip_all_tags( $error['message'] ), $errors ) ) ) : null;
+	}
+
+	/**
+	 * ACF checks only the minimum number of items on the server; the maximum is left to its
+	 * own JavaScript. Check it here, also for fields inside groups, rows and blocks.
+	 */
+	private function too_many( array $field, mixed $value ): ?string {
+		if ( ! is_array( $value ) ) {
+			return null;
+		}
+		$maximum = (int) ( $field['max'] ?? 0 );
+		if ( $maximum > 0 && in_array( $field['type'], array( 'relationship', 'gallery', 'repeater', 'flexible_content' ), true ) && count( $value ) > $maximum ) {
+			/* translators: 1: field label, 2: largest number of items */
+			return sprintf( _n( '%1$s takes at most %2$d item.', '%1$s takes at most %2$d items.', $maximum, 'wordpress-collections' ), $field['label'], $maximum );
+		}
+		$rows = match ( $field['type'] ) {
+			'group' => array( array( $field['subFields'] ?? array(), $value ) ),
+			'repeater' => array_map( static fn( $row ) => array( $field['subFields'] ?? array(), (array) $row ), $value ),
+			'flexible_content' => array_map( fn( $row ) => array( $this->layout_fields( $field, (string) ( $row['acf_fc_layout'] ?? '' ) ), (array) $row ), $value ),
+			default => array(),
+		};
+		foreach ( $rows as [ $sub_fields, $row ] ) {
+			foreach ( $sub_fields as $sub_field ) {
+				$problem = $this->too_many( $sub_field, $row[ $sub_field['key'] ] ?? null );
+				if ( null !== $problem ) {
+					return $problem;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** ACF's own settings for a field, also for one that comes from a seamless clone. */
+	private static function acf_field( array $field ): array|false {
+		if ( empty( $field['cloneOf'] ) ) {
+			return acf_get_field( $field['key'] );
+		}
+		foreach ( acf_get_field( $field['cloneOf'] )['sub_fields'] ?? array() as $sub_field ) {
+			if ( $sub_field['key'] === $field['key'] ) {
+				return $sub_field;
+			}
+		}
+		return false;
 	}
 
 	/** Sub fields that are hidden by a condition must not be reported as missing. */
@@ -340,7 +384,12 @@ final class FieldValues {
 		switch ( $field['source'] ) {
 			case 'acf':
 				$stored = $this->for_storage( $field, $value );
-				update_field( $field['key'], wp_slash( $stored ), $object_id );
+				if ( empty( $field['cloneOf'] ) ) {
+					update_field( $field['key'], wp_slash( $stored ), $object_id );
+				} else {
+					// The clone saves only the fields it is given.
+					update_field( $field['cloneOf'], wp_slash( array( $field['key'] => $stored ) ), $object_id );
+				}
 				return;
 			case 'taxonomy':
 				wp_set_object_terms( (int) $object_id, array_map( 'intval', (array) $value ), $field['taxonomy'] );
