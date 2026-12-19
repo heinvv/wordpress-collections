@@ -59,11 +59,13 @@ export const ReferenceControl = ({ field, value, onChange, controlId, hasProblem
   const remember = (choices: ReferenceChoice[]) => choices.forEach((choice) => addReference(kind, choice.id, choice.label));
 
   if (field.multiple) {
+    const isFull = selected.length >= (Number(field.max) || Infinity);
     return (
       <Autocomplete
         {...shared}
         multiple
         disableCloseOnSelect
+        getOptionDisabled={(option) => isFull && !selected.includes(option.id)}
         value={selected.map(toChoice)}
         onChange={(_event, choices) => {
           remember(choices);
