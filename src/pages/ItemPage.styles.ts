@@ -1,4 +1,5 @@
 import { styled } from '@mui/material/styles';
+import { color } from '../design/tokens';
 
 export const ItemHeader = styled('header')(({ theme }) => ({
   position: 'sticky',
@@ -56,12 +57,12 @@ export const Aside = styled('aside')(({ theme }) => ({
 
 export const AsideSection = styled('section')(({ theme }) => ({ display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: theme.spacing(1) }));
 
-export const BreakableCode = styled('span')(({ theme }) => ({ ...theme.typography.code, color: '#52525b', overflowWrap: 'anywhere' }));
+export const BreakableCode = styled('span')(({ theme }) => ({ ...theme.typography.code, color: color.muted, overflowWrap: 'anywhere' }));
 
 export const HistoryList = styled('ul')(({ theme }) => ({ margin: 0, padding: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: theme.spacing(1.75) }));
 
 export const HistoryItem = styled('li', { shouldForwardProp: (property) => property !== 'isWaiting' })<{ isWaiting: boolean }>(({ theme, isWaiting }) => ({
   display: 'flex',
   gap: theme.spacing(1.25),
-  '&::before': { content: '""', width: 7, height: 7, flex: 'none', marginTop: 7, borderRadius: '50%', backgroundColor: isWaiting ? theme.palette.waiting.main : '#a1a1aa' },
+  '&::before': { content: '""', width: 7, height: 7, flex: 'none', marginTop: 7, borderRadius: '50%', backgroundColor: isWaiting ? theme.palette.waiting.main : color.dot },
 }));

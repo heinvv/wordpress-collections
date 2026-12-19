@@ -1,4 +1,5 @@
 import { styled } from '@mui/material/styles';
+import { color, shadow } from '../design/tokens';
 
 export const FieldGrid = styled('div')(({ theme }) => ({
   display: 'grid',
@@ -18,7 +19,7 @@ export const FieldBox = styled('div', { shouldForwardProp: (property) => propert
 export const LabelRow = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: theme.spacing(1.5), minWidth: 0, '& > span:last-child': { overflow: 'hidden', textOverflow: 'ellipsis' } }));
 
 export const Rows = styled('div')(({ theme }) => ({
-  border: `1px solid #d6d6db`,
+  border: `1px solid ${color.lineStrong}`,
   borderRadius: 8,
   overflow: 'hidden',
   backgroundColor: theme.palette.surface.subtle,
@@ -62,7 +63,7 @@ export const RowTools = styled('div')({ display: 'flex', flex: 'none' });
 
 export const AddRow = styled('div')(({ theme }) => ({ padding: theme.spacing(0.75), display: 'flex', justifyContent: 'center' }));
 
-export const GroupBox = styled('div')(({ theme }) => ({ padding: theme.spacing(2), border: '1px solid #d6d6db', borderRadius: 8 }));
+export const GroupBox = styled('div')(({ theme }) => ({ padding: theme.spacing(2), border: `1px solid ${color.lineStrong}`, borderRadius: 8 }));
 
 export const PhotoGrid = styled('div')({ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(150px, 46%), 1fr))', gap: 10 });
 
@@ -84,7 +85,7 @@ export const PhotoTools = styled('div')(({ theme }) => ({
   display: 'flex',
   borderRadius: 7,
   backgroundColor: theme.palette.background.paper,
-  boxShadow: '0 1px 3px rgb(0 0 0 / 0.25)',
+  boxShadow: shadow.floating,
 }));
 
 export const AddPhoto = styled('button')(({ theme }) => ({
@@ -95,7 +96,7 @@ export const AddPhoto = styled('button')(({ theme }) => ({
   alignItems: 'center',
   justifyContent: 'center',
   gap: theme.spacing(0.75),
-  border: '1px dashed #8f8f99',
+  border: `1px dashed ${color.dashed}`,
   borderRadius: 7,
   backgroundColor: theme.palette.surface.subtle,
   color: 'inherit',
@@ -103,17 +104,17 @@ export const AddPhoto = styled('button')(({ theme }) => ({
   '&:hover': { backgroundColor: theme.palette.surface.sidebar },
 }));
 
-export const FileRow = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1), minHeight: 40, padding: theme.spacing(0.25, 0.5, 0.25, 1.5), border: '1px solid #d6d6db', borderRadius: 7, '& > a': { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }));
+export const FileRow = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(1), minHeight: 40, padding: theme.spacing(0.25, 0.5, 0.25, 1.5), border: `1px solid ${color.lineStrong}`, borderRadius: 7, '& > a': { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }));
 
-export const ReadOnly = styled('div')(({ theme }) => ({ ...theme.typography.body2, padding: theme.spacing(1.25, 1.5), borderRadius: 7, backgroundColor: theme.palette.surface.sidebar, color: '#52525b' }));
+export const ReadOnly = styled('div')(({ theme }) => ({ ...theme.typography.body2, padding: theme.spacing(1.25, 1.5), borderRadius: 7, backgroundColor: theme.palette.surface.sidebar, color: color.muted }));
 
-export const ColorRow = styled('div')(({ theme }) => ({ display: 'flex', gap: theme.spacing(1), '& input[type="color"]': { width: 44, height: 40, flex: 'none', padding: 4, border: '1px solid #d6d6db', borderRadius: 7, background: '#ffffff', cursor: 'pointer' } }));
+export const ColorRow = styled('div')(({ theme }) => ({ display: 'flex', gap: theme.spacing(1), '& input[type="color"]': { width: 44, height: 40, flex: 'none', padding: 4, border: `1px solid ${color.lineStrong}`, borderRadius: 7, background: color.background, cursor: 'pointer' } }));
 
 export const EditorFrame = styled('div')({
   width: '100%',
-  '& .mce-tinymce': { boxSizing: 'border-box', borderRadius: 7, overflow: 'hidden', border: '1px solid #d6d6db !important', boxShadow: 'none !important' },
+  '& .mce-tinymce': { boxSizing: 'border-box', borderRadius: 7, overflow: 'hidden', border: `1px solid ${color.lineStrong} !important`, boxShadow: 'none !important' },
   '& .mce-top-part::before': { boxShadow: 'none !important' },
-  '& .mce-toolbar-grp': { background: '#fafafa !important', borderBottom: '1px solid #e6e6e9 !important', padding: '3px !important' },
+  '& .mce-toolbar-grp': { background: `${color.subtle} !important`, borderBottom: `1px solid ${color.line} !important`, padding: '3px !important' },
   '& .mce-statusbar': { borderTop: '0 !important' },
   '& textarea': { width: '100%', minHeight: 200, boxSizing: 'border-box' },
 });

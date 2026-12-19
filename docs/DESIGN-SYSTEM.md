@@ -1,0 +1,165 @@
+# Design system
+
+How WordPress Collections looks and behaves. The values come from direction A, "Repository", on the [design canvas](https://claude.ai/artifact/2obzQuAABd5bTzn6ZhsWVT), and from the built app. Why it looks this way is in [IDENTITY.md](IDENTITY.md).
+
+The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.ts). The MUI theme in [`src/theme.ts`](../src/theme.ts) is built from it, and the sign-in page repeats the few values it needs as CSS variables in [`templates/sign-in.css`](../templates/sign-in.css). Change a value in the tokens file first, then in the sign-in CSS if it is listed there.
+
+## Principles
+
+- **Neutral by default.** Grey and near-black carry the interface; photos of the content bring the colour.
+- **Amber means waiting.** The amber colours mark changes that are not on the website yet, and nothing else.
+- **Lines, not cards.** Areas are separated by 1 px lines and fills. No shadows, except on small controls that float over a photo.
+- **One primary action.** Each screen has at most one filled black button.
+
+## Colour
+
+| Token | Value | Use |
+|---|---|---|
+| `ink` | `#18181b` | Text, primary buttons, focus ring, selected toggles |
+| `inkHover` | `#333338` | Hover on selected toggles |
+| `inkSoft` | `#3f3f46` | Sidebar links, neutral tags |
+| `muted` | `#52525b` | Icons, secondary table headers, small code text |
+| `textSecondary` | `#5b5b64` | Secondary text, counts, captions |
+| `dot` | `#a1a1aa` | History dots, strike-through lines |
+| `dashed` | `#8f8f99` | Dashed outline of "Add photo" |
+| `lineHover` | `#b5b5bd` | Border of outlined controls on hover |
+| `lineStrong` | `#d6d6db` | Borders of inputs and outlined buttons |
+| `lineFrame` | `#e0e0e4` | Frame around tables and change cards |
+| `line` | `#e6e6e9` | Dividers between areas |
+| `lineSoft` | `#ededf0` | Lines between table rows |
+| `hover` | `#efeff1` | Hover on sidebar links |
+| `selected` | `#e9e9ec` | Current sidebar link, empty image slot |
+| `sidebar` | `#f6f6f7` | Sidebar, read-only fields |
+| `subtle` | `#fafafa` | Table headers, row hover, repeater background |
+| `background` | `#ffffff` | Page and inputs |
+| `error` | `#b3261e` | Field problems, "Remove" actions |
+| `errorText` | `#8f1d14` | Error text on `errorBackground` (sign-in) |
+| `errorBackground` | `#fdecea` | Error notice (sign-in) |
+| `waiting` | `#d97706` | Square and dots for unpublished changes |
+| `waitingText` | `#8a4b08` | Text of "Edited" and "New" tags |
+| `waitingBackground` | `#fdf0d5` | Background of "Edited" and "New" tags |
+
+Contrast of text pairs, checked against WCAG 2.2:
+
+| Text on background | Ratio |
+|---|---|
+| `ink` on `background` | 17.7:1 |
+| `textSecondary` on `background` | 6.7:1 |
+| `textSecondary` on `sidebar` | 6.2:1 |
+| `muted` on `subtle` | 7.4:1 |
+| `inkSoft` on `selected` | 8.6:1 |
+| `waitingText` on `waitingBackground` | 6.0:1 |
+| `error` on `background` | 6.5:1 |
+
+`waiting` (`#d97706`) is 3.2:1 on white, so it is only used for shapes next to text, never for text itself.
+
+Known gap: input borders (`lineStrong`) are 1.4:1 against white, below the 3:1 that WCAG asks for component boundaries. The label above every input makes the field findable, but a darker border is worth trying.
+
+## Type
+
+Geist (variable) for everything, Geist Mono for web addresses, slugs and field keys. Both are bundled with the plugin; nothing loads from a font service.
+
+| Style | Size | Weight | Line height | Use |
+|---|---|---|---|---|
+| `h1` | 24 px | 600, −0.02 em | 1.25 | Page and entry title |
+| `h2` | 16 px | 600 | 1.35 | Section titles, change cards |
+| `h3` | 14 px | 600 | 1.4 | Aside titles, site name |
+| `subtitle2` | 14 px | 500 | 1.4 | Field labels, entry names |
+| `body1` | 14 px | 400 | 1.5 | Default text |
+| `body2` | 13 px | 400 | 1.45 | Instructions, secondary lines |
+| `caption` | 12 px | 400 | 1.4 | Tags, sidebar group names |
+| `code` | 12 px | 400 | 1.4 | Slugs, keys, addresses |
+| `button` | 14 px | 500 | | Buttons, sentence case |
+
+On touch screens, inputs use 16 px text so phones do not zoom in.
+
+## Space and size
+
+MUI's 8 px spacing unit, with these steps in use: 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32.
+
+| Token | Value | Use |
+|---|---|---|
+| `size.control` | 36 px | Buttons |
+| `size.input` | 40 px | Inputs, selects, toggles |
+| `size.touch` | 44 px | Every control on a touch screen |
+| `size.header` | 65 px | Waiting bar and entry header |
+| `size.sidebar` | 252 px | Sidebar width |
+| `size.form` | 720 px | Maximum width of an entry form |
+
+Page padding is 28 px, or 16 px below 900 px wide.
+
+## Radius
+
+| Token | Value | Use |
+|---|---|---|
+| `radius.tag` | 4 px | State tags |
+| `radius.item` | 6 px | Sidebar links, site mark |
+| `radius.control` | 7 px | Buttons, inputs, photos |
+| `radius.panel` | 10 px | Table frame, change cards |
+| `radius.dialog` | 12 px | Dialogs |
+
+## Layout
+
+- **Shell:** sidebar on the left, content on the right. Below 900 px the sidebar becomes a menu that slides in from the left, opened from a bar at the top.
+- **Sidebar:** site card (links to the website), then groups with small grey labels: Collections, Single entries, Files, and for administrators Administrator. The signed-in person and Sign out sit at the bottom.
+- **Waiting bar:** a full-width row above collection pages while changes wait: amber square, "N changes not on the website yet", "Review and publish".
+- **Collection page:** title, search, Filter, Add button; then a table framed in `lineFrame`. Below 600 px the table becomes a list of rows.
+- **Entry page:** a sticky header with breadcrumb, state tag and actions (View page, Discard, Save, Publish); a centred form of up to 720 px; on the right an aside with status, featured image, taxonomies, web address and history. Below 1200 px the aside moves under the form.
+
+## Components
+
+| Component | Where | Notes |
+|---|---|---|
+| Primary button | `Button variant="contained"` | Black. One per screen: Publish, Review and publish, Sign in |
+| Outlined button | `Button` (default) | Everything else |
+| Text button | `Button variant="text"` | Inside rows: Discard, Add row, Remove entry |
+| State tag | `components/StateTag` | "New" and "Edited" in amber, "Hidden" in grey |
+| Table | `pages/CollectionPage` | Image, name and slug in the first cell; numbers right-aligned with tabular figures; sortable headers |
+| Field frame | `fields/FieldFrame` | Label, optional key for administrators, instructions, control, problem text |
+| Field grid | `fields/fields.styles` | Small fields side by side from 200 px, wide fields across the full width |
+| Rows | `RepeaterControl`, `LayoutsControl` | Grey frame; up, down and remove on each row; "Add …" at the bottom |
+| Photo grid | `MediaControls` | 3:2 tiles, white floating tool bar on each photo |
+| Media picker | `components/MediaPicker` | Dialog with search, upload and a numbered selection |
+| Read-only field | `fields.styles` `ReadOnly` | Grey box that says why and where it can be changed |
+| Confirm dialog | `components/ConfirmDialog` | Title as a question, one sentence about the result, red button when it cannot be undone |
+| Messages | `components/Messages` | Short confirmation at the bottom centre; problems stay longer |
+
+## States
+
+| State | Shown as |
+|---|---|
+| Unchanged and visible | No tag |
+| Hidden on the website | Grey "Hidden" tag |
+| Saved, not published | Amber "Edited" tag, amber dot in history, entry in the waiting bar |
+| New, never published | Amber "New" tag |
+| Problem in a field | Red border on the control, red text under it, the first one scrolled into view |
+| Read-only | Grey box instead of a control |
+| Loading | Small spinner in the middle |
+| Empty | Short title, one sentence, and the action that fills it |
+
+## Writing
+
+The voice is in [IDENTITY.md](IDENTITY.md). In the interface:
+
+- Buttons are verbs, with the object when it helps: "Add boat", "Publish 2 changes".
+- Confirmations say what changed for the website: "On the website now."
+- Labels come from WordPress and ACF unchanged. The app never renames a field.
+- No technical words for data managers: no "post", "meta", "draft" or "slug" in labels.
+
+## Icons
+
+Material Symbols, outlined style, from `@mui/icons-material`, at 18–20 px. Icon-only buttons always have an `aria-label` and usually a tooltip.
+
+## Accessibility
+
+- Real buttons, links, labels and inputs everywhere.
+- Focus is a 2 px `ink` outline.
+- Every control is at least 44 px on touch screens.
+- Colour is never the only signal: tags have words, problems have text.
+
+## Code conventions
+
+- Styles live in a `.styles.ts` file next to the component, made with `styled()`. No `sx` and no inline styles.
+- Use theme typography variants and palette values before custom styles.
+- Use `color`, `radius`, `size` and `shadow` from `src/design/tokens.ts`. No hex values in components.
+- The only exceptions are the colour field's own default values (`#ffffff`, `#000000`), which are content, not design.
