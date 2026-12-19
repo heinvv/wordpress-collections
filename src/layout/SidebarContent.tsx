@@ -9,9 +9,9 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
+import { ColorModeMenu } from './ColorModeMenu';
 import { config } from '../api';
 import type { StartData } from '../types';
-import { ColorModeMenu } from './ColorModeMenu';
 import { NavGroup, NavItem, NavLabel, NavName, PersonRow, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
 
 interface ItemProps {
