@@ -83,7 +83,7 @@ final class AdminMenu {
 		if ( is_wp_error( $result ) ) {
 			$notice = array( 'error', $result->get_error_message() );
 		} elseif ( 'disconnect' === $do ) {
-			$notice = array( 'success', __( 'Access taken away. They are signed out and are a subscriber now.', 'wordpress-collections' ) );
+			$notice = array( 'success', __( 'Access taken away. They are signed out, and keep any other role they had, or are a subscriber now.', 'wordpress-collections' ) );
 		} elseif ( 'invite' === $do && empty( $result['emailed'] ) ) {
 			/* translators: %s: email address */
 			$notice = array( 'warning', sprintf( __( '%s was added, but the email could not be sent. Ask them to use "Lost your password?" on the login page.', 'wordpress-collections' ), $result['email'] ) );
@@ -152,7 +152,7 @@ final class AdminMenu {
 								<input type="hidden" name="user" value="<?php echo esc_attr( (string) $person['id'] ); ?>">
 								<?php
 								/* translators: %s: name */
-								$question = sprintf( __( 'Take away access for %s? They are signed out and become a subscriber. Their account and everything they published stay.', 'wordpress-collections' ), $person['name'] );
+								$question = sprintf( __( 'Take away access for %s? They are signed out and keep any other role they have, or become a subscriber. Their account and everything they published stay.', 'wordpress-collections' ), $person['name'] );
 								?>
 								<button type="submit" class="button-link button-link-delete" onclick="return confirm(<?php echo esc_attr( wp_json_encode( $question ) ); ?>)"><?php esc_html_e( 'Take away access', 'wordpress-collections' ); ?></button>
 							</form>

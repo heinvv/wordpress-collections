@@ -13,21 +13,10 @@ final class People {
 		return array_map( array( $this, 'describe' ), get_users( array( 'role' => Role::NAME, 'orderby' => 'display_name' ) ) );
 	}
 
-	/** Existing WordPress users who could get the role. */
-	public function search( string $search ): array {
-		$users = get_users(
-			array(
-				'search'         => '*' . $search . '*',
-				'search_columns' => array( 'user_login', 'user_email', 'display_name' ),
-				'role__not_in'   => array( Role::NAME, 'administrator' ),
-				'number'         => 10,
-				'orderby'        => 'display_name',
-			)
-		);
-		return array_map( array( $this, 'describe' ), $users );
-	}
-
 	public function connect( int $user_id ): array|\WP_Error {
+		if ( 0 === $user_id ) {
+			return new \WP_Error( 'wpcollections_person', __( 'Choose a person first.', 'wordpress-collections' ), array( 'status' => 422 ) );
+		}
 		$user = get_userdata( $user_id );
 		if ( ! $user ) {
 			return new \WP_Error( 'wpcollections_person', __( 'This person no longer exists.', 'wordpress-collections' ), array( 'status' => 404 ) );
@@ -76,7 +65,11 @@ final class People {
 		if ( ! $user || ! in_array( Role::NAME, $user->roles, true ) || ! current_user_can( 'promote_user', $user->ID ) ) {
 			return new \WP_Error( 'wpcollections_person', __( 'This person is not a data manager.', 'wordpress-collections' ), array( 'status' => 404 ) );
 		}
-		$user->set_role( 'subscriber' );
+		// Only the data manager role goes; a role they also had stays.
+		$user->remove_role( Role::NAME );
+		if ( ! $user->roles ) {
+			$user->set_role( 'subscriber' );
+		}
 		\WP_Session_Tokens::get_instance( $user->ID )->destroy_all();
 		return true;
 	}
