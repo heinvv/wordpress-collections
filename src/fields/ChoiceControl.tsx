@@ -9,8 +9,34 @@ import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import { useState } from 'react';
 import type { Choice } from '../types';
 import type { ControlProps } from './controlTypes';
+
+/** A text box for a choice of one's own, where the ACF field allows that ("Other" / "Allow custom values"). */
+const OwnChoice = ({ id, value, onChange, onEnter }: { id: string; value: string; onChange?: (text: string) => void; onEnter?: (text: string) => void }) => {
+  const [draft, setDraft] = useState('');
+  return (
+    <TextField
+      id={id}
+      size="small"
+      placeholder="Other"
+      slotProps={{ htmlInput: { 'aria-label': 'Other' } }}
+      value={onChange ? value : draft}
+      onChange={(event) => (onChange ? onChange(event.target.value) : setDraft(event.target.value))}
+      onKeyDown={(event) => {
+        if (onEnter && event.key === 'Enter') {
+          event.preventDefault();
+          if (draft.trim()) {
+            onEnter(draft.trim());
+            setDraft('');
+          }
+        }
+      }}
+      helperText={onEnter ? 'Press Enter to add' : undefined}
+    />
+  );
+};
 
 const withCurrentValues = (choices: Choice[], values: string[]): Choice[] => [
   ...choices,
@@ -40,6 +66,7 @@ export const ChoiceControl = ({ field, value, onChange, controlId, hasProblem }:
             }
           />
         ))}
+        {field.allowCustom && <OwnChoice id={`${controlId}-other`} value="" onEnter={(text) => !selected.includes(text) && onChange([...selected, text])} />}
       </FormGroup>
     );
   }
@@ -57,11 +84,14 @@ export const ChoiceControl = ({ field, value, onChange, controlId, hasProblem }:
   }
 
   if (field.type === 'radio') {
+    const listed = field.allowCustom ? (field.choices ?? []) : choices;
+    const own = selected[0] !== undefined && !listed.some((choice) => choice.value === selected[0]) ? selected[0] : '';
     return (
-      <RadioGroup row value={selected[0] ?? ''} aria-labelledby={`${controlId}-label`} onChange={(event) => onChange(event.target.value)}>
-        {choices.map((choice) => (
+      <RadioGroup row value={own ? '' : (selected[0] ?? '')} aria-labelledby={`${controlId}-label`} onChange={(event) => onChange(event.target.value)}>
+        {listed.map((choice) => (
           <FormControlLabel key={choice.value} value={choice.value} label={choice.label} control={<Radio size="small" />} />
         ))}
+        {field.allowCustom && <OwnChoice id={`${controlId}-other`} value={own} onChange={(text) => onChange(text || null)} />}
       </RadioGroup>
     );
   }
@@ -70,12 +100,13 @@ export const ChoiceControl = ({ field, value, onChange, controlId, hasProblem }:
     return (
       <Autocomplete
         multiple
+        freeSolo={field.allowCustom}
         id={controlId}
         options={choices.map((choice) => choice.value)}
         getOptionLabel={labelOf}
         value={selected}
         disableCloseOnSelect
-        onChange={(_event, next) => onChange(next.length > 0 ? next : null)}
+        onChange={(_event, next) => onChange(next.length > 0 ? next.map((item) => item.trim()).filter(Boolean) : null)}
         renderInput={(parameters) => <TextField {...parameters} error={hasProblem} />}
       />
     );
