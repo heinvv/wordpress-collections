@@ -344,6 +344,14 @@ final class RestController {
 		if ( empty( $request->get_file_params()['file'] ) ) {
 			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
 		}
+		if ( in_array( $request->get_file_params()['file']['error'] ?? 0, array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) ) {
+			return new WP_Error(
+				'wpcollections_upload',
+				/* translators: %s: size such as 2 MB */
+				sprintf( __( 'This file is too large. The most this site accepts is %s.', 'wordpress-collections' ), size_format( wp_max_upload_size() ) ),
+				array( 'status' => 422 )
+			);
+		}
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
