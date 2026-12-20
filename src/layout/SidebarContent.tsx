@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { config } from '../api';
 import type { StartData } from '../types';
 import { NavGroup, NavItem, NavLabel, NavName, PersonRow, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
+import { SidebarBottomArea, SidebarTopArea, Slot } from './Slot';
 
 interface ItemProps {
   to: string;
@@ -48,6 +49,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
         <OpenIcon fontSize="inherit" />
       </SiteLink>
     </Tooltip>
+    <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />
 
     <NavGroup>
       <NavLabel>Collections</NavLabel>
@@ -78,6 +80,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
       </NavGroup>
     )}
 
+    <Slot name="sidebar.bottom" start={start} wrap={(content) => <SidebarBottomArea>{content}</SidebarBottomArea>} />
     <PersonRow>
       <Stacked>
         <Typography variant="subtitle2">{start.person.name}</Typography>

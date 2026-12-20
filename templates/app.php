@@ -16,6 +16,7 @@ $config    = array(
 	'signInUrl'  => $settings->url( 'sign-in' ),
 	'signOutUrl' => html_entity_decode( wp_nonce_url( $settings->url( 'sign-out' ), 'wpcollections_sign_out' ) ),
 	'editorCss'  => $version( 'editor.css' ),
+	'slots'      => (object) WordPressCollections\Slots::for_app(),
 );
 
 wp_enqueue_editor();
@@ -41,7 +42,12 @@ do_action( 'wpcollections_enqueue_scripts' );
 	<script>window.wordPressCollections = <?php echo wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 	<script>
 		// Add-on scripts run before the app. Until it starts, registrations wait in this queue.
-		window.wpCollections = window.wpCollections || { queue: [], registerFieldControl: function ( registration ) { window.wpCollections.queue.push( registration ); } };
+		window.wpCollections = window.wpCollections || {
+			queue: [],
+			slotQueue: [],
+			registerFieldControl: function ( registration ) { window.wpCollections.queue.push( registration ); },
+			registerSlot: function ( slot, render, options ) { window.wpCollections.slotQueue.push( { slot: slot, render: render, priority: ( options || {} ).priority } ); }
+		};
 	</script>
 	<?php do_action( 'wp_print_footer_scripts' ); ?>
 	<script type="module" src="<?php echo esc_url( $version( 'app.js' ) ); ?>"></script>

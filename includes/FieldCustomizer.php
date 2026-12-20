@@ -39,7 +39,7 @@ final class FieldCustomizer {
 	public static function add( array $match, array $changes ): void {
 		$unknown = array_diff( array_keys( $match ), self::MATCH_KEYS );
 		if ( $unknown ) {
-			_doing_it_wrong( __FUNCTION__, esc_html( 'Unknown match keys: ' . implode( ', ', $unknown ) ), '0.1.0' );
+			_doing_it_wrong( __METHOD__, esc_html( 'Unknown match keys: ' . implode( ', ', $unknown ) ), '0.1.0' );
 		}
 		self::$rules[] = array(
 			'match'   => array_intersect_key( $match, array_flip( self::MATCH_KEYS ) ),
