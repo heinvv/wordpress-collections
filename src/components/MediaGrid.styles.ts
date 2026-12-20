@@ -1,14 +1,14 @@
 import { styled } from '@mui/material/styles';
 import { color, radius } from '../design/tokens';
 
-export const Grid = styled('ul')(({ theme }) => ({ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 45%), 1fr))', gap: theme.spacing(1.75) }));
+export const Grid = styled('ul')(({ theme }) => ({ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 45%), 1fr))', gap: theme.spacing(2) }));
 
 export const Tile = styled('button')(({ theme }) => ({
   width: '100%',
   padding: 0,
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.spacing(0.75),
+  gap: theme.spacing(1),
   border: 0,
   background: 'none',
   color: 'inherit',

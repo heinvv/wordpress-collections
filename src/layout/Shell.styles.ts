@@ -25,7 +25,7 @@ export const PhoneBar = styled('div')(({ theme }) => ({
   display: 'none',
   alignItems: 'center',
   gap: theme.spacing(1),
-  padding: theme.spacing(0.75, 1),
+  padding: theme.spacing(1, 1),
   borderBottom: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { display: 'flex' },
 }));
@@ -34,8 +34,8 @@ export const Sidebar = styled('nav')(({ theme }) => ({
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.spacing(2.5),
-  padding: theme.spacing(1.75, 1.5),
+  gap: theme.spacing(3),
+  padding: theme.spacing(2, 1.5),
   overflowY: 'auto',
   backgroundColor: theme.vars.palette.surface.sidebar,
 }));
@@ -43,9 +43,9 @@ export const Sidebar = styled('nav')(({ theme }) => ({
 export const SiteLink = styled('a')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
-  gap: theme.spacing(1.25),
+  gap: theme.spacing(1.5),
   padding: theme.spacing(1),
-  border: `1px solid ${color.lineFrame}`,
+  border: `1px solid ${color.line}`,
   borderRadius: radius.control,
   backgroundColor: theme.vars.palette.background.paper,
   textDecoration: 'none',
@@ -69,15 +69,15 @@ export const Stacked = styled('span')({ flex: 1, minWidth: 0, display: 'flex', f
 
 export const NavGroup = styled('div')({ display: 'flex', flexDirection: 'column' });
 
-export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.25, 0.75), color: theme.vars.palette.text.secondary }));
+export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.5, 1), color: theme.vars.palette.text.secondary }));
 
 const navItem = ({ theme }: { theme: Theme }) => ({
   ...theme.typography.body1,
   display: 'flex',
   alignItems: 'center',
-  gap: theme.spacing(1.25),
+  gap: theme.spacing(1.5),
   minHeight: 34,
-  paddingInline: theme.spacing(1.25),
+  paddingInline: theme.spacing(1.5),
   borderRadius: radius.item,
   color: color.inkSoft,
   textDecoration: 'none',
@@ -99,7 +99,7 @@ export const PersonRow = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: theme.spacing(1),
-  padding: theme.spacing(1.25, 0.5, 0, 1.25),
+  padding: theme.spacing(1.5, 0.5, 0, 1.5),
   borderTop: `1px solid ${theme.vars.palette.divider}`,
 }));
 
@@ -109,7 +109,7 @@ export const WaitingRow = styled('div')(({ theme }) => ({
   alignItems: 'center',
   gap: theme.spacing(1, 1.5),
   minHeight: 65,
-  padding: theme.spacing(1.5, 3.5),
+  padding: theme.spacing(1.5, 4),
   borderBottom: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { paddingInline: theme.spacing(2) },
 }));

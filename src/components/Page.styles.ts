@@ -4,8 +4,8 @@ import { radius } from '../design/tokens';
 export const PageBody = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
-  gap: theme.spacing(2.25),
-  padding: theme.spacing(3.5),
+  gap: theme.spacing(2),
+  padding: theme.spacing(4),
   [theme.breakpoints.down('md')]: { padding: theme.spacing(2) },
 }));
 
@@ -23,7 +23,7 @@ export const Center = styled('div')(({ theme }) => ({
   flexDirection: 'column',
   alignItems: 'center',
   gap: theme.spacing(1.5),
-  padding: theme.spacing(8, 3),
+  padding: theme.spacing(6, 3),
   textAlign: 'center',
 }));
 
