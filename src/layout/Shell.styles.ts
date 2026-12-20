@@ -1,5 +1,5 @@
 import Drawer from '@mui/material/Drawer';
-import { styled } from '@mui/material/styles';
+import { styled, type Theme } from '@mui/material/styles';
 import { NavLink } from 'react-router';
 import { color } from '../design/tokens';
 
@@ -71,7 +71,7 @@ export const NavGroup = styled('div')({ display: 'flex', flexDirection: 'column'
 
 export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.25, 0.75), color: theme.vars.palette.text.secondary }));
 
-export const NavItem = styled(NavLink)(({ theme }) => ({
+const navItem = ({ theme }: { theme: Theme }) => ({
   ...theme.typography.body1,
   display: 'flex',
   alignItems: 'center',
@@ -85,7 +85,12 @@ export const NavItem = styled(NavLink)(({ theme }) => ({
   '&:hover': { backgroundColor: color.hover },
   '&.active': { backgroundColor: theme.vars.palette.surface.selected, color: theme.vars.palette.text.primary, fontWeight: 500 },
   '@media (pointer: coarse)': { minHeight: 44 },
-}));
+});
+
+export const NavItem = styled(NavLink)(navItem);
+
+/** A sidebar link that leaves the app, such as to the People page in wp-admin. */
+export const NavExternal = styled('a')(navItem);
 
 export const NavName = styled('span')({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });
 

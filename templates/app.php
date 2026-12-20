@@ -13,8 +13,7 @@ $config    = array(
 	'api'        => esc_url_raw( rest_url( WordPressCollections\RestController::NAMESPACE ) ),
 	'nonce'      => wp_create_nonce( 'wp_rest' ),
 	'nonceUrl'   => admin_url( 'admin-ajax.php?action=rest-nonce' ),
-	'signInUrl'  => $settings->url( 'sign-in' ),
-	'signOutUrl' => html_entity_decode( wp_nonce_url( $settings->url( 'sign-out' ), 'wpcollections_sign_out' ) ),
+	'signOutUrl' => html_entity_decode( wp_logout_url( $settings->url() ) ),
 	'editorCss'  => $version( 'editor.css' ),
 );
 

@@ -7,7 +7,6 @@ import type {
   ItemDetail,
   ItemKind,
   MediaFile,
-  Person,
   PublishResult,
   ReferenceChoice,
   SetupData,
@@ -133,29 +132,6 @@ export const useDescribeMedia = () => {
     mutationFn: ({ id, alt }: { id: number; alt: string }) => request<MediaFile>('PUT', `/media/${id}`, { alt }),
     onSuccess: () => refresh('media'),
   });
-};
-
-export const usePeople = () => useQuery({ queryKey: ['people'], queryFn: () => request<Person[]>('GET', '/people') });
-
-export const usePeopleSearch = (search: string, isOpen: boolean) =>
-  useQuery({
-    queryKey: ['people-search', search],
-    queryFn: () => request<Person[]>('GET', `/people/search?search=${encodeURIComponent(search)}`),
-    enabled: isOpen,
-    placeholderData: keepPreviousData,
-  });
-
-export const usePeopleChange = () => {
-  const refresh = useRefresh();
-  const onSuccess = () => refresh('people', 'people-search');
-  return {
-    connect: useMutation({ mutationFn: (id: number) => request<Person>('POST', '/people/connect', { id }), onSuccess }),
-    invite: useMutation({
-      mutationFn: (person: { name: string; email: string }) => request<Person>('POST', '/people/invite', person),
-      onSuccess,
-    }),
-    disconnect: useMutation({ mutationFn: (id: number) => request('DELETE', `/people/${id}`), onSuccess }),
-  };
 };
 
 export const useSetup = () => useQuery({ queryKey: ['setup'], queryFn: () => request<SetupData>('GET', '/setup') });

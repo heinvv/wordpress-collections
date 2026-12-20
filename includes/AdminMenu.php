@@ -1,0 +1,208 @@
+<?php
+
+namespace WordPressCollections;
+
+/**
+ * The "Collections" menu in wp-admin: a link to the app and the Permissions & Login page,
+ * where administrators decide who may use the app.
+ */
+final class AdminMenu {
+
+	public const SLUG     = 'wordpress-collections';
+	private const ACTION  = 'wpcollections_people';
+	private const NOTICE  = 'wpcollections_notice_';
+
+	public function __construct( private Settings $settings, private People $people ) {}
+
+	public static function permissions_url(): string {
+		return admin_url( 'admin.php?page=' . self::SLUG );
+	}
+
+	public function register(): void {
+		add_action( 'admin_menu', array( $this, 'add_menu' ) );
+		add_action( 'admin_bar_menu', array( $this, 'add_admin_bar_link' ), 80 );
+		add_action( 'admin_post_' . self::ACTION, array( $this, 'handle' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( WORDPRESS_COLLECTIONS_FILE ), array( $this, 'add_plugin_links' ) );
+	}
+
+	public function add_menu(): void {
+		global $submenu;
+		add_menu_page(
+			__( 'Permissions & Login', 'wordpress-collections' ),
+			__( 'Collections', 'wordpress-collections' ),
+			Role::ACCESS,
+			self::SLUG,
+			array( $this, 'render' ),
+			'dashicons-database',
+			26
+		);
+		add_submenu_page( self::SLUG, __( 'Permissions & Login', 'wordpress-collections' ), __( 'Permissions & Login', 'wordpress-collections' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
+		// The first item is where the top-level menu links to: the app itself.
+		array_unshift( $submenu[ self::SLUG ], array( __( 'Open Collections', 'wordpress-collections' ), Role::ACCESS, $this->settings->url() ) );
+	}
+
+	public function add_admin_bar_link( \WP_Admin_Bar $bar ): void {
+		if ( current_user_can( Role::ACCESS ) ) {
+			$bar->add_node(
+				array(
+					'id'     => 'wordpress-collections',
+					'parent' => 'site-name',
+					'title'  => __( 'Collections', 'wordpress-collections' ),
+					'href'   => $this->settings->url(),
+				)
+			);
+		}
+	}
+
+	public function add_plugin_links( array $links ): array {
+		$own = array( sprintf( '<a href="%s">%s</a>', esc_url( $this->settings->url() ), esc_html__( 'Open', 'wordpress-collections' ) ) );
+		if ( current_user_can( Role::ADMINISTER ) ) {
+			$own[] = sprintf( '<a href="%s">%s</a>', esc_url( self::permissions_url() ), esc_html__( 'Permissions', 'wordpress-collections' ) );
+		}
+		return array_merge( $own, $links );
+	}
+
+	public function handle(): void {
+		if ( ! current_user_can( Role::ADMINISTER ) ) {
+			wp_die( esc_html__( 'You cannot change who has access.', 'wordpress-collections' ), 403 );
+		}
+		check_admin_referer( self::ACTION );
+		$do     = sanitize_key( wp_unslash( $_POST['do'] ?? '' ) );
+		$result = match ( $do ) {
+			'connect'    => $this->people->connect( absint( $_POST['user'] ?? 0 ) ),
+			'invite'     => $this->people->invite( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), sanitize_email( wp_unslash( $_POST['email'] ?? '' ) ) ),
+			'disconnect' => $this->people->disconnect( absint( $_POST['user'] ?? 0 ) ),
+			default      => new \WP_Error( 'wpcollections_person', __( 'Nothing was changed.', 'wordpress-collections' ) ),
+		};
+		$this->remember_notice( $do, $result );
+		wp_safe_redirect( self::permissions_url() );
+		exit;
+	}
+
+	private function remember_notice( string $do, array|true|\WP_Error $result ): void {
+		if ( is_wp_error( $result ) ) {
+			$notice = array( 'error', $result->get_error_message() );
+		} elseif ( 'disconnect' === $do ) {
+			$notice = array( 'success', __( 'Access taken away. They are signed out, and keep any other role they had, or are a subscriber now.', 'wordpress-collections' ) );
+		} elseif ( 'invite' === $do && empty( $result['emailed'] ) ) {
+			/* translators: %s: email address */
+			$notice = array( 'warning', sprintf( __( '%s was added, but the email could not be sent. Ask them to use "Lost your password?" on the login page.', 'wordpress-collections' ), $result['email'] ) );
+		} elseif ( 'invite' === $do ) {
+			/* translators: %s: email address */
+			$notice = array( 'success', sprintf( __( 'Invitation sent to %s.', 'wordpress-collections' ), $result['email'] ) );
+		} else {
+			/* translators: %s: name */
+			$notice = array( 'success', sprintf( __( '%s is a data manager now.', 'wordpress-collections' ), $result['name'] ) );
+		}
+		set_transient( self::NOTICE . get_current_user_id(), $notice, MINUTE_IN_SECONDS );
+	}
+
+	private function show_notice(): void {
+		$notice = get_transient( self::NOTICE . get_current_user_id() );
+		if ( ! is_array( $notice ) ) {
+			return;
+		}
+		delete_transient( self::NOTICE . get_current_user_id() );
+		wp_admin_notice( esc_html( $notice[1] ), array( 'type' => $notice[0], 'dismissible' => true ) );
+	}
+
+	private function form_start( string $do ): void {
+		printf( '<form method="post" action="%s">', esc_url( admin_url( 'admin-post.php' ) ) );
+		printf( '<input type="hidden" name="action" value="%s"><input type="hidden" name="do" value="%s">', esc_attr( self::ACTION ), esc_attr( $do ) );
+		wp_nonce_field( self::ACTION );
+	}
+
+	public function render(): void {
+		if ( ! current_user_can( Role::ADMINISTER ) ) {
+			wp_safe_redirect( $this->settings->url() );
+			exit;
+		}
+		$people = $this->people->all();
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Permissions & Login', 'wordpress-collections' ); ?></h1>
+			<?php $this->show_notice(); ?>
+			<p>
+				<?php
+				printf(
+					/* translators: %s: address of the app */
+					esc_html__( 'Data managers can only use Collections at %s. The WordPress dashboard is closed for them. Administrators always have access and are not in this list.', 'wordpress-collections' ),
+					'<a href="' . esc_url( $this->settings->url() ) . '"><code>' . esc_html( preg_replace( '#^https?://#', '', $this->settings->url() ) ) . '</code></a>'
+				);
+				?>
+			</p>
+
+			<h2><?php esc_html_e( 'Data managers', 'wordpress-collections' ); ?></h2>
+			<table class="wp-list-table widefat fixed striped">
+				<thead><tr>
+					<th scope="col"><?php esc_html_e( 'Name', 'wordpress-collections' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Email', 'wordpress-collections' ); ?></th>
+					<th scope="col" class="column-actions"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'wordpress-collections' ); ?></span></th>
+				</tr></thead>
+				<tbody>
+				<?php if ( ! $people ) : ?>
+					<tr><td colspan="3"><?php esc_html_e( 'No data managers yet. Give access to someone below.', 'wordpress-collections' ); ?></td></tr>
+				<?php endif; ?>
+				<?php foreach ( $people as $person ) : ?>
+					<tr>
+						<td><strong><a href="<?php echo esc_url( get_edit_user_link( $person['id'] ) ); ?>"><?php echo esc_html( $person['name'] ); ?></a></strong></td>
+						<td><?php echo esc_html( $person['email'] ); ?></td>
+						<td style="text-align: right">
+							<?php $this->form_start( 'disconnect' ); ?>
+								<input type="hidden" name="user" value="<?php echo esc_attr( (string) $person['id'] ); ?>">
+								<?php
+								/* translators: %s: name */
+								$question = sprintf( __( 'Take away access for %s? They are signed out and keep any other role they have, or become a subscriber. Their account and everything they published stay.', 'wordpress-collections' ), $person['name'] );
+								?>
+								<button type="submit" class="button-link button-link-delete" onclick="return confirm(<?php echo esc_attr( wp_json_encode( $question ) ); ?>)"><?php esc_html_e( 'Take away access', 'wordpress-collections' ); ?></button>
+							</form>
+						</td>
+					</tr>
+				<?php endforeach; ?>
+				</tbody>
+			</table>
+
+			<h2><?php esc_html_e( 'Give access', 'wordpress-collections' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><label for="wpcollections-user"><?php esc_html_e( 'Someone with an account', 'wordpress-collections' ); ?></label></th>
+					<td>
+						<?php $this->form_start( 'connect' ); ?>
+							<?php
+							wp_dropdown_users(
+								array(
+									'name'              => 'user',
+									'id'                => 'wpcollections-user',
+									'role__not_in'      => array( Role::NAME, 'administrator' ),
+									'show'              => 'display_name_with_login',
+									'show_option_none'  => __( 'Choose a person', 'wordpress-collections' ),
+									'option_none_value' => '0',
+								)
+							);
+							?>
+							<?php submit_button( __( 'Make data manager', 'wordpress-collections' ), 'secondary', 'submit', false, array( 'id' => 'wpcollections-connect' ) ); ?>
+							<p class="description"><?php esc_html_e( 'Their role changes to Data manager, so they lose their current role and the dashboard.', 'wordpress-collections' ); ?></p>
+						</form>
+					</td>
+				</tr>
+				<?php if ( current_user_can( 'create_users' ) ) : ?>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Someone new', 'wordpress-collections' ); ?></th>
+					<td>
+						<?php $this->form_start( 'invite' ); ?>
+							<p><label for="wpcollections-name"><?php esc_html_e( 'Name', 'wordpress-collections' ); ?></label><br><input type="text" id="wpcollections-name" name="name" class="regular-text" autocomplete="off"></p>
+							<p><label for="wpcollections-email"><?php esc_html_e( 'Email', 'wordpress-collections' ); ?></label><br><input type="email" id="wpcollections-email" name="email" class="regular-text" required autocomplete="off"></p>
+							<?php submit_button( __( 'Send invitation', 'wordpress-collections' ), 'primary', 'submit', false, array( 'id' => 'wpcollections-invite' ) ); ?>
+							<p class="description"><?php esc_html_e( 'They get an email with a link to choose a password.', 'wordpress-collections' ); ?></p>
+						</form>
+					</td>
+				</tr>
+				<?php endif; ?>
+			</table>
+
+			<h2><?php esc_html_e( 'Login', 'wordpress-collections' ); ?></h2>
+			<p><?php esc_html_e( 'Everyone signs in on the normal WordPress login page. Data managers are sent to Collections afterwards, never to the dashboard.', 'wordpress-collections' ); ?></p>
+		</div>
+		<?php
+	}
+}

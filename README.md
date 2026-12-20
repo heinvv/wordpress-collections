@@ -14,7 +14,7 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 | `includes/FieldValues.php` | Reads, cleans, validates and writes one field |
 | `includes/Entries.php` | Lists, saves, publishes; saved changes wait in `_wpcollections_staged` |
 | `includes/Role.php`, `Access.php`, `People.php` | The role, the lock-out and giving access |
-| `includes/Screen.php`, `SignIn.php` | The address, and signing in without wp-login.php |
+| `includes/Screen.php` | The address; signing in goes through wp-login.php |
 | `includes/RestController.php` | `wordpress-collections/v1`, the only door to the data |
 | `src/` | React, TypeScript and MUI; styles in `.styles.ts` files |
 

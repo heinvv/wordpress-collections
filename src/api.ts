@@ -3,7 +3,6 @@ interface AppConfig {
   api: string;
   nonce: string;
   nonceUrl: string;
-  signInUrl: string;
   signOutUrl: string;
   editorCss: string;
 }

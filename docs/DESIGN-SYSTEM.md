@@ -2,7 +2,7 @@
 
 How WordPress Collections looks and behaves. The values come from direction A, "Repository", on the [design canvas](https://claude.ai/artifact/2obzQuAABd5bTzn6ZhsWVT), and from the built app. Why it looks this way is in [IDENTITY.md](IDENTITY.md).
 
-The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.ts). The MUI theme in [`src/theme.ts`](../src/theme.ts) is built from it, and the sign-in page repeats the few values it needs as CSS variables in [`templates/sign-in.css`](../templates/sign-in.css). Change a value in the tokens file first, then in the sign-in CSS if it is listed there.
+The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.ts). The MUI theme in [`src/theme.ts`](../src/theme.ts) is built from it. Change a value in the tokens file first. Signing in uses the standard WordPress login screen.
 
 ## Principles
 
@@ -146,7 +146,7 @@ Page padding is 28 px, or 16 px below 900 px wide.
 
 | Component | Where | Notes |
 |---|---|---|
-| Primary button | `Button variant="contained"` | Black. One per screen: Publish, Review and publish, Sign in |
+| Primary button | `Button variant="contained"` | Black. One per screen: Publish, Review and publish |
 | Outlined button | `Button` (default) | Everything else |
 | Text button | `Button variant="text"` | Inside rows: Discard, Add row, Remove entry |
 | State tag | `components/StateTag` | "New" and "Edited" in amber, "Hidden" in grey |

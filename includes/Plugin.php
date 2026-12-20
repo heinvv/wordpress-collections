@@ -13,9 +13,9 @@ final class Plugin {
 		$people         = new People( $settings );
 
 		( new Access( $settings ) )->register();
-		( new SignIn( $settings ) )->register();
 		( new Screen( $settings ) )->register();
-		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries, $people ) )->register();
+		( new AdminMenu( $settings, $people ) )->register();
+		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
 		( new WooCommerce() )->register();
