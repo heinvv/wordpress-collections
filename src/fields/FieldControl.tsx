@@ -10,7 +10,7 @@ import { ReferenceControl } from './ReferenceControl';
 import { RepeaterControl } from './RepeaterControl';
 import { RichTextControl } from './RichTextControl';
 import { ColorControl, DateControl, NumberControl, SwitchControl, TextControl } from './SimpleControls';
-import { useFieldContext } from './FieldContext';
+import { useEntryContext } from './EntryContext';
 
 const builtInTypes = new Set(['number', 'range', 'true_false', 'date_picker', 'date_time_picker', 'time_picker', 'color_picker', 'select', 'radio', 'button_group', 'checkbox', 'text', 'textarea', 'email', 'url', 'password', 'wysiwyg']);
 
@@ -18,7 +18,7 @@ const builtInTypes = new Set(['number', 'range', 'true_false', 'date_picker', 'd
 export const FieldControl = (props: ControlProps) => {
   const { field } = props;
   const registered = useRegisteredControls();
-  const { collection = null, values = {} } = useFieldContext();
+  const { collection, values } = useEntryContext();
   if (!field.supported) {
     return <ReadOnly>{('notice' in field && field.notice) || 'This field can only be changed in WordPress.'}</ReadOnly>;
   }
