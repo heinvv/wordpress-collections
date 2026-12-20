@@ -1,0 +1,70 @@
+import { styled } from '@mui/material/styles';
+import { Fragment, type ReactNode } from 'react';
+import { config } from '../api';
+import { type SlotName, useRegisteredSlots } from '../extensions';
+import type { StartData } from '../types';
+
+const SlotBox = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(1),
+  ...theme.typography.body2,
+  color: theme.palette.text.secondary,
+  '& a': { color: 'inherit' },
+  '& img': { maxWidth: '100%', height: 'auto' },
+  '& p': { margin: 0 },
+}));
+
+/**
+ * A place where a site or agency adds content: HTML from PHP (wpcollections_add_to_slot)
+ * and components from JavaScript (wpCollections.registerSlot). Renders nothing when empty.
+ */
+export const Slot = ({ name, start, wrap }: { name: SlotName; start: StartData; wrap?: (children: ReactNode) => ReactNode }) => {
+  const registered = useRegisteredSlots().filter((item) => item.slot === name);
+  const html = config.slots?.[name] ?? [];
+  if (html.length === 0 && registered.length === 0) {
+    return null;
+  }
+  const pieces = [
+    // HTML from PHP was cleaned on the server with wp_kses_post().
+    ...html.map((piece, index) => ({ key: `html-${index}`, priority: 10, node: <div dangerouslySetInnerHTML={{ __html: piece }} /> })),
+    ...registered.map((item, index) => {
+      const Render = item.render;
+      return {
+        key: `js-${index}`,
+        priority: item.priority ?? 10,
+        node: <Render slot={name} siteName={start.siteName} person={start.person} canAdminister={start.canAdminister} />,
+      };
+    }),
+  ].sort((first, second) => first.priority - second.priority);
+  const content = (
+    <SlotBox data-slot={name}>
+      {pieces.map((piece) => (
+        <Fragment key={piece.key}>{piece.node}</Fragment>
+      ))}
+    </SlotBox>
+  );
+  return <>{wrap ? wrap(content) : content}</>;
+};
+
+/** The bottom of the sidebar, above the person: pushed down, and the person row right under it. */
+export const SidebarBottomArea = styled('div')(({ theme }) => ({
+  marginTop: 'auto',
+  padding: theme.spacing(0, 1.25),
+  '& + div': { marginTop: 0 },
+}));
+
+export const SidebarTopArea = styled('div')(({ theme }) => ({ padding: theme.spacing(0, 1.25) }));
+
+export const HeaderArea = styled('div')(({ theme }) => ({
+  padding: theme.spacing(1.25, 3.5),
+  borderBottom: `1px solid ${theme.palette.divider}`,
+  [theme.breakpoints.down('md')]: { paddingInline: theme.spacing(2) },
+}));
+
+export const FooterArea = styled('footer')(({ theme }) => ({
+  marginTop: 'auto',
+  padding: theme.spacing(2, 3.5),
+  borderTop: `1px solid ${theme.palette.divider}`,
+  [theme.breakpoints.down('md')]: { paddingInline: theme.spacing(2) },
+}));

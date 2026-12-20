@@ -7,10 +7,12 @@ final class Plugin {
 	public static function start(): void {
 		$settings       = new Settings();
 		$field_detector = new FieldDetector( $settings );
+		$field_detector->register();
 		$field_values   = new FieldValues();
 		$staged_changes = new StagedChanges();
 		$entries        = new Entries( $settings, $field_detector, $field_values, $staged_changes );
 		$people         = new People( $settings );
+		( new Abilities( $field_detector, $entries ) )->register();
 
 		( new Access( $settings ) )->register();
 		( new Screen( $settings ) )->register();

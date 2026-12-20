@@ -7,6 +7,7 @@ import { Loading, Problem } from '../components/Notices';
 import { useStart } from '../queries';
 import { DesktopSidebar, Frame, Main, PhoneBar, PhoneSidebar } from './Shell.styles';
 import { SidebarContent } from './SidebarContent';
+import { FooterArea, HeaderArea, Slot } from './Slot';
 import { WaitingBar } from './WaitingBar';
 
 export const Shell = () => {
@@ -43,8 +44,10 @@ export const Shell = () => {
             {start.data.siteName}
           </Typography>
         </PhoneBar>
+        <Slot name="header" start={start.data} wrap={(content) => <HeaderArea>{content}</HeaderArea>} />
         {showsWaiting && <WaitingBar count={start.data.waiting} />}
         <Outlet context={start.data} />
+        <Slot name="footer" start={start.data} wrap={(content) => <FooterArea>{content}</FooterArea>} />
       </Main>
       <ScrollRestoration />
     </Frame>

@@ -48,6 +48,20 @@ final class FieldDetector {
 
 	public function __construct( private Settings $settings ) {}
 
+	public function register(): void {
+		// The caches last one request, but a request can add meta keys after reading fields:
+		// a REST batch, an ability that creates an entry, or a test.
+		foreach ( array( 'added_post_meta', 'deleted_post_meta' ) as $hook ) {
+			add_action( $hook, array( $this, 'forget' ) );
+		}
+	}
+
+	/** Drops what was detected so far, so the next call looks again. */
+	public function forget(): void {
+		$this->field_cache = array();
+		$this->meta_cache  = array();
+	}
+
 	public static function has_acf(): bool {
 		return function_exists( 'acf_get_field_groups' );
 	}

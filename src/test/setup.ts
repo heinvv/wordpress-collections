@@ -8,7 +8,6 @@ window.wordPressCollections = {
   api: 'https://example.test/wp-json/wordpress-collections/v1',
   nonce: 'nonce1234',
   nonceUrl: 'https://example.test/wp-admin/admin-ajax.php?action=rest-nonce',
-  signInUrl: '',
   signOutUrl: '',
   editorCss: '/editor.css',
 };

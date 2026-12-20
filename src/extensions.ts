@@ -41,10 +41,29 @@ export interface ControlRegistration {
   priority?: number;
 }
 
+export const slotNames = ['sidebar.top', 'sidebar.bottom', 'header', 'footer'] as const;
+export type SlotName = (typeof slotNames)[number];
+
+export interface SlotProps {
+  slot: SlotName;
+  siteName: string;
+  person: { name: string; email: string };
+  canAdminister: boolean;
+}
+
+export interface SlotRegistration {
+  slot: SlotName;
+  render: ComponentType<SlotProps>;
+  /** Lower comes first. Defaults to 10; HTML added in PHP has its own priorities. */
+  priority?: number;
+}
+
 interface PublicApi {
   React: typeof React;
   registerFieldControl: (registration: ControlRegistration) => void;
+  registerSlot: (slot: SlotName, render: ComponentType<SlotProps>, options?: { priority?: number }) => void;
   queue?: ControlRegistration[];
+  slotQueue?: SlotRegistration[];
 }
 
 declare global {
@@ -54,6 +73,7 @@ declare global {
 }
 
 let registrations: ControlRegistration[] = [];
+let slotRegistrations: SlotRegistration[] = [];
 const listeners = new Set<() => void>();
 
 const isValid = (registration: ControlRegistration): boolean => {
@@ -99,6 +119,15 @@ export const findControl = (list: ControlRegistration[], field: Field | SubField
   return candidates.reduce<ControlRegistration | undefined>((best, next) => (!best || (next.priority ?? 10) >= (best.priority ?? 10) ? next : best), undefined);
 };
 
+export const registerSlot = (slot: SlotName, render: ComponentType<SlotProps>, options: { priority?: number } = {}): void => {
+  if (!slotNames.includes(slot) || typeof render !== 'function') {
+    console.warn(`wpCollections.registerSlot() needs one of ${slotNames.join(', ')} and a component.`, slot);
+    return;
+  }
+  slotRegistrations = [...slotRegistrations, { slot, render, priority: options.priority }];
+  listeners.forEach((listener) => listener());
+};
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -106,10 +135,14 @@ const subscribe = (listener: () => void) => {
 
 export const useRegisteredControls = (): ControlRegistration[] => useSyncExternalStore(subscribe, () => registrations);
 
+export const useRegisteredSlots = (): SlotRegistration[] => useSyncExternalStore(subscribe, () => slotRegistrations);
+
 /** Takes over the queue the page set up, and makes the API live. */
 export const startPublicApi = (): void => {
   const existing = window.wpCollections ?? {};
   const queued = existing.queue ?? [];
-  window.wpCollections = Object.assign(existing, { React, registerFieldControl, queue: undefined });
+  const queuedSlots = existing.slotQueue ?? [];
+  window.wpCollections = Object.assign(existing, { React, registerFieldControl, registerSlot, queue: undefined, slotQueue: undefined });
   queued.forEach(registerFieldControl);
+  queuedSlots.forEach((item) => registerSlot(item.slot, item.render, { priority: item.priority }));
 };
