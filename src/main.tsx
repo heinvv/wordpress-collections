@@ -10,7 +10,7 @@ import { ApiError } from './api';
 import { MessageProvider } from './components/Messages';
 import { startPublicApi } from './extensions';
 import { router } from './router';
-import { theme } from './theme';
+import { modeStorageKey, theme } from './theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,7 +23,7 @@ startPublicApi();
 createRoot(document.getElementById('wordpress-collections')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme}>
+      <ThemeProvider theme={theme} modeStorageKey={modeStorageKey} colorSchemeStorageKey={`${modeStorageKey}-scheme`} disableTransitionOnChange>
         <CssBaseline />
         <MessageProvider>
           <RouterProvider router={router} />

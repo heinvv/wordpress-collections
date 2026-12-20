@@ -1,8 +1,11 @@
 import { createTheme } from '@mui/material/styles';
 import type { CSSProperties } from 'react';
-import { color, font, radius } from './design/tokens';
+import { color, colorVariables, darkColor, font, lightColor, radius, type ColorToken } from './design/tokens';
 
 declare module '@mui/material/styles' {
+  interface CssThemeVariables {
+    enabled: true;
+  }
   interface TypographyVariants {
     code: CSSProperties;
   }
@@ -26,17 +29,23 @@ declare module '@mui/material/Typography' {
 }
 
 
+const palette = (values: Record<ColorToken, string>) => ({
+  primary: { main: values.ink, contrastText: values.background },
+  secondary: { main: values.muted },
+  error: { main: values.error },
+  text: { primary: values.ink, secondary: values.textSecondary },
+  divider: values.line,
+  background: { default: values.background, paper: values.background },
+  surface: { sidebar: values.sidebar, selected: values.selected, subtle: values.subtle },
+  waiting: { main: values.waiting, background: values.waitingBackground, text: values.waitingText },
+});
+
+/** Where the chosen mode is kept in the browser. The script in templates/app.php reads it before the app loads. */
+export const modeStorageKey = 'wordpress-collections-mode';
+
 export const theme = createTheme({
-  palette: {
-    primary: { main: color.ink },
-    secondary: { main: color.muted },
-    error: { main: color.error },
-    text: { primary: color.ink, secondary: color.textSecondary },
-    divider: color.line,
-    background: { default: color.background, paper: color.background },
-    surface: { sidebar: color.sidebar, selected: color.selected, subtle: color.subtle },
-    waiting: { main: color.waiting, background: color.waitingBackground, text: color.waitingText },
-  },
+  cssVariables: { colorSchemeSelector: 'data-color-scheme' },
+  colorSchemes: { light: { palette: palette(lightColor) }, dark: { palette: palette(darkColor) } },
   shape: { borderRadius: radius.control },
   typography: {
     fontFamily: font.text,
@@ -54,6 +63,8 @@ export const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
+        ':root': colorVariables(lightColor),
+        '[data-color-scheme="dark"]': colorVariables(darkColor),
         ':focus-visible': { outline: `2px solid ${color.ink}`, outlineOffset: 1 },
         a: { color: 'inherit' },
       },
