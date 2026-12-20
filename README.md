@@ -92,6 +92,8 @@ npm run test:stories     # every story as a test in headless Chromium: renders, 
 
 PHP tests: `composer run test:unit` runs on your machine, `composer run test:integration` runs in the Docker site (start it first). What each suite covers: [tests/README.md](tests/README.md). Run `npm run build` before pushing: it also checks the TypeScript, including the test and Storybook setup.
 
+GitHub Actions runs all of this on every pull request and every push to main ([.github/workflows/ci.yml](.github/workflows/ci.yml)): the build, unit tests and story tests, the PHP unit tests, and the integration tests in the same Docker site, with ACF and WooCommerce.
+
 Unit tests sit next to the code they test and use Vitest with Testing Library: find elements by role and label, act with `user-event`, and mock `fetch` with `vi.stubGlobal`. `renderWithApp()` in `src/test/render.tsx` adds the theme and a query client. Field data comes from `makeField()` in `src/fields/fixtures.ts`.
 
 ## Storybook
