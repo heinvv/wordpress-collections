@@ -40,6 +40,14 @@ function wpcollections_customize_field( array $match, array $changes ): void {
 	WordPressCollections\FieldCustomizer::add( $match, $changes );
 }
 
+/**
+ * Adds HTML to a place in the Collections app: sidebar.top, sidebar.bottom, header or footer.
+ * The HTML is cleaned like post content. Call it before the app page is shown, e.g. on `init`.
+ */
+function wpcollections_add_to_slot( string $slot, string $html, int $priority = 10 ): void {
+	WordPressCollections\Slots::add( $slot, $html, $priority );
+}
+
 register_activation_hook( __FILE__, array( WordPressCollections\Role::class, 'install' ) );
 register_deactivation_hook( __FILE__, array( WordPressCollections\Role::class, 'deactivate' ) );
 
