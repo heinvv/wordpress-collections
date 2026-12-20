@@ -28,6 +28,18 @@ spl_autoload_register(
 	}
 );
 
+/**
+ * Changes how chosen fields look in the Collections form. Call it on `init` or earlier.
+ *
+ * @see WordPressCollections\FieldCustomizer::add() for every option.
+ *
+ * @param array $match   Which fields: collection, id, name, type and/or source.
+ * @param array $changes label, instructions, width, placement, section, before, after, control, read_only, hidden.
+ */
+function wpcollections_customize_field( array $match, array $changes ): void {
+	WordPressCollections\FieldCustomizer::add( $match, $changes );
+}
+
 register_activation_hook( __FILE__, array( WordPressCollections\Role::class, 'install' ) );
 register_deactivation_hook( __FILE__, array( WordPressCollections\Role::class, 'deactivate' ) );
 
