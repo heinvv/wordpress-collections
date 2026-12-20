@@ -3,6 +3,7 @@ import FolderIcon from '@mui/icons-material/FolderOutlined';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import OpenIcon from '@mui/icons-material/OpenInNewOutlined';
+import PaletteIcon from '@mui/icons-material/PaletteOutlined';
 import PeopleIcon from '@mui/icons-material/PeopleOutlined';
 import TuneIcon from '@mui/icons-material/TuneOutlined';
 import IconButton from '@mui/material/IconButton';
@@ -80,6 +81,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
           <OpenIcon fontSize="inherit" />
         </NavExternal>
         <Item to="/setup" icon={<TuneIcon />} label="Setup" />
+        <Item to="/appearance" icon={<PaletteIcon />} label="Appearance" />
       </NavGroup>
     )}
 

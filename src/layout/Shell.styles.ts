@@ -1,7 +1,7 @@
 import Drawer from '@mui/material/Drawer';
 import { styled, type Theme } from '@mui/material/styles';
 import { NavLink } from 'react-router';
-import { color } from '../design/tokens';
+import { color, radius } from '../design/tokens';
 
 const sidebarWidth = 252;
 
@@ -46,7 +46,7 @@ export const SiteLink = styled('a')(({ theme }) => ({
   gap: theme.spacing(1.25),
   padding: theme.spacing(1),
   border: `1px solid ${color.lineFrame}`,
-  borderRadius: 8,
+  borderRadius: radius.control,
   backgroundColor: theme.vars.palette.background.paper,
   textDecoration: 'none',
   '&:hover': { borderColor: color.lineHover },
@@ -58,11 +58,11 @@ export const SiteMark = styled('span')(({ theme }) => ({
   flex: 'none',
   display: 'grid',
   placeItems: 'center',
-  borderRadius: 6,
+  borderRadius: radius.item,
   backgroundColor: theme.vars.palette.primary.main,
   color: theme.vars.palette.primary.contrastText,
   fontWeight: 600,
-  '& img': { width: '100%', height: '100%', borderRadius: 6 },
+  '& img': { width: '100%', height: '100%', borderRadius: radius.item },
 }));
 
 export const Stacked = styled('span')({ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', '& > *': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } });
@@ -78,7 +78,7 @@ const navItem = ({ theme }: { theme: Theme }) => ({
   gap: theme.spacing(1.25),
   minHeight: 34,
   paddingInline: theme.spacing(1.25),
-  borderRadius: 6,
+  borderRadius: radius.item,
   color: color.inkSoft,
   textDecoration: 'none',
   '& svg': { fontSize: 18, color: color.textSecondary },

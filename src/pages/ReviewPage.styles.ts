@@ -1,7 +1,7 @@
 import { styled } from '@mui/material/styles';
-import { color } from '../design/tokens';
+import { color, radius } from '../design/tokens';
 
-export const ChangeCard = styled('section')(({ theme }) => ({ border: `1px solid ${color.lineFrame}`, borderRadius: 10, overflow: 'hidden', '& + &': { marginTop: theme.spacing(1) } }));
+export const ChangeCard = styled('section')(({ theme }) => ({ border: `1px solid ${color.lineFrame}`, borderRadius: radius.panel, overflow: 'hidden', '& + &': { marginTop: theme.spacing(1) } }));
 
 export const ChangeTop = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing(1, 1.5), padding: theme.spacing(1.5, 2), backgroundColor: theme.vars.palette.surface.subtle, borderBottom: `1px solid ${theme.vars.palette.divider}` }));
 

@@ -1,6 +1,7 @@
 import { createTheme } from '@mui/material/styles';
 import type { CSSProperties } from 'react';
-import { color, colorVariables, darkColor, font, lightColor, radius, type ColorToken } from './design/tokens';
+import { cleanThemeSettings, defaultThemeSettings, resolveTheme, type ResolvedTheme } from './design/themes';
+import { color, colorVariables, font, muiColorAliases, radiusVariables, type ColorToken } from './design/tokens';
 
 declare module '@mui/material/styles' {
   interface CssThemeVariables {
@@ -30,7 +31,7 @@ declare module '@mui/material/Typography' {
 
 
 const palette = (values: Record<ColorToken, string>) => ({
-  primary: { main: values.ink, contrastText: values.background },
+  primary: { main: values.primary, dark: values.primaryHover, contrastText: values.primaryText },
   secondary: { main: values.muted },
   error: { main: values.error },
   text: { primary: values.ink, secondary: values.textSecondary },
@@ -43,18 +44,24 @@ const palette = (values: Record<ColorToken, string>) => ({
 /** Where the chosen mode is kept in the browser. The script in templates/app.php reads it before the app loads. */
 export const modeStorageKey = 'wordpress-collections-mode';
 
-export const theme = createTheme({
+/** The MUI theme for one resolved app theme (src/design/themes.ts). */
+export const makeTheme = (resolved: ResolvedTheme) => {
+  const compact = resolved.density === 'compact';
+  const control = compact ? 32 : 36;
+  const input = compact ? 34 : 40;
+  return createTheme({
   cssVariables: { colorSchemeSelector: 'data-color-scheme' },
-  colorSchemes: { light: { palette: palette(lightColor) }, dark: { palette: palette(darkColor) } },
-  shape: { borderRadius: radius.control },
+  colorSchemes: { light: { palette: palette(resolved.light) }, dark: { palette: palette(resolved.dark) } },
+  shape: { borderRadius: resolved.radius.control },
+  spacing: compact ? 7 : 8,
   typography: {
-    fontFamily: font.text,
-    fontSize: 14,
-    h1: { fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25 },
-    h2: { fontSize: 16, fontWeight: 600, lineHeight: 1.35 },
-    h3: { fontSize: 14, fontWeight: 600, lineHeight: 1.4 },
-    body1: { fontSize: 14, lineHeight: 1.5 },
-    body2: { fontSize: 13, lineHeight: 1.45 },
+    fontFamily: resolved.fontFamily,
+    fontSize: compact ? 13 : 14,
+    h1: { fontSize: compact ? 22 : 24, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25 },
+    h2: { fontSize: compact ? 15 : 16, fontWeight: 600, lineHeight: 1.35 },
+    h3: { fontSize: compact ? 13 : 14, fontWeight: 600, lineHeight: 1.4 },
+    body1: { fontSize: compact ? 13 : 14, lineHeight: 1.5 },
+    body2: { fontSize: compact ? 12.5 : 13, lineHeight: 1.45 },
     caption: { fontSize: 12, lineHeight: 1.4 },
     subtitle2: { fontSize: 14, fontWeight: 500, lineHeight: 1.4 },
     button: { fontSize: 14, fontWeight: 500, textTransform: 'none', letterSpacing: 0 },
@@ -63,8 +70,10 @@ export const theme = createTheme({
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        ':root': colorVariables(lightColor),
-        '[data-color-scheme="dark"]': colorVariables(darkColor),
+        ':root': { ...colorVariables(resolved.light), ...radiusVariables(resolved.radius) },
+        '[data-color-scheme="dark"]': colorVariables(resolved.dark),
+        // Doubled selectors: MUI prints its own palette variables after these styles.
+        ':root:root, [data-color-scheme][data-color-scheme]': muiColorAliases,
         ':focus-visible': { outline: `2px solid ${color.ink}`, outlineOffset: 1 },
         a: { color: 'inherit' },
       },
@@ -74,19 +83,21 @@ export const theme = createTheme({
     MuiButton: {
       defaultProps: { variant: 'outlined', disableElevation: true },
       styleOverrides: {
-        root: { minHeight: 36, paddingInline: 13, whiteSpace: 'nowrap', '@media (pointer: coarse)': { minHeight: 44 } },
+        root: { minHeight: control, paddingInline: compact ? 11 : 13, whiteSpace: 'nowrap', '@media (pointer: coarse)': { minHeight: 44 } },
         outlined: {
-          variants: [{ props: { color: 'primary' }, style: { borderColor: color.lineStrong, '&:hover': { borderColor: color.lineHover, backgroundColor: color.subtle } } }],
+          // Outlined and text buttons stay ink; only the one main button takes the accent.
+          variants: [{ props: { color: 'primary' }, style: { color: color.ink, borderColor: color.lineStrong, '&:hover': { borderColor: color.lineHover, backgroundColor: color.subtle } } }],
         },
+        text: { variants: [{ props: { color: 'primary' }, style: { color: color.ink } }] },
       },
     },
-    MuiIconButton: { styleOverrides: { root: { borderRadius: 7, variants: [{ props: { color: 'default' }, style: { color: color.muted } }], '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 } } } },
+    MuiIconButton: { styleOverrides: { root: { borderRadius: resolved.radius.control, variants: [{ props: { color: 'default' }, style: { color: color.muted } }], '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 } } } },
     MuiOutlinedInput: {
       defaultProps: { size: 'small' },
       styleOverrides: {
         root: {
           backgroundColor: color.background,
-          minHeight: 40,
+          minHeight: input,
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderWidth: 1.5 },
           '@media (pointer: coarse)': { fontSize: 16 },
         },
@@ -98,11 +109,11 @@ export const theme = createTheme({
     MuiCheckbox: { defaultProps: { size: 'small' } },
     MuiTableCell: {
       styleOverrides: {
-        root: { borderColor: color.lineSoft, padding: '9px 12px' },
+        root: { borderColor: color.lineSoft, padding: compact ? '6px 10px' : '9px 12px' },
         head: { fontSize: 12, fontWeight: 500, color: color.muted, backgroundColor: color.subtle, whiteSpace: 'nowrap', lineHeight: 1.4 },
       },
     },
-    MuiDialog: { styleOverrides: { paper: { borderRadius: radius.dialog } } },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: resolved.radius.dialog } } },
     MuiDialogTitle: { styleOverrides: { root: { fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em' } } },
     MuiDialogActions: { styleOverrides: { root: { padding: '12px 24px 20px' } } },
     MuiAlert: { styleOverrides: { root: { fontSize: 14 } } },
@@ -111,14 +122,20 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           textTransform: 'none',
-          minHeight: 40,
-          paddingBlock: 6,
+          minHeight: input,
+          paddingBlock: compact ? 4 : 6,
           paddingInline: 14,
           color: color.ink,
           borderColor: color.lineStrong,
-          '&.Mui-selected': { backgroundColor: color.ink, color: color.background, '&:hover': { backgroundColor: color.inkHover } },
+          '&.Mui-selected': { backgroundColor: color.primary, color: color.primaryText, '&:hover': { backgroundColor: color.primaryHover } },
         },
       },
     },
   },
 });
+};
+
+/** The saved theme, from templates/app.php; the default theme where there is none (tests, Storybook). */
+export const savedThemeSettings = () => cleanThemeSettings(typeof window === 'undefined' ? undefined : window.wordPressCollectionsTheme);
+
+export const theme = makeTheme(resolveTheme(defaultThemeSettings));

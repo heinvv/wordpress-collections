@@ -134,6 +134,12 @@ Page padding is 28 px, or 16 px below 900 px wide.
 | `radius.panel` | 10 px | Table frame, change cards |
 | `radius.dialog` | 12 px | Dialogs |
 
+These are the default theme's values. Each token is a CSS variable (`--wpc-radius-*`), so a theme can change them. Never use a radius number in a component.
+
+## Themes
+
+An administrator can choose a preset, corners, density, font and an accent colour on Appearance, and add custom CSS. The tokens above are the Repository preset, the default. Components only use `color` and `radius` tokens, so every theme reaches them. Presets must keep ink at 7:1 and secondary text at 4.5:1; the tests check this. See [THEMES.md](THEMES.md).
+
 ## Layout
 
 - **Shell:** sidebar on the left, content on the right. Below 900 px the sidebar becomes a menu that slides in from the left, opened from a bar at the top.

@@ -1,11 +1,11 @@
 import TableContainer from '@mui/material/TableContainer';
 import { styled } from '@mui/material/styles';
 import { Link } from 'react-router';
-import { color } from '../design/tokens';
+import { color, radius } from '../design/tokens';
 
 export const TableFrame = styled(TableContainer)(({ theme }) => ({
   border: `1px solid ${color.lineFrame}`,
-  borderRadius: 10,
+  borderRadius: radius.panel,
   '& tbody tr:last-child > *': { borderBottom: 0 },
   '& tbody tr': { cursor: 'pointer' },
   '& tbody tr:hover': { backgroundColor: theme.vars.palette.surface.subtle },
@@ -17,7 +17,7 @@ export const Thumbnail = styled('span')(({ theme }) => ({
   width: 48,
   height: 34,
   flex: 'none',
-  borderRadius: 5,
+  borderRadius: radius.item,
   overflow: 'hidden',
   backgroundColor: theme.vars.palette.surface.selected,
   '& img': { width: '100%', height: '100%', objectFit: 'cover', display: 'block' },

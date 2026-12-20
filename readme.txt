@@ -13,6 +13,7 @@ WordPress Collections opens at yoursite.com/data. It finds your post types, ACF 
 * Changes are saved apart from the website, and go live when someone publishes them.
 * The role "Data manager" can only use this place. The WordPress dashboard, the core REST API for editing and application passwords stay closed for it.
 * Administrators give people access, choose the address, and decide per field what is shown.
+* Appearance: five themes (Repository, Paper, Slate, Contrast, Compact), corners, density, font and an accent colour, tried live before saving, plus custom CSS.
 
 ACF or ACF Pro is optional. Without it you still manage WordPress fields, taxonomies and meta fields.
 
@@ -25,4 +26,5 @@ With WooCommerce, products are a collection with their prices, SKU, stock and ga
 * Filters `wpcollections_fields`, `wpcollections_read_value`, `wpcollections_read_only_reason` and `wpcollections_entry_problems`, and action `wpcollections_write_value`: add fields with a source of your own. See docs/COLLECTIONS.md.
 * `wpcollections_customize_field( $match, $changes )`: change the label, width, place, order or control of chosen fields, or make them read-only. Action `wpcollections_enqueue_scripts` and `window.wpCollections.registerFieldControl()`: your own React control for a field. See docs/FIELD-UI.md.
 * `acf/save_post` runs on publish, as it does in WordPress.
+* Filters `wpcollections_theme` and `wpcollections_custom_css`: set the app's theme or CSS in code. Every colour and corner is a CSS variable (`--wpc-*`). See docs/THEMES.md.
 * Build the interface with `npm install` and `npm run build`, or make an installable zip with `npm run zip`.
