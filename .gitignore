@@ -1,5 +1,7 @@
 /build/
 /dist/
 node_modules
+/vendor/
+/.phpunit.cache/
 *.zip
 .DS_Store

@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { ApiError } from './api';
 import { MessageProvider } from './components/Messages';
+import { startPublicApi } from './extensions';
 import { router } from './router';
 import { theme } from './theme';
 
@@ -16,6 +17,8 @@ const queryClient = new QueryClient({
     queries: { staleTime: 15000, retry: (failures, error) => failures < 2 && (!(error instanceof ApiError) || error.code === 'offline') },
   },
 });
+
+startPublicApi();
 
 createRoot(document.getElementById('wordpress-collections')!).render(
   <StrictMode>

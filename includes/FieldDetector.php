@@ -54,7 +54,7 @@ final class FieldDetector {
 
 	/** @return array<string, \WP_Post_Type> */
 	public function post_types(): array {
-		$ignored    = array( 'attachment', 'product', 'product_variation', 'shop_order', 'shop_coupon', 'shop_order_refund', 'elementor_library', 'e-landing-page', 'e-floating-buttons' );
+		$ignored    = array( 'attachment', 'product_variation', 'shop_order', 'shop_coupon', 'shop_order_refund', 'elementor_library', 'e-landing-page', 'e-floating-buttons' );
 		$post_types = array_filter(
 			get_post_types( array( 'show_ui' => true ), 'objects' ),
 			static fn( \WP_Post_Type $post_type ) => ! in_array( $post_type->name, $ignored, true )
@@ -64,11 +64,26 @@ final class FieldDetector {
 		return apply_filters( 'wpcollections_post_types', $post_types );
 	}
 
+	/** Whether a collection is on: the Setup choice, else its default. Options pages are on by default. */
+	public function is_enabled( string $collection ): bool {
+		$object = get_post_type_object( $collection );
+		return $this->settings->is_enabled( $collection, $object ? $this->enabled_by_default( $object ) : true );
+	}
+
+	/**
+	 * Post types with pages on the website are on until an admin turns them off.
+	 * Internal ones (orders, form entries, logs) wait in Setup until an admin turns them on.
+	 */
+	public function enabled_by_default( \WP_Post_Type $post_type ): bool {
+		/** Lets a site choose which collections are on before anyone saves Setup. */
+		return (bool) apply_filters( 'wpcollections_enabled_by_default', is_post_type_viewable( $post_type ), $post_type );
+	}
+
 	/** @return array<int, array<string, mixed>> */
 	public function collections( bool $include_disabled = false ): array {
 		$collections = array();
 		foreach ( $this->post_types() as $post_type ) {
-			$enabled = $this->settings->is_enabled( $post_type->name );
+			$enabled = $this->is_enabled( $post_type->name );
 			if ( ! $enabled && ! $include_disabled ) {
 				continue;
 			}
@@ -158,6 +173,13 @@ final class FieldDetector {
 			array_push( $fields, ...$this->group_fields( $group ) );
 		}
 		array_push( $fields, ...$this->meta_fields( $post_type ) );
+
+		/**
+		 * Lets a plugin add, remove or change the fields of a collection. A field with a
+		 * source of its own is read and written through `wpcollections_read_value` and
+		 * `wpcollections_write_value`.
+		 */
+		$fields = (array) apply_filters( 'wpcollections_fields', $fields, $post_type, $post_id );
 
 		$this->field_cache[ $cache_key ] = $this->with_visibility( $post_type, $fields );
 		return $this->field_cache[ $cache_key ];
@@ -561,8 +583,10 @@ final class FieldDetector {
 	private function with_visibility( string $collection, array $fields ): array {
 		$candidates = array();
 		foreach ( $fields as $index => $field ) {
-			if ( isset( self::LIST_PREFERENCE[ $field['type'] ] ) && $field['supported'] && $field['shownByDefault'] && 'wordpress' !== $field['source'] ) {
-				$candidates[ $field['id'] ] = array( self::LIST_PREFERENCE[ $field['type'] ] + ( $field['conditions'] ? 10 : 0 ), $index );
+			// A field may set its own listPreference; null keeps it out of the default columns.
+			$preference = array_key_exists( 'listPreference', $field ) ? $field['listPreference'] : ( self::LIST_PREFERENCE[ $field['type'] ] ?? null );
+			if ( null !== $preference && $field['supported'] && $field['shownByDefault'] && 'wordpress' !== $field['source'] ) {
+				$candidates[ $field['id'] ] = array( $preference + ( $field['conditions'] ? 10 : 0 ), $index );
 			}
 		}
 		asort( $candidates );
@@ -576,7 +600,7 @@ final class FieldDetector {
 			$field['listable']   = $can_be_listed;
 			$field['sortable']   = in_array( $field['type'], self::SORTABLE_TYPES, true ) && ! $field['multiple'];
 			$field['filterable'] = in_array( $field['type'], self::FILTERABLE_TYPES, true ) && ( 'terms' === $field['type'] || ! $field['multiple'] );
-			unset( $field['shownByDefault'] );
+			unset( $field['shownByDefault'], $field['listPreference'] );
 		}
 		return $fields;
 	}

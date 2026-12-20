@@ -21,6 +21,10 @@ export interface SubField {
   supported: boolean;
   multiple: boolean;
   conditions: ConditionRule[][];
+  /** Set with wpcollections_customize_field(): how wide the field is in the form. */
+  width?: 'auto' | 'full' | 'half' | 'third';
+  /** Set with wpcollections_customize_field(): a built-in type to show it as, or a registered control. */
+  control?: string;
   choices?: Choice[];
   allowCustom?: boolean;
   allowNothing?: boolean;
@@ -46,11 +50,13 @@ export interface Layout {
 
 export interface Field extends SubField {
   id: FieldId;
-  source: 'wordpress' | 'taxonomy' | 'acf' | 'meta';
+  source: 'wordpress' | 'taxonomy' | 'acf' | 'meta' | (string & {});
   group: string;
   section: string;
   inForm: boolean;
   inList: boolean;
+  /** Set with wpcollections_customize_field(): the form itself, or the column beside it. */
+  placement?: 'main' | 'aside';
   listable: boolean;
   sortable: boolean;
   notice?: string;

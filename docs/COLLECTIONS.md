@@ -1,0 +1,73 @@
+# Which post types become collections
+
+Every post type with an admin screen (`show_ui`) becomes a collection by itself. Setup decides which of them data managers see.
+
+## On or off by default
+
+| Post type | Default | Examples |
+| --- | --- | --- |
+| Has pages on the website (`is_post_type_viewable()`) | On | Posts, pages, books, events, team members |
+| No pages on the website | Off, listed in Setup | Orders, form entries, logs, internal plugin data |
+| No admin screen, or on the ignore list | Not listed | Revisions, menus, templates, ACF and Elementor internals, WooCommerce variations, orders and coupons, media |
+
+Once an admin saves a collection in Setup, that choice wins over the default.
+
+**Why this split.** The plugin finds content by itself, so most sites need no setup (see [IDENTITY.md](IDENTITY.md)). But post types without website pages are usually a plugin's own records, and editing those outside the plugin can break it. Other plugins draw the same line: SEO plugins such as Yoast SEO and Rank Math turn on public post types only, and translation plugins such as Polylang and WPML leave everything off until chosen.
+
+## The form
+
+The form follows what a post type supports: title, editor (content), excerpt and thumbnail (featured image). Every taxonomy with an admin screen becomes a terms field, and ACF field groups and registered meta are added as for posts.
+
+Not supported yet: the parent and order of hierarchical post types (`page-attributes`), and comments.
+
+## WooCommerce
+
+With WooCommerce active, Products is a collection like any other (it has website pages, so it is on by default).
+
+| Field | WooCommerce | Notes |
+|---|---|---|
+| Title, Description, Short description, Product image | post title, content, excerpt, featured image | Renamed to WooCommerce's words |
+| Regular price, Sale price | `regular_price`, `sale_price` | Simple and external products. Variable and grouped products keep prices on their variations, so these are read-only there |
+| SKU | `sku` | Must be unique, checked on save |
+| Stock | `manage_stock` | "Set the status by hand" or "Count the quantity" |
+| Quantity in stock | `stock_quantity` | Only when the quantity is counted; WooCommerce then sets the stock status |
+| Stock status | `stock_status` | Only when set by hand |
+| Product gallery | `gallery_image_ids` | |
+| Categories, tags, brands | taxonomies | As for any post type |
+
+Values are read and written through WooCommerce's product objects (`wc_get_product()`), never as loose meta. That way WooCommerce updates the active price, the stock status, its lookup tables and its caches, the same as in its own product screen. After publishing, the product is saved once more for the same reason. Its own meta keys (`_price`, `_stock`, …) are kept out of the loose meta fields.
+
+Checked before saving, as WooCommerce does: the sale price must be lower than the regular price, prices cannot be below zero, and the SKU must be unique.
+
+Not supported yet: variations, product type, sale dates, shipping (weight, size, class), tax, downloads, linked products and attributes. They stay in WooCommerce. Orders and coupons are not collections.
+
+The plugin declares itself compatible with WooCommerce's order tables (HPOS): it never reads or writes orders.
+
+## Filters
+
+```php
+// Add or remove post types before anything else.
+add_filter( 'wpcollections_post_types', function ( array $post_types ) {
+	unset( $post_types['event'] );
+	return $post_types;
+} );
+
+// Change which collections are on before an admin saves Setup.
+add_filter( 'wpcollections_enabled_by_default', function ( bool $on, WP_Post_Type $post_type ) {
+	return 'ticket' === $post_type->name ? true : $on;
+}, 10, 2 );
+```
+
+The WooCommerce support is built on these hooks, so another plugin can add fields the same way (see `includes/WooCommerce.php`):
+
+| Hook | Arguments | Use |
+|---|---|---|
+| Filter `wpcollections_fields` | `$fields, $post_type, $post_id` | Add, remove or rename fields. A field with a `source` of its own is read and written through the next two hooks. `listPreference` (lower first, `null` for never) picks the default list columns |
+| Filter `wpcollections_read_value` | `$value, $field, $object_id` | Return the value of your own field |
+| Action `wpcollections_write_value` | `$field, $object_id, $value` | Store the value of your own field when it is published |
+| Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | Return a reason to make a field read-only for one entry |
+| Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Add checks that look at several fields; `$problems` are messages by field id |
+
+## Access
+
+Data managers reach entries of collections that are on, and nothing else. A post type with its own capabilities (`capability_type`) does not change that yet. The permissions plan covers it.

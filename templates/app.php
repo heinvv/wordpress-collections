@@ -19,6 +19,12 @@ $config    = array(
 );
 
 wp_enqueue_editor();
+
+/**
+ * Add-ons enqueue their scripts and styles for the app here, with wp_enqueue_script() and
+ * wp_enqueue_style(). Scripts can call window.wpCollections.registerFieldControl().
+ */
+do_action( 'wpcollections_enqueue_scripts' );
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -33,6 +39,10 @@ wp_enqueue_editor();
 	<div id="wordpress-collections"></div>
 	<noscript><?php esc_html_e( 'Turn on JavaScript to manage your content.', 'wordpress-collections' ); ?></noscript>
 	<script>window.wordPressCollections = <?php echo wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
+	<script>
+		// Add-on scripts run before the app. Until it starts, registrations wait in this queue.
+		window.wpCollections = window.wpCollections || { queue: [], registerFieldControl: function ( registration ) { window.wpCollections.queue.push( registration ); } };
+	</script>
 	<?php do_action( 'wp_print_footer_scripts' ); ?>
 	<script type="module" src="<?php echo esc_url( $version( 'app.js' ) ); ?>"></script>
 </body>

@@ -1,0 +1,43 @@
+{
+	"name": "wordpress-collections/wordpress-collections",
+	"description": "A clean place to manage your site's content, outside the WordPress dashboard.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require": {
+		"php": ">=8.0"
+	},
+	"require-dev": {
+		"brain/monkey": "^2.6",
+		"phpunit/phpunit": "^12.0",
+		"wp-phpunit/wp-phpunit": "^7.2",
+		"yoast/phpunit-polyfills": "^4.0"
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"WordPressCollections\\": "includes/",
+			"WordPressCollections\\Tests\\": "tests/"
+		}
+	},
+	"config": {
+		"platform": {
+			"php": "8.3"
+		},
+		"sort-packages": true
+	},
+	"scripts": {
+		"test": [
+			"@test:unit",
+			"@test:integration"
+		],
+		"test:unit": "phpunit",
+		"test:integration": [
+			"docker compose run --rm --no-deps cli wp db query \"CREATE DATABASE IF NOT EXISTS wordpress_test\" --dbuser=root --dbpass=wordpress",
+			"docker compose run --rm --no-deps --workdir /var/www/html/wp-content/plugins/wordpress-collections cli php vendor/bin/phpunit -c phpunit-integration.xml.dist"
+		]
+	},
+	"scripts-descriptions": {
+		"test": "Run the unit tests here and the integration tests in the Docker site.",
+		"test:unit": "Unit tests: plugin classes with WordPress functions mocked by Brain Monkey. No database.",
+		"test:integration": "Integration tests in the Docker site, with the WordPress test library and a separate test database."
+	}
+}

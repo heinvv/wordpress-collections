@@ -15,6 +15,8 @@ final class FieldValues {
 			'taxonomy'  => wp_get_object_terms( (int) $object_id, $field['taxonomy'], array( 'fields' => 'ids' ) ),
 			'acf'       => acf_get_value( $object_id, acf_get_field( $field['key'] ) ),
 			'meta'      => 'structured' === $field['type'] ? null : get_post_meta( (int) $object_id, $field['name'], true ),
+			/** Reads the value of a field whose source a plugin added. */
+			default     => apply_filters( 'wpcollections_read_value', null, $field, $object_id ),
 		};
 		return is_wp_error( $value ) ? null : $this->for_client( $field, $value );
 	}
@@ -356,6 +358,10 @@ final class FieldValues {
 				if ( '_thumbnail_id' === $field['name'] ) {
 					$value ? set_post_thumbnail( (int) $object_id, (int) $value ) : delete_post_thumbnail( (int) $object_id );
 				}
+				return;
+			default:
+				/** Writes the value of a field whose source a plugin added. */
+				do_action( 'wpcollections_write_value', $field, $object_id, $value );
 		}
 	}
 

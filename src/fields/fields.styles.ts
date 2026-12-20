@@ -1,19 +1,39 @@
 import { styled } from '@mui/material/styles';
 import { color, shadow } from '../design/tokens';
 
+/** Fields side by side as space allows; a field with data-width="full" takes a whole row. */
 export const FieldGrid = styled('div')(({ theme }) => ({
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
   alignItems: 'start',
   gap: theme.spacing(2.5),
+  '& > [data-width="full"]': { gridColumn: '1 / -1' },
 }));
 
-export const FieldBox = styled('div', { shouldForwardProp: (property) => property !== 'isWide' })<{ isWide: boolean }>(({ theme, isWide }) => ({
+/**
+ * The main form: six columns, so fields can be a third, a half or the full width.
+ * Small fields are a third. On a narrow form they grow to a half, and then to the full width.
+ */
+export const FormGrid = styled('div')(({ theme }) => ({
+  containerType: 'inline-size',
+  '& > div': {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+    alignItems: 'start',
+    gap: theme.spacing(2.5),
+  },
+  '& > div > *': { gridColumn: 'span 2' },
+  '& > div > [data-width="half"]': { gridColumn: 'span 3' },
+  '& > div > [data-width="full"]': { gridColumn: '1 / -1' },
+  '@container (max-width: 640px)': { '& > div > [data-width="small"], & > div > [data-width="third"]': { gridColumn: 'span 3' } },
+  '@container (max-width: 420px)': { '& > div > *': { gridColumn: '1 / -1' } },
+}));
+
+export const FieldBox = styled('div')(({ theme }) => ({
   minWidth: 0,
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(0.75),
-  ...(isWide ? { gridColumn: '1 / -1' } : {}),
 }));
 
 export const LabelRow = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: theme.spacing(1.5), minWidth: 0, '& > span:last-child': { overflow: 'hidden', textOverflow: 'ellipsis' } }));

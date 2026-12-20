@@ -1,3 +1,4 @@
+import { findControl, useRegisteredControls } from '../extensions';
 import { ChoiceControl } from './ChoiceControl';
 import type { ControlProps } from './controlTypes';
 import { ReadOnly } from './fields.styles';
@@ -9,12 +10,32 @@ import { ReferenceControl } from './ReferenceControl';
 import { RepeaterControl } from './RepeaterControl';
 import { RichTextControl } from './RichTextControl';
 import { ColorControl, DateControl, NumberControl, SwitchControl, TextControl } from './SimpleControls';
+import { useEntryContext } from './EntryContext';
 
+const builtInTypes = new Set(['number', 'range', 'true_false', 'date_picker', 'date_time_picker', 'time_picker', 'color_picker', 'select', 'radio', 'button_group', 'checkbox', 'text', 'textarea', 'email', 'url', 'password', 'wysiwyg']);
+
+/** Picks the control for a field: a registered one first, then the built-in one for its type. */
 export const FieldControl = (props: ControlProps) => {
   const { field } = props;
+  const registered = useRegisteredControls();
+  const { collection, values } = useEntryContext();
   if (!field.supported) {
     return <ReadOnly>{('notice' in field && field.notice) || 'This field can only be changed in WordPress.'}</ReadOnly>;
   }
+  const custom = findControl(registered, field, collection);
+  if (custom) {
+    const Custom = custom.render;
+    return <Custom {...props} Default={BuiltInControl} collection={collection} values={values} />;
+  }
+  // `control` may ask for another built-in look, such as buttons (button_group) for a select.
+  if (field.control && builtInTypes.has(field.control) && field.control !== field.type) {
+    return <BuiltInControl {...props} field={{ ...field, type: field.control }} />;
+  }
+  return <BuiltInControl {...props} />;
+};
+
+export const BuiltInControl = (props: ControlProps) => {
+  const { field } = props;
   switch (field.type) {
     case 'number':
     case 'range':

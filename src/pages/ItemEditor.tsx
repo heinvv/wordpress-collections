@@ -12,7 +12,8 @@ import { StateTag } from '../components/StateTag';
 import { areConditionsMet } from '../conditions';
 import { FieldContext } from '../fields/FieldContext';
 import { FieldFrame } from '../fields/FieldFrame';
-import { FieldGrid } from '../fields/fields.styles';
+import { EntryContext } from '../fields/EntryContext';
+import { FieldGrid, FormGrid } from '../fields/fields.styles';
 import { useStartData } from '../layout/useStartData';
 import { useCreateEntry, useDiscard, usePublish, useSaveItem, useTrash } from '../queries';
 import type { Field, ItemDetail, References, Values } from '../types';
@@ -21,7 +22,8 @@ import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, For
 
 const isSame = (first: unknown, second: unknown): boolean => JSON.stringify(first ?? null) === JSON.stringify(second ?? null);
 
-const isAsideField = (field: Field): boolean => field.id === 'core:post_status' || field.id === 'core:featured_image' || field.source === 'taxonomy';
+const isAsideField = (field: Field): boolean =>
+  field.placement ? field.placement === 'aside' : field.id === 'core:post_status' || field.id === 'core:featured_image' || field.source === 'taxonomy';
 
 interface FieldSection {
   title: string;
@@ -32,7 +34,7 @@ const groupIntoSections = (fields: Field[]): FieldSection[] => {
   const sections: FieldSection[] = [];
   const hasSeveralGroups = new Set(fields.filter((field) => field.source === 'acf').map((field) => field.group)).size > 1;
   fields.forEach((field) => {
-    const title = field.source === 'acf' ? field.section || (hasSeveralGroups ? field.group : '') : field.source === 'meta' ? 'Other fields' : '';
+    const title = field.section || (field.source === 'acf' && hasSeveralGroups ? field.group : field.source === 'meta' ? 'Other fields' : '');
     const last = sections.find((section) => section.title === title);
     if (last) {
       last.fields.push(field);
@@ -206,6 +208,8 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const sections = groupIntoSections(visibleFields.filter((field) => !isAsideField(field)));
   const hasSomethingToPublish = isNew || isDirty || detail.state !== 'unchanged';
 
+  const entryContext = useMemo(() => ({ collection: detail.collection, values }), [detail.collection, values]);
+
   const renderField = (field: Field) => (
     <FieldFrame key={field.id} field={field} value={values[field.id]} problem={problems[field.id]} onChange={(value) => change(field.id, value)} />
   );
@@ -245,49 +249,53 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
         </Actions>
       </ItemHeader>
 
-      <Columns key={formVersion}>
-        <FormColumn>
-          <Form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              if (isNew || isDirty) {
-                void saveOnly();
-              }
-            }}
-          >
-            <Typography variant="h1">{currentTitle}</Typography>
-            {sections.map((section) => (
-              <FormSection key={section.title || 'main'}>
-                {section.title && <Typography variant="h2">{section.title}</Typography>}
-                <FieldGrid>{section.fields.map(renderField)}</FieldGrid>
-              </FormSection>
-            ))}
-            <button type="submit" hidden />
-          </Form>
-        </FormColumn>
-        {detail.kind === 'entry' || detail.history.length > 0 ? (
-          <Aside aria-label="About this entry">
-            {asideFields.length > 0 && <FieldGrid>{asideFields.map(renderField)}</FieldGrid>}
-            {detail.link && (
-              <AsideSection>
-                <Typography variant="h3" component="h2">
-                  Web address
-                </Typography>
-                <BreakableCode>{detail.link.replace(siteUrl, '/')}</BreakableCode>
-              </AsideSection>
-            )}
-            {!isNew && <ItemHistory history={detail.history} />}
-            {!isNew && detail.kind === 'entry' && detail.state !== 'new' && (
-              <div>
-                <Button color="error" variant="text" startIcon={<DeleteIcon />} onClick={() => setDialog('trash')}>
-                  Remove entry
-                </Button>
-              </div>
-            )}
-          </Aside>
-        ) : null}
-      </Columns>
+      <EntryContext.Provider value={entryContext}>
+        <Columns key={formVersion}>
+          <FormColumn>
+            <Form
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (isNew || isDirty) {
+                  void saveOnly();
+                }
+              }}
+            >
+              <Typography variant="h1">{currentTitle}</Typography>
+              {sections.map((section) => (
+                <FormSection key={section.title || 'main'}>
+                  {section.title && <Typography variant="h2">{section.title}</Typography>}
+                  <FormGrid>
+                    <div>{section.fields.map(renderField)}</div>
+                  </FormGrid>
+                </FormSection>
+              ))}
+              <button type="submit" hidden />
+            </Form>
+          </FormColumn>
+          {detail.kind === 'entry' || detail.history.length > 0 ? (
+            <Aside aria-label="About this entry">
+              {asideFields.length > 0 && <FieldGrid>{asideFields.map(renderField)}</FieldGrid>}
+              {detail.link && (
+                <AsideSection>
+                  <Typography variant="h3" component="h2">
+                    Web address
+                  </Typography>
+                  <BreakableCode>{detail.link.replace(siteUrl, '/')}</BreakableCode>
+                </AsideSection>
+              )}
+              {!isNew && <ItemHistory history={detail.history} />}
+              {!isNew && detail.kind === 'entry' && detail.state !== 'new' && (
+                <div>
+                  <Button color="error" variant="text" startIcon={<DeleteIcon />} onClick={() => setDialog('trash')}>
+                    Remove entry
+                  </Button>
+                </div>
+              )}
+            </Aside>
+          ) : null}
+        </Columns>
+      </EntryContext.Provider>
 
       <ConfirmDialog
         isOpen={dialog === 'discard'}
