@@ -57,7 +57,7 @@ export const makeTheme = (resolved: ResolvedTheme) => {
   typography: {
     fontFamily: resolved.fontFamily,
     fontSize: compact ? 13 : 14,
-    h1: { fontSize: compact ? 22 : 24, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25 },
+    h1: { fontSize: compact ? 24 : 28, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.2 },
     h2: { fontSize: compact ? 15 : 16, fontWeight: 600, lineHeight: 1.35 },
     h3: { fontSize: compact ? 13 : 14, fontWeight: 600, lineHeight: 1.4 },
     body1: { fontSize: compact ? 13 : 14, lineHeight: 1.5 },
