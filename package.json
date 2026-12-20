@@ -13,7 +13,10 @@
     "wp": "docker compose run --rm --no-deps cli wp",
     "storybook": "storybook dev -p 6006",
     "storybook:build": "storybook build -o storybook-static",
-    "test:stories": "vitest run --project storybook"
+    "test:stories": "vitest run --project storybook",
+    "test": "vitest",
+    "test:unit": "vitest run --project unit",
+    "test:coverage": "vitest run --project unit --coverage"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -32,11 +35,16 @@
     "@storybook/addon-docs": "^11.0.7",
     "@storybook/addon-vitest": "^11.0.7",
     "@storybook/react-vite": "^11.0.7",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@typescript/native": "npm:typescript@^7.1.2",
     "@vitejs/plugin-react": "^6.3.1",
     "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.3.0",
     "playwright": "^1.66.1",
     "storybook": "^11.0.7",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
