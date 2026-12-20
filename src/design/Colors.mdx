@@ -1,0 +1,17 @@
+import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
+import { color } from './tokens';
+
+<Meta title="Design system/Colour" />
+
+# Colour
+
+Grey and near-black carry the interface; photos of the content bring the colour. Amber is used only for changes that are not on the website yet.
+
+<ColorPalette>
+  <ColorItem title="Ink" subtitle="Text, primary buttons, focus ring" colors={{ ink: color.ink, inkHover: color.inkHover, inkSoft: color.inkSoft }} />
+  <ColorItem title="Secondary" subtitle="Icons, secondary text, history dots" colors={{ muted: color.muted, textSecondary: color.textSecondary, dot: color.dot, dashed: color.dashed }} />
+  <ColorItem title="Lines" subtitle="Borders and dividers, strongest first" colors={{ lineHover: color.lineHover, lineStrong: color.lineStrong, lineFrame: color.lineFrame, line: color.line, lineSoft: color.lineSoft }} />
+  <ColorItem title="Surfaces" subtitle="Hover, selected, sidebar, page" colors={{ hover: color.hover, selected: color.selected, sidebar: color.sidebar, subtle: color.subtle, background: color.background }} />
+  <ColorItem title="Waiting" subtitle="Unpublished changes only" colors={{ waiting: color.waiting, waitingText: color.waitingText, waitingBackground: color.waitingBackground }} />
+  <ColorItem title="Error" subtitle="Field problems, Remove actions" colors={{ error: color.error }} />
+</ColorPalette>

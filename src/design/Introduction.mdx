@@ -1,0 +1,19 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Design system/Introduction" />
+
+# WordPress Collections design system
+
+A calm, separate place where the people who look after a website's content can change it. These pages show the tokens and components the app is built from. Why it looks this way is in [docs/IDENTITY.md](https://github.com/heinvv/wordpress-collections/blob/main/docs/IDENTITY.md); every value is explained in [docs/DESIGN-SYSTEM.md](https://github.com/heinvv/wordpress-collections/blob/main/docs/DESIGN-SYSTEM.md).
+
+- **Tokens** live in `src/design/tokens.ts`. The MUI theme in `src/theme.ts` is built from them. Change a value there first.
+- **Components** are plain React with MUI. Each story is also a test: `npm run test:stories` renders every story in Chromium, runs its play function and checks accessibility with axe.
+- **Principles:** neutral by default, amber means "waiting to go live" and nothing else, lines instead of cards, one primary action per screen, sentence case everywhere.
+
+## Writing a story
+
+1. Put `Component.stories.tsx` next to the component.
+2. Use `satisfies Meta<typeof Component>` and `StoryObj<typeof meta>`, so args are type-checked.
+3. Pass callbacks as `fn()`, so they show in the Actions panel and can be asserted.
+4. Add a `play` function for behaviour: find elements by role and label, the way people find them, and `expect` the result.
+5. Data for fields comes from `makeField()` in `src/fields/fixtures.ts`.

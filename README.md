@@ -67,3 +67,23 @@ Google Map, icon picker, nav menu and third-party ACF field types, block content
 ## Design system
 
 Tokens, type, components and conventions: [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md). Values live in `src/design/tokens.ts`.
+
+## Tests
+
+```sh
+npm test                 # all tests, watching for changes
+npm run test:unit        # unit tests in jsdom: logic, hooks and single components (*.test.ts, *.test.tsx)
+npm run test:coverage    # unit tests with a coverage report in coverage/
+npm run test:stories     # every story as a test in headless Chromium: renders, play functions, accessibility
+```
+
+Unit tests sit next to the code they test and use Vitest with Testing Library: find elements by role and label, act with `user-event`, and mock `fetch` with `vi.stubGlobal`. `renderWithApp()` in `src/test/render.tsx` adds the theme and a query client. Field data comes from `makeField()` in `src/fields/fixtures.ts`.
+
+## Storybook
+
+```sh
+npm run storybook        # the design system and components at http://localhost:6006
+npm run storybook:build  # a static Storybook in storybook-static/
+```
+
+Stories sit next to their component as `*.stories.tsx`; the design system pages are `src/design/*.mdx`. The first `test:stories` run may ask for `npx playwright install chromium`. How to write a story: the Introduction page in Storybook.
