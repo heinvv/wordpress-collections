@@ -46,6 +46,8 @@ npm run wp -- user list
 | App | http://localhost:8891/data |
 | Mail | http://localhost:8892, every email the site sends |
 
+Checks that run against the site live in `docker/checks/`, for example `npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/post-meta.php`. Fixtures that register test content are the `fixture-*.php` files in `docker/mu-plugins/`.
+
 There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again.
 
 Without a license, test the Pro field types with Secure Custom Fields, the free fork that includes them:
