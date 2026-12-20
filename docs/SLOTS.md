@@ -49,5 +49,5 @@ The component gets `slot`, `siteName`, `person` (`name`, `email`) and `canAdmini
 
 ## Not yet
 
-- The sign-in page. Signing in moves to wp-login.php (#7), which has its own `login_head`, `login_message` and `login_footer` hooks.
+- The sign-in page. Signing in goes through wp-login.php, which has its own `login_head`, `login_message` and `login_footer` hooks.
 - A setting in Setup for an agency name and logo, without code. Ask if you want it: it would fill `sidebar.bottom` through this same API.

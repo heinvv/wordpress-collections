@@ -16,6 +16,10 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 | `includes/Role.php`, `Access.php`, `People.php` | The role, the lock-out and giving access |
 | `includes/Screen.php` | The address; signing in goes through wp-login.php |
 | `includes/RestController.php` | `wordpress-collections/v1`, the only door to the data |
+| `includes/WooCommerce.php` | Prices, stock and SKUs of products, through WooCommerce's own product API |
+| `includes/FieldCustomizer.php`, `includes/Slots.php` | What sites and agencies change: field labels, widths and controls; content in the sidebar, header and footer |
+| `includes/Abilities.php` | The same work as WordPress abilities, for AI assistants and automations |
+| `includes/AdminMenu.php`, `Settings.php` | The Collections menu in wp-admin and the stored settings |
 | `src/` | React, TypeScript and MUI; styles in `.styles.ts` files |
 
 ## Develop
@@ -64,6 +68,15 @@ The *Field tests* post type (from `docker/mu-plugins/fixture-acf-*.php`) has eve
 
 Google Map, icon picker, nav menu and third-party ACF field types, block content, Elementor pages and structured meta are shown read-only, and kept as they are on save. ACF fields on terms and users are not shown.
 
+## Extend
+
+Hooks and APIs for sites, agencies and other plugins:
+
+- [docs/COLLECTIONS.md](docs/COLLECTIONS.md): which post types are collections, and fields with a source of your own.
+- [docs/FIELD-UI.md](docs/FIELD-UI.md): change the label, width, place and control of chosen fields.
+- [docs/SLOTS.md](docs/SLOTS.md): your own content in the sidebar, header and footer.
+- [docs/ABILITIES.md](docs/ABILITIES.md): the WordPress abilities for AI assistants and automations.
+
 ## Design system
 
 Tokens, type, components and conventions: [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md). Values live in `src/design/tokens.ts`.
@@ -76,6 +89,8 @@ npm run test:unit        # unit tests in jsdom: logic, hooks and single componen
 npm run test:coverage    # unit tests with a coverage report in coverage/
 npm run test:stories     # every story as a test in headless Chromium: renders, play functions, accessibility
 ```
+
+PHP tests: `composer run test:unit` runs on your machine, `composer run test:integration` runs in the Docker site (start it first). What each suite covers: [tests/README.md](tests/README.md). Run `npm run build` before pushing: it also checks the TypeScript, including the test and Storybook setup.
 
 Unit tests sit next to the code they test and use Vitest with Testing Library: find elements by role and label, act with `user-event`, and mock `fetch` with `vi.stubGlobal`. `renderWithApp()` in `src/test/render.tsx` adds the theme and a query client. Field data comes from `makeField()` in `src/fields/fixtures.ts`.
 

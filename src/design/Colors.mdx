@@ -1,17 +1,35 @@
 import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
-import { color } from './tokens';
+import { darkColor, lightColor } from './tokens';
 
 <Meta title="Design system/Colour" />
+
+export const groups = [
+  ['Ink', 'Text, primary buttons, focus ring', ['ink', 'inkHover', 'inkSoft']],
+  ['Secondary', 'Icons, secondary text, history dots', ['muted', 'textSecondary', 'dot', 'dashed']],
+  ['Lines', 'Borders and dividers, strongest first', ['lineHover', 'lineStrong', 'lineFrame', 'line', 'lineSoft']],
+  ['Surfaces', 'Hover, selected, sidebar, page', ['hover', 'selected', 'sidebar', 'subtle', 'background']],
+  ['Waiting', 'Unpublished changes only', ['waiting', 'waitingText', 'waitingBackground']],
+  ['Error', 'Field problems, Remove actions', ['error']],
+];
+
+export const Palette = ({ values }) => (
+  <ColorPalette>
+    {groups.map(([title, subtitle, tokens]) => (
+      <ColorItem key={title} title={title} subtitle={subtitle} colors={Object.fromEntries(tokens.map((token) => [token, values[token]]))} />
+    ))}
+  </ColorPalette>
+);
 
 # Colour
 
 Grey and near-black carry the interface; photos of the content bring the colour. Amber is used only for changes that are not on the website yet.
 
-<ColorPalette>
-  <ColorItem title="Ink" subtitle="Text, primary buttons, focus ring" colors={{ ink: color.ink, inkHover: color.inkHover, inkSoft: color.inkSoft }} />
-  <ColorItem title="Secondary" subtitle="Icons, secondary text, history dots" colors={{ muted: color.muted, textSecondary: color.textSecondary, dot: color.dot, dashed: color.dashed }} />
-  <ColorItem title="Lines" subtitle="Borders and dividers, strongest first" colors={{ lineHover: color.lineHover, lineStrong: color.lineStrong, lineFrame: color.lineFrame, line: color.line, lineSoft: color.lineSoft }} />
-  <ColorItem title="Surfaces" subtitle="Hover, selected, sidebar, page" colors={{ hover: color.hover, selected: color.selected, sidebar: color.sidebar, subtle: color.subtle, background: color.background }} />
-  <ColorItem title="Waiting" subtitle="Unpublished changes only" colors={{ waiting: color.waiting, waitingText: color.waitingText, waitingBackground: color.waitingBackground }} />
-  <ColorItem title="Error" subtitle="Field problems, Remove actions" colors={{ error: color.error }} />
-</ColorPalette>
+In code, use `color` from `src/design/tokens.ts`: each value is a CSS variable, so it follows light and dark mode. The values below are what those variables hold in each mode. Switch the stories between modes with the Mode menu in the toolbar.
+
+## Light
+
+<Palette values={lightColor} />
+
+## Dark
+
+<Palette values={darkColor} />
