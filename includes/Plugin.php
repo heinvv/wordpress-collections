@@ -15,9 +15,9 @@ final class Plugin {
 		( new Access( $settings ) )->register();
 		( new SignIn( $settings ) )->register();
 		( new Screen( $settings ) )->register();
-		( new WooCommerce() )->register();
 		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries, $people ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
+		( new WooCommerce() )->register();
 	}
 }
