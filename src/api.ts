@@ -5,6 +5,8 @@ interface AppConfig {
   nonceUrl: string;
   signOutUrl: string;
   editorCss: string;
+  /** The plugin version. Before 1.0 the sidebar shows a Beta tag. */
+  version?: string;
   /** HTML for each slot, added in PHP with wpcollections_add_to_slot(). */
   slots?: Record<string, string[]>;
 }
