@@ -69,6 +69,7 @@ services:
       - .:/var/www/html/wp-content/plugins/wordpress-collections
       - ./docker/mu-plugins:/var/www/html/wp-content/mu-plugins
       - ./docker/setup.sh:/setup.sh:ro
+      - ./docker/cli-php.ini:/usr/local/etc/php/conf.d/zz-memory.ini:ro
 
   mail:
     image: axllent/mailpit

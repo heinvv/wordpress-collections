@@ -49,6 +49,11 @@ final class Entries {
 	}
 
 	private function read_only_reason( array $field, int|string $object_id ): string {
+		/** Lets a plugin make a field read-only for one entry. Return the reason, or '' to leave it editable. */
+		return (string) apply_filters( 'wpcollections_read_only_reason', $this->own_read_only_reason( $field, $object_id ), $field, $object_id );
+	}
+
+	private function own_read_only_reason( array $field, int|string $object_id ): string {
 		if ( 'core:post_content' === $field['id'] ) {
 			if ( 'builder' === get_post_meta( (int) $object_id, '_elementor_edit_mode', true ) ) {
 				return __( 'This page is designed in Elementor. Its content can only be changed there.', 'wordpress-collections' );
@@ -365,6 +370,14 @@ final class Entries {
 				$problems[ $field['id'] ] = $problem;
 			}
 		}
+		/**
+		 * Lets a plugin add checks that look at several fields at once.
+		 *
+		 * @param array<string, string> $problems  Messages by field id.
+		 * @param array<int, array>     $fields    The fields of the entry.
+		 * @param array<string, mixed>  $effective The values by field key, as they would be after saving.
+		 */
+		$problems = (array) apply_filters( 'wpcollections_entry_problems', $problems, $fields, $effective, $kind, $object_id );
 		if ( $problems ) {
 			return new \WP_Error(
 				'wpcollections_invalid',
