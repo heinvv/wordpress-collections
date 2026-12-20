@@ -10,9 +10,9 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import type { ReactNode } from 'react';
 import { config } from '../api';
+import { SidebarBottomArea, SidebarTopArea, Slot } from './Slot';
 import type { StartData } from '../types';
 import { NavGroup, NavItem, NavLabel, NavName, PersonRow, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
-import { SidebarBottomArea, SidebarTopArea, Slot } from './Slot';
 
 interface ItemProps {
   to: string;
