@@ -30,6 +30,8 @@
 			"@test:integration"
 		],
 		"test:unit": "phpunit",
+		"sync-version": "php bin/sync-version.php",
+		"sync-version:check": "php bin/sync-version.php --check",
 		"test:integration": [
 			"docker compose run --rm --no-deps cli wp db query \"CREATE DATABASE IF NOT EXISTS wordpress_test\" --dbuser=root --dbpass=wordpress",
 			"docker compose run --rm --no-deps --workdir /var/www/html/wp-content/plugins/wordpress-collections cli php vendor/bin/phpunit -c phpunit-integration.xml.dist"
@@ -37,6 +39,8 @@
 	},
 	"scripts-descriptions": {
 		"test": "Run the unit tests here and the integration tests in the Docker site.",
+		"sync-version": "Copy the Version: line of the plugin header to the constant, readme.txt and package.json.",
+		"sync-version:check": "Fail when the constant, readme.txt or package.json has a different version than the plugin header.",
 		"test:unit": "Unit tests: plugin classes with WordPress functions mocked by Brain Monkey. No database.",
 		"test:integration": "Integration tests in the Docker site, with the WordPress test library and a separate test database."
 	}

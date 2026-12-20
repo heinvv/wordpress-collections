@@ -1,5 +1,6 @@
 === WordPress Collections ===
 Requires at least: 6.5
+Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 0.1.0
 License: GPL-2.0-or-later
@@ -44,7 +45,7 @@ With WooCommerce, products are a collection with their prices, SKU, stock and ga
 * `wpcollections_customize_field( $match, $changes )`: change the label, width, place, order or control of chosen fields, or make them read-only. Action `wpcollections_enqueue_scripts` and `window.wpCollections.registerFieldControl()`: your own React control for a field. See docs/FIELD-UI.md.
 * `acf/save_post` runs on publish, as it does in WordPress.
 * Filters `wpcollections_theme` and `wpcollections_custom_css`: set the app's theme or CSS in code. Every colour and corner is a CSS variable (`--wpc-*`). See docs/THEMES.md.
-* Build the interface with `npm install` and `npm run build`, or make an installable zip with `npm run zip`.
+* Source code and build tools: https://github.com/heinvv/wordpress-collections. Build the interface with `npm ci` and `npm run build`, or make an installable zip with `npm run zip`.
 
 == Screenshots ==
 
@@ -55,3 +56,8 @@ With WooCommerce, products are a collection with their prices, SKU, stock and ga
 5. Setup: the address of the app and the fields per collection.
 6. Appearance: five themes, corners, density, font and an accent colour.
 7. Dark mode: the same form, the same contrast.
+
+== Changelog ==
+
+= 0.1.0 =
+* First beta: collections for post types, ACF and WooCommerce, changes to publish, media, setup, appearance themes, and light and dark mode.
