@@ -43,6 +43,7 @@ do_action( 'wpcollections_enqueue_scripts' );
 	</script>
 	<title><?php echo esc_html( get_bloginfo( 'name' ) ); ?></title>
 	<?php wp_site_icon(); ?>
+	<script>window.wordPressCollectionsTheme = <?php echo wp_json_encode( WordPressCollections\Appearance::theme(), JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 	<link rel="stylesheet" href="<?php echo esc_url( $version( 'app.css' ) ); ?>">
 </head>
 <body>
@@ -60,5 +61,12 @@ do_action( 'wpcollections_enqueue_scripts' );
 	</script>
 	<?php do_action( 'wp_print_footer_scripts' ); ?>
 	<script type="module" src="<?php echo esc_url( $version( 'app.js' ) ); ?>"></script>
+	<?php
+	// Custom CSS from the Appearance page, after the app's own styles so it wins. See docs/THEMES.md.
+	$custom_css = WordPressCollections\Appearance::custom_css();
+	if ( '' !== trim( $custom_css ) ) {
+		echo '<style id="wpcollections-custom-css">' . wp_strip_all_tags( $custom_css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS, tags stripped as for Additional CSS.
+	}
+	?>
 </body>
 </html>

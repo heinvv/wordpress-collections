@@ -1,5 +1,5 @@
 import { Meta, Typeset } from '@storybook/addon-docs/blocks';
-import { font, radius } from './tokens';
+import { font, radiusDefaults } from './tokens';
 
 <Meta title="Design system/Type and shape" />
 
@@ -25,7 +25,7 @@ Geist for text, Geist Mono for web addresses, slugs and field keys. Both are bun
 # Corners
 
 <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-  {Object.entries(radius).map(([name, value]) => (
+  {Object.entries(radiusDefaults).map(([name, value]) => (
     <div key={name} style={{ textAlign: 'center', fontFamily: font.text, fontSize: 13 }}>
       <div style={{ width: 72, height: 48, border: '1px solid #b5b5bd', borderRadius: value, marginBottom: 8 }} />
       <code>{name}</code> {value} px
