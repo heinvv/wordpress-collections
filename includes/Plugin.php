@@ -11,6 +11,7 @@ final class Plugin {
 		$staged_changes = new StagedChanges();
 		$entries        = new Entries( $settings, $field_detector, $field_values, $staged_changes );
 		$people         = new People( $settings );
+		( new Abilities( $field_detector, $entries ) )->register();
 
 		( new Access( $settings ) )->register();
 		( new SignIn( $settings ) )->register();
