@@ -244,7 +244,7 @@ final class RestController {
 					array(
 						'search'         => '*' . $search . '*',
 						'search_columns' => array( 'display_name' ),
-						'role__in'       => array_filter( (array) ( acf_get_field( $field['key'] )['role'] ?? array() ) ),
+						'role__in'       => $field['roles'] ?? array(),
 						'number'         => 30,
 						'orderby'        => 'display_name',
 					)

@@ -293,7 +293,11 @@ final class FieldDetector {
 			if ( in_array( $acf_field['type'], array( 'message', 'separator' ), true ) ) {
 				continue;
 			}
-			$field            = $this->describe_acf_field( $acf_field );
+			$field = $this->describe_acf_field( $acf_field );
+			// A field from a seamless clone only exists inside that clone, so it is read and saved through it.
+			if ( ! empty( $acf_field['_clone'] ) ) {
+				$field['cloneOf'] = $acf_field['_clone'];
+			}
 			$field['id']      = 'acf:' . $acf_field['key'];
 			$field['source']  = 'acf';
 			$field['group']   = $group['title'];
@@ -304,7 +308,11 @@ final class FieldDetector {
 	}
 
 	public function describe_acf_field( array $acf_field ): array {
-		$type  = $acf_field['type'];
+		$type = $acf_field['type'];
+		// A clone shown as a group is read and saved by ACF just like a group. (Seamless clones are already replaced by their fields.)
+		if ( 'clone' === $type && 'group' === ( $acf_field['display'] ?? '' ) && ! empty( $acf_field['sub_fields'] ) ) {
+			$type = 'group';
+		}
 		$field = array(
 			'key'            => $acf_field['key'],
 			'name'           => $acf_field['name'],

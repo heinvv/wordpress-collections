@@ -13,7 +13,9 @@ final class FieldValues {
 		$value = match ( $field['source'] ) {
 			'wordpress' => $this->read_wordpress( $field['name'], (int) $object_id ),
 			'taxonomy'  => wp_get_object_terms( (int) $object_id, $field['taxonomy'], array( 'fields' => 'ids' ) ),
-			'acf'       => acf_get_value( $object_id, acf_get_field( $field['key'] ) ),
+			'acf'       => empty( $field['cloneOf'] )
+				? acf_get_value( $object_id, acf_get_field( $field['key'] ) )
+				: ( acf_get_value( $object_id, acf_get_field( $field['cloneOf'] ) )[ $field['key'] ] ?? null ),
 			'meta'      => 'structured' === $field['type'] ? null : get_post_meta( (int) $object_id, $field['name'], true ),
 			/** Reads the value of a field whose source a plugin added. */
 			default     => apply_filters( 'wpcollections_read_value', null, $field, $object_id ),
@@ -41,8 +43,12 @@ final class FieldValues {
 				return (bool) $value;
 			case 'image':
 			case 'file':
-				return is_array( $value ) ? (int) ( $value['ID'] ?? $value['id'] ?? 0 ) : (int) $value;
+				// Like ACF's get_field(), leave out files that were deleted from the library.
+				$id = is_array( $value ) ? (int) ( $value['ID'] ?? $value['id'] ?? 0 ) : (int) $value;
+				return 'attachment' === get_post_type( $id ) ? $id : null;
 			case 'gallery':
+				$ids = array_values( array_filter( array_map( 'intval', array_values( (array) $value ) ), static fn( int $id ) => 'attachment' === get_post_type( $id ) ) );
+				return $ids ?: null;
 			case 'terms':
 			case 'relationship':
 				return array_map( 'intval', array_values( (array) $value ) );
@@ -81,6 +87,35 @@ final class FieldValues {
 			return $value;
 		}
 		return is_scalar( $value ) ? (string) $value : $value;
+	}
+
+	/**
+	 * A value as the form shows it. Plain text is stored with HTML entities when it went through
+	 * wp_kses (people without unfiltered_html, as in ACF), and ACF's own form shows it decoded
+	 * through the input's attribute. The app's inputs show text as it is, so decode it here.
+	 */
+	public function for_form( array $field, mixed $value ): mixed {
+		if ( null === $value || ! ( $field['supported'] ?? true ) ) {
+			return $value;
+		}
+		$row = function ( array $sub_fields, mixed $row ): mixed {
+			if ( ! is_array( $row ) ) {
+				return $row;
+			}
+			foreach ( $sub_fields as $sub_field ) {
+				if ( array_key_exists( $sub_field['key'], $row ) ) {
+					$row[ $sub_field['key'] ] = $this->for_form( $sub_field, $row[ $sub_field['key'] ] );
+				}
+			}
+			return $row;
+		};
+		return match ( $field['type'] ) {
+			'text', 'textarea', 'password' => is_string( $value ) ? html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : $value,
+			'group' => $row( $field['subFields'] ?? array(), $value ),
+			'repeater' => is_array( $value ) ? array_map( fn( $item ) => $row( $field['subFields'] ?? array(), $item ), $value ) : $value,
+			'flexible_content' => is_array( $value ) ? array_map( fn( $item ) => $row( $this->layout_fields( $field, (string) ( $item['acf_fc_layout'] ?? '' ) ), $item ), $value ) : $value,
+			default => $value,
+		};
 	}
 
 	private function row_for_client( array $sub_fields, array $row ): array {
@@ -293,35 +328,79 @@ final class FieldValues {
 	}
 
 	/** Runs ACF's own checks, and the basic ones for other fields. Returns a message when something is wrong. */
-	public function problem( array $field, mixed $value ): ?string {
+	/** $context holds the values around the field by key, for conditions that point outside a group or row. */
+	public function problem( array $field, mixed $value, array $context = array() ): ?string {
 		$is_empty = null === $value || '' === $value || array() === $value;
 		if ( 'acf' !== $field['source'] ) {
 			/* translators: %s: field label */
 			return $field['required'] && $is_empty ? sprintf( __( '%s is required.', 'wordpress-collections' ), $field['label'] ) : null;
 		}
-		$maximum = (int) ( $field['max'] ?? 0 );
-		if ( $maximum > 0 && in_array( $field['type'], array( 'relationship', 'gallery' ), true ) && count( (array) $value ) > $maximum ) {
-			/* translators: 1: field label, 2: largest number of choices */
-			return sprintf( _n( '%1$s takes at most %2$d item.', '%1$s takes at most %2$d items.', $maximum, 'wordpress-collections' ), $field['label'], $maximum );
+		$too_many = $this->too_many( $field, $value );
+		if ( null !== $too_many ) {
+			return $too_many;
 		}
 		acf_reset_validation_errors();
-		acf_validate_value( $this->without_hidden_sub_fields( $field, $value ) ?? '', acf_get_field( $field['key'] ), 'acf[' . $field['key'] . ']' );
+		acf_validate_value( $this->without_hidden_sub_fields( $field, $value, $context ) ?? '', self::acf_field( $field ), 'acf[' . $field['key'] . ']' );
 		$errors = acf_get_validation_errors();
 		acf_reset_validation_errors();
 		return $errors ? implode( ' ', array_unique( array_map( static fn( array $error ) => wp_strip_all_tags( $error['message'] ), $errors ) ) ) : null;
 	}
 
+	/**
+	 * ACF checks only the minimum number of items on the server; the maximum is left to its
+	 * own JavaScript. Check it here, also for fields inside groups, rows and blocks.
+	 */
+	private function too_many( array $field, mixed $value ): ?string {
+		if ( ! is_array( $value ) ) {
+			return null;
+		}
+		$maximum = (int) ( $field['max'] ?? 0 );
+		if ( $maximum > 0 && in_array( $field['type'], array( 'relationship', 'gallery', 'repeater', 'flexible_content' ), true ) && count( $value ) > $maximum ) {
+			/* translators: 1: field label, 2: largest number of items */
+			return sprintf( _n( '%1$s takes at most %2$d item.', '%1$s takes at most %2$d items.', $maximum, 'wordpress-collections' ), $field['label'], $maximum );
+		}
+		$rows = match ( $field['type'] ) {
+			'group' => array( array( $field['subFields'] ?? array(), $value ) ),
+			'repeater' => array_map( static fn( $row ) => array( $field['subFields'] ?? array(), (array) $row ), $value ),
+			'flexible_content' => array_map( fn( $row ) => array( $this->layout_fields( $field, (string) ( $row['acf_fc_layout'] ?? '' ) ), (array) $row ), $value ),
+			default => array(),
+		};
+		foreach ( $rows as [ $sub_fields, $row ] ) {
+			foreach ( $sub_fields as $sub_field ) {
+				$problem = $this->too_many( $sub_field, $row[ $sub_field['key'] ] ?? null );
+				if ( null !== $problem ) {
+					return $problem;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** ACF's own settings for a field, also for one that comes from a seamless clone. */
+	private static function acf_field( array $field ): array|false {
+		if ( empty( $field['cloneOf'] ) ) {
+			return acf_get_field( $field['key'] );
+		}
+		foreach ( acf_get_field( $field['cloneOf'] )['sub_fields'] ?? array() as $sub_field ) {
+			if ( $sub_field['key'] === $field['key'] ) {
+				return $sub_field;
+			}
+		}
+		return false;
+	}
+
 	/** Sub fields that are hidden by a condition must not be reported as missing. */
-	private function without_hidden_sub_fields( array $field, mixed $value ): mixed {
+	private function without_hidden_sub_fields( array $field, mixed $value, array $context = array() ): mixed {
 		if ( ! is_array( $value ) || ! in_array( $field['type'], array( 'group', 'repeater', 'flexible_content' ), true ) ) {
 			return $value;
 		}
-		$clean_row = function ( array $sub_fields, array $row ) {
+		$clean_row = function ( array $sub_fields, array $row ) use ( $context ) {
+			$scope = Conditions::with_group_values( $sub_fields, array_merge( $context, $row ) );
 			foreach ( $sub_fields as $sub_field ) {
-				if ( ! Conditions::are_met( $sub_field['conditions'], $row ) ) {
+				if ( ! Conditions::are_met( $sub_field['conditions'], $scope ) ) {
 					unset( $row[ $sub_field['key'] ] );
 				} else {
-					$row[ $sub_field['key'] ] = $this->without_hidden_sub_fields( $sub_field, $row[ $sub_field['key'] ] ?? '' ) ?? '';
+					$row[ $sub_field['key'] ] = $this->without_hidden_sub_fields( $sub_field, $row[ $sub_field['key'] ] ?? '', $scope ) ?? '';
 				}
 			}
 			return $row;
@@ -342,7 +421,17 @@ final class FieldValues {
 		switch ( $field['source'] ) {
 			case 'acf':
 				$stored = $this->for_storage( $field, $value );
-				update_field( $field['key'], wp_slash( $stored ), $object_id );
+				if ( empty( $field['cloneOf'] ) ) {
+					$acf_field = acf_get_field( $field['key'] );
+					// A paginated repeater treats what it gets as one page of edits once acf/save_post
+					// has run in this request (publishing several entries at once). This app always
+					// sends every row, so save it as a whole list.
+					$acf_field['pagination'] = 0;
+					acf_update_value( wp_slash( $stored ), acf_get_valid_post_id( $object_id ), $acf_field );
+				} else {
+					// The clone saves only the fields it is given.
+					update_field( $field['cloneOf'], wp_slash( array( $field['key'] => $stored ) ), $object_id );
+				}
 				return;
 			case 'taxonomy':
 				wp_set_object_terms( (int) $object_id, array_map( 'intval', (array) $value ), $field['taxonomy'] );

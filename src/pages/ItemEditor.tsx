@@ -9,7 +9,7 @@ import { ApiError } from '../api';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
 import { StateTag } from '../components/StateTag';
-import { areConditionsMet } from '../conditions';
+import { areConditionsMet, withGroupValues } from '../conditions';
 import { FieldContext } from '../fields/FieldContext';
 import { FieldFrame } from '../fields/FieldFrame';
 import { EntryContext } from '../fields/EntryContext';
@@ -96,6 +96,11 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
     [detail.values],
   );
 
+  const valuesByKey = useMemo<Values>(
+    () => withGroupValues(detail.fields, Object.fromEntries(detail.fields.map((field) => [field.key, values[field.id]]))),
+    [detail.fields, values],
+  );
+
   const context = useMemo(
     () => ({
       references: {
@@ -107,8 +112,9 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
       addReference: <Kind extends keyof References>(kind: Kind, referenceId: number, value: References[Kind][string]) =>
         setExtraReferences((current) => ({ ...current, [kind]: { ...current[kind], [referenceId]: value } })),
       showsKeys: canAdminister,
+      conditionValues: valuesByKey,
     }),
-    [canAdminister, detail.references, extraReferences],
+    [canAdminister, detail.references, extraReferences, valuesByKey],
   );
 
   const showProblem = (problem: unknown) => {
@@ -202,7 +208,6 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
     }
   };
 
-  const valuesByKey = useMemo<Values>(() => Object.fromEntries(detail.fields.map((field) => [field.key, values[field.id]])), [detail.fields, values]);
   const visibleFields = detail.fields.filter((field) => areConditionsMet(field.conditions, valuesByKey));
   const asideFields = visibleFields.filter(isAsideField);
   const sections = groupIntoSections(visibleFields.filter((field) => !isAsideField(field)));
