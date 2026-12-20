@@ -21,4 +21,4 @@ ACF or ACF Pro is optional. Without it you still manage WordPress fields, taxono
 * Filter `wpcollections_post_types` (WP_Post_Type[]): add or remove collections.
 * Action `wpcollections_published` ($kind, $object_id): runs after something went live, for clearing a cache or starting a build.
 * `acf/save_post` runs on publish, as it does in WordPress.
-* Build the interface with `npm install` and `npm run build`.
+* Build the interface with `npm install` and `npm run build`, or make an installable zip with `npm run zip`.

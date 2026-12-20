@@ -22,9 +22,12 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 
 ```sh
 npm install
-npm run dev
+npm run dev     # rebuild on every change
 npm run build
+npm run zip     # wordpress-collections.zip, ready to install on a site
 ```
+
+The built app (`build/`) is not kept in git, so pull requests never conflict over it. Build it before using the plugin from a clone; `npm run env:start` does that for the local site. Install on a real site from the zip.
 
 ## Local site
 
