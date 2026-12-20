@@ -14,9 +14,20 @@ export default defineConfig({
       input: 'src/main.tsx',
       output: {
         entryFileNames: 'app.js',
-        chunkFileNames: '[name].js',
+        // app.js gets ?v= from templates/app.php. Chunks are loaded by app.js itself, so the hash in the name keeps them fresh.
+        chunkFileNames: 'chunks/[name]-[hash].js',
         assetFileNames: (asset) => (asset.names.some((name) => name.endsWith('.css')) ? 'app.css' : 'fonts/[name][extname]'),
-        codeSplitting: false,
+        /*
+         * Pages load when they are opened (see src/router.tsx). React changes less often than the app, so it gets its
+         * own chunk that browsers keep between releases. Code that two or more pages use goes into one shared chunk,
+         * rather than dozens of small ones. `npm run analyze` shows the result.
+         */
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 2 },
+            { name: 'shared', minShareCount: 2, priority: 1 },
+          ],
+        },
       },
     },
   },
