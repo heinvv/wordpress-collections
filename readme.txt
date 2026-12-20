@@ -20,6 +20,7 @@ With WooCommerce, products are a collection with their prices, SKU, stock and ga
 
 == For developers ==
 
+* WordPress abilities (6.9+) for AI assistants and automations: list, read, save, create, publish and discard content, with the same checks as the app. Filter `wpcollections_ability` changes or removes one. See docs/ABILITIES.md.
 * Filter `wpcollections_post_types` (WP_Post_Type[]): add or remove collections.
 * Action `wpcollections_published` ($kind, $object_id): runs after something went live, for clearing a cache or starting a build.
 * Filters `wpcollections_fields`, `wpcollections_read_value`, `wpcollections_read_only_reason` and `wpcollections_entry_problems`, and action `wpcollections_write_value`: add fields with a source of your own. See docs/COLLECTIONS.md.
