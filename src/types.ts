@@ -46,7 +46,7 @@ export interface Layout {
 
 export interface Field extends SubField {
   id: FieldId;
-  source: 'wordpress' | 'taxonomy' | 'acf' | 'meta';
+  source: 'wordpress' | 'taxonomy' | 'acf' | 'meta' | (string & {});
   group: string;
   section: string;
   inForm: boolean;

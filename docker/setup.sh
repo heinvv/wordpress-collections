@@ -11,11 +11,14 @@ fi
 
 wp rewrite structure '/%postname%/' --hard
 wp plugin is-installed advanced-custom-fields || wp plugin install advanced-custom-fields
+wp plugin is-installed woocommerce || wp plugin install woocommerce
 # ACF Pro cannot be downloaded without a license. Drop its zip in docker/plugins/ to use it.
 for zip in /var/www/html/wp-content/plugins/wordpress-collections/docker/plugins/*.zip; do
 	[ -e "$zip" ] && wp plugin install "$zip" --force
 done
-wp plugin activate advanced-custom-fields wordpress-collections
+wp plugin activate advanced-custom-fields woocommerce wordpress-collections
+# Skip WooCommerce's setup wizard and its marketing pages on the local site.
+wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null
 
 # People to test access with, one for each core role plus a data manager.
 for role in editor author contributor subscriber data_manager; do
@@ -25,6 +28,7 @@ done
 
 # A Field test entry with sample values, and permalinks for the post types the fixtures add.
 wp eval-file /var/www/html/wp-content/plugins/wordpress-collections/docker/sample-content.php
+wp eval-file /var/www/html/wp-content/plugins/wordpress-collections/docker/sample-products.php
 wp rewrite flush
 
 echo

@@ -18,7 +18,24 @@ tests_add_filter(
 	'muplugins_loaded',
 	static function () use ( $plugin_dir ): void {
 		require WP_PLUGIN_DIR . '/advanced-custom-fields/acf.php';
+		// WooCommerce is optional: its tests are skipped when it is not installed.
+		if ( is_readable( WP_PLUGIN_DIR . '/woocommerce/woocommerce.php' ) ) {
+			define( 'WC_TAX_ROUNDING_MODE', 'auto' );
+			require WP_PLUGIN_DIR . '/woocommerce/woocommerce.php';
+		}
 		require $plugin_dir . '/wordpress-collections.php';
+	}
+);
+
+// WooCommerce needs its tables and its product types in the test database.
+tests_add_filter(
+	'setup_theme',
+	static function (): void {
+		if ( class_exists( 'WC_Install' ) ) {
+			\WC_Install::install();
+			$GLOBALS['wp_roles'] = null;
+			wp_roles();
+		}
 	}
 );
 
