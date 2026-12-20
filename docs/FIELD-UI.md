@@ -1,0 +1,111 @@
+# Changing the form for chosen fields
+
+A site, theme or add-on can change how chosen fields look and work in the Collections form. It picks the fields by collection, name, type, source or id. There are two levels:
+
+1. **PHP, no build step:** label, help text, width, place, heading, order, a different built-in control, read-only or hidden.
+2. **JavaScript:** your own React control for a field, which can wrap the built-in one.
+
+The dev site shows both on the sample products (`docker/mu-plugins/fixture-field-ui.php`).
+
+## 1. In PHP: `wpcollections_customize_field()`
+
+```php
+add_action( 'init', function () {
+	if ( ! function_exists( 'wpcollections_customize_field' ) ) {
+		return;
+	}
+
+	// Regular and sale price side by side.
+	wpcollections_customize_field(
+		array( 'collection' => 'product', 'name' => array( '_regular_price', '_sale_price' ) ),
+		array( 'width' => 'half' )
+	);
+
+	// The SKU in the column beside the form, under "On the website".
+	wpcollections_customize_field(
+		array( 'collection' => 'product', 'name' => '_sku' ),
+		array( 'placement' => 'aside', 'after' => 'core:post_status' )
+	);
+
+	// Every field whose name starts with erp_ is read-only.
+	wpcollections_customize_field(
+		array( 'name' => 'erp_*' ),
+		array( 'read_only' => 'This comes from the ERP. Change it there.' )
+	);
+} );
+```
+
+**Match:** every key you give must fit. A key takes one value or a list.
+
+| Key | Fits | Example |
+|---|---|---|
+| `collection` | The post type | `'product'` |
+| `name` | The meta key, ACF field name, taxonomy or `post_title` / `post_content` / `post_excerpt`; `*` is a wildcard | `'_sale_price'`, `'erp_*'` |
+| `type` | The field type: `text`, `number`, `select`, `image`, `wysiwyg`, `terms`, … | `'number'` |
+| `source` | `wordpress`, `taxonomy`, `acf`, `meta`, `woocommerce`, or the source of an add-on | `'acf'` |
+| `id` | The field id as the app knows it; `*` is a wildcard | `'woo:sku'`, `'acf:field_123'` |
+
+**Changes:**
+
+| Key | Value |
+|---|---|
+| `label`, `instructions` | Text |
+| `width` | `full`, `half`, `third`, or `auto` (the default: small fields a third, large ones full). On a narrow screen fields grow by themselves |
+| `placement` | `main`, or `aside` for the column beside the form |
+| `section` | A heading; fields with the same heading are grouped under it |
+| `before`, `after` | The id of a field to move next to |
+| `control` | A built-in type to show it as (`button_group`, `radio`, `textarea`, `text`, …), or the name of a control registered in JavaScript |
+| `read_only` | A reason. The field shows the reason and can only be changed in WordPress |
+| `hidden` | `true` takes the field out of the app: it is not shown and not saved. The title and "On the website" cannot be hidden |
+
+Rules apply in the order they were added, so a later rule wins. Call the function on `init` or earlier.
+
+What a data manager sees can also be chosen by an administrator in Setup, per field and per collection. Those choices decide whether a field is in the form or list at all. The rules here decide how it looks when it is.
+
+## 2. In JavaScript: `wpCollections.registerFieldControl()`
+
+Enqueue a script on the `wpcollections_enqueue_scripts` action. It runs on the app page, before the app.
+
+```php
+add_action( 'wpcollections_enqueue_scripts', function () {
+	wp_enqueue_script( 'my-shop-fields', plugins_url( 'fields.js', __FILE__ ), array(), '1.0', true );
+} );
+```
+
+```js
+// fields.js
+const { React, registerFieldControl } = window.wpCollections;
+const h = React.createElement;
+
+registerFieldControl( {
+	// Every number field in products whose name ends in _price…
+	match: { collection: 'product', type: 'number', name: '*_price' },
+	// …keeps the built-in input and gets the price with VAT under it.
+	render: ( props ) => {
+		const amount = parseFloat( props.value );
+		return h( 'div', null,
+			h( props.Default, props ),
+			h( 'small', null, isNaN( amount ) ? '' : `With VAT: ${ ( amount * 1.21 ).toFixed( 2 ) }` )
+		);
+	},
+} );
+```
+
+Instead of `match`, a registration can have a `control` name. It then applies to the fields that ask for it in PHP with `'control' => 'price-with-vat'`. That keeps the choice of fields in PHP and the look in JavaScript.
+
+The render component gets:
+
+| Prop | |
+|---|---|
+| `field` | The field: `id`, `name`, `type`, `label`, `choices`, `prepend`, … |
+| `value`, `onChange(value)` | The value in the form, and how to change it. Use the same shape as the built-in control: a string for text and numbers, an id for an image, an array of ids for a gallery |
+| `controlId` | Put it on your input, so the label points to it |
+| `hasProblem` | True when saving found a problem with this field |
+| `Default` | The built-in control. Render `h( props.Default, props )` to keep it |
+| `collection`, `values` | The collection, and every value of the entry by field id, for controls that depend on other fields |
+
+When several registrations fit, the one with the highest `priority` wins (default 10). Among equal ones, the last registered wins.
+
+**Use the app's React.** Make elements with `window.wpCollections.React`, not with `wp.element` or a React of your own: a second copy of React cannot render inside the app. With a bundler, map `react` to the global, for example in Vite with `build.rollupOptions.external: ['react']` and `output.globals: { react: 'wpCollections.React' }`.
+
+Values still go through the server's checks when they are saved, so a control cannot store something the field does not accept.

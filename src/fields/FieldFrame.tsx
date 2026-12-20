@@ -27,7 +27,7 @@ export const FieldFrame = ({ field, value, onChange, problem }: FieldFrameProps)
 
   return (
     <FieldBox
-      isWide={!isSmallField(field)}
+      data-width={field.width && field.width !== 'auto' ? field.width : isSmallField(field) ? 'small' : 'full'}
       data-field={field.name}
       {...(ownsInput ? {} : { role: 'group', 'aria-labelledby': `${controlId}-label` })}
     >

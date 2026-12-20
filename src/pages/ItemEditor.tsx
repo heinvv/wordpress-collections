@@ -12,7 +12,7 @@ import { StateTag } from '../components/StateTag';
 import { areConditionsMet } from '../conditions';
 import { FieldContext } from '../fields/FieldContext';
 import { FieldFrame } from '../fields/FieldFrame';
-import { FieldGrid } from '../fields/fields.styles';
+import { FieldGrid, FormGrid } from '../fields/fields.styles';
 import { useStartData } from '../layout/useStartData';
 import { useCreateEntry, useDiscard, usePublish, useSaveItem, useTrash } from '../queries';
 import type { Field, ItemDetail, References, Values } from '../types';
@@ -21,7 +21,8 @@ import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, For
 
 const isSame = (first: unknown, second: unknown): boolean => JSON.stringify(first ?? null) === JSON.stringify(second ?? null);
 
-const isAsideField = (field: Field): boolean => field.id === 'core:post_status' || field.id === 'core:featured_image' || field.source === 'taxonomy';
+const isAsideField = (field: Field): boolean =>
+  field.placement ? field.placement === 'aside' : field.id === 'core:post_status' || field.id === 'core:featured_image' || field.source === 'taxonomy';
 
 interface FieldSection {
   title: string;
@@ -32,7 +33,7 @@ const groupIntoSections = (fields: Field[]): FieldSection[] => {
   const sections: FieldSection[] = [];
   const hasSeveralGroups = new Set(fields.filter((field) => field.source === 'acf').map((field) => field.group)).size > 1;
   fields.forEach((field) => {
-    const title = field.source === 'acf' ? field.section || (hasSeveralGroups ? field.group : '') : field.source === 'meta' ? 'Other fields' : '';
+    const title = field.section || (field.source === 'acf' && hasSeveralGroups ? field.group : field.source === 'meta' ? 'Other fields' : '');
     const last = sections.find((section) => section.title === title);
     if (last) {
       last.fields.push(field);
@@ -105,8 +106,10 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
       addReference: <Kind extends keyof References>(kind: Kind, referenceId: number, value: References[Kind][string]) =>
         setExtraReferences((current) => ({ ...current, [kind]: { ...current[kind], [referenceId]: value } })),
       showsKeys: canAdminister,
+      collection: detail.collection,
+      values,
     }),
-    [canAdminister, detail.references, extraReferences],
+    [canAdminister, detail.references, detail.collection, extraReferences, values],
   );
 
   const showProblem = (problem: unknown) => {
@@ -260,7 +263,9 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
             {sections.map((section) => (
               <FormSection key={section.title || 'main'}>
                 {section.title && <Typography variant="h2">{section.title}</Typography>}
-                <FieldGrid>{section.fields.map(renderField)}</FieldGrid>
+                <FormGrid>
+                  <div>{section.fields.map(renderField)}</div>
+                </FormGrid>
               </FormSection>
             ))}
             <button type="submit" hidden />
