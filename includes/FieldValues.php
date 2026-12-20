@@ -41,8 +41,12 @@ final class FieldValues {
 				return (bool) $value;
 			case 'image':
 			case 'file':
-				return is_array( $value ) ? (int) ( $value['ID'] ?? $value['id'] ?? 0 ) : (int) $value;
+				// Like ACF's get_field(), leave out files that were deleted from the library.
+				$id = is_array( $value ) ? (int) ( $value['ID'] ?? $value['id'] ?? 0 ) : (int) $value;
+				return 'attachment' === get_post_type( $id ) ? $id : null;
 			case 'gallery':
+				$ids = array_values( array_filter( array_map( 'intval', array_values( (array) $value ) ), static fn( int $id ) => 'attachment' === get_post_type( $id ) ) );
+				return $ids ?: null;
 			case 'terms':
 			case 'relationship':
 				return array_map( 'intval', array_values( (array) $value ) );
@@ -81,6 +85,35 @@ final class FieldValues {
 			return $value;
 		}
 		return is_scalar( $value ) ? (string) $value : $value;
+	}
+
+	/**
+	 * A value as the form shows it. Plain text is stored with HTML entities when it went through
+	 * wp_kses (people without unfiltered_html, as in ACF), and ACF's own form shows it decoded
+	 * through the input's attribute. The app's inputs show text as it is, so decode it here.
+	 */
+	public function for_form( array $field, mixed $value ): mixed {
+		if ( null === $value || ! ( $field['supported'] ?? true ) ) {
+			return $value;
+		}
+		$row = function ( array $sub_fields, mixed $row ): mixed {
+			if ( ! is_array( $row ) ) {
+				return $row;
+			}
+			foreach ( $sub_fields as $sub_field ) {
+				if ( array_key_exists( $sub_field['key'], $row ) ) {
+					$row[ $sub_field['key'] ] = $this->for_form( $sub_field, $row[ $sub_field['key'] ] );
+				}
+			}
+			return $row;
+		};
+		return match ( $field['type'] ) {
+			'text', 'textarea', 'password' => is_string( $value ) ? html_entity_decode( $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : $value,
+			'group' => $row( $field['subFields'] ?? array(), $value ),
+			'repeater' => is_array( $value ) ? array_map( fn( $item ) => $row( $field['subFields'] ?? array(), $item ), $value ) : $value,
+			'flexible_content' => is_array( $value ) ? array_map( fn( $item ) => $row( $this->layout_fields( $field, (string) ( $item['acf_fc_layout'] ?? '' ) ), $item ), $value ) : $value,
+			default => $value,
+		};
 	}
 
 	private function row_for_client( array $sub_fields, array $row ): array {
@@ -293,7 +326,8 @@ final class FieldValues {
 	}
 
 	/** Runs ACF's own checks, and the basic ones for other fields. Returns a message when something is wrong. */
-	public function problem( array $field, mixed $value ): ?string {
+	/** $context holds the values around the field by key, for conditions that point outside a group or row. */
+	public function problem( array $field, mixed $value, array $context = array() ): ?string {
 		$is_empty = null === $value || '' === $value || array() === $value;
 		if ( 'acf' !== $field['source'] ) {
 			/* translators: %s: field label */
@@ -304,7 +338,7 @@ final class FieldValues {
 			return $too_many;
 		}
 		acf_reset_validation_errors();
-		acf_validate_value( $this->without_hidden_sub_fields( $field, $value ) ?? '', self::acf_field( $field ), 'acf[' . $field['key'] . ']' );
+		acf_validate_value( $this->without_hidden_sub_fields( $field, $value, $context ) ?? '', self::acf_field( $field ), 'acf[' . $field['key'] . ']' );
 		$errors = acf_get_validation_errors();
 		acf_reset_validation_errors();
 		return $errors ? implode( ' ', array_unique( array_map( static fn( array $error ) => wp_strip_all_tags( $error['message'] ), $errors ) ) ) : null;
@@ -354,16 +388,17 @@ final class FieldValues {
 	}
 
 	/** Sub fields that are hidden by a condition must not be reported as missing. */
-	private function without_hidden_sub_fields( array $field, mixed $value ): mixed {
+	private function without_hidden_sub_fields( array $field, mixed $value, array $context = array() ): mixed {
 		if ( ! is_array( $value ) || ! in_array( $field['type'], array( 'group', 'repeater', 'flexible_content' ), true ) ) {
 			return $value;
 		}
-		$clean_row = function ( array $sub_fields, array $row ) {
+		$clean_row = function ( array $sub_fields, array $row ) use ( $context ) {
+			$scope = Conditions::with_group_values( $sub_fields, array_merge( $context, $row ) );
 			foreach ( $sub_fields as $sub_field ) {
-				if ( ! Conditions::are_met( $sub_field['conditions'], $row ) ) {
+				if ( ! Conditions::are_met( $sub_field['conditions'], $scope ) ) {
 					unset( $row[ $sub_field['key'] ] );
 				} else {
-					$row[ $sub_field['key'] ] = $this->without_hidden_sub_fields( $sub_field, $row[ $sub_field['key'] ] ?? '' ) ?? '';
+					$row[ $sub_field['key'] ] = $this->without_hidden_sub_fields( $sub_field, $row[ $sub_field['key'] ] ?? '', $scope ) ?? '';
 				}
 			}
 			return $row;
@@ -385,7 +420,12 @@ final class FieldValues {
 			case 'acf':
 				$stored = $this->for_storage( $field, $value );
 				if ( empty( $field['cloneOf'] ) ) {
-					update_field( $field['key'], wp_slash( $stored ), $object_id );
+					$acf_field = acf_get_field( $field['key'] );
+					// A paginated repeater treats what it gets as one page of edits once acf/save_post
+					// has run in this request (publishing several entries at once). This app always
+					// sends every row, so save it as a whole list.
+					$acf_field['pagination'] = 0;
+					acf_update_value( wp_slash( $stored ), acf_get_valid_post_id( $object_id ), $acf_field );
 				} else {
 					// The clone saves only the fields it is given.
 					update_field( $field['cloneOf'], wp_slash( array( $field['key'] => $stored ) ), $object_id );
