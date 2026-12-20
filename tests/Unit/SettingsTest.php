@@ -48,4 +48,12 @@ final class SettingsTest extends TestCase {
 		$this->assertSame( array( 'form' => true, 'list' => true ), $settings->field_visibility( 'post', 'acf:price', true, false ) );
 		$this->assertSame( array( 'form' => false, 'list' => false ), $settings->field_visibility( 'post', 'acf:other', false, false ) );
 	}
+
+	public function test_a_collection_without_a_saved_choice_uses_the_given_default(): void {
+		Functions\when( 'get_option' )->justReturn( array( 'collections' => array( 'ticket' => array( 'enabled' => true ) ) ) );
+		$settings = new Settings();
+
+		$this->assertFalse( $settings->is_enabled( 'log', false ) );
+		$this->assertTrue( $settings->is_enabled( 'ticket', false ), 'A saved choice wins over the default.' );
+	}
 }

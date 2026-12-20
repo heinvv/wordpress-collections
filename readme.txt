@@ -16,9 +16,13 @@ WordPress Collections opens at yoursite.com/data. It finds your post types, ACF 
 
 ACF or ACF Pro is optional. Without it you still manage WordPress fields, taxonomies and meta fields.
 
+With WooCommerce, products are a collection with their prices, SKU, stock and gallery.
+
 == For developers ==
 
 * Filter `wpcollections_post_types` (WP_Post_Type[]): add or remove collections.
 * Action `wpcollections_published` ($kind, $object_id): runs after something went live, for clearing a cache or starting a build.
+* Filters `wpcollections_fields`, `wpcollections_read_value`, `wpcollections_read_only_reason` and `wpcollections_entry_problems`, and action `wpcollections_write_value`: add fields with a source of your own. See docs/COLLECTIONS.md.
+* `wpcollections_customize_field( $match, $changes )`: change the label, width, place, order or control of chosen fields, or make them read-only. Action `wpcollections_enqueue_scripts` and `window.wpCollections.registerFieldControl()`: your own React control for a field. See docs/FIELD-UI.md.
 * `acf/save_post` runs on publish, as it does in WordPress.
 * Build the interface with `npm install` and `npm run build`.

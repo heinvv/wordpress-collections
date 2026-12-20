@@ -18,5 +18,7 @@ final class Plugin {
 		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries, $people ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
+		( new WooCommerce() )->register();
+		( new FieldCustomizer() )->register();
 	}
 }

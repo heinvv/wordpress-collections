@@ -416,7 +416,7 @@ final class RestController {
 		}
 		return array(
 			'name'    => $request['collection'],
-			'enabled' => $this->settings->is_enabled( $request['collection'] ),
+			'enabled' => $this->detector->is_enabled( $request['collection'] ),
 			'fields'  => $fields,
 		);
 	}
