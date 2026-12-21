@@ -155,7 +155,7 @@ An administrator can choose a preset, corners, density, font and an accent colou
 | Field grid | `fields/fields.styles` | Small fields side by side from 200 px, wide fields across the full width |
 | Rows | `RepeaterControl`, `LayoutsControl` | Grey frame; up, down and remove on each row; "Add …" at the bottom |
 | Photo grid | `MediaControls` | 3:2 tiles, white floating tool bar on each photo |
-| Media picker | `components/MediaPicker` | Dialog with search, upload and a numbered selection |
+| Media picker | `components/MediaPicker` | Dialog with search, upload and a numbered selection. Its code loads the first time it opens (`MediaPickerDialog`) |
 | Read-only field | `fields.styles` `ReadOnly` | Grey box that says why and where it can be changed |
 | Confirm dialog | `components/ConfirmDialog` | Title as a question, one sentence about the result, red button when it cannot be undone |
 | Messages | `components/Messages` | Short confirmation at the bottom centre; problems stay longer |
