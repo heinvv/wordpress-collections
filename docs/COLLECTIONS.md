@@ -83,6 +83,8 @@ Data managers and administrators reach every entry of collections that are on, a
 
 Which roles may open the app is set on **Collections → Permissions** in wp-admin. That page also changes what each role may do with content (only content capabilities, never `unfiltered_html`, settings, plugins or users; the administrator role is never changed) and adds roles of your own, starting from another role. Data manager is added next to someone's role, never instead of it.
 
+People in a role that uses Collections work there only: the WordPress dashboard, toolbar and application passwords are closed for them. An administrator can open the dashboard per role (on the Permissions page) or per person (on Edit User, next to "Show Toolbar"); a person's own setting comes first. It stays closed for data managers unless opened per person, and administrators (`manage_options`) are never closed out. A closed dashboard is about where people work, not a security boundary: what they may change is still decided by their capabilities.
+
 Everyone else who may open the app follows their WordPress role, checked with `current_user_can()` on every read, save, publish and remove, so a post type's own capabilities (`capability_type`) count too:
 
 | Role | Entries |

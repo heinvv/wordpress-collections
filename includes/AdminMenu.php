@@ -25,6 +25,9 @@ final class AdminMenu {
 		add_action( 'admin_menu', array( $this, 'add_menu' ) );
 		add_action( 'admin_bar_menu', array( $this, 'add_admin_bar_link' ), 80 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'handle' ) );
+		add_action( 'personal_options', array( $this, 'render_user_dashboard' ) );
+		add_action( 'personal_options_update', array( $this, 'save_user_dashboard' ) );
+		add_action( 'edit_user_profile_update', array( $this, 'save_user_dashboard' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( WORDPRESS_COLLECTIONS_FILE ), array( $this, 'add_plugin_links' ) );
 	}
 
@@ -85,7 +88,10 @@ final class AdminMenu {
 			'connect'     => $this->people->connect( absint( $_POST['user'] ?? 0 ) ),
 			'invite'      => $this->people->invite( sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) ), sanitize_email( wp_unslash( $_POST['email'] ?? '' ) ) ),
 			'disconnect'  => $this->people->disconnect( absint( $_POST['user'] ?? 0 ) ),
-			'roles'       => $this->roles->set_access( array_map( 'sanitize_key', (array) wp_unslash( $_POST['access'] ?? array() ) ) ),
+			'roles'       => $this->roles->set_access(
+				array_map( 'sanitize_key', (array) wp_unslash( $_POST['access'] ?? array() ) ),
+				array_keys( array_filter( (array) wp_unslash( $_POST['dashboard'] ?? array() ), static fn( $choice ) => 'open' === $choice ) )
+			),
 			'role_caps'   => $this->roles->set_capabilities( $role, array_map( 'sanitize_key', (array) wp_unslash( $_POST['capabilities'] ?? array() ) ) ),
 			'add_role'    => $this->roles->create( sanitize_text_field( wp_unslash( $_POST['label'] ?? '' ) ), sanitize_key( wp_unslash( $_POST['based_on'] ?? '' ) ) ),
 			'delete_role' => $this->roles->delete( $role ),
@@ -247,6 +253,51 @@ final class AdminMenu {
 		<?php
 	}
 
+	private static function can_choose_dashboard( \WP_User $user ): bool {
+		return current_user_can( Role::ADMINISTER ) && current_user_can( 'edit_user', $user->ID ) && $user->has_cap( Role::ACCESS ) && ! $user->has_cap( 'manage_options' );
+	}
+
+	/** A row on Edit User, next to "Show Toolbar": this person's own dashboard setting. */
+	public function render_user_dashboard( \WP_User $user ): void {
+		if ( ! self::can_choose_dashboard( $user ) ) {
+			return;
+		}
+		$own     = Role::dashboard_of_user( $user );
+		$default = Role::is_locked_out_of_wordpress_by_role( $user ) ? __( 'closed', 'wordpress-collections' ) : __( 'open', 'wordpress-collections' );
+		?>
+		<tr class="user-wpcollections-dashboard-wrap">
+			<th scope="row"><label for="wpcollections-dashboard"><?php esc_html_e( 'WordPress dashboard', 'wordpress-collections' ); ?></label></th>
+			<td>
+				<select name="wpcollections_dashboard" id="wpcollections-dashboard">
+					<option value="" <?php selected( '', $own ); ?>>
+						<?php
+						/* translators: %s: open or closed */
+						echo esc_html( sprintf( __( 'Like their role (%s)', 'wordpress-collections' ), $default ) );
+						?>
+					</option>
+					<option value="closed" <?php selected( 'closed', $own ); ?>><?php esc_html_e( 'Closed: Collections only', 'wordpress-collections' ); ?></option>
+					<option value="open" <?php selected( 'open', $own ); ?>><?php esc_html_e( 'Open', 'wordpress-collections' ); ?></option>
+				</select>
+				<?php wp_nonce_field( 'wpcollections_dashboard_' . $user->ID, 'wpcollections_dashboard_nonce' ); ?>
+			</td>
+		</tr>
+		<?php
+	}
+
+	public function save_user_dashboard( int $user_id ): void {
+		$user = get_userdata( $user_id );
+		if ( ! $user || ! self::can_choose_dashboard( $user ) || ! isset( $_POST['wpcollections_dashboard'] ) ) {
+			return;
+		}
+		check_admin_referer( 'wpcollections_dashboard_' . $user_id, 'wpcollections_dashboard_nonce' );
+		$choice = sanitize_key( wp_unslash( $_POST['wpcollections_dashboard'] ) );
+		if ( in_array( $choice, array( 'open', 'closed' ), true ) ) {
+			update_user_meta( $user_id, Role::DASHBOARD_META, $choice );
+		} else {
+			delete_user_meta( $user_id, Role::DASHBOARD_META );
+		}
+	}
+
 	private function role_link( string $role ): string {
 		return add_query_arg( 'role', $role, self::permissions_url() );
 	}
@@ -261,6 +312,7 @@ final class AdminMenu {
 					<th scope="col"><?php esc_html_e( 'Role', 'wordpress-collections' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'People', 'wordpress-collections' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Uses Collections', 'wordpress-collections' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'WordPress dashboard', 'wordpress-collections' ); ?></th>
 					<th scope="col" class="column-actions"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'wordpress-collections' ); ?></span></th>
 				</tr></thead>
 				<tbody>
@@ -279,6 +331,12 @@ final class AdminMenu {
 								</span>
 							</label>
 						</td>
+						<td>
+							<select name="dashboard[<?php echo esc_attr( $role['name'] ); ?>]" <?php disabled( $role['fixed'] ); ?> aria-label="<?php echo esc_attr( sprintf( /* translators: %s: role name */ __( 'WordPress dashboard for %s', 'wordpress-collections' ), $role['label'] ) ); ?>">
+								<option value="closed" <?php selected( 'closed', $role['dashboard'] ); ?>><?php esc_html_e( 'Closed: Collections only', 'wordpress-collections' ); ?></option>
+								<option value="open" <?php selected( 'open', $role['dashboard'] ); ?>><?php esc_html_e( 'Open', 'wordpress-collections' ); ?></option>
+							</select>
+						</td>
 						<td style="text-align: right">
 							<?php if ( ! $role['fixed'] ) : ?>
 								<a href="<?php echo esc_url( $this->role_link( $role['name'] ) ); ?>"><?php esc_html_e( 'What it may do', 'wordpress-collections' ); ?></a>
@@ -288,6 +346,7 @@ final class AdminMenu {
 				<?php endforeach; ?>
 				</tbody>
 			</table>
+			<p class="description"><?php esc_html_e( 'The dashboard setting counts for roles that use Collections. With it closed, people work in Collections only: no dashboard, no toolbar, no application passwords. Change it for one person on their profile. Administrators always keep the dashboard.', 'wordpress-collections' ); ?></p>
 			<?php submit_button( __( 'Save roles', 'wordpress-collections' ), 'primary', 'submit', true, array( 'id' => 'wpcollections-roles' ) ); ?>
 		</form>
 

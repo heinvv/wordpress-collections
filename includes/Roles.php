@@ -58,7 +58,7 @@ final class Roles {
 	/**
 	 * Roles shown on the Permissions page: all but the administrator's.
 	 *
-	 * @return array<string, array{name: string, label: string, access: bool, people: int, custom: bool, fixed: bool}>
+	 * @return array<string, array{name: string, label: string, access: bool, dashboard: string, people: int, custom: bool, fixed: bool}>
 	 */
 	public function all(): array {
 		$counts = count_users()['avail_roles'] ?? array();
@@ -71,7 +71,8 @@ final class Roles {
 			$roles[ $name ] = array(
 				'name'   => $name,
 				'label'  => translate_user_role( $role['name'] ),
-				'access' => ! empty( $role['capabilities'][ Role::ACCESS ] ),
+				'access'    => ! empty( $role['capabilities'][ Role::ACCESS ] ),
+				'dashboard' => Role::dashboard_of_role( $name ),
 				'people' => (int) ( $counts[ $name ] ?? 0 ),
 				'custom' => in_array( $name, $custom, true ),
 				'fixed'  => Role::NAME === $name,
@@ -90,11 +91,14 @@ final class Roles {
 	}
 
 	/**
-	 * Gives the listed roles access to the app and takes it from the others.
+	 * Gives the listed roles access to the app and takes it from the others, and keeps
+	 * the WordPress dashboard open for the roles listed in $open_dashboards.
 	 *
 	 * @param string[] $names
+	 * @param string[] $open_dashboards
 	 */
-	public function set_access( array $names ): true {
+	public function set_access( array $names, array $open_dashboards = array() ): true {
+		Role::set_role_dashboards( array_intersect( $open_dashboards, array_keys( $this->all() ) ) );
 		foreach ( array_keys( $this->all() ) as $name ) {
 			$role = self::editable( $name );
 			if ( ! $role ) {
