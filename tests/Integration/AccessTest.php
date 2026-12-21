@@ -53,4 +53,26 @@ final class AccessTest extends RestTestCase {
 		$this->assertFalse( wp_is_application_passwords_available_for_user( $user ) );
 		$this->assertFalse( apply_filters( 'show_admin_bar', true ) );
 	}
+
+	public function test_a_role_that_uses_collections_works_there_only_until_its_dashboard_is_opened(): void {
+		get_role( 'editor' )->add_cap( Role::ACCESS );
+		$editor = get_user_by( 'id', self::factory()->user->create( array( 'role' => 'editor' ) ) );
+
+		$this->assertTrue( Role::is_locked_out_of_wordpress( $editor ), 'Closed by default.' );
+
+		Role::set_role_dashboards( array( 'editor' ) );
+		$this->assertFalse( Role::is_locked_out_of_wordpress( $editor ) );
+
+		update_user_meta( $editor->ID, Role::DASHBOARD_META, 'closed' );
+		$this->assertTrue( Role::is_locked_out_of_wordpress( $editor ), 'Their own setting comes first.' );
+
+		get_role( 'editor' )->remove_cap( Role::ACCESS );
+	}
+
+	public function test_an_administrator_cannot_be_closed_out(): void {
+		$user = get_user_by( 'id', $this->person( 'administrator' ) );
+		update_user_meta( $user->ID, Role::DASHBOARD_META, 'closed' );
+
+		$this->assertFalse( Role::is_locked_out_of_wordpress( $user ) );
+	}
 }
