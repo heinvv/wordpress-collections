@@ -61,6 +61,14 @@ test( 'structured data cannot close its script tag', () => {
 	assert.doesNotMatch( toJson( [ { name: '</script>' } ] ), /</ );
 } );
 
+test( 'every component and view has a story', () => {
+	for ( const folder of [ 'components', 'views' ] ) {
+		const files = readdirSync( `src/${ folder }` );
+		const missing = files.filter( ( file ) => /^[A-Za-z]+\.tsx$/.test( file ) && ! files.includes( file.replace( '.tsx', '.stories.tsx' ) ) );
+		assert.deepEqual( missing, [] );
+	}
+} );
+
 test( 'styling is in CSS files, not in pages or components', () => {
 	const files = readdirSync( 'src', { recursive: true } ).filter( ( file ) => /\.(astro|tsx)$/.test( file ) );
 	assert.ok( files.length > 20 );

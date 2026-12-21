@@ -35,6 +35,16 @@ SITE_URL=https://example.com npm run build
 
 The conventions are in [CLAUDE.md](CLAUDE.md).
 
+## Storybook
+
+Every component and view, with its variants, on http://localhost:6007:
+
+```sh
+npm run storybook
+```
+
+This Storybook is separate from the plugin's, because the website has its own look. The first time you run the story tests, install their browser: `npx playwright install chromium`.
+
 ## Documentation and changelog
 
 These are the plugin's own files: `docs/`, the screenshots in `.wordpress-org/`, and the changelog in `readme.txt`. Change them there. `npm run dev`, `build` and `check` turn them into pages first; while `npm run dev` is running, use `npm run docs` to see a change.
@@ -62,10 +72,10 @@ The social card and the plugin directory banner are pictures of `brand-source/ca
 
 ## Checks
 
-```sh
-npm test           # styling only in CSS files, the squares, the documentation, the changelog and llms.txt
-npm run check      # types
-npm run links      # after a build, with the same SITE_URL: every link, image and download exists, every page is
-                   # complete for search engines
-npm run speed      # after a build: no page has JavaScript, and no page or picture is too heavy
-```
+| Command | What it checks |
+| --- | --- |
+| `npm test` | The squares, the documentation, the changelog and `llms.txt`. Styling is only in CSS files, and every component has a story. |
+| `npm run test:stories` | Every story: it renders, its links are right, and it has no accessibility problems. |
+| `npm run check` | Types. |
+| `npm run links` | After a build, with the same `SITE_URL`: every link, image and download exists, and every page is complete for search engines. |
+| `npm run speed` | After a build: no page has JavaScript, and no page or picture is too heavy. |

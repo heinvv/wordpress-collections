@@ -16,7 +16,10 @@
     "links": "node scripts/check-links.mjs",
     "brand": "node scripts/brand-assets.mjs",
     "docs": "node scripts/sync-docs.mjs",
-    "speed": "node scripts/check-speed.mjs"
+    "speed": "node scripts/check-speed.mjs",
+    "storybook": "storybook dev -p 6007",
+    "storybook:build": "storybook build -o storybook-static",
+    "test:stories": "vitest run"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.10",
@@ -33,9 +36,18 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/addon-vitest": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/browser-playwright": "^5.1.2",
     "fflate": "^0.8.4",
-    "typescript": "^6.0.3"
+    "playwright": "^1.66.1",
+    "storybook": "^11.0.7",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }
