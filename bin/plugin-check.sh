@@ -4,6 +4,11 @@ set -euo pipefail
 # Runs Plugin Check, the tool WordPress.org reviewers use, against the built zip.
 # Exits 1 on any ERROR; warnings are printed but do not fail.
 #
+# One error is a known false alarm and does not fail, but is still printed: "inlined_react_dom"
+# on our own copy of React 19. The rule means copies from before React 19 and looks for the text
+# "react.element". The react-dom of React 19 has that text too, to recognise old elements. It only
+# counts as a false alarm when the file also has "react.transitional.element", which is new in 19.
+#
 # Usage: bin/plugin-check.sh [path/to/zip]
 # Default: dist/<slug>-<version>.zip, as bin/build-zip.sh makes it. Needs Docker.
 #
@@ -49,19 +54,23 @@ REPORT="$CHECK_DIR/../plugin-check.txt"
 wp plugin check "$SLUG" --format=json > "$REPORT" 2>/dev/null || true
 
 # The report prints "FILE: <path>" and then that file's results as one JSON array.
-node - "$REPORT" "$ZIP" <<'JS'
+node - "$REPORT" "$ZIP" "$PLUGIN_DIR" <<'JS'
 const fs = require('fs');
-const [report, zip] = process.argv.slice(2);
+const [report, zip, pluginDir] = process.argv.slice(2);
 const results = [];
 let file = null;
 for (const line of fs.readFileSync(report, 'utf8').split('\n')) {
   if (line.startsWith('FILE: ')) file = line.slice(6).trim();
   else if (file && line.trim().startsWith('[')) for (const r of JSON.parse(line)) results.push({ file, ...r });
 }
+const isReact19 = ({ file, code }) =>
+  code === 'inlined_react_dom' && /(['"`])react\.transitional\.element\1/.test(fs.readFileSync(`${pluginDir}/${file}`, 'utf8'));
+for (const r of results) if (r.type === 'ERROR' && isReact19(r)) r.type = 'KNOWN';
 for (const { file, line, type, code, message } of results) {
   console.log(`${type.padEnd(7)} ${file}:${line}  ${code}\n        ${message}`);
 }
 const errors = results.filter((r) => r.type === 'ERROR').length;
-console.log(`\nPlugin Check on ${zip}: ${errors} error(s), ${results.length - errors} warning(s).`);
+const known = results.filter((r) => r.type === 'KNOWN').length;
+console.log(`\nPlugin Check on ${zip}: ${errors} error(s), ${known} known false alarm(s), ${results.length - errors - known} warning(s).`);
 process.exitCode = errors ? 1 : 0;
 JS

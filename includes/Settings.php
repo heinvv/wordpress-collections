@@ -59,11 +59,10 @@ final class Settings {
 		}
 		$existing = get_posts(
 			array(
-				'name'             => $path,
-				'post_type'        => array( 'page', 'post' ),
-				'post_status'      => array( 'publish', 'private', 'draft', 'future', 'pending' ),
-				'numberposts'      => 1,
-				'suppress_filters' => true,
+				'name'        => $path,
+				'post_type'   => array( 'page', 'post' ),
+				'post_status' => array( 'publish', 'private', 'draft', 'future', 'pending' ),
+				'numberposts' => 1,
 			)
 		);
 		if ( $existing && 0 === (int) $existing[0]->post_parent ) {

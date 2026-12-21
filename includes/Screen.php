@@ -53,7 +53,7 @@ final class Screen {
 			return;
 		}
 
-		defined( 'DONOTCACHEPAGE' ) || define( 'DONOTCACHEPAGE', true );
+		defined( 'DONOTCACHEPAGE' ) || define( 'DONOTCACHEPAGE', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- The name that caching plugins look for.
 		nocache_headers();
 		header( 'X-Frame-Options: SAMEORIGIN' );
 		header( 'X-Robots-Tag: noindex, nofollow' );
