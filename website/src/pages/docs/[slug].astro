@@ -1,19 +1,23 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
 import Article from '../../layouts/Article.astro';
 import DocsMenu from '../../components/DocsMenu.astro';
+import { address, shareImagePath } from '../../lib/address';
+import { docPage, getDocs, type Doc } from '../../lib/docs';
+import { article } from '../../lib/structured-data';
 import { site } from '../../site';
 
 export async function getStaticPaths() {
-	const docs = await getCollection( 'docs' );
-	return docs.map( ( doc ) => ( { params: { slug: doc.id }, props: { doc } } ) );
+	return ( await getDocs() ).map( ( doc ) => ( { params: { slug: doc.id }, props: { doc } } ) );
 }
-interface Props { doc: CollectionEntry<'docs'> }
+interface Props { doc: Doc }
 const { doc } = Astro.props;
 const { Content } = await render( doc );
+const page = docPage( doc );
+const data = article( page, address( shareImagePath( page.path ), Astro.site ), Astro.site );
 ---
 
-<Article title={ doc.data.title } description={ doc.data.description }>
+<Article title={ page.title } description={ page.description } data={ data }>
 	<DocsMenu slot="side" current={ doc.id } />
 	<Content />
 	<p class="source"><a href={ `${ site.repository }/blob/main/${ doc.data.source }` }>Improve this page on GitHub</a></p>

@@ -41,6 +41,9 @@ jobs:
     name: Website
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Any address will do: it turns on the parts that need one, such as the sitemap.
+      SITE_URL: https://example.com
     defaults:
       run:
         working-directory: website
@@ -55,7 +58,7 @@ jobs:
       - run: npm test
       - run: npm run check
       - run: npm run build
-      - name: Links, images and downloads
+      - name: Links, images, downloads and what search engines need
         run: npm run links
 
   php:

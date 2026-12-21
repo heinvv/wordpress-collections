@@ -21,7 +21,10 @@
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource/outfit": "^5.3.1",
+    "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.5.2",
+    "satori": "^0.67.1",
     "sharp": "^0.35.6"
   },
   "devDependencies": {

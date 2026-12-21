@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { pages } from '../../site';
 
 const file = ( name: string ) => `/brand/collections-${ name }`;
 const logos = [
@@ -31,7 +32,7 @@ const colours = [
 const glazes = [ '#6c1f0c', '#ad3113', '#f0441a', '#f5856a', '#f9b4a3' ];
 ---
 
-<Base title="Brand assets" description="Download the Collections logos, icons and colours.">
+<Base title={ pages.brand.title } description={ pages.brand.description }>
 	<div class="wrap narrow">
 		<section class="intro">
 			<h1>Brand assets</h1>

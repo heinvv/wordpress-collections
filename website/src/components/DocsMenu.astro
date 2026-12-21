@@ -1,8 +1,9 @@
 ---
-import { getCollection } from 'astro:content';
+import { getDocs } from '../lib/docs';
+
 interface Props { current?: string }
 const { current } = Astro.props;
-const docs = ( await getCollection( 'docs' ) ).sort( ( a, b ) => a.data.order - b.data.order );
+const docs = await getDocs();
 const groups = [ ...new Set( docs.map( ( doc ) => doc.data.group ) ) ];
 ---
 

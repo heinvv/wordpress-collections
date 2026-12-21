@@ -12,7 +12,7 @@ npm run dev        # http://localhost:4321
 npm run build      # writes the website to dist/
 ```
 
-Build with the real address, so that the sitemap and the links in the page head are complete:
+Build with the real address, so that the sitemap, the share images and the links for search engines are complete:
 
 ```sh
 SITE_URL=https://example.com npm run build
@@ -25,6 +25,7 @@ SITE_URL=https://example.com npm run build
 | What | Where |
 | --- | --- |
 | Name, tagline, download address | `src/site.ts` |
+| Title and description of the other pages | `src/site.ts`; for documentation: `scripts/docs.mjs` |
 | Homepage | `src/pages/index.astro` |
 | The moving squares | `src/tidy.ts` (which square goes where), `src/components/TidySquares.astro` (the motion) |
 | Colours and sizes | `src/styles/global.css` |
@@ -37,6 +38,19 @@ These are the plugin's own files: `docs/`, the screenshots in `.wordpress-org/`,
 
 Which files become pages, and in which order, is in `scripts/docs.mjs`.
 
+## Search engines and AI assistants
+
+All of this is made during the build, so there is nothing to keep up to date:
+
+| What | Made in |
+| --- | --- |
+| Structured data: the plugin, the website, each documentation page | `src/lib/structured-data.ts` |
+| `/llms.txt` and `/llms-full.txt`: the website as Markdown | `src/lib/llms.ts` |
+| A share image per page, at `/share/<page>.jpg` | `src/lib/share-image.ts` |
+| `/robots.txt` and the sitemap | `src/pages/robots.txt.ts`, `astro.config.mjs` |
+
+Renamed a page? Add a line to `public/_redirects`, so that old links keep working. That file works on Cloudflare and Netlify; another host may need its own version.
+
 ## Brand files
 
 `npm run brand` makes everything in `public/brand/` from the SVGs in `brand-source/`, including the full kit.
@@ -46,7 +60,8 @@ The social card and the plugin directory banner are pictures of `brand-source/ca
 ## Checks
 
 ```sh
-npm test           # the squares, the documentation and the changelog
+npm test           # the squares, the documentation, the changelog and llms.txt
 npm run check      # types
-npm run links      # after a build: every link, image and download exists, and no page has JavaScript
+npm run links      # after a build, with the same SITE_URL: every link, image and download exists, every page is
+                   # complete for search engines, and no page has JavaScript
 ```

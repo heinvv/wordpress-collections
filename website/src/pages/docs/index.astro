@@ -1,15 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-const docs = ( await getCollection( 'docs' ) ).sort( ( a, b ) => a.data.order - b.data.order );
+import { getDocs } from '../../lib/docs';
+import { pages } from '../../site';
+
+const docs = await getDocs();
 const groups = [ ...new Set( docs.map( ( doc ) => doc.data.group ) ) ];
 ---
 
-<Base title="Documentation" description="Install Collections Dashboard, set it up and make it your own.">
+<Base title={ pages.docs.title } description={ pages.docs.description }>
 	<div class="wrap">
 		<header>
-			<h1>Documentation</h1>
-			<p class="muted">Install Collections Dashboard, set it up and make it your own.</p>
+			<h1>{ pages.docs.title }</h1>
+			<p class="muted">{ pages.docs.description }</p>
 		</header>
 		{ groups.map( ( group ) => (
 			<section>
