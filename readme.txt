@@ -56,7 +56,7 @@ With WooCommerce, products are a collection with their prices, SKU, stock and ga
 3. Changes to publish: each change shows what is different before it goes live.
 4. Media: the site's files, without the WordPress dashboard.
 5. Setup in the WordPress dashboard: the address of the app and the fields per collection.
-6. Appearance: five themes, corners, density, font and an accent colour.
+6. Appearance in the WordPress dashboard: five themes, corners, density, font and an accent colour, with the app as a live preview.
 7. Dark mode: the same form, the same contrast.
 
 == Changelog ==

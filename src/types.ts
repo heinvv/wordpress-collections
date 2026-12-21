@@ -204,6 +204,7 @@ export interface StartData {
   canAdminister: boolean;
   permissionsUrl: string;
   setupUrl: string;
+  appearanceUrl: string;
   hasAcf: boolean;
   collections: CollectionSummary[];
   singles: SingleSummary[];

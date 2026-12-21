@@ -27,11 +27,11 @@ final class Plugin {
 		( new Screen( $settings ) )->register();
 		( new AdminMenu( $settings, $people, new Roles() ) )->register();
 		( new SetupAdmin( $settings, $field_detector ) )->register();
+		( new AppearanceAdmin( $settings ) )->register();
 		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries, $permissions, new Media( $permissions ) ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
 		( new WooCommerce() )->register();
 		( new FieldCustomizer() )->register();
-		( new Appearance() )->register();
 	}
 }

@@ -1,6 +1,6 @@
 # Themes
 
-An administrator can change how the app looks on **Appearance**, in the sidebar under Administrator. A theme only changes the app itself, never the public website. A developer can do the same in code with two filters.
+An administrator can change how the app looks under **Collections → Appearance** in the WordPress dashboard (also linked under Administrator in the app's sidebar). A theme only changes the app itself, never the public website. A developer can do the same in code with two filters.
 
 ## § Appearance
 
@@ -8,7 +8,7 @@ Five themes, corners, density, font and an accent colour, tried live on the page
 
 ![Appearance: five theme cards and the options for corners, density and font](../.wordpress-org/screenshot-6.png)
 
-*Appearance, under Administrator in the sidebar.*
+*Appearance in the WordPress dashboard: the options on the left, the app on the right.*
 
 ## What an administrator can choose
 
@@ -21,9 +21,9 @@ Five themes, corners, density, font and an accent colour, tried live on the page
 | Accent | Off, or a hex colour | Colours the main buttons and selected toggles. The app darkens or lightens it until it has 3:1 contrast with the background in each mode, and picks white or near-black text for the button. Outlined and text buttons stay neutral. |
 | Custom CSS | Any CSS | Added after the app's own styles. Only shown to users with the `edit_css` capability, the same one the Customizer's Additional CSS uses. |
 
-Changes preview live on the page and only apply to everyone after **Save appearance**. **Back to the default theme** puts every setting back to the default in the preview and keeps the custom CSS. It also needs a save.
+Changes preview live in the app beside the options and only apply to everyone after **Save appearance**. The preview is the real app in a frame, opened with `?wpcollections_preview`; the page sends it each change, and it only shows them, in that frame. **Back to the default theme** puts every setting back to the default in the preview and keeps the custom CSS. It also needs a save.
 
-Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css }`. The REST route is `GET`/`PUT /wp-json/wordpress-collections/v1/appearance` and needs the administrator permission.
+Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css }`. The page saves through `admin-post.php` and needs the administrator permission. There is no REST route for it any more.
 
 ## CSS variables
 
@@ -81,4 +81,4 @@ add_action( 'wpcollections_enqueue_scripts', function () {
 
 ## Adding a preset
 
-Presets live in [src/design/themes.ts](../src/design/themes.ts). A preset lists only the colours it changes from the default, for light and dark mode. Add its key to `Appearance::PRESETS` in [includes/Appearance.php](../includes/Appearance.php) too. The tests in `themes.test.ts` check that every preset keeps text readable: ink at least 7:1 and secondary text at least 4.5:1 on the background and the sidebar.
+Presets live in [src/design/themes.ts](../src/design/themes.ts). A preset lists only the colours it changes from the default, for light and dark mode. Add its key to `Appearance::PRESETS`, and its name, description and suggested corners and density to `Appearance::preset_details()`, in [includes/Appearance.php](../includes/Appearance.php) too. The tests in `themes.test.ts` check that every preset keeps text readable: ink at least 7:1 and secondary text at least 4.5:1 on the background and the sidebar.

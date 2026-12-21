@@ -1,38 +1,60 @@
 import { ThemeProvider } from '@mui/material/styles';
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { makeTheme, modeStorageKey, savedThemeSettings } from '../theme';
-import { resolveTheme, type ThemeSettings } from './themes';
+import { cleanThemeSettings, resolveTheme, type ThemeSettings } from './themes';
 
-interface Appearance {
-  /** The theme as saved. */
-  saved: ThemeSettings;
-  setSaved: (settings: ThemeSettings) => void;
-  /** Shows a theme across the whole app before it is saved; null goes back to the saved one. */
-  setPreview: (settings: ThemeSettings | null) => void;
-}
+const customCssId = 'wpcollections-custom-css';
 
-const AppearanceContext = createContext<Appearance | null>(null);
-
-export const useAppearance = () => {
-  const appearance = useContext(AppearanceContext);
-  if (!appearance) {
-    throw new Error('useAppearance needs AppThemeProvider');
+/** Shows custom CSS on the page while it is tried; the saved CSS comes from PHP on the next load. */
+const showCss = (css: string) => {
+  let element = document.getElementById(customCssId);
+  if (!element) {
+    element = document.createElement('style');
+    element.id = customCssId;
+    document.head.appendChild(element);
   }
-  return appearance;
+  element.textContent = css;
 };
 
-/** The app's theme provider: the saved theme, or the one being tried on the Appearance page. */
+// Read once when the app loads: the router drops the query argument when it moves on to a collection.
+const isPreviewFrame = typeof window !== 'undefined' && window.parent !== window && new URLSearchParams(window.location.search).has('wpcollections_preview');
+
+/**
+ * Collections → Appearance in wp-admin shows the app in a frame, opened with
+ * ?wpcollections_preview, and sends it the theme and CSS being chosen. Only that page, on the
+ * same site, can do so; it changes nothing but what this one frame shows.
+ */
+const usePreviewFromAppearancePage = (setPreview: (settings: ThemeSettings | null) => void) => {
+  useEffect(() => {
+    if (!isPreviewFrame) {
+      return undefined;
+    }
+    const listen = (event: MessageEvent) => {
+      const data = event.data as { type?: string; theme?: unknown; css?: unknown } | null;
+      if (event.origin !== window.location.origin || event.source !== window.parent || data?.type !== 'wpcollections-preview') {
+        return;
+      }
+      setPreview(cleanThemeSettings(data.theme));
+      if (typeof data.css === 'string') {
+        showCss(data.css);
+      }
+    };
+    window.addEventListener('message', listen);
+    window.parent.postMessage({ type: 'wpcollections-preview-ready' }, window.location.origin);
+    return () => window.removeEventListener('message', listen);
+  }, [setPreview]);
+};
+
+/** The app's theme provider: the saved theme, or the one being tried on the Appearance page in wp-admin. */
 export const AppThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [saved, setSaved] = useState(savedThemeSettings);
+  const [saved] = useState(savedThemeSettings);
   const [preview, setPreview] = useState<ThemeSettings | null>(null);
+  usePreviewFromAppearancePage(setPreview);
   const shown = preview ?? saved;
   const theme = useMemo(() => makeTheme(resolveTheme(shown)), [shown]);
-  const appearance = useMemo(() => ({ saved, setSaved, setPreview }), [saved]);
   return (
-    <AppearanceContext.Provider value={appearance}>
-      <ThemeProvider theme={theme} modeStorageKey={modeStorageKey} colorSchemeStorageKey={`${modeStorageKey}-scheme`} disableTransitionOnChange>
-        {children}
-      </ThemeProvider>
-    </AppearanceContext.Provider>
+    <ThemeProvider theme={theme} modeStorageKey={modeStorageKey} colorSchemeStorageKey={`${modeStorageKey}-scheme`} disableTransitionOnChange>
+      {children}
+    </ThemeProvider>
   );
 };

@@ -3,10 +3,12 @@
 namespace WordPressCollections\Tests\Integration;
 
 use WordPressCollections\Appearance;
+use WordPressCollections\AppearanceAdmin;
 use WordPressCollections\Role;
+use WordPressCollections\Settings;
 
 /**
- * Administrators choose a theme and custom CSS on the Appearance page.
+ * Administrators choose a theme and custom CSS under Collections → Appearance in wp-admin.
  */
 final class AppearanceTest extends RestTestCase {
 
@@ -16,31 +18,33 @@ final class AppearanceTest extends RestTestCase {
 		parent::tear_down();
 	}
 
-	public function test_only_administrators_read_and_change_it(): void {
+	private function save( array $sent ): array {
+		return ( new AppearanceAdmin( new Settings() ) )->save( $sent );
+	}
+
+	public function test_only_administrators_change_it(): void {
 		$this->person( Role::NAME );
-		$this->assertSame( 403, $this->call( 'GET', '/appearance' )->get_status() );
-		$this->assertSame( 403, $this->call( 'PUT', '/appearance', array( 'theme' => array( 'preset' => 'paper' ) ) )->get_status() );
+		$this->assertFalse( current_user_can( Role::ADMINISTER ), 'The page and its form need this capability.' );
+		$this->assertSame( 404, $this->call( 'GET', '/appearance' )->get_status(), 'Appearance has no REST route any more.' );
 
 		$this->person( 'administrator' );
-		$this->assertSame( Appearance::defaults(), $this->call( 'GET', '/appearance' )->get_data()['theme'] );
+		$this->assertSame( Appearance::defaults(), Appearance::stored()['theme'] );
 	}
 
 	public function test_unknown_values_fall_back_to_the_default(): void {
 		$this->person( 'administrator' );
-		$theme = $this->call(
-			'PUT',
-			'/appearance',
+		$notice = $this->save(
 			array(
-				'theme' => array(
-					'preset'  => 'slate',
-					'corners' => 'pointy',
-					'density' => 'compact',
-					'font'    => 'Comic Sans',
-					'accent'  => '#2563EB',
-				),
+				'preset'     => 'slate',
+				'corners'    => 'pointy',
+				'density'    => 'compact',
+				'font'       => 'Comic Sans',
+				'use_accent' => '1',
+				'accent'     => '#2563EB',
 			)
-		)->get_data()['theme'];
+		);
 
+		$this->assertSame( 'success', $notice[0] );
 		$this->assertSame(
 			array(
 				'preset'  => 'slate',
@@ -49,9 +53,15 @@ final class AppearanceTest extends RestTestCase {
 				'font'    => 'geist',
 				'accent'  => '#2563eb',
 			),
-			$theme
+			Appearance::theme()
 		);
-		$this->assertSame( $theme, Appearance::theme() );
+	}
+
+	public function test_the_accent_is_only_kept_when_it_is_switched_on(): void {
+		$this->person( 'administrator' );
+		$this->save( array( 'preset' => 'paper', 'accent' => '#2563eb' ) );
+
+		$this->assertSame( '', Appearance::theme()['accent'] );
 	}
 
 	public function test_custom_css_needs_the_edit_css_capability(): void {
@@ -59,18 +69,18 @@ final class AppearanceTest extends RestTestCase {
 		// As on a site with DISALLOW_UNFILTERED_HTML, or a multisite where only super admins edit CSS.
 		$no_css = static fn( array $caps, string $cap ) => 'edit_css' === $cap ? array( 'do_not_allow' ) : $caps;
 		add_filter( 'map_meta_cap', $no_css, 10, 2 );
-		$response = $this->call( 'PUT', '/appearance', array( 'css' => 'body { color: red; }' ) );
+		$notice = $this->save( array( 'css' => 'body { color: red; }' ) );
 		remove_filter( 'map_meta_cap', $no_css, 10 );
 
-		$this->assertSame( 403, $response->get_status() );
+		$this->assertSame( 'error', $notice[0] );
 		$this->assertSame( '', Appearance::custom_css() );
 	}
 
 	public function test_custom_css_is_saved_without_html(): void {
 		$this->person( 'administrator' );
 
-		$this->assertSame( 422, $this->call( 'PUT', '/appearance', array( 'css' => 'a{}</style><script>alert(1)</script>' ) )->get_status() );
-		$this->assertSame( 200, $this->call( 'PUT', '/appearance', array( 'css' => ':root { --wpc-sidebar: #f4f1ec; }' ) )->get_status() );
+		$this->assertSame( 'error', $this->save( array( 'css' => 'a{}</style><script>alert(1)</script>' ) )[0] );
+		$this->assertSame( 'success', $this->save( array( 'css' => ':root { --wpc-sidebar: #f4f1ec; }' ) )[0] );
 		$this->assertSame( ':root { --wpc-sidebar: #f4f1ec; }', Appearance::custom_css() );
 	}
 

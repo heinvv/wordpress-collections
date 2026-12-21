@@ -78,6 +78,7 @@ final class RestController {
 			'canAdminister' => current_user_can( Role::ADMINISTER ),
 			'permissionsUrl' => AdminMenu::permissions_url(),
 			'setupUrl'     => SetupAdmin::url(),
+			'appearanceUrl' => AppearanceAdmin::url(),
 			'hasAcf'       => FieldDetector::has_acf(),
 			'collections'  => array_map( fn( array $collection ) => $collection + array(
 					'canCreate'  => $this->permissions->can_create( $collection['name'] ),

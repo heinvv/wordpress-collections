@@ -2,12 +2,11 @@
 
 namespace WordPressCollections;
 
-use WP_REST_Request;
-
 /**
  * How the app looks: a theme (colours, corners, density, font, accent) and custom CSS.
- * Administrators change both on the Appearance page; code can change the theme with the
- * `wpcollections_theme` filter. The presets themselves live in src/design/themes.ts.
+ * Administrators change both under Collections → Appearance in wp-admin (AppearanceAdmin);
+ * code can change the theme with the `wpcollections_theme` filter. The presets' colours live
+ * in src/design/themes.ts; their names and what they suggest are in PRESET_DETAILS too.
  */
 final class Appearance {
 
@@ -18,27 +17,14 @@ final class Appearance {
 	public const DENSITY = array( 'comfortable', 'compact' );
 	public const FONTS   = array( 'geist', 'system' );
 
-	public function register(): void {
-		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
-	}
-
-	public function register_routes(): void {
-		$permission = static fn() => current_user_can( Role::ADMINISTER );
-		register_rest_route(
-			RestController::NAMESPACE,
-			'/appearance',
-			array(
-				array(
-					'methods'             => 'GET',
-					'callback'            => array( $this, 'read' ),
-					'permission_callback' => $permission,
-				),
-				array(
-					'methods'             => 'PUT',
-					'callback'            => array( $this, 'save' ),
-					'permission_callback' => $permission,
-				),
-			)
+	/** What the Appearance page shows for each preset, and the corners and density choosing it suggests. Same as src/design/themes.ts. */
+	public static function preset_details(): array {
+		return array(
+			'repository' => array( __( 'Repository', 'wordpress-collections' ), __( 'Neutral greys and quiet lines. The default.', 'wordpress-collections' ), 'default', 'comfortable' ),
+			'paper'      => array( __( 'Paper', 'wordpress-collections' ), __( 'Warm, paper-like greys and rounder corners.', 'wordpress-collections' ), 'round', 'comfortable' ),
+			'slate'      => array( __( 'Slate', 'wordpress-collections' ), __( 'Cool blue-greys, a little more technical.', 'wordpress-collections' ), 'default', 'comfortable' ),
+			'contrast'   => array( __( 'Contrast', 'wordpress-collections' ), __( 'Darker text and lines that stand out, and square corners.', 'wordpress-collections' ), 'square', 'comfortable' ),
+			'compact'    => array( __( 'Compact', 'wordpress-collections' ), __( 'The default colours with smaller controls, so more rows fit.', 'wordpress-collections' ), 'default', 'compact' ),
 		);
 	}
 
@@ -73,7 +59,7 @@ final class Appearance {
 	}
 
 	/** @return array{theme: array, css: string} */
-	private static function stored(): array {
+	public static function stored(): array {
 		$saved = get_option( self::OPTION, array() );
 		return array(
 			'theme' => self::clean_theme( $saved['theme'] ?? array() ),
@@ -102,35 +88,27 @@ final class Appearance {
 	}
 
 	/** Whether this person may write CSS: the same capability as Additional CSS in the Customizer. */
-	private static function can_edit_css(): bool {
+	public static function can_edit_css(): bool {
 		return current_user_can( 'edit_css' );
 	}
 
-	public function read(): array {
+	/**
+	 * Saves the theme, and the custom CSS when it was sent and changed.
+	 * CSS needs the same capability as Additional CSS in the Customizer.
+	 */
+	public static function save( mixed $theme, ?string $css ): true|\WP_Error {
 		$stored = self::stored();
-		return array(
-			'theme'      => $stored['theme'],
-			'css'        => $stored['css'],
-			'canEditCss' => self::can_edit_css(),
-		);
-	}
-
-	public function save( WP_REST_Request $request ): array|\WP_Error {
-		$stored = self::stored();
-		$css    = $request->get_param( 'css' );
-		if ( is_string( $css ) && $css !== $stored['css'] ) {
+		if ( null !== $css && $css !== $stored['css'] ) {
 			if ( ! self::can_edit_css() ) {
-				return new \WP_Error( 'wpcollections_css', __( 'You may not change the custom CSS of this site.', 'wordpress-collections' ), array( 'status' => 403 ) );
+				return new \WP_Error( 'wpcollections_css', __( 'You may not change the custom CSS of this site.', 'wordpress-collections' ) );
 			}
 			if ( str_contains( $css, '</' ) ) {
-				return new \WP_Error( 'wpcollections_css', __( 'Custom CSS cannot contain HTML tags.', 'wordpress-collections' ), array( 'status' => 422 ) );
+				return new \WP_Error( 'wpcollections_css', __( 'Custom CSS cannot contain HTML tags.', 'wordpress-collections' ) );
 			}
 			$stored['css'] = $css;
 		}
-		if ( null !== $request->get_param( 'theme' ) ) {
-			$stored['theme'] = self::clean_theme( $request->get_param( 'theme' ) );
-		}
+		$stored['theme'] = self::clean_theme( $theme );
 		update_option( self::OPTION, $stored );
-		return $this->read();
+		return true;
 	}
 }

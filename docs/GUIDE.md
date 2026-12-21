@@ -44,7 +44,7 @@ Setup, in the WordPress dashboard under Collections, chooses the address of the 
 
 ## § Your look, not ours
 
-Appearance offers five themes, corners, density, font and an accent colour, tried live before saving. Custom CSS can change every colour and corner; see [THEMES.md](THEMES.md).
+Appearance, in the WordPress dashboard under Collections, offers five themes, corners, density, font and an accent colour, tried live on the app beside the options before saving. Custom CSS can change every colour and corner; see [THEMES.md](THEMES.md).
 
 ![Appearance: five theme cards and the options for corners, density and font](../.wordpress-org/screenshot-6.png)
 
