@@ -2,6 +2,10 @@
 
 WordPress plugin. A content manager at `/data`, outside wp-admin, that detects post types, ACF fields, options pages, taxonomies and meta fields.
 
+## Guide
+
+What the plugin does, one screen at a time, with screenshots: [docs/GUIDE.md](docs/GUIDE.md). The same screenshots are on the wordpress.org plugin page (`.wordpress-org/`).
+
 ## Identity
 
 What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md](docs/IDENTITY.md).

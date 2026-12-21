@@ -10,12 +10,29 @@ A clean place to manage your site's content, outside the WordPress dashboard.
 
 WordPress Collections opens at yoursite.com/data. It finds your post types, ACF fields, options pages, taxonomies and meta fields by itself.
 
-* Changes are saved apart from the website, and go live when someone publishes them.
-* The role "Data manager" can only use this place. The WordPress dashboard, the core REST API for editing and application passwords stay closed for it.
-* Administrators give people access, choose the address, and decide per field what is shown.
-* Appearance: five themes (Repository, Paper, Slate, Contrast, Compact), corners, density, font and an accent colour, tried live before saving, plus custom CSS.
+= § Your content, in one list =
 
-ACF or ACF Pro is optional. Without it you still manage WordPress fields, taxonomies and meta fields.
+Every post type, product and options page becomes a collection, found by itself from WordPress, ACF and WooCommerce. Search, filter and sort it like a table (screenshot 1).
+
+= § One form per entry =
+
+An entry opens as one plain form with every field, each labelled with its key. ACF or ACF Pro is optional: without it you still manage WordPress fields, taxonomies and meta fields (screenshots 2 and 7).
+
+= § Saved is not yet live =
+
+Changes are saved apart from the website, and the bar at the top counts what is waiting. Someone with the right to publish checks them and sends them live (screenshot 3).
+
+= § A place of its own =
+
+The role "Data manager" can only use this place, with its own media library: the WordPress dashboard, the core REST API for editing and application passwords stay closed for it. Administrators give people access from the WordPress Users screen (screenshot 4).
+
+= § The administrator decides =
+
+Setup chooses the address and, per collection, which fields are shown in the form and the list. New fields appear by themselves (screenshot 5).
+
+= § Your look, not ours =
+
+Five themes, corners, density, font and an accent colour, tried live before saving, plus custom CSS. The app takes your brand, not the plugin's (screenshot 6).
 
 With WooCommerce, products are a collection with their prices, SKU, stock and gallery.
 
@@ -30,3 +47,13 @@ With WooCommerce, products are a collection with their prices, SKU, stock and ga
 * `acf/save_post` runs on publish, as it does in WordPress.
 * Filters `wpcollections_theme` and `wpcollections_custom_css`: set the app's theme or CSS in code. Every colour and corner is a CSS variable (`--wpc-*`). See docs/THEMES.md.
 * Build the interface with `npm install` and `npm run build`, or make an installable zip with `npm run zip`.
+
+== Screenshots ==
+
+1. A collection: WooCommerce products with their SKU, prices, stock and categories.
+2. An entry: one form with WordPress, ACF and WooCommerce fields, each labelled with its key.
+3. Changes to publish: each change shows what is different before it goes live.
+4. Media: the site's files, without the WordPress dashboard.
+5. Setup: the address of the app and the fields per collection.
+6. Appearance: five themes, corners, density, font and an accent colour.
+7. Dark mode: the same form, the same contrast.

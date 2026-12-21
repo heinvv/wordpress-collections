@@ -2,6 +2,14 @@
 
 Every post type with an admin screen (`show_ui`) becomes a collection by itself. Setup decides which of them data managers see.
 
+## § Setup
+
+Setup lists every collection, the ones that are off included, with the fields of each. An administrator turns collections on or off and picks the fields for the form and the list.
+
+![Setup: the address, and a table of fields with checkboxes for form and list](../.wordpress-org/screenshot-5.png)
+
+*Setup, under Administrator in the sidebar.*
+
 ## On or off by default
 
 | Post type | Default | Examples |
