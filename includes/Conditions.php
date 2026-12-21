@@ -93,7 +93,7 @@ final class Conditions {
 			'!=empty' => (bool) $list,
 			'==contains' => $contains,
 			'!=contains' => ! $contains,
-			'==pattern' => 1 === @preg_match( '~' . str_replace( '~', '\~', $expected ) . '~', (string) ( $list[0] ?? '' ) ), // phpcs:ignore WordPress.PHP.NoSilencedErrors
+			'==pattern' => 1 === @preg_match( '~' . str_replace( '~', '\~', $expected ) . '~', (string) ( $list[0] ?? '' ) ), // phpcs:ignore WordPress.PHP -- An invalid pattern is no match.
 			'>' => self::amount( $value ) > (float) $expected,
 			'<' => self::amount( $value ) < (float) $expected,
 			default => true,

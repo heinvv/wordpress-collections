@@ -185,7 +185,7 @@ final class Media {
 		if ( '' === $type ) {
 			return new \WP_Error( 'wpcollections_upload', __( 'This kind of file is not allowed on this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
 		}
-		if ( $was_image !== str_starts_with( $type, 'image/' ) ) {
+		if ( str_starts_with( $type, 'image/' ) !== $was_image ) {
 			return new \WP_Error(
 				'wpcollections_upload',
 				$was_image ? __( 'Replace an image with another image.', 'wordpress-collections' ) : __( 'Replace this file with a file that is not an image.', 'wordpress-collections' ),

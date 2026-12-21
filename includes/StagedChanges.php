@@ -64,7 +64,7 @@ final class StagedChanges {
 					'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
 					'meta_key'         => self::POST_META, // phpcs:ignore WordPress.DB.SlowDBQuery
 					'fields'           => 'ids',
-					'numberposts'      => 500,
+					'numberposts'      => 500, // phpcs:ignore WordPress.WP.PostsPerPage -- Only ids, and every waiting change must show.
 					'orderby'          => 'modified',
 					'suppress_filters' => true,
 				)

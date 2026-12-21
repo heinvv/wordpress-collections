@@ -162,6 +162,7 @@ final class EntryQuery {
 	private static function only_readable( array $others_statuses ): string {
 		global $wpdb;
 		$statuses = implode( ', ', array_map( static fn( string $status ) => $wpdb->prepare( '%s', $status ), $others_statuses ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Each status is prepared above.
 		return $wpdb->prepare( " AND ( {$wpdb->posts}.post_status IN ( {$statuses} ) OR {$wpdb->posts}.post_author = %d )", get_current_user_id() );
 	}
 

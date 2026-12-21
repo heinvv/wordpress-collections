@@ -112,7 +112,7 @@ final class Permissions {
 		}
 		$post   = get_post( (int) $id );
 		$author = $post ? get_userdata( (int) $post->post_author ) : false;
-		if ( $author && (int) $post->post_author === get_current_user_id() ) {
+		if ( $author && get_current_user_id() === (int) $post->post_author ) {
 			return __( 'This entry is on the website or waiting for review. An editor can change it now.', 'wordpress-collections' );
 		}
 		if ( $author ) {

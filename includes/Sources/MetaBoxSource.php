@@ -143,7 +143,8 @@ final class MetaBoxSource implements FieldSource {
 		if ( 'taxonomy' === $type ) {
 			$extra['taxonomy'] = (string) ( ( (array) ( $settings['taxonomy'] ?? array( 'category' ) ) )[0] ?? 'category' );
 		}
-		return Field::describe( self::NAME . ':' . $settings['id'], self::NAME, $type, '' !== (string) ( $settings['name'] ?? '' ) ? (string) $settings['name'] : $settings['id'], $settings['id'], $extra );
+		$name = (string) ( $settings['name'] ?? '' );
+		return Field::describe( self::NAME . ':' . $settings['id'], self::NAME, $type, '' === $name ? $settings['id'] : $name, $settings['id'], $extra );
 	}
 
 	/** Why a field the app has a type for still cannot be changed here, or null. */
