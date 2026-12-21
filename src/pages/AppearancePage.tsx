@@ -55,7 +55,7 @@ const showCss = (css: string) => {
 const PresetPreview = ({ name }: { name: PresetName }) => {
   const palette = { ...lightColor, ...presets[name].light };
   return (
-    <Miniature aria-hidden style={{ background: palette.background, borderColor: palette.lineFrame }}>
+    <Miniature aria-hidden style={{ background: palette.background, borderColor: palette.line }}>
       <MiniSidebar style={{ background: palette.sidebar, borderColor: palette.line }}>
         <MiniBar style={{ background: palette.ink, width: '70%' }} />
         <MiniBar style={{ background: palette.selected, width: '100%' }} />
@@ -63,8 +63,8 @@ const PresetPreview = ({ name }: { name: PresetName }) => {
       </MiniSidebar>
       <MiniMain>
         <MiniBar style={{ background: palette.ink, width: '45%', height: 7 }} />
-        <MiniBar style={{ background: palette.lineSoft, width: '100%' }} />
-        <MiniBar style={{ background: palette.lineSoft, width: '100%' }} />
+        <MiniBar style={{ background: palette.line, width: '100%' }} />
+        <MiniBar style={{ background: palette.line, width: '100%' }} />
         <MiniBar style={{ background: palette.waiting, width: 18 }} />
       </MiniMain>
     </Miniature>

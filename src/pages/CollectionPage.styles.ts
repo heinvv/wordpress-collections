@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { color, radius } from '../design/tokens';
 
 export const TableFrame = styled(TableContainer)(({ theme }) => ({
-  border: `1px solid ${color.lineFrame}`,
+  border: `1px solid ${color.line}`,
   borderRadius: radius.panel,
   '& tbody tr:last-child > *': { borderBottom: 0 },
   '& tbody tr': { cursor: 'pointer' },
