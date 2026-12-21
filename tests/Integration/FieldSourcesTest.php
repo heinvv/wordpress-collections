@@ -27,6 +27,10 @@ final class FieldSourcesTest extends RestTestCase {
 				return 'ratings';
 			}
 
+			public function label(): string {
+				return 'Ratings';
+			}
+
 			public function fields( string $post_type, int $post_id = 0 ): array {
 				return 'post' === $post_type ? array( Field::describe( 'ratings:stars', 'ratings', 'number', 'Stars', 'stars' ) ) : array();
 			}
@@ -55,6 +59,14 @@ final class FieldSourcesTest extends RestTestCase {
 
 		$this->assertSame( array( 'wordpress', 'ratings' ), array_keys( $sources->all() ) );
 		remove_action( 'wpcollections_register_field_sources', $add );
+	}
+
+	public function test_the_setup_page_names_every_source(): void {
+		$detector = new FieldDetector( new Settings(), new FieldSources( new WordPressSource(), self::source() ) );
+
+		$this->assertSame( 'WordPress', $detector->source_label( 'wordpress' ) );
+		$this->assertSame( 'Ratings', $detector->source_label( 'ratings' ) );
+		$this->assertSame( 'my_filter', $detector->source_label( 'my_filter' ), 'a field from the wpcollections_fields filter' );
 	}
 
 	public function test_an_add_on_field_is_shown_saved_and_published_through_its_source(): void {

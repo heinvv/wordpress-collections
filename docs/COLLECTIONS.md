@@ -62,6 +62,9 @@ use WordPressCollections\Sources\FieldSource;
 final class Ratings_Source implements FieldSource {
 	public function name(): string { return 'ratings'; }
 
+	// The name of the source on the Setup page.
+	public function label(): string { return 'Ratings'; }
+
 	public function fields( string $post_type, int $post_id = 0 ): array {
 		return 'product' === $post_type ? array( Field::describe( 'ratings:stars', 'ratings', 'number', 'Stars', 'stars' ) ) : array();
 	}

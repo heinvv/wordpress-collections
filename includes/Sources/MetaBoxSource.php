@@ -65,6 +65,10 @@ final class MetaBoxSource implements FieldSource {
 		return self::NAME;
 	}
 
+	public function label(): string {
+		return 'Meta Box';
+	}
+
 	public static function is_active(): bool {
 		return function_exists( 'rwmb_get_registry' ) && function_exists( 'rwmb_set_meta' ) && class_exists( 'RWMB_Field' );
 	}

@@ -53,6 +53,10 @@ final class PodsSource implements FieldSource {
 		return self::NAME;
 	}
 
+	public function label(): string {
+		return 'Pods';
+	}
+
 	public static function is_active(): bool {
 		return function_exists( 'pods' ) && function_exists( 'pods_api' );
 	}
