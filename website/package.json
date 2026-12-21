@@ -1,0 +1,32 @@
+{
+  "name": "collections-dashboard-website",
+  "description": "The website of Collections Dashboard, a clean, light way to manage your website content.",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "npm run -s docs && astro dev",
+    "build": "npm run -s docs && astro build",
+    "preview": "astro preview",
+    "check": "npm run -s docs && astro check",
+    "test": "node --test scripts/website.test.mjs",
+    "links": "node scripts/check-links.mjs",
+    "brand": "node scripts/brand-assets.mjs",
+    "docs": "node scripts/sync-docs.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "fflate": "^0.8.4",
+    "typescript": "^6.0.3"
+  }
+}

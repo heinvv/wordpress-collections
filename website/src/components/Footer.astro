@@ -1,0 +1,24 @@
+---
+import mark from '../../brand-source/collections-mark.svg?url';
+import { site } from '../site';
+---
+
+<footer class="wrap">
+	<div class="line">
+		<p><img src={ mark } alt="" width="24" height="24"> Collections, the clean dashboard for your website</p>
+		<nav aria-label="More">
+			<a href="/docs/">Docs</a>
+			<a href="/changelog/">Changelog</a>
+			<a href="/brand/">Brand assets</a>
+			<a href="/privacy/">Privacy</a>
+			<a href={ site.repository }>GitHub</a>
+		</nav>
+	</div>
+</footer>
+
+<style>
+	.line { display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-block: 32px 48px; font-size: 14px; color: var(--muted); }
+	p { display: flex; gap: 12px; align-items: center; }
+	nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+	nav a { text-decoration: none; padding-block: 4px; }
+</style>

@@ -1,0 +1,39 @@
+/* Colours and sizes come from the Collections brand design system. */
+:root {
+	--paper: #fafafa;
+	--surface: #fff;
+	--ink: #141414;
+	--muted: #5b5b64;
+	--line: rgba(20, 20, 20, .12);
+	--vermilion: #f0441a;
+	--navy: #14215e;
+	--fired: #ad3113;
+	--margin: clamp(20px, 4.45vw, 64px);
+	--sans: 'Outfit Variable', system-ui, sans-serif;
+	--mono: 'Geist Mono Variable', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.6; overflow-x: clip; }
+h1, h2, h3, p, figure { margin: 0; }
+h1 { font-weight: 600; letter-spacing: -.03em; line-height: 1.02; }
+h2 { font-size: 28px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+h3 { font-size: 19px; font-weight: 500; line-height: 1.3; }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+a:hover { color: var(--navy); }
+:focus-visible { outline: 3px solid var(--vermilion); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: calc(1312px + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
+.narrow { max-width: calc(1120px + 2 * var(--margin)); }
+.navy { background: var(--navy); color: #fff; }
+.mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.muted { color: var(--muted); }
+/* The § before a section title, as in the brand. Screen readers skip it. */
+.section-title::before { content: '§ ' / ''; color: var(--navy); font-weight: 400; }
+.button { display: inline-block; padding: 14px 22px; border-radius: 8px; font-size: 16px; font-weight: 500; line-height: 1.25; text-decoration: none; background: var(--vermilion); color: var(--ink); transition: background .15s; }
+.button:hover { background: #f5603b; color: var(--ink); }
+.button.quiet { background: none; color: #f2f2f2; box-shadow: inset 0 0 0 1px rgba(242, 242, 242, .3); }
+.button.quiet:hover { box-shadow: inset 0 0 0 1px #f2f2f2; }
+.skip { position: absolute; left: var(--margin); top: -60px; z-index: 10; }
+.skip:focus { top: 12px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

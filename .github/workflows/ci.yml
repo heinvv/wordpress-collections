@@ -37,6 +37,27 @@ jobs:
       - name: Story tests
         run: npm run test:stories
 
+  website:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run check
+      - run: npm run build
+      - name: Links, images and downloads
+        run: npm run links
+
   php:
     name: PHP unit tests
     runs-on: ubuntu-latest

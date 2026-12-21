@@ -13,6 +13,7 @@ docs/
 scripts/
 src/
 tests/
+website/
 node_modules/
 vendor/
 composer.json
