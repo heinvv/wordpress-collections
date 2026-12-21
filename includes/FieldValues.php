@@ -2,6 +2,9 @@
 
 namespace WordPressCollections;
 
+use WordPressCollections\Sources\FieldSources;
+use WordPressCollections\Sources\WordPressSource;
+
 /**
  * Reads, cleans, checks and writes the value of one field, whatever its source is.
  *
@@ -9,9 +12,15 @@ namespace WordPressCollections;
  */
 final class FieldValues {
 
+	private FieldSources $sources;
+
+	public function __construct( ?FieldSources $sources = null ) {
+		$this->sources = $sources ?? new FieldSources( new WordPressSource() );
+	}
+
 	public function read( array $field, int|string $object_id ): mixed {
-		$value = match ( $field['source'] ) {
-			'wordpress' => $this->read_wordpress( $field['name'], (int) $object_id ),
+		$source = $this->sources->get( (string) $field['source'] );
+		$value  = $source ? $source->read( $field, $object_id ) : match ( $field['source'] ) {
 			'taxonomy'  => wp_get_object_terms( (int) $object_id, $field['taxonomy'], array( 'fields' => 'ids' ) ),
 			'acf'       => empty( $field['cloneOf'] )
 				? acf_get_value( $object_id, acf_get_field( $field['key'] ) )
@@ -21,17 +30,6 @@ final class FieldValues {
 			default     => apply_filters( 'wpcollections_read_value', null, $field, $object_id ),
 		};
 		return is_wp_error( $value ) ? null : $this->for_client( $field, $value );
-	}
-
-	private function read_wordpress( string $name, int $post_id ): mixed {
-		if ( '_thumbnail_id' === $name ) {
-			return get_post_thumbnail_id( $post_id ) ?: null;
-		}
-		$value = get_post_field( $name, $post_id, 'raw' );
-		if ( 'post_status' === $name ) {
-			return in_array( $value, array( 'publish', 'private', 'future' ), true ) ? 'publish' : 'draft';
-		}
-		return $value;
 	}
 
 	private function for_client( array $field, mixed $value ): mixed {
@@ -480,6 +478,11 @@ final class FieldValues {
 		if ( ! $field['supported'] ) {
 			return;
 		}
+		$source = $this->sources->get( (string) $field['source'] );
+		if ( $source ) {
+			$source->write( $field, $object_id, $value );
+			return;
+		}
 		switch ( $field['source'] ) {
 			case 'acf':
 				$stored = $this->for_storage( $field, $value );
@@ -509,11 +512,6 @@ final class FieldValues {
 					return;
 				}
 				update_post_meta( (int) $object_id, $field['name'], 'true_false' === $field['type'] ? ( $value ? '1' : '0' ) : wp_slash( $value ) );
-				return;
-			case 'wordpress':
-				if ( '_thumbnail_id' === $field['name'] ) {
-					$value ? set_post_thumbnail( (int) $object_id, (int) $value ) : delete_post_thumbnail( (int) $object_id );
-				}
 				return;
 			default:
 				/** Writes the value of a field whose source a plugin added. */

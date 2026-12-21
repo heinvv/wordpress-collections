@@ -51,6 +51,33 @@ Not supported yet: variations, product type, sale dates, shipping (weight, size,
 
 The plugin declares itself compatible with WooCommerce's order tables (HPOS): it never reads or writes orders.
 
+## Field sources
+
+Fields come from sources: WordPress itself, taxonomies, ACF, loose meta and WooCommerce. Each source finds the fields of a collection, reads their values and writes them when a change is published. An add-on can bring its own source by implementing `WordPressCollections\Sources\FieldSource`:
+
+```php
+use WordPressCollections\Sources\Field;
+use WordPressCollections\Sources\FieldSource;
+
+final class Ratings_Source implements FieldSource {
+	public function name(): string { return 'ratings'; }
+
+	public function fields( string $post_type, int $post_id = 0 ): array {
+		return 'product' === $post_type ? array( Field::describe( 'ratings:stars', 'ratings', 'number', 'Stars', 'stars' ) ) : array();
+	}
+
+	public function read( array $field, int|string $object_id ): mixed { return get_post_meta( (int) $object_id, 'stars', true ); }
+
+	public function write( array $field, int|string $object_id, mixed $value ): void { update_post_meta( (int) $object_id, 'stars', $value ); }
+}
+
+add_action( 'wpcollections_register_field_sources', static fn( $sources ) => $sources->add( new Ratings_Source() ) );
+```
+
+Its fields come after the built-in ones, then go through the `wpcollections_fields` filter like every other field. The older way, a field with a `source` of its own read and written through `wpcollections_read_value` and `wpcollections_write_value`, keeps working.
+
+So far WordPress itself is a source of this kind (`WordPressSource`). Taxonomies, ACF, loose meta and WooCommerce follow, one pull request each.
+
 ## Filters
 
 ```php
