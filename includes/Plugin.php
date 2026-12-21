@@ -30,7 +30,7 @@ final class Plugin {
 		( new AdminMenu( $settings, $people, new Roles() ) )->register();
 		( new SetupAdmin( $settings, $field_detector ) )->register();
 		( new AppearanceAdmin( $settings ) )->register();
-		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries, $permissions, new Media( $permissions ) ) )->register();
+		( new RestController( $settings, $field_detector, $entries, $permissions, new Media( $permissions ) ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
 		( new WooCommerce() )->register();
