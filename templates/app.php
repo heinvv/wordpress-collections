@@ -23,7 +23,7 @@ wp_enqueue_editor();
 
 /**
  * Add-ons enqueue their scripts and styles for the app here, with wp_enqueue_script() and
- * wp_enqueue_style(). Scripts can call window.wpCollections.registerFieldControl().
+ * wp_enqueue_style(). Scripts can call window.wpCollections.registerFieldControl() and registerFieldType().
  */
 do_action( 'wpcollections_enqueue_scripts' );
 ?>
@@ -56,7 +56,9 @@ do_action( 'wpcollections_enqueue_scripts' );
 		window.wpCollections = window.wpCollections || {
 			queue: [],
 			slotQueue: [],
+			typeQueue: [],
 			registerFieldControl: function ( registration ) { window.wpCollections.queue.push( registration ); },
+			registerFieldType: function ( type, registration ) { window.wpCollections.typeQueue.push( { type: type, registration: registration } ); },
 			registerSlot: function ( slot, render, options ) { window.wpCollections.slotQueue.push( { slot: slot, render: render, priority: ( options || {} ).priority } ); }
 		};
 	</script>

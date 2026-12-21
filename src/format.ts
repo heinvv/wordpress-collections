@@ -1,3 +1,4 @@
+import { registeredFieldType } from './extensions';
 import type { Field, References, SubField } from './types';
 
 export const toInputDate = (value: string, storageFormat = 'Ymd'): string =>
@@ -73,6 +74,10 @@ export const formatValue = (field: Field | SubField, value: unknown, references:
   }
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) {
     return '';
+  }
+  const registered = registeredFieldType(field.type)?.format;
+  if (registered) {
+    return registered(value, field, references);
   }
   switch (field.type) {
     case 'number':
