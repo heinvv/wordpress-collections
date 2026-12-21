@@ -1,0 +1,292 @@
+{
+ "name": "Collections brand",
+ "version": 1,
+ "color": {
+  "themes": [
+   {
+    "id": "light",
+    "name": "Light"
+   },
+   {
+    "id": "dark",
+    "name": "Dark"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "paper",
+    "value": {
+     "light": "#fafafa",
+     "dark": "#161616"
+    },
+    "usage": "Page ground of the website, decks and media kit."
+   },
+   {
+    "name": "surface",
+    "value": {
+     "light": "#ffffff",
+     "dark": "#1f1f1f"
+    },
+    "usage": "Cards and panels on paper."
+   },
+   {
+    "name": "ink",
+    "value": {
+     "light": "#141414",
+     "dark": "#f2f2f2"
+    },
+    "usage": "Text and the wordmark on paper. 18:1 light, 16:1 dark."
+   },
+   {
+    "name": "ink-muted",
+    "value": {
+     "light": "#5b5b64",
+     "dark": "#a1a1aa"
+    },
+    "usage": "Secondary text, captions, mono details. 6.4:1 light, 7.1:1 dark."
+   },
+   {
+    "name": "hairline",
+    "value": {
+     "light": "rgba(20, 20, 20, 0.12)",
+     "dark": "rgba(242, 242, 242, 0.14)"
+    },
+    "usage": "The one line: rules, card borders, table rows."
+   },
+   {
+    "name": "vermilion",
+    "value": {
+     "light": "#f0441a",
+     "dark": "#f0441a"
+    },
+    "usage": "THE brand colour. The mark, colour blocks, big type (24 px and up). 3.8:1 on paper: never small text."
+   },
+   {
+    "name": "secondary",
+    "value": {
+     "light": "#14215e",
+     "dark": "#8ea0ff"
+    },
+    "usage": "Navy, the one secondary colour: hero and closing sections, links, labels, \u00a7 markers. 14.3:1 on paper light; on dark use #8ea0ff, 7.4:1."
+   },
+   {
+    "name": "accent-text",
+    "value": {
+     "light": "#ad3113",
+     "dark": "#f5856a"
+    },
+    "usage": "Small accent text in the vermilion family. 6.2:1 on paper light, 7.3:1 on paper dark."
+   },
+   {
+    "name": "button",
+    "value": {
+     "light": "#f0441a",
+     "dark": "#f0441a"
+    },
+    "usage": "Ground of the one primary button: vermilion, in light and dark."
+   },
+   {
+    "name": "on-button",
+    "value": {
+     "light": "#141414",
+     "dark": "#141414"
+    },
+    "usage": "Label on button: always ink. 4.9:1. Never white (3.8:1)."
+   },
+   {
+    "name": "glaze-1",
+    "value": {
+     "light": "#6c1f0c",
+     "dark": "#6c1f0c"
+    },
+    "usage": "Darkest glaze: the lower end of the C. Also deep colour blocks."
+   },
+   {
+    "name": "glaze-2",
+    "value": {
+     "light": "#ad3113",
+     "dark": "#ad3113"
+    },
+    "usage": "Second glaze of the C."
+   },
+   {
+    "name": "glaze-3",
+    "value": {
+     "light": "#f0441a",
+     "dark": "#f0441a"
+    },
+    "usage": "Middle glaze: vermilion itself."
+   },
+   {
+    "name": "glaze-4",
+    "value": {
+     "light": "#f5856a",
+     "dark": "#f5856a"
+    },
+    "usage": "Fourth glaze of the C."
+   },
+   {
+    "name": "glaze-5",
+    "value": {
+     "light": "#f9b4a3",
+     "dark": "#f9b4a3"
+    },
+    "usage": "Lightest glaze: the upper end of the C, where the light falls."
+   }
+  ]
+ },
+ "type": {
+  "families": {
+   "display": "\"Outfit\", system-ui, sans-serif",
+   "sans": "\"Outfit\", system-ui, sans-serif",
+   "mono": "\"Geist Mono\", ui-monospace, monospace"
+  },
+  "groups": [
+   {
+    "name": "Display",
+    "family": "display",
+    "styles": [
+     {
+      "name": "display-xl",
+      "fontSize": "96px",
+      "lineHeight": "92px",
+      "fontWeight": 600,
+      "letterSpacing": "-0.04em"
+     },
+     {
+      "name": "display",
+      "fontSize": "56px",
+      "lineHeight": "58px",
+      "fontWeight": 600,
+      "letterSpacing": "-0.03em"
+     },
+     {
+      "name": "heading",
+      "fontSize": "32px",
+      "lineHeight": "38px",
+      "fontWeight": 600,
+      "letterSpacing": "-0.02em"
+     },
+     {
+      "name": "subheading",
+      "fontSize": "22px",
+      "lineHeight": "28px",
+      "fontWeight": 500,
+      "letterSpacing": "-0.01em"
+     }
+    ]
+   },
+   {
+    "name": "Text",
+    "family": "sans",
+    "styles": [
+     {
+      "name": "body-lg",
+      "fontSize": "19px",
+      "lineHeight": "30px",
+      "fontWeight": 400
+     },
+     {
+      "name": "body",
+      "fontSize": "16px",
+      "lineHeight": "26px",
+      "fontWeight": 400
+     },
+     {
+      "name": "small",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": 400
+     }
+    ]
+   },
+   {
+    "name": "Mono",
+    "family": "mono",
+    "styles": [
+     {
+      "name": "code",
+      "fontSize": "14px",
+      "lineHeight": "20px",
+      "fontWeight": 400
+     },
+     {
+      "name": "eyebrow",
+      "fontSize": "12px",
+      "lineHeight": "16px",
+      "fontWeight": 500,
+      "letterSpacing": "0.06em"
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-1",
+    "value": "4px",
+    "usage": "Inside small parts: tag padding, icon gaps."
+   },
+   {
+    "name": "space-2",
+    "value": "8px",
+    "usage": "Between a label and its text."
+   },
+   {
+    "name": "space-3",
+    "value": "12px",
+    "usage": "Between related lines."
+   },
+   {
+    "name": "space-4",
+    "value": "16px",
+    "usage": "Card padding, button padding."
+   },
+   {
+    "name": "space-6",
+    "value": "24px",
+    "usage": "Between blocks in a section."
+   },
+   {
+    "name": "space-8",
+    "value": "32px",
+    "usage": "Page margin on phones; between cards."
+   },
+   {
+    "name": "space-12",
+    "value": "48px",
+    "usage": "Page margin on desktop."
+   },
+   {
+    "name": "space-24",
+    "value": "96px",
+    "usage": "Between sections of a page."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-0",
+    "value": "0px",
+    "usage": "Colour blocks and the mark: square, like the glazes."
+   },
+   {
+    "name": "radius-sm",
+    "value": "4px",
+    "usage": "Tags."
+   },
+   {
+    "name": "radius-md",
+    "value": "8px",
+    "usage": "Buttons, inputs, cards, screenshots."
+   },
+   {
+    "name": "radius-icon",
+    "value": "22%",
+    "usage": "App icon plate."
+   }
+  ]
+ }
+}

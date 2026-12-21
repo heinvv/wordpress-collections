@@ -1,0 +1,8 @@
+---
+import Article from '../layouts/Article.astro';
+import releases from '../data/changelog.json';
+---
+
+<Article title="Changelog" description="What is new in each version of Collections Dashboard.">
+	{ releases.map( ( { version, changes } ) => <h2 id={ version }>{ version }</h2><ul>{ changes.map( ( change ) => <li>{ change }</li> ) }</ul> ) }
+</Article>

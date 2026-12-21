@@ -25,6 +25,7 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 | `includes/Abilities.php` | The same work as WordPress abilities, for AI assistants and automations |
 | `includes/AdminMenu.php`, `Settings.php` | The Collections menu in wp-admin and the stored settings |
 | `src/` | React, TypeScript and MUI; styles in `.styles.ts` files |
+| `website/` | The plugin's website, in Astro. Not part of the plugin zip |
 
 How these parts work together, and where a change belongs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -71,6 +72,17 @@ npm run wp -- plugin activate secure-custom-fields
 The *Field tests* post type (from `docker/mu-plugins/fixture-acf-*.php`) has every field type, and `docker/checks/acf-fields.php` and `docker/checks/acf-pro-fields.php` check them: `npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-pro-fields.php`.
 
 Meta Box and Pods are installed too. Meta Box fields are on *Pages* (from `docker/mu-plugins/fixture-meta-box.php`, checked by `docker/checks/meta-box.php`), Pods fields on *Posts* (from `docker/mu-plugins/fixture-pods.php`, checked by `docker/checks/pods.php`).
+
+## Website
+
+The plugin's website is in `website/`, with its own packages. Its documentation, screenshots and changelog come from `docs/`, `.wordpress-org/` and `readme.txt`.
+
+```sh
+npm --prefix website ci   # the first time
+npm run website           # http://localhost:4321
+```
+
+More in [website/README.md](website/README.md).
 
 ## Not editable yet
 

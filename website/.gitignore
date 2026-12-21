@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env*
+# Made from the plugin's docs, screenshots and readme.txt by scripts/sync-docs.mjs.
+src/content/docs/
+src/assets/screenshots/
+src/data/

@@ -4,6 +4,7 @@ node_modules
 /vendor/
 /.phpunit.cache/
 *.zip
+!/website/public/brand/collections-brand-kit.zip
 /storybook-static/
 *storybook.log
 /coverage/

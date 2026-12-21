@@ -1,0 +1,24 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import DocsMenu from '../../components/DocsMenu.astro';
+import { site } from '../../site';
+
+export async function getStaticPaths() {
+	const docs = await getCollection( 'docs' );
+	return docs.map( ( doc ) => ( { params: { slug: doc.id }, props: { doc } } ) );
+}
+interface Props { doc: CollectionEntry<'docs'> }
+const { doc } = Astro.props;
+const { Content } = await render( doc );
+---
+
+<Article title={ doc.data.title } description={ doc.data.description }>
+	<DocsMenu slot="side" current={ doc.id } />
+	<Content />
+	<p class="source"><a href={ `${ site.repository }/blob/main/${ doc.data.source }` }>Improve this page on GitHub</a></p>
+</Article>
+
+<style>
+	.source { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; }
+</style>

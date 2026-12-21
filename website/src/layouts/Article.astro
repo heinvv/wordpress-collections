@@ -1,0 +1,45 @@
+---
+/** A page of text. */
+import Base from './Base.astro';
+interface Props { title: string; description?: string; intro?: boolean }
+const { title, description, intro = true } = Astro.props;
+---
+
+<Base title={ title } description={ description }>
+	<div class="wrap page">
+		<slot name="side" />
+		<article>
+			<h1>{ title }</h1>
+			{ intro && description && <p class="intro">{ description }</p> }
+			<slot />
+		</article>
+	</div>
+</Base>
+
+<style>
+	.page { display: flex; flex-wrap: wrap; gap: 32px 72px; padding-block: clamp(40px, 5vw, 72px) 120px; }
+	article { flex: 1 1 560px; min-width: 0; max-width: 760px; font-size: 17px; }
+	h1 { font-size: clamp(36px, 4vw, 52px); }
+	.intro { margin-top: 16px; font-size: 20px; line-height: 1.5; color: var(--muted); }
+	article :global(:is(h2, h3, h4)) { scroll-margin-top: 24px; }
+	article :global(h2) { margin-top: 64px; }
+	article :global(h2)::before { content: '§ ' / ''; color: var(--navy); font-weight: 400; }
+	article :global(h3) { margin-top: 40px; font-size: 21px; }
+	article :global(:is(p, ul, ol, table, pre)) { margin-block: 18px 0; }
+	article :global(:is(ul, ol)) { padding-left: 24px; }
+	article :global(li + li) { margin-top: 8px; }
+	article :global(a) { color: var(--navy); text-underline-offset: 3px; }
+	article :global(a:hover) { color: var(--fired); }
+	article :global(img) { width: 100%; border-radius: 8px; border: 1px solid var(--line); }
+	article :global(p:has(> img)) { margin-top: 24px; }
+	article :global(p:has(> img) + p:has(> em:only-child)) { margin-top: 10px; font-size: 14px; color: var(--muted); }
+	article :global(p:has(> img) + p > em) { font-style: normal; }
+	article :global(code) { font-family: var(--mono); font-size: .86em; background: rgba(20, 20, 20, .055); padding: 2px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+	article :global(pre) { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; overflow-x: auto; font-size: 14px; line-height: 1.6; background: var(--surface) !important; }
+	article :global(pre code) { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+	/* Wide tables scroll inside their own box. */
+	article :global(table) { display: block; overflow-x: auto; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+	article :global(:is(th, td)) { text-align: left; vertical-align: top; padding: 10px 20px 10px 0; border-bottom: 1px solid var(--line); min-width: 120px; }
+	article :global(th) { font-weight: 500; }
+	article :global(:is(th, td) code) { overflow-wrap: normal; }
+</style>

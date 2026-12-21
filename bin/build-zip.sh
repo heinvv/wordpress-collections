@@ -62,7 +62,7 @@ rsync -a --exclude-from=.distignore "$WORK_DIR/tracked/" "$STAGE_DIR/"
 rsync -a --exclude='*.map' build/ "$STAGE_DIR/build/"
 
 # Nothing a site doesn't need may ship. A file listed here means .distignore missed it.
-for path in node_modules vendor tests docs docker src bin .github .wordpress-org composer.json package.json; do
+for path in node_modules vendor tests docs docker src website bin .github .wordpress-org composer.json package.json; do
   if [ -e "$STAGE_DIR/$path" ]; then
     echo "$path ended up in the zip. Add it to .distignore." >&2
     exit 1
