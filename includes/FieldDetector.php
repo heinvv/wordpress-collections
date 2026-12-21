@@ -5,6 +5,7 @@ namespace WordPressCollections;
 use WordPressCollections\Sources\AcfSource;
 use WordPressCollections\Sources\Field;
 use WordPressCollections\Sources\FieldSources;
+use WordPressCollections\Sources\MetaSource;
 use WordPressCollections\Sources\TaxonomySource;
 use WordPressCollections\Sources\WordPressSource;
 
@@ -43,7 +44,6 @@ final class FieldDetector {
 	private const LIST_COLUMNS = 5;
 
 	private array $field_cache = array();
-	private array $meta_cache  = array();
 
 	/** What ACF's "Hide on screen" setting calls the WordPress fields. */
 	private const HIDDEN_BY_ACF = array(
@@ -52,10 +52,13 @@ final class FieldDetector {
 		'core:featured_image' => 'featured_image',
 	);
 
+	/** The built-in sources, in the order their fields appear. Add-on sources follow. */
+	private const BUILT_IN = array( WordPressSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaSource::NAME );
+
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource(), new AcfSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource(), new AcfSource(), new MetaSource() );
 	}
 
 	public function register(): void {
@@ -69,7 +72,11 @@ final class FieldDetector {
 	/** Drops what was detected so far, so the next call looks again. */
 	public function forget(): void {
 		$this->field_cache = array();
-		$this->meta_cache  = array();
+		foreach ( $this->sources->all() as $source ) {
+			if ( method_exists( $source, 'forget' ) ) {
+				$source->forget();
+			}
+		}
 	}
 
 	public static function has_acf(): bool {
@@ -181,12 +188,9 @@ final class FieldDetector {
 		$sources = $this->sources->all();
 		$fields  = array();
 		// The built-in sources first, in this order; then those of add-ons.
-		// Loose meta moves into a source of its own next; until then it is found here.
-		foreach ( array( WordPressSource::NAME, TaxonomySource::NAME, AcfSource::NAME, 'meta' ) as $name ) {
+		foreach ( self::BUILT_IN as $name ) {
 			if ( isset( $sources[ $name ] ) ) {
 				array_push( $fields, ...$sources[ $name ]->fields( $post_type, $post_id ) );
-			} elseif ( 'meta' === $name ) {
-				array_push( $fields, ...$this->meta_fields( $post_type ) );
 			}
 		}
 		foreach ( $fields as &$field ) {
@@ -195,7 +199,7 @@ final class FieldDetector {
 			}
 		}
 		unset( $field );
-		foreach ( array_diff_key( $sources, array_flip( array( WordPressSource::NAME, TaxonomySource::NAME, AcfSource::NAME, 'meta' ) ) ) as $source ) {
+		foreach ( array_diff_key( $sources, array_flip( self::BUILT_IN ) ) as $source ) {
 			array_push( $fields, ...$source->fields( $post_type, $post_id ) );
 		}
 
@@ -208,193 +212,6 @@ final class FieldDetector {
 
 		$this->field_cache[ $cache_key ] = $this->with_visibility( $post_type, $fields );
 		return $this->field_cache[ $cache_key ];
-	}
-
-	/**
-	 * Meta fields that exist in the database, or are registered in code, and that
-	 * no ACF field looks after.
-	 */
-	private function meta_fields( string $post_type ): array {
-		$fields = array();
-		foreach ( $this->detect_meta( $post_type ) as $meta_key => $detected ) {
-			$fields[] = $this->field(
-				'meta:' . $meta_key,
-				'meta',
-				$detected['type'],
-				$detected['label'],
-				$meta_key,
-				array(
-					'supported'      => 'structured' !== $detected['type'],
-					'shownByDefault' => 'structured' !== $detected['type'] && ( $detected['inRest'] || ! is_protected_meta( $meta_key, 'post' ) ),
-					'storageFormat'  => $detected['format'] ?? '',
-					'instructions'   => $detected['description'],
-				) + array_intersect_key( $detected, array_flip( array( 'choices', 'default_value' ) ) )
-			);
-		}
-		return $fields;
-	}
-
-	private function detect_meta( string $post_type ): array {
-		if ( isset( $this->meta_cache[ $post_type ] ) ) {
-			return $this->meta_cache[ $post_type ];
-		}
-		global $wpdb;
-		$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$wpdb->prepare(
-				"SELECT meta.meta_key AS meta_key, COUNT(*) AS total, COUNT(DISTINCT meta.post_id) AS entries
-				FROM {$wpdb->postmeta} AS meta INNER JOIN {$wpdb->posts} AS posts ON posts.ID = meta.post_id
-				WHERE posts.post_type = %s AND posts.post_status NOT IN ('auto-draft', 'trash', 'inherit')
-				GROUP BY meta.meta_key ORDER BY meta.meta_key LIMIT 1000",
-				$post_type
-			)
-		);
-		$registered = array_merge( get_registered_meta_keys( 'post' ), get_registered_meta_keys( 'post', $post_type ) );
-		$in_use     = array();
-		foreach ( $rows as $row ) {
-			$in_use[ (string) $row->meta_key ] = (int) $row->total > (int) $row->entries;
-		}
-		foreach ( $registered as $meta_key => $arguments ) {
-			$in_use[ $meta_key ] = ( $in_use[ $meta_key ] ?? false ) || empty( $arguments['single'] );
-		}
-
-		$ignored  = '/^(_edit_|_wp_|_thumbnail_id$|_wpcollections_|_oembed_|_encloseme$|_pingme$|_elementor|_menu_item|_acf|_scf|_customize|footnotes$|_yoast_|_rank_math|rank_math_|_aioseo|_jetpack|_wpas_|_et_|_wpb_|_dp_|_layout_meta)/';
-		$detected = array();
-		foreach ( $in_use as $meta_key => $has_several_rows ) {
-			$meta_key = (string) $meta_key;
-			if ( '' === $meta_key || preg_match( $ignored, $meta_key ) || str_ends_with( $meta_key, '_layout_meta' ) ) {
-				continue;
-			}
-			if ( $this->belongs_to_acf( $post_type, $meta_key, $in_use ) ) {
-				continue;
-			}
-			$detected[ $meta_key ] = $has_several_rows
-				? array( 'type' => 'structured' )
-				: $this->guess_meta_type( $registered[ $meta_key ]['type'] ?? '', $this->sample_values( $post_type, $meta_key ) );
-			$detected[ $meta_key ]['label'] = ! empty( $registered[ $meta_key ]['label'] )
-				? $registered[ $meta_key ]['label']
-				: ucfirst( trim( str_replace( array( '_', '-' ), ' ', $meta_key ) ) );
-			$detected[ $meta_key ] = array_merge( $detected[ $meta_key ], $this->registered_details( $registered[ $meta_key ] ?? array(), $detected[ $meta_key ]['type'] ) );
-		}
-		$this->meta_cache[ $post_type ] = $detected;
-		return $detected;
-	}
-
-	/**
-	 * What register_post_meta() tells about a key: its description, default and,
-	 * through its REST schema, the values it allows.
-	 */
-	private function registered_details( array $arguments, string $type ): array {
-		$schema  = is_array( $arguments['show_in_rest'] ?? null ) ? (array) ( $arguments['show_in_rest']['schema'] ?? array() ) : array();
-		$details = array(
-			'description' => wp_strip_all_tags( (string) ( $arguments['description'] ?? '' ) ),
-			'inRest'      => ! empty( $arguments['show_in_rest'] ),
-		);
-		if ( 'structured' === $type ) {
-			return $details;
-		}
-		if ( ! empty( $schema['enum'] ) && is_array( $schema['enum'] ) ) {
-			$details['type']    = 'select';
-			$details['choices'] = Field::choices( array_combine( array_map( 'strval', $schema['enum'] ), array_map( 'strval', $schema['enum'] ) ) );
-		}
-		if ( isset( $arguments['default'] ) && is_scalar( $arguments['default'] ) ) {
-			$details['default_value'] = $arguments['default'];
-		}
-		return $details;
-	}
-
-	/** ACF keeps a "_name" row with the field key next to every "name" row. */
-	private function belongs_to_acf( string $post_type, string $meta_key, array $in_use ): bool {
-		if ( ! self::has_acf() ) {
-			return false;
-		}
-		if ( str_starts_with( $meta_key, '_' ) && isset( $in_use[ substr( $meta_key, 1 ) ] ) ) {
-			foreach ( $this->sample_values( $post_type, $meta_key ) as $value ) {
-				if ( preg_match( '/^field_[\w-]+$/', $value ) ) {
-					return true;
-				}
-			}
-		}
-		// Rows of a repeater are called "name_0_sub_name". Without ACF Pro their own fields are unknown.
-		if ( preg_match( '/^_?(.+?)_\d+_/', $meta_key, $row ) && isset( $in_use[ '_' . $row[1] ] ) && $this->belongs_to_acf( $post_type, $row[1], $in_use ) ) {
-			return true;
-		}
-		if ( isset( $in_use[ '_' . $meta_key ] ) ) {
-			foreach ( $this->sample_values( $post_type, '_' . $meta_key ) as $value ) {
-				if ( str_starts_with( $value, 'field_' ) && acf_get_field( strtok( $value, ' ' ) ) ) {
-					return true;
-				}
-			}
-		}
-		return false;
-	}
-
-	/** @return string[] */
-	private function sample_values( string $post_type, string $meta_key ): array {
-		global $wpdb;
-		return array_map(
-			'strval',
-			$wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-				$wpdb->prepare(
-					"SELECT DISTINCT meta.meta_value FROM {$wpdb->postmeta} AS meta INNER JOIN {$wpdb->posts} AS posts ON posts.ID = meta.post_id
-					WHERE posts.post_type = %s AND meta.meta_key = %s AND meta.meta_value <> '' LIMIT 30",
-					$post_type,
-					$meta_key
-				)
-			)
-		);
-	}
-
-	/** @param string[] $samples */
-	private function guess_meta_type( string $registered_type, array $samples ): array {
-		$all = static function ( callable $test ) use ( $samples ): bool {
-			foreach ( $samples as $sample ) {
-				if ( ! $test( $sample ) ) {
-					return false;
-				}
-			}
-			return (bool) $samples;
-		};
-		if ( in_array( $registered_type, array( 'array', 'object' ), true ) ) {
-			return array( 'type' => 'structured' );
-		}
-		foreach ( $samples as $sample ) {
-			if ( is_serialized( $sample ) || ( preg_match( '/^[\[{]/', $sample ) && is_array( json_decode( $sample, true ) ) ) ) {
-				return array( 'type' => 'structured' );
-			}
-		}
-		if ( 'boolean' === $registered_type || $all( static fn( $sample ) => '0' === $sample || '1' === $sample ) ) {
-			return array( 'type' => 'true_false' );
-		}
-		if ( in_array( $registered_type, array( 'integer', 'number' ), true ) ) {
-			return array( 'type' => 'number' );
-		}
-		if ( $all( static fn( $sample ) => (bool) preg_match( '/^\d{4}-(0\d|1[0-2])-([0-2]\d|3[01])$/', $sample ) ) ) {
-			return array(
-				'type'   => 'date_picker',
-				'format' => 'Y-m-d',
-			);
-		}
-		if ( $all( static fn( $sample ) => (bool) preg_match( '/^(19|20)\d{2}(0\d|1[0-2])([0-2]\d|3[01])$/', $sample ) ) ) {
-			return array(
-				'type'   => 'date_picker',
-				'format' => 'Ymd',
-			);
-		}
-		if ( $all( static fn( $sample ) => (bool) preg_match( '/^-?(0|[1-9]\d{0,14})(\.\d+)?$/', $sample ) ) ) {
-			return array( 'type' => 'number' );
-		}
-		if ( $all( static fn( $sample ) => (bool) is_email( $sample ) ) ) {
-			return array( 'type' => 'email' );
-		}
-		if ( $all( static fn( $sample ) => (bool) preg_match( '#^https?://\S+$#', $sample ) ) ) {
-			return array( 'type' => 'url' );
-		}
-		foreach ( $samples as $sample ) {
-			if ( strlen( $sample ) > 120 || str_contains( $sample, "\n" ) || preg_match( '/<[a-z][^>]*>/i', $sample ) ) {
-				return array( 'type' => 'textarea' );
-			}
-		}
-		return array( 'type' => 'text' );
 	}
 
 	private function field( string $id, string $source, string $type, string $label, string $name, array $extra = array() ): array {
