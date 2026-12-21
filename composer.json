@@ -8,7 +8,11 @@
 	},
 	"require-dev": {
 		"brain/monkey": "^2.6",
+		"phpcompatibility/php-compatibility": "^10.0@alpha",
+		"phpcompatibility/phpcompatibility-paragonie": "^2.0@alpha",
+		"phpcompatibility/phpcompatibility-wp": "^3.0@alpha",
 		"phpunit/phpunit": "^12.0",
+		"wp-coding-standards/wpcs": "^3.1",
 		"wp-phpunit/wp-phpunit": "^7.2",
 		"yoast/phpunit-polyfills": "^4.0"
 	},
@@ -22,7 +26,10 @@
 		"platform": {
 			"php": "8.3"
 		},
-		"sort-packages": true
+		"sort-packages": true,
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
 	},
 	"scripts": {
 		"test": [
@@ -30,6 +37,7 @@
 			"@test:integration"
 		],
 		"test:unit": "phpunit",
+		"lint": "phpcs",
 		"lint:php": "find wordpress-collections.php uninstall.php includes templates -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null",
 		"sync-version": "php bin/sync-version.php",
 		"sync-version:check": "php bin/sync-version.php --check",
@@ -42,6 +50,7 @@
 		"test": "Run the unit tests here and the integration tests in the Docker site.",
 		"sync-version": "Copy the Version: line of the plugin header to the constant, readme.txt and package.json.",
 		"sync-version:check": "Fail when the constant, readme.txt or package.json has a different version than the plugin header.",
+		"lint": "Check the plugin against the WordPress coding standard and the oldest PHP version it supports.",
 		"lint:php": "Check that every file of the plugin parses on the PHP version you run this with.",
 		"test:unit": "Unit tests: plugin classes with WordPress functions mocked by Brain Monkey. No database.",
 		"test:integration": "Integration tests in the Docker site, with the WordPress test library and a separate test database."

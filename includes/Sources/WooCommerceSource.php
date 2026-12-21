@@ -61,7 +61,6 @@ final class WooCommerceSource implements FieldSource {
 			$this->field( 'stock_status', 'select', __( 'Stock status', 'wordpress-collections' ), '_stock_status', array( 'choices' => $statuses, 'conditions' => $untracked, 'listPreference' => -9 ) ),
 			$this->field( 'gallery', 'gallery', __( 'Product gallery', 'wordpress-collections' ), '_product_image_gallery', array( 'multiple' => true, 'mimeTypes' => 'jpg, jpeg, png, gif, webp, avif' ) ),
 		);
-
 	}
 
 	private function field( string $name, string $type, string $label, string $meta_key, array $extra = array() ): array {

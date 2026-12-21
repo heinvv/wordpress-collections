@@ -191,7 +191,7 @@ final class AcfSource implements FieldSource {
 				$is      = '!=' !== ( $rule['operator'] ?? '==' );
 				$value   = (string) ( $rule['value'] ?? '' );
 				$matches = match ( $rule['param'] ?? '' ) {
-					'post_type' => $is === ( 'all' === $value || $value === $post_type ),
+					'post_type' => ( 'all' === $value || $post_type === $value ) === $is,
 					'page', 'page_type', 'page_parent', 'page_template' => 'page' === $post_type,
 					'post' => ! $is || get_post_type( (int) $value ) === $post_type,
 					'post_template', 'post_status' => true,

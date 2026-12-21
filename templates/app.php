@@ -13,7 +13,7 @@ $config    = array(
 	'api'        => esc_url_raw( rest_url( WordPressCollections\RestController::NAMESPACE ) ),
 	'nonce'      => wp_create_nonce( 'wp_rest' ),
 	'nonceUrl'   => admin_url( 'admin-ajax.php?action=rest-nonce' ),
-	'signOutUrl' => html_entity_decode( wp_logout_url( $settings->url() ) ),
+	'signOutUrl' => html_entity_decode( wp_logout_url( $settings->url() ), ENT_QUOTES ),
 	'editorCss'  => $version( 'editor.css' ),
 	'version'    => WORDPRESS_COLLECTIONS_VERSION,
 	'slots'      => (object) WordPressCollections\Slots::for_app(),
@@ -45,6 +45,7 @@ do_action( 'wpcollections_enqueue_scripts' );
 	<title><?php echo esc_html( get_bloginfo( 'name' ) ); ?></title>
 	<?php wp_site_icon(); ?>
 	<script>window.wordPressCollectionsTheme = <?php echo wp_json_encode( WordPressCollections\Appearance::theme(), JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
+	<?php // phpcs:ignore WordPress.WP.EnqueuedResources -- The app has its own page, without the theme's head and footer. ?>
 	<link rel="stylesheet" href="<?php echo esc_url( $version( 'app.css' ) ); ?>">
 </head>
 <body>
@@ -63,6 +64,7 @@ do_action( 'wpcollections_enqueue_scripts' );
 		};
 	</script>
 	<?php do_action( 'wp_print_footer_scripts' ); ?>
+	<?php // phpcs:ignore WordPress.WP.EnqueuedResources -- See the stylesheet above. ?>
 	<script type="module" src="<?php echo esc_url( $version( 'app.js' ) ); ?>"></script>
 	<?php
 	// Custom CSS from the Appearance page, after the app's own styles so it wins. See docs/THEMES.md.
