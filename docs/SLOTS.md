@@ -50,7 +50,7 @@ The `wpcollections_slot` filter (`$html_pieces, $slot`) changes what goes in a s
 
 ## From JavaScript, with a component
 
-For content that changes or reacts: enqueue a script on `wpcollections_enqueue_scripts` (see [FIELD-UI.md](FIELD-UI.md)) and register a component:
+For content that changes or reacts: enqueue a script on `wpcollections_enqueue_scripts`, with `collections-dashboard-react` as a dependency (see [FIELD-UI.md](FIELD-UI.md)) and register a component:
 
 ```js
 const { React, registerSlot } = window.wpCollections;

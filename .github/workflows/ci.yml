@@ -30,6 +30,8 @@ jobs:
       - run: npm ci
       - name: Build, with the typecheck
         run: npm run build
+      - name: Example add-on, without a React of its own
+        run: npm run example:check
       - name: Unit tests
         run: npm run test:unit
       - name: Install Chromium for the stories

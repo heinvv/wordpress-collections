@@ -21,11 +21,13 @@ $wpcollections_config = array(
 
 wp_register_style( 'collections-dashboard', $wpcollections_build_url . 'app.css', array(), $wpcollections_version( 'app.css' ) );
 wp_enqueue_script_module( 'collections-dashboard', $wpcollections_build_url . 'app.js', array(), $wpcollections_version( 'app.js' ) );
+// React comes first, so that add-on scripts can use it as soon as they run.
+wp_enqueue_script( 'collections-dashboard-react', $wpcollections_build_url . 'react.js', array(), $wpcollections_version( 'react.js' ), true );
 wp_enqueue_editor();
 
 /**
  * Add-ons enqueue their scripts and styles for the app here, with wp_enqueue_script() and
- * wp_enqueue_style(). Scripts can call window.wpCollections.registerFieldControl() and registerFieldType().
+ * wp_enqueue_style(). Give 'collections-dashboard-react' as a dependency to use React. Scripts can call window.wpCollections.registerFieldControl() and registerFieldType().
  */
 do_action( 'wpcollections_enqueue_scripts' );
 ?>
