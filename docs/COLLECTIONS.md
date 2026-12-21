@@ -16,7 +16,7 @@ Setup lists every collection, the ones that are off included, with the fields of
 | --- | --- | --- |
 | Has pages on the website (`is_post_type_viewable()`) | On | Posts, pages, books, events, team members |
 | No pages on the website | Off, listed in Setup | Orders, form entries, logs, internal plugin data |
-| No admin screen, or on the ignore list | Not listed | Revisions, menus, templates, ACF and Elementor internals, WooCommerce variations, orders and coupons, media |
+| No admin screen, or on the ignore list | Not listed | Revisions, menus, templates, ACF, Pods and Elementor internals, WooCommerce variations, orders and coupons, media |
 
 Once an admin saves a collection in Setup, that choice wins over the default.
 
@@ -24,7 +24,7 @@ Once an admin saves a collection in Setup, that choice wins over the default.
 
 ## The form
 
-The form follows what a post type supports: title, editor (content), excerpt and thumbnail (featured image). Every taxonomy with an admin screen becomes a terms field, and ACF field groups, Meta Box fields and registered meta are added as for posts.
+The form follows what a post type supports: title, editor (content), excerpt and thumbnail (featured image). Every taxonomy with an admin screen becomes a terms field, and ACF field groups, Meta Box and Pods fields and registered meta are added as for posts.
 
 Not supported yet: the parent and order of hierarchical post types (`page-attributes`), and comments.
 
@@ -53,7 +53,7 @@ The plugin declares itself compatible with WooCommerce's order tables (HPOS): it
 
 ## Field sources
 
-Fields come from sources: WordPress itself, taxonomies, ACF, Meta Box, loose meta and WooCommerce. Each source finds the fields of a collection, reads their values and writes them when a change is published. An add-on can bring its own source by implementing `WordPressCollections\Sources\FieldSource`:
+Fields come from sources: WordPress itself, taxonomies, ACF, Meta Box, Pods, loose meta and WooCommerce. Each source finds the fields of a collection, reads their values and writes them when a change is published. An add-on can bring its own source by implementing `WordPressCollections\Sources\FieldSource`:
 
 ```php
 use WordPressCollections\Sources\Field;
@@ -76,7 +76,7 @@ add_action( 'wpcollections_register_field_sources', static fn( $sources ) => $so
 
 Its fields come after the built-in ones, then go through the `wpcollections_fields` filter like every other field. The older way, a field with a `source` of its own read and written through `wpcollections_read_value` and `wpcollections_write_value`, keeps working.
 
-The built-in sources are, in form order: WordPress itself (`WordPressSource`), WooCommerce products (`WooCommerceSource`), taxonomies (`TaxonomySource`), ACF (`AcfSource`, also for options pages), Meta Box (`MetaBoxSource`) and loose meta (`MetaSource`). Loose meta leaves out keys another source already shows.
+The built-in sources are, in form order: WordPress itself (`WordPressSource`), WooCommerce products (`WooCommerceSource`), taxonomies (`TaxonomySource`), ACF (`AcfSource`, also for options pages), Meta Box (`MetaBoxSource`), Pods (`PodsSource`) and loose meta (`MetaSource`). Loose meta leaves out keys another source already shows.
 
 ### Meta Box
 
@@ -92,6 +92,22 @@ Meta Box fields on posts show up with their meta box title as group, in the orde
 | datetime, time, map, and fields with `clone` | Read-only, with a line saying they can be changed in WordPress |
 
 Values are read and saved through Meta Box itself (`rwmb_set_meta`), so its storage (several rows for a multiple field, custom tables) stays as Meta Box expects.
+
+### Pods
+
+The fields of a pod that extends or creates a post type show up with their Pods group as group, in the order of the group. Headings and HTML are left out.
+
+| Pods type | In the app |
+| --- | --- |
+| text, slug, phone, password, email, website, oembed, paragraph, code, wysiwyg, number, currency, boolean, color | The matching field, editable |
+| date, datetime, time | A date, a date and time, or a time, editable (Pods always stores `Y-m-d`, `Y-m-d H:i:s` and `H:i:s`) |
+| relationship to a simple custom list | A select, radio buttons, or checkboxes when several are shown as checkboxes |
+| relationship to a post type, users or a taxonomy | A link to entries, people or terms |
+| file of images | An image, or a gallery with its limit |
+| file of another kind | A file, editable when it takes one file |
+| relationships to anything else, repeatable fields, fields read-only in Pods | Read-only, with a line saying why |
+
+A field whose Pods access settings leave out the person using the app is read-only for them. Values are read and saved through Pods itself (`pods()->field()` and `->save()`), so table storage and relationship tables stay as Pods expects.
 
 ## Field types
 
