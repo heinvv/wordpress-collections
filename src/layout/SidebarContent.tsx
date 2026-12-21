@@ -13,6 +13,7 @@ import type { ReactNode } from 'react';
 import { ColorModeMenu } from './ColorModeMenu';
 import { config } from '../api';
 import { SidebarBottomArea, SidebarTopArea, Slot } from './Slot';
+import { Version } from './Version';
 import type { StartData } from '../types';
 import { NavExternal, NavGroup, NavItem, NavLabel, NavName, PersonRow, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
 
@@ -102,5 +103,6 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
         </IconButton>
       </Tooltip>
     </PersonRow>
+    <Version version={config.version} />
   </Sidebar>
 );

@@ -15,6 +15,7 @@ $config    = array(
 	'nonceUrl'   => admin_url( 'admin-ajax.php?action=rest-nonce' ),
 	'signOutUrl' => html_entity_decode( wp_logout_url( $settings->url() ) ),
 	'editorCss'  => $version( 'editor.css' ),
+	'version'    => WORDPRESS_COLLECTIONS_VERSION,
 	'slots'      => (object) WordPressCollections\Slots::for_app(),
 );
 
