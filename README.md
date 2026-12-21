@@ -68,7 +68,7 @@ npm run wp -- plugin activate secure-custom-fields
 
 The *Field tests* post type (from `docker/mu-plugins/fixture-acf-*.php`) has every field type, and `docker/checks/acf-fields.php` and `docker/checks/acf-pro-fields.php` check them: `npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-pro-fields.php`.
 
-Meta Box is installed too. Its fields are on *Pages* (from `docker/mu-plugins/fixture-meta-box.php`), checked by `docker/checks/meta-box.php`.
+Meta Box and Pods are installed too. Meta Box fields are on *Pages* (from `docker/mu-plugins/fixture-meta-box.php`, checked by `docker/checks/meta-box.php`), Pods fields on *Posts* (from `docker/mu-plugins/fixture-pods.php`, checked by `docker/checks/pods.php`).
 
 ## Not editable yet
 

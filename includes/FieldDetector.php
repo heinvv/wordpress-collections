@@ -6,6 +6,7 @@ use WordPressCollections\Sources\AcfSource;
 use WordPressCollections\Sources\Field;
 use WordPressCollections\Sources\FieldSources;
 use WordPressCollections\Sources\MetaBoxSource;
+use WordPressCollections\Sources\PodsSource;
 use WordPressCollections\Sources\MetaSource;
 use WordPressCollections\Sources\TaxonomySource;
 use WordPressCollections\Sources\WooCommerceSource;
@@ -55,7 +56,7 @@ final class FieldDetector {
 	);
 
 	/** The built-in sources, in the order their fields appear. Add-on sources follow. */
-	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaBoxSource::NAME, MetaSource::NAME );
+	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaBoxSource::NAME, PodsSource::NAME, MetaSource::NAME );
 
 	/** Sources whose fields are not stored as post meta of their own name. */
 	private const NOT_META = array( WordPressSource::NAME, TaxonomySource::NAME, MetaSource::NAME );
@@ -63,7 +64,7 @@ final class FieldDetector {
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaBoxSource(), new MetaSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaBoxSource(), new PodsSource(), new MetaSource() );
 	}
 
 	public function register(): void {
@@ -99,7 +100,7 @@ final class FieldDetector {
 		$post_types = array_filter(
 			get_post_types( array( 'show_ui' => true ), 'objects' ),
 			static fn( \WP_Post_Type $post_type ) => ! in_array( $post_type->name, $ignored, true )
-				&& ! preg_match( '/^(wp_|acf-|scf-|elementor_|wpcf7_|wpforms|oembed_cache|user_request)/', $post_type->name )
+				&& ! preg_match( '/^(wp_|acf-|scf-|_pods_|elementor_|wpcf7_|wpforms|oembed_cache|user_request)/', $post_type->name )
 		);
 		/** Lets a site add or remove post types. */
 		return apply_filters( 'wpcollections_post_types', $post_types );
