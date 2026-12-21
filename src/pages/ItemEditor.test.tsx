@@ -1,0 +1,218 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { MessageProvider } from '../components/Messages';
+import { makeField } from '../fields/fixtures';
+import { renderWithApp } from '../test/render';
+import type { ItemDetail, StartData } from '../types';
+import { ItemEditor } from './ItemEditor';
+
+const fields = [
+  makeField({ type: 'text', id: 'core:post_title', key: 'core:post_title', name: 'post_title', label: 'Title', source: 'wordpress' }),
+  makeField({ type: 'text', name: 'venue', label: 'Venue' }),
+  makeField({
+    type: 'text',
+    name: 'room',
+    label: 'Room',
+    conditions: [[{ field: 'field_venue', operator: '==', value: 'Town hall' }]],
+  }),
+];
+
+const makeDetail = (overrides: Partial<ItemDetail> = {}): ItemDetail => ({
+  kind: 'entry',
+  id: 5,
+  collection: 'event',
+  title: 'Concert',
+  slug: 'concert',
+  visible: true,
+  state: 'unchanged',
+  modified: null,
+  link: 'https://example.test/concert/',
+  fields,
+  values: { 'core:post_title': 'Concert', 'acf:venue': 'Church', 'acf:room': '' },
+  changed: [],
+  references: { media: {}, posts: {}, terms: {}, users: {} },
+  history: [],
+  can: { read: true, edit: true, publish: true, remove: true },
+  readOnly: null,
+  ...overrides,
+});
+
+const start = {
+  siteUrl: 'https://example.test/',
+  canAdminister: false,
+  collections: [{ name: 'event', label: 'Events', singular: 'Event', enabled: true, count: 1, canPublish: true }],
+} as unknown as StartData;
+
+type Answer = [status: number, body: unknown];
+const answers = new Map<string, Answer>();
+const calls: { route: string; body: unknown }[] = [];
+
+beforeEach(() => {
+  answers.clear();
+  calls.length = 0;
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string, init: RequestInit) => {
+      const route = `${init.method} ${url.replace('https://example.test/wp-json/wordpress-collections/v1', '')}`;
+      calls.push({ route, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      const [status, body] = answers.get(route) ?? [500, { message: `No answer for ${route}` }];
+      return Promise.resolve(new Response(JSON.stringify(body), { status }));
+    }),
+  );
+});
+
+const renderEditor = (detail: ItemDetail) => {
+  const router = createMemoryRouter(
+    [
+      {
+        element: (
+          <MessageProvider>
+            <Outlet context={start} />
+            <Link to="/elsewhere">Elsewhere</Link>
+          </MessageProvider>
+        ),
+        children: [
+          { path: '/content/event/edit', element: <ItemEditor detail={detail} /> },
+          { path: '*', element: <p>Another page</p> },
+        ],
+      },
+    ],
+    { initialEntries: ['/content/event/edit'] },
+  );
+  return { router, ...renderWithApp(<RouterProvider router={router} />) };
+};
+
+const button = (name: string) => screen.getByRole('button', { name });
+const retype = async (user: ReturnType<typeof renderEditor>['user'], label: string, text: string) => {
+  await user.clear(screen.getByLabelText(label));
+  await user.type(screen.getByLabelText(label), text);
+};
+
+describe('ItemEditor', () => {
+  it('has nothing to save, publish or discard until something changes', async () => {
+    const { user } = renderEditor(makeDetail());
+    expect(button('Save')).toBeDisabled();
+    expect(button('Publish')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
+
+    await retype(user, 'Venue', 'Barn');
+    expect(button('Save')).toBeEnabled();
+    expect(button('Publish')).toBeEnabled();
+
+    await retype(user, 'Venue', 'Church');
+    expect(button('Save')).toBeDisabled();
+  });
+
+  it('saves only what changed', async () => {
+    answers.set('PUT /items/entry/5', [200, makeDetail({ state: 'edited' })]);
+    const { user } = renderEditor(makeDetail());
+    await retype(user, 'Venue', 'Barn');
+    await user.click(button('Save'));
+
+    expect(await screen.findByText('Saved. It is not on the website yet.')).toBeInTheDocument();
+    expect(calls[0]).toEqual({ route: 'PUT /items/entry/5', body: { values: { 'acf:venue': 'Barn' } } });
+    expect(button('Save')).toBeDisabled();
+  });
+
+  it('shows a field when the value it depends on is filled in', async () => {
+    const { user } = renderEditor(makeDetail());
+    expect(screen.queryByLabelText('Room')).not.toBeInTheDocument();
+    await retype(user, 'Venue', 'Town hall');
+    expect(screen.getByLabelText('Room')).toBeInTheDocument();
+  });
+
+  it('shows what is wrong next to the field, until it changes', async () => {
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+    answers.set('PUT /items/entry/5', [422, { code: 'wpcollections_invalid', message: 'Some fields need your attention.', data: { fields: { 'acf:venue': 'Too short.' } } }]);
+    const { user } = renderEditor(makeDetail());
+    await retype(user, 'Venue', 'B');
+    await user.click(button('Save'));
+
+    expect(await screen.findByText('Too short.')).toBeInTheDocument();
+    expect(screen.getByText('Some fields need your attention.')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Venue'), 'arn');
+    expect(screen.queryByText('Too short.')).not.toBeInTheDocument();
+  });
+
+  it('saves before it publishes', async () => {
+    answers.set('PUT /items/entry/5', [200, makeDetail({ state: 'edited' })]);
+    answers.set('POST /changes/publish', [200, [{ kind: 'entry', id: '5', status: 'published' }]]);
+    const { user } = renderEditor(makeDetail());
+    await retype(user, 'Venue', 'Barn');
+    await user.click(button('Publish'));
+
+    expect(await screen.findByText('On the website now.')).toBeInTheDocument();
+    expect(calls.map(({ route }) => route).slice(0, 2)).toEqual(['PUT /items/entry/5', 'POST /changes/publish']);
+  });
+
+  it('asks before it replaces a change made in WordPress', async () => {
+    answers.set('POST /changes/publish', [200, [{ kind: 'entry', id: '5', status: 'conflict', message: 'Changed in WordPress in the meantime: Venue.' }]]);
+    const { user } = renderEditor(makeDetail({ state: 'edited' }));
+    await user.click(button('Publish'));
+    const dialog = await screen.findByRole('dialog', { name: 'Someone changed this in WordPress' });
+    expect(within(dialog).getByText(/Changed in WordPress in the meantime: Venue\./)).toBeInTheDocument();
+
+    answers.set('POST /changes/publish', [200, [{ kind: 'entry', id: '5', status: 'published' }]]);
+    await user.click(within(dialog).getByRole('button', { name: 'Publish my version' }));
+    expect(await screen.findByText('On the website now.')).toBeInTheDocument();
+    expect(calls.filter(({ route }) => route === 'POST /changes/publish')[1].body).toMatchObject({ overwrite: true });
+  });
+
+  it('sends for review when the person may not publish', async () => {
+    answers.set('POST /changes/publish', [200, [{ kind: 'entry', id: '5', status: 'sent' }]]);
+    const { user } = renderEditor(makeDetail({ state: 'new', can: { read: true, edit: true, publish: false, remove: true } }));
+    await user.click(button('Send for review'));
+    expect(await screen.findByText('Sent for review. An editor can now publish it.')).toBeInTheDocument();
+  });
+
+  it('opens a new entry after creating it', async () => {
+    answers.set('POST /collections/event/entries', [200, makeDetail({ id: 9, state: 'new' })]);
+    const { user, router } = renderEditor(makeDetail({ id: 'new', state: 'new', can: undefined, link: null }));
+    await user.click(button('Save'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/content/event/9'));
+    expect(calls[0].body).toMatchObject({ values: { 'acf:venue': 'Church' } });
+  });
+
+  it('forgets unsaved changes without asking the website', async () => {
+    const { user } = renderEditor(makeDetail());
+    await retype(user, 'Venue', 'Barn');
+    await user.click(button('Discard'));
+    await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
+    await waitFor(() => expect(screen.getByLabelText('Venue')).toHaveValue('Church'));
+    expect(calls).toEqual([]);
+  });
+
+  it('discards saved changes and goes back to the collection', async () => {
+    answers.set('DELETE /changes/entry/5', [200, { done: true }]);
+    const { user, router } = renderEditor(makeDetail({ state: 'edited' }));
+    await user.click(button('Discard'));
+    await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/content/event'));
+  });
+
+  it('removes an entry after asking', async () => {
+    answers.set('DELETE /items/entry/5', [200, { done: true }]);
+    const { user, router } = renderEditor(makeDetail());
+    await user.click(button('Remove entry'));
+    await user.click(within(await screen.findByRole('dialog', { name: 'Remove Concert?' })).getByRole('button', { name: 'Remove entry' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/content/event'));
+  });
+
+  it('warns before leaving with unsaved changes', async () => {
+    const { user, router } = renderEditor(makeDetail());
+    await retype(user, 'Venue', 'Barn');
+    await user.click(screen.getByRole('link', { name: 'Elsewhere' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Leave without saving?' });
+    expect(router.state.location.pathname).toBe('/content/event/edit');
+    await user.click(within(dialog).getByRole('button', { name: 'Leave' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/elsewhere'));
+  });
+
+  it('only shows the entry to someone who may not change it', () => {
+    renderEditor(makeDetail({ can: { read: true, edit: false, publish: false, remove: false }, readOnly: 'An editor can change it.' }));
+    expect(screen.getByText('An editor can change it.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Venue')).toBeDisabled();
+  });
+});
