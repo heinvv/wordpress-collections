@@ -17,12 +17,12 @@ final class ListEntries {
 
 	/** @see EntryQuery::run() for what a request can have. */
 	public function list( string $post_type, array $request ): array {
-		$fields      = $this->detector->fields( $post_type );
-		$query       = $this->query->run( $post_type, $fields, $request );
-		$columns     = array_values( array_filter( $fields, static fn( array $field ) => $field['inList'] ) );
-		$image_field = self::image_field( $fields );
-		$entries     = array();
-		$references  = array(
+		$fields       = $this->detector->fields( $post_type );
+		$query        = $this->query->run( $post_type, $fields, $request );
+		$columns      = array_values( array_filter( $fields, static fn( array $field ) => $field['inList'] ) );
+		$image_fields = self::image_fields( $fields );
+		$entries      = array();
+		$references   = array(
 			'media' => array(),
 			'posts' => array(),
 			'terms' => array(),
@@ -39,7 +39,7 @@ final class ListEntries {
 				$references[ $kind ] += (array) $found;
 			}
 			$entries[] = $item->summary( $change ) + array(
-				'image'  => $image_field ? self::thumbnail( $this->value( $image_field, $item, $change ) ) : null,
+				'image'  => $this->image( $image_fields, $item, $change ),
 				'values' => (object) $values,
 			);
 		}
@@ -58,6 +58,17 @@ final class ListEntries {
 		return $change->value( $field['id'], fn() => $this->values->read( $field, $item->object_id() ) );
 	}
 
+	/** The first image that is filled in, so that an entry without a featured image can show another one. */
+	private function image( array $image_fields, Item $item, Change $change ): ?string {
+		foreach ( $image_fields as $field ) {
+			$thumbnail = self::thumbnail( $this->value( $field, $item, $change ) );
+			if ( $thumbnail ) {
+				return $thumbnail;
+			}
+		}
+		return null;
+	}
+
 	/** @param mixed $value The value of an image or gallery field. */
 	private static function thumbnail( mixed $value ): ?string {
 		$attachment_id = is_array( $value ) ? ( $value[0] ?? null ) : $value;
@@ -66,11 +77,11 @@ final class ListEntries {
 
 	/** The first image a collection has: the featured image, else an image or gallery field. */
 	public static function image_field( array $fields ): ?array {
-		foreach ( $fields as $field ) {
-			if ( in_array( $field['type'], array( 'image', 'gallery' ), true ) && ( $field['inForm'] || $field['inList'] ) ) {
-				return $field;
-			}
-		}
-		return null;
+		return self::image_fields( $fields )[0] ?? null;
+	}
+
+	/** @return array<int, array> */
+	private static function image_fields( array $fields ): array {
+		return array_values( array_filter( $fields, static fn( array $field ) => in_array( $field['type'], array( 'image', 'gallery' ), true ) && ( $field['inForm'] || $field['inList'] ) ) );
 	}
 }

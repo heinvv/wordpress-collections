@@ -69,6 +69,11 @@ describe('formatValue', () => {
     expect(formatValue(field, { field_make: 'Volvo', field_power: 150 }, references)).toBe('Volvo, 150 hp');
   });
 
+  it('leaves tags out of a text field, and other signs in', () => {
+    expect(formatValue(makeField({ type: 'text' }), 'Large or small,<br />come in', references)).toBe('Large or small, come in');
+    expect(formatValue(makeField({ type: 'text' }), '1 < 2 & 3 > 2', references)).toBe('1 < 2 & 3 > 2');
+  });
+
   it('shows rich text as plain text', () => {
     expect(formatValue(makeField({ type: 'wysiwyg' }), '<p>Some <b>rich</b></p><p>text</p>', references)).toBe('Some rich text');
   });

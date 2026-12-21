@@ -31,7 +31,7 @@ final class EntryForm {
 	private function own_read_only_reason( array $field, int|string $object_id ): string {
 		if ( 'core:post_content' === $field['id'] ) {
 			if ( 'builder' === get_post_meta( (int) $object_id, '_elementor_edit_mode', true ) ) {
-				return __( 'This page is designed in Elementor. Its content can only be changed there.', 'collections-dashboard' );
+				return __( 'This page is designed in Elementor. Anything without a field here can only be changed there.', 'collections-dashboard' );
 			}
 			if ( has_blocks( (int) $object_id ) ) {
 				return __( 'This content is made with blocks. It can only be changed in WordPress.', 'collections-dashboard' );
