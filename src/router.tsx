@@ -28,8 +28,6 @@ export const router = createBrowserRouter(
         { path: 'single/:id', lazy: itemPage('single') },
         { path: 'media', lazy: async () => ({ Component: (await import('./pages/MediaPage')).MediaPage }) },
         { path: 'changes', lazy: async () => ({ Component: (await import('./pages/ReviewPage')).ReviewPage }) },
-        { path: 'setup', lazy: async () => ({ Component: (await import('./pages/SetupPage')).SetupPage }) },
-        { path: 'setup/:name', lazy: async () => ({ Component: (await import('./pages/SetupPage')).SetupPage }) },
         { path: 'appearance', lazy: async () => ({ Component: (await import('./pages/AppearancePage')).AppearancePage }) },
         { path: '*', element: <MissingPage /> },
       ],

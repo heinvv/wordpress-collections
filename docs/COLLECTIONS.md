@@ -8,7 +8,7 @@ Setup lists every collection, the ones that are off included, with the fields of
 
 ![Setup: the address, and a table of fields with checkboxes for form and list](../.wordpress-org/screenshot-5.png)
 
-*Setup, under Administrator in the sidebar.*
+*Setup, in the WordPress dashboard under Collections → Setup. Administrators also find it under Administrator in the app's sidebar.*
 
 ## On or off by default
 

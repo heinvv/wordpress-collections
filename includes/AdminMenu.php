@@ -3,11 +3,11 @@
 namespace WordPressCollections;
 
 /**
- * The "Collections" menu in wp-admin: links to the app and to its Setup, and the Permissions page,
- * where administrators decide which roles and people may use the app, and what each role may do.
+ * The "Collections" menu in wp-admin: a link to the app, and the Permissions page, where
+ * administrators decide which roles and people may use the app, and what each role may do.
  *
- * One home per kind of setting: everything about content (collections, fields, the address,
- * the look) is set up in the app; everything about access is here, next to WordPress's own Users.
+ * Every setting of the plugin lives in wp-admin, under this menu (Setup is in SetupAdmin);
+ * the app is for working with content.
  */
 final class AdminMenu {
 
@@ -43,14 +43,10 @@ final class AdminMenu {
 			26
 		);
 		add_submenu_page( self::SLUG, __( 'Permissions', 'wordpress-collections' ), __( 'Permissions', 'wordpress-collections' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
-		// The first items are where the top-level menu links to: the app itself, then its Setup.
-		// Someone who may use the app but not set it up has no People item, so the list may be empty.
+		// The first item is where the top-level menu links to: the app itself.
+		// Someone who may use the app but not set it up has no other items, so the list may be empty.
 		$submenu[ self::SLUG ] = $submenu[ self::SLUG ] ?? array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
-		array_unshift(
-			$submenu[ self::SLUG ],
-			array( __( 'Open Collections', 'wordpress-collections' ), Role::ACCESS, $this->settings->url() ),
-			array( __( 'Setup', 'wordpress-collections' ), Role::ADMINISTER, $this->settings->url( 'setup' ) )
-		);
+		array_unshift( $submenu[ self::SLUG ], array( __( 'Open Collections', 'wordpress-collections' ), Role::ACCESS, $this->settings->url() ) );
 	}
 
 	public function add_admin_bar_link( \WP_Admin_Bar $bar ): void {
@@ -169,9 +165,9 @@ final class AdminMenu {
 			<p>
 				<?php
 				printf(
-					/* translators: %s: link to Setup in the app */
-					esc_html__( 'Which collections and fields they see, the address and the look are set up in the app: %s.', 'wordpress-collections' ),
-					'<a href="' . esc_url( $this->settings->url( 'setup' ) ) . '">' . esc_html__( 'Setup', 'wordpress-collections' ) . '</a>'
+					/* translators: %s: link to Setup */
+					esc_html__( 'Which collections and fields they see, and the address, are set up under %s.', 'wordpress-collections' ),
+					'<a href="' . esc_url( SetupAdmin::url() ) . '">' . esc_html__( 'Setup', 'wordpress-collections' ) . '</a>'
 				);
 				?>
 			</p>

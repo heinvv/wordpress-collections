@@ -55,7 +55,7 @@ With WooCommerce, products are a collection with their prices, SKU, stock and ga
 2. An entry: one form with WordPress, ACF and WooCommerce fields, each labelled with its key.
 3. Changes to publish: each change shows what is different before it goes live.
 4. Media: the site's files, without the WordPress dashboard.
-5. Setup: the address of the app and the fields per collection.
+5. Setup in the WordPress dashboard: the address of the app and the fields per collection.
 6. Appearance: five themes, corners, density, font and an accent colour.
 7. Dark mode: the same form, the same contrast.
 

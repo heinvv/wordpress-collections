@@ -33,7 +33,7 @@ final class AccessTest extends RestTestCase {
 		$this->person( Role::NAME );
 
 		$this->assertSame( 200, $this->call( 'GET', '/start' )->get_status() );
-		$this->assertSame( 403, $this->call( 'GET', '/setup' )->get_status() );
+		$this->assertSame( 403, $this->call( 'GET', '/appearance' )->get_status() );
 	}
 
 	public function test_a_data_manager_cannot_edit_through_the_core_rest_api(): void {

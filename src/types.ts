@@ -203,6 +203,7 @@ export interface StartData {
   person: { name: string; email: string; role?: string };
   canAdminister: boolean;
   permissionsUrl: string;
+  setupUrl: string;
   hasAcf: boolean;
   collections: CollectionSummary[];
   singles: SingleSummary[];
@@ -248,15 +249,3 @@ export interface ReferenceChoice {
   hint: string;
 }
 
-export interface SetupData {
-  path: string;
-  homeUrl: string;
-  collections: CollectionSummary[];
-  singles: SingleSummary[];
-}
-
-export interface CollectionSetup {
-  name: string;
-  enabled: boolean;
-  fields: Field[];
-}
