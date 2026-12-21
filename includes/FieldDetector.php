@@ -4,6 +4,7 @@ namespace WordPressCollections;
 
 use WordPressCollections\Sources\Field;
 use WordPressCollections\Sources\FieldSources;
+use WordPressCollections\Sources\TaxonomySource;
 use WordPressCollections\Sources\WordPressSource;
 
 /**
@@ -60,7 +61,7 @@ final class FieldDetector {
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource() );
 	}
 
 	public function register(): void {
@@ -217,23 +218,28 @@ final class FieldDetector {
 		$hidden_by_acf = $groups && is_array( $groups[0]['hide_on_screen'] ?? null ) ? $groups[0]['hide_on_screen'] : array();
 
 		$sources = $this->sources->all();
-		$fields  = isset( $sources[ WordPressSource::NAME ] ) ? $sources[ WordPressSource::NAME ]->fields( $post_type, $post_id ) : array();
+		$fields  = array();
+		// The built-in sources first, in this order; then those of add-ons.
+		// ACF and loose meta move into sources of their own one by one; until then they are found here.
+		foreach ( array( WordPressSource::NAME, TaxonomySource::NAME, 'acf', 'meta' ) as $name ) {
+			if ( isset( $sources[ $name ] ) ) {
+				array_push( $fields, ...$sources[ $name ]->fields( $post_type, $post_id ) );
+			} elseif ( 'acf' === $name ) {
+				foreach ( $groups as $group ) {
+					array_push( $fields, ...$this->group_fields( $group ) );
+				}
+			} elseif ( 'meta' === $name ) {
+				array_push( $fields, ...$this->meta_fields( $post_type ) );
+			}
+		}
 		foreach ( $fields as &$field ) {
 			if ( isset( self::HIDDEN_BY_ACF[ $field['id'] ] ) && in_array( self::HIDDEN_BY_ACF[ $field['id'] ], $hidden_by_acf, true ) ) {
 				$field['shownByDefault'] = false;
 			}
 		}
 		unset( $field );
-		// Taxonomies, ACF and loose meta move into sources of their own one by one; until then they are found here.
-		array_push( $fields, ...$this->taxonomy_fields( $post_type ) );
-		foreach ( $groups as $group ) {
-			array_push( $fields, ...$this->group_fields( $group ) );
-		}
-		array_push( $fields, ...$this->meta_fields( $post_type ) );
-		foreach ( $sources as $name => $source ) {
-			if ( WordPressSource::NAME !== $name ) {
-				array_push( $fields, ...$source->fields( $post_type, $post_id ) );
-			}
+		foreach ( array_diff_key( $sources, array_flip( array( WordPressSource::NAME, TaxonomySource::NAME, 'acf', 'meta' ) ) ) as $source ) {
+			array_push( $fields, ...$source->fields( $post_type, $post_id ) );
 		}
 
 		/**
@@ -245,27 +251,6 @@ final class FieldDetector {
 
 		$this->field_cache[ $cache_key ] = $this->with_visibility( $post_type, $fields );
 		return $this->field_cache[ $cache_key ];
-	}
-
-	private function taxonomy_fields( string $post_type ): array {
-		$fields = array();
-		foreach ( get_object_taxonomies( $post_type, 'objects' ) as $taxonomy ) {
-			if ( ! $taxonomy->show_ui || 'post_format' === $taxonomy->name ) {
-				continue;
-			}
-			$fields[] = $this->field(
-				'taxonomy:' . $taxonomy->name,
-				'taxonomy',
-				'terms',
-				$taxonomy->labels->name,
-				$taxonomy->name,
-				array(
-					'taxonomy' => $taxonomy->name,
-					'multiple' => true,
-				)
-			);
-		}
-		return $fields;
 	}
 
 	private function groups_for_post_type( string $post_type ): array {

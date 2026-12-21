@@ -76,7 +76,7 @@ add_action( 'wpcollections_register_field_sources', static fn( $sources ) => $so
 
 Its fields come after the built-in ones, then go through the `wpcollections_fields` filter like every other field. The older way, a field with a `source` of its own read and written through `wpcollections_read_value` and `wpcollections_write_value`, keeps working.
 
-So far WordPress itself is a source of this kind (`WordPressSource`). Taxonomies, ACF, loose meta and WooCommerce follow, one pull request each.
+So far WordPress itself (`WordPressSource`) and taxonomies (`TaxonomySource`) are sources of this kind. ACF, loose meta and WooCommerce follow, one pull request each.
 
 ## Filters
 

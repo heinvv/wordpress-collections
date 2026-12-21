@@ -3,6 +3,7 @@
 namespace WordPressCollections;
 
 use WordPressCollections\Sources\FieldSources;
+use WordPressCollections\Sources\TaxonomySource;
 use WordPressCollections\Sources\WordPressSource;
 
 /**
@@ -15,13 +16,12 @@ final class FieldValues {
 	private FieldSources $sources;
 
 	public function __construct( ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource() );
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {
 		$source = $this->sources->get( (string) $field['source'] );
 		$value  = $source ? $source->read( $field, $object_id ) : match ( $field['source'] ) {
-			'taxonomy'  => wp_get_object_terms( (int) $object_id, $field['taxonomy'], array( 'fields' => 'ids' ) ),
 			'acf'       => empty( $field['cloneOf'] )
 				? acf_get_value( $object_id, acf_get_field( $field['key'] ) )
 				: ( acf_get_value( $object_id, acf_get_field( $field['cloneOf'] ) )[ $field['key'] ] ?? null ),
@@ -497,9 +497,6 @@ final class FieldValues {
 					// The clone saves only the fields it is given.
 					update_field( $field['cloneOf'], wp_slash( array( $field['key'] => $stored ) ), $object_id );
 				}
-				return;
-			case 'taxonomy':
-				wp_set_object_terms( (int) $object_id, array_map( 'intval', (array) $value ), $field['taxonomy'] );
 				return;
 			case 'meta':
 				if ( null === $value && 'true_false' !== $field['type'] && self::is_registered_meta( $field['name'], (int) $object_id ) ) {
