@@ -6,3 +6,5 @@ dist/
 src/content/docs/
 src/assets/screenshots/
 src/data/
+storybook-static/
+*storybook.log
