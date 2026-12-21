@@ -97,7 +97,7 @@ final class Roles {
 	 * @param string[] $names
 	 * @param string[] $open_dashboards
 	 */
-	public function set_access( array $names, array $open_dashboards = array() ): true {
+	public function set_access( array $names, array $open_dashboards = array() ): bool {
 		Role::set_role_dashboards( array_intersect( $open_dashboards, array_keys( $this->all() ) ) );
 		foreach ( array_keys( $this->all() ) as $name ) {
 			$role = self::editable( $name );
@@ -118,7 +118,7 @@ final class Roles {
 	 *
 	 * @param string[] $granted
 	 */
-	public function set_capabilities( string $name, array $granted ): true|\WP_Error {
+	public function set_capabilities( string $name, array $granted ): bool|\WP_Error {
 		$role = self::editable( $name );
 		if ( ! $role ) {
 			return new \WP_Error( 'wpcollections_role', __( 'This role cannot be changed here.', 'wordpress-collections' ) );
@@ -159,7 +159,7 @@ final class Roles {
 	}
 
 	/** Removes a role added here, once nobody has it any more. */
-	public function delete( string $name ): true|\WP_Error {
+	public function delete( string $name ): bool|\WP_Error {
 		if ( ! in_array( $name, $this->custom(), true ) ) {
 			return new \WP_Error( 'wpcollections_role', __( 'Only roles added here can be removed here.', 'wordpress-collections' ) );
 		}

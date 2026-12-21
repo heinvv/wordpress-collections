@@ -37,7 +37,7 @@ final class Settings {
 		);
 	}
 
-	public function save_path( string $path ): true|\WP_Error {
+	public function save_path( string $path ): bool|\WP_Error {
 		$path    = sanitize_title( $path );
 		$problem = $this->path_problem( $path );
 		if ( $problem ) {
