@@ -75,6 +75,7 @@ The WooCommerce support is built on these hooks, so another plugin can add field
 | Action `wpcollections_write_value` | `$field, $object_id, $value` | Store the value of your own field when it is published |
 | Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | Return a reason to make a field read-only for one entry |
 | Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Add checks that look at several fields; `$problems` are messages by field id |
+| Filter `wpcollections_media_usage` | `$used, $attachment_id` | Add places that use a file (`kind`, `id`, `title`, `collection`), so it is not removed while in use |
 | Filter `wpcollections_can` | `$allowed, $action, $kind, $id` | Allow or refuse `read`, `edit`, `publish` or `remove` for one entry or single |
 
 ## Access

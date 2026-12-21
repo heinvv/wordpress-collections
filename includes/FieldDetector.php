@@ -150,6 +150,24 @@ final class FieldDetector {
 		return null;
 	}
 
+	/**
+	 * An ACF image or file field's limits: width and height in pixels, size in bytes.
+	 * ACF keeps sizes in megabytes. Limits that are not set are left out.
+	 *
+	 * @return array<string, int>
+	 */
+	public static function media_limits( array $acf_field ): array {
+		$limits = array(
+			'minWidth'  => (int) ( $acf_field['min_width'] ?? 0 ),
+			'minHeight' => (int) ( $acf_field['min_height'] ?? 0 ),
+			'maxWidth'  => (int) ( $acf_field['max_width'] ?? 0 ),
+			'maxHeight' => (int) ( $acf_field['max_height'] ?? 0 ),
+			'minSize'   => (int) round( (float) ( $acf_field['min_size'] ?? 0 ) * MB_IN_BYTES ),
+			'maxSize'   => (int) round( (float) ( $acf_field['max_size'] ?? 0 ) * MB_IN_BYTES ),
+		);
+		return array_filter( $limits, static fn( int $limit ) => $limit > 0 );
+	}
+
 	public function single_fields( string $slug ): array {
 		$fields = array();
 		foreach ( acf_get_field_groups( array( 'options_page' => $slug ) ) as $group ) {
@@ -373,6 +391,7 @@ final class FieldDetector {
 		}
 		if ( in_array( $type, array( 'image', 'gallery', 'file' ), true ) ) {
 			$field['mimeTypes'] = (string) ( $acf_field['mime_types'] ?? '' );
+			$field['limits']    = self::media_limits( $acf_field );
 		}
 		if ( ! empty( $acf_field['sub_fields'] ) ) {
 			$field['subFields'] = $this->describe_sub_fields( $acf_field['sub_fields'] );

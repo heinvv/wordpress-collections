@@ -27,7 +27,7 @@ const useMediaPicking = () => {
   };
 };
 
-export const ImageControl = ({ value, onChange }: ControlProps) => {
+export const ImageControl = ({ field, value, onChange }: ControlProps) => {
   const picking = useMediaPicking();
   const id = value as number | null;
   return (
@@ -54,6 +54,8 @@ export const ImageControl = ({ value, onChange }: ControlProps) => {
       </SingleImage>
       <MediaPicker
         isOpen={picking.isOpen}
+        limits={field.limits}
+        mimeTypes={field.mimeTypes}
         kind="image"
         onClose={picking.close}
         onPick={(files) => {
@@ -109,6 +111,8 @@ export const GalleryControl = ({ field, value, onChange }: ControlProps) => {
       )}
       <MediaPicker
         isOpen={picking.isOpen}
+        limits={field.limits}
+        mimeTypes={field.mimeTypes}
         kind="image"
         isMultiple
         onClose={picking.close}
@@ -121,7 +125,7 @@ export const GalleryControl = ({ field, value, onChange }: ControlProps) => {
   );
 };
 
-export const FileControl = ({ value, onChange }: ControlProps) => {
+export const FileControl = ({ field, value, onChange }: ControlProps) => {
   const picking = useMediaPicking();
   const id = value as number | null;
   const file = id ? picking.files[id] : null;
@@ -148,6 +152,8 @@ export const FileControl = ({ value, onChange }: ControlProps) => {
       )}
       <MediaPicker
         isOpen={picking.isOpen}
+        limits={field.limits}
+        mimeTypes={field.mimeTypes}
         kind="all"
         onClose={picking.close}
         onPick={(files) => {

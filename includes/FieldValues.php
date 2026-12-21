@@ -266,12 +266,50 @@ final class FieldValues {
 		if ( in_array( $field['type'], array( 'image', 'gallery' ), true ) && ! wp_attachment_is_image( $attachment_id ) ) {
 			return false;
 		}
+		if ( '' !== self::outside_limits( $field['limits'] ?? array(), $attachment_id ) ) {
+			return false;
+		}
 		$allowed = array_filter( array_map( static fn( string $type ) => strtolower( trim( $type, " .\t" ) ), explode( ',', (string) ( $field['mimeTypes'] ?? '' ) ) ) );
 		if ( ! $allowed ) {
 			return true;
 		}
 		$extension = strtolower( pathinfo( (string) get_attached_file( $attachment_id ), PATHINFO_EXTENSION ) );
 		return in_array( $extension, $allowed, true );
+	}
+
+	/**
+	 * Why a file does not fit a field's width, height or size limits, or '' when it fits.
+	 * The app shows the same reasons in the media picker.
+	 */
+	public static function outside_limits( array $limits, int $attachment_id ): string {
+		if ( ! $limits ) {
+			return '';
+		}
+		$metadata = wp_get_attachment_metadata( $attachment_id );
+		$width    = (int) ( $metadata['width'] ?? 0 );
+		$height   = (int) ( $metadata['height'] ?? 0 );
+		$file     = get_attached_file( $attachment_id );
+		$bytes    = (int) ( $metadata['filesize'] ?? ( $file && file_exists( $file ) ? filesize( $file ) : 0 ) );
+		$checks   = array(
+			/* translators: %d: pixels */
+			'minWidth'  => array( $width && $width < ( $limits['minWidth'] ?? 0 ), __( 'At least %d pixels wide', 'wordpress-collections' ) ),
+			/* translators: %d: pixels */
+			'minHeight' => array( $height && $height < ( $limits['minHeight'] ?? 0 ), __( 'At least %d pixels high', 'wordpress-collections' ) ),
+			/* translators: %d: pixels */
+			'maxWidth'  => array( $width > ( $limits['maxWidth'] ?? PHP_INT_MAX ), __( 'At most %d pixels wide', 'wordpress-collections' ) ),
+			/* translators: %d: pixels */
+			'maxHeight' => array( $height > ( $limits['maxHeight'] ?? PHP_INT_MAX ), __( 'At most %d pixels high', 'wordpress-collections' ) ),
+			/* translators: %s: size such as 2 MB */
+			'minSize'   => array( $bytes && $bytes < ( $limits['minSize'] ?? 0 ), __( 'At least %s', 'wordpress-collections' ) ),
+			/* translators: %s: size such as 2 MB */
+			'maxSize'   => array( $bytes > ( $limits['maxSize'] ?? PHP_INT_MAX ), __( 'At most %s', 'wordpress-collections' ) ),
+		);
+		foreach ( $checks as $limit => [ $fails, $text ] ) {
+			if ( $fails ) {
+				return sprintf( $text, str_ends_with( $limit, 'Size' ) ? size_format( $limits[ $limit ] ) : $limits[ $limit ] );
+			}
+		}
+		return '';
 	}
 
 	private function clean_ids( mixed $value, callable $exists ): array {
@@ -588,18 +626,32 @@ final class FieldValues {
 		$is_image = wp_attachment_is_image( $attachment_id );
 		$file     = get_attached_file( $attachment_id );
 		$metadata = wp_get_attachment_metadata( $attachment_id );
+		$post     = get_post( $attachment_id );
+		$parent   = $post && $post->post_parent ? get_post( $post->post_parent ) : null;
+		$bytes    = (int) ( $metadata['filesize'] ?? ( $file && file_exists( $file ) ? filesize( $file ) : 0 ) );
+		// A replaced file keeps its address; the version makes browsers show the new one.
+		$version = static fn( string|false $address ) => $address ? add_query_arg( 'v', (string) get_post_modified_time( 'U', true, $attachment_id ), $address ) : $address;
 		return array(
-			'id'        => $attachment_id,
-			'title'     => wp_specialchars_decode( get_the_title( $attachment_id ), ENT_QUOTES ),
+			'id'          => $attachment_id,
+			'title'       => wp_specialchars_decode( get_the_title( $attachment_id ), ENT_QUOTES ),
+			'caption'     => (string) ( $post->post_excerpt ?? '' ),
+			'description' => (string) ( $post->post_content ?? '' ),
+			'date'        => $post ? get_post_time( 'c', true, $post ) : null,
+			'bytes'       => $bytes,
+			'uploadedTo'  => $parent && 'trash' !== $parent->post_status ? array(
+				'id'         => $parent->ID,
+				'title'      => self::post_label( $parent->ID ),
+				'collection' => $parent->post_type,
+			) : null,
 			'fileName'  => wp_basename( $file ?: $url ),
 			'alt'       => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
 			'isImage'   => $is_image,
 			'url'       => $url,
-			'thumbnail' => $is_image ? ( wp_get_attachment_image_url( $attachment_id, 'medium' ) ?: $url ) : null,
-			'large'     => $is_image ? ( wp_get_attachment_image_url( $attachment_id, 'large' ) ?: $url ) : null,
+			'thumbnail' => $is_image ? $version( wp_get_attachment_image_url( $attachment_id, 'medium' ) ?: $url ) : null,
+			'large'     => $is_image ? $version( wp_get_attachment_image_url( $attachment_id, 'large' ) ?: $url ) : null,
 			'width'     => (int) ( $metadata['width'] ?? 0 ),
 			'height'    => (int) ( $metadata['height'] ?? 0 ),
-			'size'      => $file && file_exists( $file ) ? size_format( filesize( $file ) ) : '',
+			'size'      => $bytes ? size_format( $bytes ) : '',
 		);
 	}
 }

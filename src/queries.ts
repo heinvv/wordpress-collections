@@ -8,6 +8,7 @@ import type {
   ItemDetail,
   ItemKind,
   MediaFile,
+  MediaUse,
   PublishResult,
   ReferenceChoice,
   SetupData,
@@ -114,11 +115,15 @@ export const useMedia = (kind: 'image' | 'all', search: string, page: number, is
 export const useUpload = () => {
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: async (files: File[]) => {
+    /** post: the entry the files are uploaded from, so they show as "Uploaded to" it. */
+    mutationFn: async ({ files, post }: { files: File[]; post?: number | null }) => {
       const uploaded: MediaFile[] = [];
       for (const file of files) {
         const form = new FormData();
         form.append('file', file);
+        if (post) {
+          form.append('post', String(post));
+        }
         uploaded.push(await request<MediaFile>('POST', '/media', form));
       }
       return uploaded;
@@ -130,8 +135,36 @@ export const useUpload = () => {
 export const useDescribeMedia = () => {
   const refresh = useRefresh();
   return useMutation({
-    mutationFn: ({ id, alt }: { id: number; alt: string }) => request<MediaFile>('PUT', `/media/${id}`, { alt }),
+    mutationFn: ({ id, ...details }: { id: number; title?: string; caption?: string; description?: string; alt?: string }) =>
+      request<MediaFile>('PUT', `/media/${id}`, details),
     onSuccess: () => refresh('media'),
+  });
+};
+
+export const useMediaUsage = (id: number | null) =>
+  useQuery({
+    queryKey: ['media-usage', id],
+    queryFn: () => request<{ usedIn: MediaUse[] }>('GET', `/media/${id}/usage`),
+    enabled: id !== null,
+  });
+
+export const useDeleteMedia = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (id: number) => request<{ done: boolean }>('DELETE', `/media/${id}`),
+    onSuccess: () => refresh('media', 'start'),
+  });
+};
+
+export const useReplaceMedia = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, file }: { id: number; file: File }) => {
+      const form = new FormData();
+      form.append('file', file);
+      return request<MediaFile>('POST', `/media/${id}/file`, form);
+    },
+    onSuccess: () => refresh('media', 'item'),
   });
 };
 

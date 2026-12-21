@@ -87,6 +87,10 @@ final class Permissions {
 		return self::has_full_access() || current_user_can( 'edit_post', $attachment_id );
 	}
 
+	public function can_remove_media( int $attachment_id ): bool {
+		return self::has_full_access() || current_user_can( 'delete_post', $attachment_id );
+	}
+
 	/**
 	 * Whether the list should leave out other people's drafts, the way wp-admin hides
 	 * what someone cannot open. Returns the statuses that stay visible for everyone.
