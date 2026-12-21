@@ -60,6 +60,8 @@ jobs:
       - run: npm run build
       - name: Links, images, downloads and what search engines need
         run: npm run links
+      - name: Speed limits
+        run: npm run speed
 
   php:
     name: PHP unit tests

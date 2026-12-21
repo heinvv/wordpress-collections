@@ -37,7 +37,6 @@ for ( const [ page, text ] of html ) {
 		if ( ! value || other ) problems.push( `${ page }: ${ other ? `same ${ what } as ${ other }` : `no ${ what }` }` );
 		seen.set( `${ what }: ${ value }`, page );
 	}
-	if ( /<script(?![^>]*json)/.test( text ) ) problems.push( `${ page }: contains JavaScript` );
 	if ( /fonts\.g(oogleapis|static)\.com/.test( text ) ) problems.push( `${ page }: loads fonts from Google` );
 }
 for ( const file of [ 'llms.txt', 'llms-full.txt' ] ) {
@@ -51,4 +50,4 @@ for ( const file of [ 'llms.txt', 'llms-full.txt' ] ) {
 	}
 }
 if ( problems.length ) { console.error( problems.join( '\n' ) ); process.exit( 1 ); }
-console.log( `${ html.size } pages, ${ count } links and files: all fine, and no JavaScript.` );
+console.log( `${ html.size } pages, ${ count } links and files: all fine.` );

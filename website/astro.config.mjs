@@ -8,6 +8,8 @@ const site = process.env.SITE_URL;
 export default defineConfig( {
 	site,
 	trailingSlash: 'always',
+	// The stylesheet is small: inside the page it saves a request.
+	build: { inlineStylesheets: 'always' },
 	integrations: site ? [ sitemap() ] : [],
 	markdown: { shikiConfig: { theme: 'github-light' } },
 } );
