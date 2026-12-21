@@ -12,16 +12,6 @@ final class SetupAdmin {
 	private const ACTION = 'wpcollections_setup';
 	private const NOTICE = 'wpcollections_setup_notice_';
 
-	private const SOURCES = array(
-		'wordpress'   => 'WordPress',
-		'woocommerce' => 'WooCommerce',
-		'taxonomy'    => 'Taxonomy',
-		'acf'         => 'ACF',
-		'metabox'     => 'Meta Box',
-		'pods'        => 'Pods',
-		'meta'        => 'Meta field',
-	);
-
 	public function __construct( private Settings $settings, private FieldDetector $detector ) {}
 
 	public static function url( string $collection = '' ): string {
@@ -229,7 +219,7 @@ final class SetupAdmin {
 								<?php endif; ?>
 							</th>
 							<td><code><?php echo esc_html( $field['name'] ); ?></code></td>
-							<td><?php echo esc_html( self::SOURCES[ $field['source'] ] ?? $field['source'] ); ?></td>
+							<td><?php echo esc_html( $this->detector->source_label( $field['source'] ) ); ?></td>
 							<td><?php echo esc_html( str_replace( '_', ' ', $field['type'] ) ); ?></td>
 							<td>
 								<input type="checkbox" name="fields[<?php echo esc_attr( $field['id'] ); ?>][form]" value="1" <?php checked( $field['inForm'] || $is_title ); ?> <?php disabled( $is_title ); ?>

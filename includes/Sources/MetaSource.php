@@ -19,6 +19,10 @@ final class MetaSource implements FieldSource {
 		return self::NAME;
 	}
 
+	public function label(): string {
+		return __( 'Meta field', 'wordpress-collections' );
+	}
+
 	/** Drops what was found so far, so the next call looks again. */
 	public function forget(): void {
 		$this->cache = array();

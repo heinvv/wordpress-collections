@@ -17,6 +17,10 @@ final class WooCommerceSource implements FieldSource {
 		return self::NAME;
 	}
 
+	public function label(): string {
+		return 'WooCommerce';
+	}
+
 	public function fields( string $post_type, int $post_id = 0 ): array {
 		if ( 'product' !== $post_type || ! WooCommerce::is_active() ) {
 			return array();

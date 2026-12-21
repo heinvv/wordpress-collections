@@ -173,6 +173,11 @@ final class FieldDetector {
 		return null;
 	}
 
+	/** The readable name of a field's source. A field that a filter added has no source to ask. */
+	public function source_label( string $name ): string {
+		return $this->sources->get( $name )?->label() ?? $name;
+	}
+
 	public function single_fields( string $slug ): array {
 		return $this->with_visibility( 'options:' . $slug, $this->acf()?->options_page_fields( $slug ) ?? array() );
 	}
