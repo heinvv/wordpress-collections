@@ -1,5 +1,5 @@
 import { styled } from '@mui/material/styles';
-import { color } from '../design/tokens';
+import { color, radius } from '../design/tokens';
 
 export const Grid = styled('ul')(({ theme }) => ({ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(160px, 45%), 1fr))', gap: theme.spacing(1.75) }));
 
@@ -24,7 +24,7 @@ export const TileImage = styled('span', { shouldForwardProp: (property) => prope
   display: 'grid',
   placeItems: 'center',
   aspectRatio: '3 / 2',
-  borderRadius: 7,
+  borderRadius: radius.control,
   overflow: 'hidden',
   backgroundColor: theme.vars.palette.surface.sidebar,
   boxShadow: isPicked ? `0 0 0 2px ${color.background}, 0 0 0 4px ${theme.vars.palette.primary.main}` : undefined,

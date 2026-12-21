@@ -1,4 +1,5 @@
 import { styled } from '@mui/material/styles';
+import { radius } from '../design/tokens';
 
 export const PageBody = styled('div')(({ theme }) => ({
   display: 'flex',
@@ -28,6 +29,6 @@ export const Center = styled('div')(({ theme }) => ({
 
 export const Panel = styled('div')(({ theme }) => ({
   border: `1px solid ${theme.vars.palette.divider}`,
-  borderRadius: 10,
+  borderRadius: radius.panel,
   overflow: 'hidden',
 }));

@@ -1,7 +1,6 @@
 import '@fontsource-variable/geist';
 import '@fontsource/geist-mono/400.css';
 import CssBaseline from '@mui/material/CssBaseline';
-import { ThemeProvider } from '@mui/material/styles';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -10,7 +9,7 @@ import { ApiError } from './api';
 import { MessageProvider } from './components/Messages';
 import { startPublicApi } from './extensions';
 import { router } from './router';
-import { modeStorageKey, theme } from './theme';
+import { AppThemeProvider } from './design/AppTheme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,12 +22,12 @@ startPublicApi();
 createRoot(document.getElementById('wordpress-collections')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider theme={theme} modeStorageKey={modeStorageKey} colorSchemeStorageKey={`${modeStorageKey}-scheme`} disableTransitionOnChange>
+      <AppThemeProvider>
         <CssBaseline />
         <MessageProvider>
           <RouterProvider router={router} />
         </MessageProvider>
-      </ThemeProvider>
+      </AppThemeProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

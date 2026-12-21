@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { request } from './api';
+import type { ThemeSettings } from './design/themes';
 import type {
   CollectionSchema,
   CollectionSetup,
@@ -142,6 +143,23 @@ export const useCollectionSetup = (name: string) =>
     queryFn: () => request<CollectionSetup>('GET', `/setup/${name}`),
     refetchOnWindowFocus: false,
   });
+
+export interface AppearanceData {
+  theme: unknown;
+  css: string;
+  canEditCss: boolean;
+}
+
+export const useAppearanceSettings = () =>
+  useQuery({ queryKey: ['appearance'], queryFn: () => request<AppearanceData>('GET', '/appearance'), refetchOnWindowFocus: false });
+
+export const useSaveAppearance = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (body: { theme: ThemeSettings; css?: string }) => request<AppearanceData>('PUT', '/appearance', body),
+    onSuccess: () => refresh('appearance'),
+  });
+};
 
 export const useSaveSetup = () => {
   const refresh = useRefresh();

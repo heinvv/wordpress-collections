@@ -1,5 +1,6 @@
 import { styled } from '@mui/material/styles';
 import { NavLink } from 'react-router';
+import { radius } from '../design/tokens';
 
 export const SetupColumns = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: theme.spacing(3) }));
 
@@ -13,7 +14,7 @@ export const SetupLink = styled(NavLink)(({ theme }) => ({
   gap: theme.spacing(1),
   minHeight: 38,
   paddingInline: theme.spacing(1.25),
-  borderRadius: 6,
+  borderRadius: radius.item,
   textDecoration: 'none',
   '&:hover': { backgroundColor: theme.vars.palette.surface.sidebar },
   '&.active': { backgroundColor: theme.vars.palette.surface.selected, fontWeight: 500 },

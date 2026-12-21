@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { config } from './api';
 import { Shell } from './layout/Shell';
+import { AppearancePage } from './pages/AppearancePage';
 import { CollectionPage } from './pages/CollectionPage';
 import { HomePage } from './pages/HomePage';
 import { ItemPage } from './pages/ItemPage';
@@ -24,6 +25,7 @@ export const router = createBrowserRouter(
         { path: 'changes', element: <ReviewPage /> },
         { path: 'setup', element: <SetupPage /> },
         { path: 'setup/:name', element: <SetupPage /> },
+        { path: 'appearance', element: <AppearancePage /> },
         { path: '*', element: <MissingPage /> },
       ],
     },
