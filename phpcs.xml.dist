@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<ruleset name="WordPress Collections">
+	<description>WordPress's coding standard, and only PHP that works on the oldest version the plugin supports.</description>
+
+	<file>wordpress-collections.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+	<file>templates</file>
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="parallel" value="4"/>
+	<arg value="ps"/>
+
+	<!-- The same as "Requires PHP" in wordpress-collections.php and readme.txt. -->
+	<config name="testVersion" value="8.0-"/>
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- The same as "Requires at least". -->
+	<config name="minimum_wp_version" value="6.5"/>
+	<rule ref="WordPress-Extra">
+		<!-- Classes are loaded by their namespace (PSR-4): includes/Sources/AcfSource.php. -->
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- Alignment and line breaks in arrays are up to the author. -->
+		<exclude name="Generic.Formatting.MultipleStatementAlignment"/>
+		<exclude name="WordPress.Arrays.MultipleStatementAlignment"/>
+		<exclude name="WordPress.Arrays.ArrayDeclarationSpacing"/>
+		<!-- "a ?: b" reads well, and nobody calls these methods with named arguments. -->
+		<exclude name="Universal.Operators.DisallowShortTernary"/>
+		<exclude name="Universal.NamingConventions.NoReservedKeywordParameterNames"/>
+		<!-- 'wordpress' is the id of a field source. -->
+		<exclude name="WordPress.WP.CapitalPDangit.MisspelledInText"/>
+	</rule>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wordpress-collections"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

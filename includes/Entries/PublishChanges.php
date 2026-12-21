@@ -52,7 +52,7 @@ final class PublishChanges {
 			return self::failed( $error );
 		}
 		if ( FieldDetector::has_acf() ) {
-			do_action( 'acf/save_post', $object_id );
+			do_action( 'acf/save_post', $object_id ); // phpcs:ignore WordPress.NamingConventions -- ACF's own hook.
 		}
 		$status = $is_sent_for_review ? 'sent' : 'published';
 		$this->staged_changes->clear( $item->kind(), $item->id() );
