@@ -91,7 +91,7 @@ Geist (variable) for everything, Geist Mono for web addresses, slugs and field k
 
 | Style | Size | Weight | Line height | Use |
 |---|---|---|---|---|
-| `h1` | 24 px | 600, −0.02 em | 1.25 | Page and entry title |
+| `h1` | 28 px | 500, −0.02 em | 1.2 | Page and entry title (24 px when compact). Lighter and larger, so it leads without shouting; see the "Page titles" story |
 | `h2` | 16 px | 600 | 1.35 | Section titles, change cards |
 | `h3` | 14 px | 600 | 1.4 | Aside titles, site name |
 | `subtitle2` | 14 px | 500 | 1.4 | Field labels, entry names |
