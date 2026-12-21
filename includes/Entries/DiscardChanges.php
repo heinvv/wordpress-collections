@@ -1,9 +1,9 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\Permissions;
-use WordPressCollections\StagedChanges;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\StagedChanges;
 
 /** Throws saved changes away. A new entry that never was on the website goes to the trash. */
 final class DiscardChanges {

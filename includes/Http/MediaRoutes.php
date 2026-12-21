@@ -1,13 +1,13 @@
 <?php
 
-namespace WordPressCollections\Http;
+namespace CollectionsDashboard\Http;
 
 use WP_Error;
 use WP_REST_Request;
-use WordPressCollections\Entries;
-use WordPressCollections\FieldValues;
-use WordPressCollections\Media;
-use WordPressCollections\Permissions;
+use CollectionsDashboard\Entries;
+use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Media;
+use CollectionsDashboard\Permissions;
 
 /** The media library. */
 final class MediaRoutes extends Routes {
@@ -55,13 +55,13 @@ final class MediaRoutes extends Routes {
 			return Permissions::forbidden();
 		}
 		if ( empty( $request->get_file_params()['file'] ) ) {
-			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
+			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'collections-dashboard' ), array( 'status' => 422 ) );
 		}
 		if ( in_array( $request->get_file_params()['file']['error'] ?? 0, array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) ) {
 			return new WP_Error(
 				'wpcollections_upload',
 				/* translators: %s: size such as 2 MB */
-				sprintf( __( 'This file is too large. The most this site accepts is %s.', 'wordpress-collections' ), size_format( wp_max_upload_size() ) ),
+				sprintf( __( 'This file is too large. The most this site accepts is %s.', 'collections-dashboard' ), size_format( wp_max_upload_size() ) ),
 				array( 'status' => 422 )
 			);
 		}
@@ -99,7 +99,7 @@ final class MediaRoutes extends Routes {
 	public function replace_media( WP_REST_Request $request ): array|WP_Error {
 		$upload = $request->get_file_params()['file'] ?? null;
 		if ( ! is_array( $upload ) || UPLOAD_ERR_OK !== ( $upload['error'] ?? UPLOAD_ERR_NO_FILE ) ) {
-			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
+			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'collections-dashboard' ), array( 'status' => 422 ) );
 		}
 		return $this->media->replace( (int) $request['id'], $upload );
 	}

@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
 /**
  * The field sources of the site, in the order their fields appear in the form.

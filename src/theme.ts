@@ -42,7 +42,7 @@ const palette = (values: Record<ColorToken, string>) => ({
 });
 
 /** Where the chosen mode is kept in the browser. The script in templates/app.php reads it before the app loads. */
-export const modeStorageKey = 'wordpress-collections-mode';
+export const modeStorageKey = 'collections-dashboard-mode';
 
 /** The MUI theme for one resolved app theme (src/design/themes.ts). */
 export const makeTheme = (resolved: ResolvedTheme) => {
@@ -136,6 +136,6 @@ export const makeTheme = (resolved: ResolvedTheme) => {
 };
 
 /** The saved theme, from templates/app.php; the default theme where there is none (tests, Storybook). */
-export const savedThemeSettings = () => cleanThemeSettings(typeof window === 'undefined' ? undefined : window.wordPressCollectionsTheme);
+export const savedThemeSettings = () => cleanThemeSettings(typeof window === 'undefined' ? undefined : window.collectionsDashboardTheme);
 
 export const theme = makeTheme(resolveTheme(defaultThemeSettings));

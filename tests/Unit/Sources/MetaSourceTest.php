@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit\Sources;
+namespace CollectionsDashboard\Tests\Unit\Sources;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\Sources\MetaSource;
-use WordPressCollections\Tests\Unit\TestCase;
+use CollectionsDashboard\Sources\MetaSource;
+use CollectionsDashboard\Tests\Unit\TestCase;
 
 #[CoversClass( MetaSource::class )]
 final class MetaSourceTest extends TestCase {

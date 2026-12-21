@@ -1,9 +1,9 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\Permissions;
-use WordPressCollections\StagedChanges;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\StagedChanges;
 
 /** Moves an entry to WordPress's trash, along with its saved changes. */
 final class TrashEntry {

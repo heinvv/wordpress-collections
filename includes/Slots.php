@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Places in the app where a site or agency adds its own content, such as its logo and a

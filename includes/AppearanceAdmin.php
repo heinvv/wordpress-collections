@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Collections → Appearance in wp-admin: the theme and custom CSS of the app. The app is shown
@@ -9,7 +9,7 @@ namespace WordPressCollections;
  */
 final class AppearanceAdmin {
 
-	public const SLUG      = 'wordpress-collections-appearance';
+	public const SLUG      = 'collections-dashboard-appearance';
 	private const ACTION   = 'wpcollections_appearance';
 	private const NOTICE   = 'wpcollections_appearance_notice_';
 	/** The app listens for preview messages only when it was opened with this query argument. */
@@ -30,7 +30,7 @@ final class AppearanceAdmin {
 
 	public function add_menu(): void {
 		global $submenu;
-		add_submenu_page( AdminMenu::SLUG, __( 'Appearance', 'wordpress-collections' ), __( 'Appearance', 'wordpress-collections' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
+		add_submenu_page( AdminMenu::SLUG, __( 'Appearance', 'collections-dashboard' ), __( 'Appearance', 'collections-dashboard' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
 		$items = $submenu[ AdminMenu::SLUG ] ?? array();
 		$mine  = array_filter( $items, static fn( array $item ) => self::SLUG === $item[2] );
 		$setup = array_filter( $items, static fn( array $item ) => SetupAdmin::SLUG === $item[2] );
@@ -53,7 +53,7 @@ final class AppearanceAdmin {
 
 	public function handle(): void {
 		if ( ! current_user_can( Role::ADMINISTER ) ) {
-			wp_die( esc_html__( 'You cannot change how Collections looks.', 'wordpress-collections' ), 403 );
+			wp_die( esc_html__( 'You cannot change how Collections looks.', 'collections-dashboard' ), 403 );
 		}
 		check_admin_referer( self::ACTION );
 		set_transient( self::NOTICE . get_current_user_id(), $this->save( wp_unslash( $_POST ) ), MINUTE_IN_SECONDS );
@@ -76,7 +76,7 @@ final class AppearanceAdmin {
 		);
 		$css    = isset( $sent['css'] ) && is_string( $sent['css'] ) ? $sent['css'] : null;
 		$result = Appearance::save( $theme, $css );
-		return is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Appearance saved. Everyone sees it from the next page they open.', 'wordpress-collections' ) );
+		return is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Appearance saved. Everyone sees it from the next page they open.', 'collections-dashboard' ) );
 	}
 
 	private function show_notice(): void {
@@ -102,7 +102,7 @@ final class AppearanceAdmin {
 
 	public function render(): void {
 		if ( ! current_user_can( Role::ADMINISTER ) ) {
-			wp_die( esc_html__( 'You cannot change how Collections looks.', 'wordpress-collections' ), 403 );
+			wp_die( esc_html__( 'You cannot change how Collections looks.', 'collections-dashboard' ), 403 );
 		}
 		$stored  = Appearance::stored();
 		$theme   = $stored['theme'];
@@ -110,11 +110,11 @@ final class AppearanceAdmin {
 		$changed = Appearance::theme() !== $theme;
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Appearance', 'wordpress-collections' ); ?></h1>
+			<h1><?php esc_html_e( 'Appearance', 'collections-dashboard' ); ?></h1>
 			<?php $this->show_notice(); ?>
-			<p><?php esc_html_e( 'How Collections looks for everyone who signs in. The preview changes while you choose; others see it once you save.', 'wordpress-collections' ); ?></p>
+			<p><?php esc_html_e( 'How Collections looks for everyone who signs in. The preview changes while you choose; others see it once you save.', 'collections-dashboard' ); ?></p>
 			<?php if ( $changed ) : ?>
-				<div class="notice notice-info inline"><p><?php esc_html_e( 'Code on this site changes the theme with the wpcollections_theme filter, so the app may look different from what is chosen here.', 'wordpress-collections' ); ?></p></div>
+				<div class="notice notice-info inline"><p><?php esc_html_e( 'Code on this site changes the theme with the wpcollections_theme filter, so the app may look different from what is chosen here.', 'collections-dashboard' ); ?></p></div>
 			<?php endif; ?>
 			<div class="wpcollections-appearance">
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" id="wpcollections-appearance-form">
@@ -122,7 +122,7 @@ final class AppearanceAdmin {
 					<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
 
 					<fieldset class="wpcollections-presets">
-						<legend><h2><?php esc_html_e( 'Theme', 'wordpress-collections' ); ?></h2></legend>
+						<legend><h2><?php esc_html_e( 'Theme', 'collections-dashboard' ); ?></h2></legend>
 						<?php foreach ( Appearance::preset_details() as $name => [ $label, $description, $corners, $density ] ) : ?>
 							<label class="wpcollections-preset">
 								<input type="radio" name="preset" value="<?php echo esc_attr( $name ); ?>" data-corners="<?php echo esc_attr( $corners ); ?>" data-density="<?php echo esc_attr( $density ); ?>" <?php checked( $theme['preset'], $name ); ?>>
@@ -131,52 +131,52 @@ final class AppearanceAdmin {
 						<?php endforeach; ?>
 					</fieldset>
 
-					<h2><?php esc_html_e( 'Details', 'wordpress-collections' ); ?></h2>
+					<h2><?php esc_html_e( 'Details', 'collections-dashboard' ); ?></h2>
 					<?php
 					self::choice(
 						'corners',
-						__( 'Corners', 'wordpress-collections' ),
+						__( 'Corners', 'collections-dashboard' ),
 						array(
-							'square'  => __( 'Square', 'wordpress-collections' ),
-							'default' => __( 'Default', 'wordpress-collections' ),
-							'round'   => __( 'Round', 'wordpress-collections' ),
+							'square'  => __( 'Square', 'collections-dashboard' ),
+							'default' => __( 'Default', 'collections-dashboard' ),
+							'round'   => __( 'Round', 'collections-dashboard' ),
 						),
 						$theme['corners']
 					);
 					self::choice(
 						'density',
-						__( 'Density', 'wordpress-collections' ),
+						__( 'Density', 'collections-dashboard' ),
 						array(
-							'comfortable' => __( 'Comfortable', 'wordpress-collections' ),
-							'compact'     => __( 'Compact', 'wordpress-collections' ),
+							'comfortable' => __( 'Comfortable', 'collections-dashboard' ),
+							'compact'     => __( 'Compact', 'collections-dashboard' ),
 						),
 						$theme['density']
 					);
 					self::choice(
 						'font',
-						__( 'Font', 'wordpress-collections' ),
+						__( 'Font', 'collections-dashboard' ),
 						array(
 							'geist'  => 'Geist',
-							'system' => __( 'System font', 'wordpress-collections' ),
+							'system' => __( 'System font', 'collections-dashboard' ),
 						),
 						$theme['font']
 					);
 					?>
 					<fieldset class="wpcollections-choice">
-						<legend><?php esc_html_e( 'Accent colour', 'wordpress-collections' ); ?></legend>
-						<label><input type="checkbox" name="use_accent" value="1" <?php checked( '' !== $theme['accent'] ); ?>> <?php esc_html_e( 'Use an accent colour', 'wordpress-collections' ); ?></label>
+						<legend><?php esc_html_e( 'Accent colour', 'collections-dashboard' ); ?></legend>
+						<label><input type="checkbox" name="use_accent" value="1" <?php checked( '' !== $theme['accent'] ); ?>> <?php esc_html_e( 'Use an accent colour', 'collections-dashboard' ); ?></label>
 						<div class="wpcollections-accent"<?php echo '' === $theme['accent'] ? ' hidden' : ''; ?>>
-							<input type="text" name="accent" value="<?php echo esc_attr( $theme['accent'] ?: '#2563eb' ); ?>" aria-label="<?php esc_attr_e( 'Accent colour', 'wordpress-collections' ); ?>">
+							<input type="text" name="accent" value="<?php echo esc_attr( $theme['accent'] ?: '#2563eb' ); ?>" aria-label="<?php esc_attr_e( 'Accent colour', 'collections-dashboard' ); ?>">
 						</div>
-						<p class="description"><?php esc_html_e( 'For the main button and selected choices. Amber stays for changes that are not on the website yet, and red for problems.', 'wordpress-collections' ); ?></p>
+						<p class="description"><?php esc_html_e( 'For the main button and selected choices. Amber stays for changes that are not on the website yet, and red for problems.', 'collections-dashboard' ); ?></p>
 					</fieldset>
 
-					<h2><label for="wpcollections-css"><?php esc_html_e( 'Custom CSS', 'wordpress-collections' ); ?></label></h2>
+					<h2><label for="wpcollections-css"><?php esc_html_e( 'Custom CSS', 'collections-dashboard' ); ?></label></h2>
 					<p class="description">
 						<?php
 						printf(
 							/* translators: 1, 2, 3: CSS variable names, 4: CSS selector */
-							esc_html__( "Added after the app's own styles. Colours and corners are CSS variables, such as %1\$s, %2\$s and %3\$s; set them under %4\$s for dark mode.", 'wordpress-collections' ),
+							esc_html__( "Added after the app's own styles. Colours and corners are CSS variables, such as %1\$s, %2\$s and %3\$s; set them under %4\$s for dark mode.", 'collections-dashboard' ),
 							'<code>--wpc-background</code>',
 							'<code>--wpc-ink</code>',
 							'<code>--wpc-radius-control</code>',
@@ -187,17 +187,17 @@ final class AppearanceAdmin {
 					<?php if ( Appearance::can_edit_css() ) : ?>
 						<textarea id="wpcollections-css" name="css" rows="10" class="large-text code" spellcheck="false" placeholder=":root { --wpc-sidebar: #f4f1ec; }"><?php echo esc_textarea( $stored['css'] ); ?></textarea>
 					<?php else : ?>
-						<p><?php esc_html_e( 'Only people who may edit CSS on this site can change it.', 'wordpress-collections' ); ?></p>
+						<p><?php esc_html_e( 'Only people who may edit CSS on this site can change it.', 'collections-dashboard' ); ?></p>
 					<?php endif; ?>
 
 					<p class="submit">
-						<?php submit_button( __( 'Save appearance', 'wordpress-collections' ), 'primary', 'submit', false ); ?>
-						<button type="button" class="button" id="wpcollections-defaults" data-defaults="<?php echo esc_attr( wp_json_encode( Appearance::defaults() ) ); ?>"><?php esc_html_e( 'Back to the default theme', 'wordpress-collections' ); ?></button>
+						<?php submit_button( __( 'Save appearance', 'collections-dashboard' ), 'primary', 'submit', false ); ?>
+						<button type="button" class="button" id="wpcollections-defaults" data-defaults="<?php echo esc_attr( wp_json_encode( Appearance::defaults() ) ); ?>"><?php esc_html_e( 'Back to the default theme', 'collections-dashboard' ); ?></button>
 					</p>
-					<p class="description"><?php esc_html_e( 'Back to the default theme changes the choices above and keeps the custom CSS. Save to apply it.', 'wordpress-collections' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Back to the default theme changes the choices above and keeps the custom CSS. Save to apply it.', 'collections-dashboard' ); ?></p>
 				</form>
 				<div class="wpcollections-preview">
-					<iframe id="wpcollections-preview" src="<?php echo esc_url( $preview ); ?>" title="<?php esc_attr_e( 'Preview of Collections', 'wordpress-collections' ); ?>"></iframe>
+					<iframe id="wpcollections-preview" src="<?php echo esc_url( $preview ); ?>" title="<?php esc_attr_e( 'Preview of Collections', 'collections-dashboard' ); ?>"></iframe>
 				</div>
 			</div>
 		</div>

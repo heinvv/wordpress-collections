@@ -53,11 +53,11 @@ The plugin declares itself compatible with WooCommerce's order tables (HPOS): it
 
 ## Field sources
 
-Fields come from sources: WordPress itself, taxonomies, ACF, Meta Box, Pods, loose meta and WooCommerce. Each source finds the fields of a collection, reads their values and writes them when a change is published. An add-on can bring its own source by implementing `WordPressCollections\Sources\FieldSource`:
+Fields come from sources: WordPress itself, taxonomies, ACF, Meta Box, Pods, loose meta and WooCommerce. Each source finds the fields of a collection, reads their values and writes them when a change is published. An add-on can bring its own source by implementing `CollectionsDashboard\Sources\FieldSource`:
 
 ```php
-use WordPressCollections\Sources\Field;
-use WordPressCollections\Sources\FieldSource;
+use CollectionsDashboard\Sources\Field;
+use CollectionsDashboard\Sources\FieldSource;
 
 final class Ratings_Source implements FieldSource {
 	public function name(): string { return 'ratings'; }
@@ -119,7 +119,7 @@ What a field does with its value depends on its type: how the app gets it, how t
 An ACF field can be edited in the app when there is a type for it, so an add-on that registers a type for an ACF field type (from ACF itself or another plugin) makes those fields editable. Extend `BasicType` for the usual defaults:
 
 ```php
-use WordPressCollections\FieldTypes\BasicType;
+use CollectionsDashboard\FieldTypes\BasicType;
 
 final class Stars_Type extends BasicType {
 	public function names(): array { return array( 'stars' ); }

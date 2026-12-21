@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\Role;
+use CollectionsDashboard\Role;
 
 /**
  * "A closed door is a feature": data managers reach their content through this plugin only.

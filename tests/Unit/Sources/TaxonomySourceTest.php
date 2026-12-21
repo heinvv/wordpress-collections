@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit\Sources;
+namespace CollectionsDashboard\Tests\Unit\Sources;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\Sources\TaxonomySource;
-use WordPressCollections\Tests\Unit\TestCase;
+use CollectionsDashboard\Sources\TaxonomySource;
+use CollectionsDashboard\Tests\Unit\TestCase;
 
 #[CoversClass( TaxonomySource::class )]
 final class TaxonomySourceTest extends TestCase {

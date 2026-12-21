@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
-use WordPressCollections\FieldTypes\FieldTypes;
+use CollectionsDashboard\FieldTypes\FieldTypes;
 
 /**
  * Meta Box (metabox.io): the fields of the meta boxes that apply to a post type. Values are
@@ -105,7 +105,7 @@ final class MetaBoxSource implements FieldSource {
 			'supported'    => $this->types->has( $type ) && null === self::unsupported_reason( $type, $settings ),
 		);
 		if ( ! $extra['supported'] ) {
-			$extra['notice'] = self::unsupported_reason( $type, $settings ) ?? __( 'This kind of field can only be changed in WordPress.', 'wordpress-collections' );
+			$extra['notice'] = self::unsupported_reason( $type, $settings ) ?? __( 'This kind of field can only be changed in WordPress.', 'collections-dashboard' );
 		}
 		foreach ( array( 'min', 'max', 'step', 'placeholder' ) as $setting ) {
 			if ( isset( $settings[ $setting ] ) && '' !== $settings[ $setting ] && is_scalar( $settings[ $setting ] ) ) {
@@ -150,13 +150,13 @@ final class MetaBoxSource implements FieldSource {
 	/** Why a field the app has a type for still cannot be changed here, or null. */
 	private static function unsupported_reason( string $type, array $settings ): ?string {
 		if ( ! empty( $settings['clone'] ) ) {
-			return __( 'A field that can be repeated (cloned) can only be changed in WordPress.', 'wordpress-collections' );
+			return __( 'A field that can be repeated (cloned) can only be changed in WordPress.', 'collections-dashboard' );
 		}
 		if ( 'date_picker' === $type && ( ! empty( $settings['timestamp'] ) || ! in_array( self::date_format( $settings ), self::DATE_FORMATS, true ) ) ) {
-			return __( 'This date is stored in a format that can only be changed in WordPress.', 'wordpress-collections' );
+			return __( 'This date is stored in a format that can only be changed in WordPress.', 'collections-dashboard' );
 		}
 		if ( 'file' === $type && 1 !== (int) ( $settings['max_file_uploads'] ?? 0 ) ) {
-			return __( 'A field with several files can only be changed in WordPress.', 'wordpress-collections' );
+			return __( 'A field with several files can only be changed in WordPress.', 'collections-dashboard' );
 		}
 		return null;
 	}

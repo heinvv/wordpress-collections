@@ -6,7 +6,7 @@ How the code is divided, and where a change belongs. For developers who work on 
 
 ```
 React app (src/)
-   │  JSON over wordpress-collections/v1
+   │  JSON over collections-dashboard/v1
 RestController → Http/*Routes        Abilities (AI assistants, automations)
    │                                     │
    └──────────────► Entries ◄────────────┘
@@ -57,7 +57,7 @@ Collections edits two kinds of items: posts ("entry") and ACF options pages ("si
 - **Fields are arrays, not objects.** Filters such as `wpcollections_fields` hand them to other plugins, and the app gets them as JSON. `Sources\Field::describe()` makes sure every key is there.
 - **No `Domain`, `Application` and `Infrastructure` folders.** The layers are there, under names that say what they do. `Sources` and `FieldTypes` are also part of what add-ons use, so moving them would break those.
 - **`StagedChanges` is one class for posts and options pages.** It only reads and writes, and nothing else depends on where. A second way of storing changes would be the moment to put an interface in front of it.
-- **No Composer packages in the plugin.** The autoloader in `wordpress-collections.php` finds classes by namespace, as PSR-4 does. Composer is for development only.
+- **No Composer packages in the plugin.** The autoloader in `collections-dashboard.php` finds classes by namespace, as PSR-4 does. Composer is for development only.
 
 ## Tests
 

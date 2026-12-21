@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit\Sources;
+namespace CollectionsDashboard\Tests\Unit\Sources;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\Sources\AcfSource;
-use WordPressCollections\Tests\Unit\TestCase;
+use CollectionsDashboard\Sources\AcfSource;
+use CollectionsDashboard\Tests\Unit\TestCase;
 
 #[CoversClass( AcfSource::class )]
 final class AcfSourceTest extends TestCase {

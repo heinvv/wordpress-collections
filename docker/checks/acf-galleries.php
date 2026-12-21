@@ -3,11 +3,11 @@
  * Galleries: order, minimum and maximum, files that are not images, deleted images, and
  * galleries inside repeater rows. Saves through the REST API, as the app does.
  * Needs ACF Pro or Secure Custom Fields and docker/mu-plugins/fixture-acf-*.php.
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-galleries.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-galleries.php
  */
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\Settings;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\Settings;
 
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
@@ -37,7 +37,7 @@ foreach ( ( new FieldDetector( new Settings() ) )->fields( 'field_test' ) as $fi
 $id = static fn( string $name ): string => $fields[ $name ]['id'];
 
 $request  = static function ( string $method, string $path, array $body = array() ) {
-	$request = new WP_REST_Request( $method, '/wordpress-collections/v1' . $path );
+	$request = new WP_REST_Request( $method, '/collections-dashboard/v1' . $path );
 	if ( $body ) {
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body( wp_json_encode( $body ) );

@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** Dates and times keep the format they are stored in; a value in another format is not valid. */
 final class DateType extends BasicType {

@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\Role;
+use CollectionsDashboard\Role;
 
 /**
  * "WordPress's own rules": editors change every entry, authors their own, contributors

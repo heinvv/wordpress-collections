@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /**
  * One file from the media library. Like ACF's get_field(), files that were deleted from the
@@ -63,17 +63,17 @@ class MediaType extends BasicType {
 		$bytes    = (int) ( $metadata['filesize'] ?? ( $file && file_exists( $file ) ? filesize( $file ) : 0 ) );
 		$checks   = array(
 			/* translators: %d: pixels */
-			'minWidth'  => array( $width && $width < ( $limits['minWidth'] ?? 0 ), __( 'At least %d pixels wide', 'wordpress-collections' ) ),
+			'minWidth'  => array( $width && $width < ( $limits['minWidth'] ?? 0 ), __( 'At least %d pixels wide', 'collections-dashboard' ) ),
 			/* translators: %d: pixels */
-			'minHeight' => array( $height && $height < ( $limits['minHeight'] ?? 0 ), __( 'At least %d pixels high', 'wordpress-collections' ) ),
+			'minHeight' => array( $height && $height < ( $limits['minHeight'] ?? 0 ), __( 'At least %d pixels high', 'collections-dashboard' ) ),
 			/* translators: %d: pixels */
-			'maxWidth'  => array( $width > ( $limits['maxWidth'] ?? PHP_INT_MAX ), __( 'At most %d pixels wide', 'wordpress-collections' ) ),
+			'maxWidth'  => array( $width > ( $limits['maxWidth'] ?? PHP_INT_MAX ), __( 'At most %d pixels wide', 'collections-dashboard' ) ),
 			/* translators: %d: pixels */
-			'maxHeight' => array( $height > ( $limits['maxHeight'] ?? PHP_INT_MAX ), __( 'At most %d pixels high', 'wordpress-collections' ) ),
+			'maxHeight' => array( $height > ( $limits['maxHeight'] ?? PHP_INT_MAX ), __( 'At most %d pixels high', 'collections-dashboard' ) ),
 			/* translators: %s: size such as 2 MB */
-			'minSize'   => array( $bytes && $bytes < ( $limits['minSize'] ?? 0 ), __( 'At least %s', 'wordpress-collections' ) ),
+			'minSize'   => array( $bytes && $bytes < ( $limits['minSize'] ?? 0 ), __( 'At least %s', 'collections-dashboard' ) ),
 			/* translators: %s: size such as 2 MB */
-			'maxSize'   => array( $bytes > ( $limits['maxSize'] ?? PHP_INT_MAX ), __( 'At most %s', 'wordpress-collections' ) ),
+			'maxSize'   => array( $bytes > ( $limits['maxSize'] ?? PHP_INT_MAX ), __( 'At most %s', 'collections-dashboard' ) ),
 		);
 		foreach ( $checks as $limit => [ $fails, $text ] ) {
 			if ( $fails ) {

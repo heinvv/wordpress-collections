@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** Entries of the field's post types: one or several for 'post_object', a list for 'relationship'. */
 final class PostType extends BasicType {

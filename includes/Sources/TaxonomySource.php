@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
 /** Categories, tags and custom taxonomies of a post type, as one terms field each. */
 final class TaxonomySource implements FieldSource {
@@ -12,7 +12,7 @@ final class TaxonomySource implements FieldSource {
 	}
 
 	public function label(): string {
-		return __( 'Taxonomy', 'wordpress-collections' );
+		return __( 'Taxonomy', 'collections-dashboard' );
 	}
 
 	public function fields( string $post_type, int $post_id = 0 ): array {

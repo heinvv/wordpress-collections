@@ -1,13 +1,13 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\FieldValues;
+use CollectionsDashboard\FieldValues;
 
 /**
  * The saved but not yet published values of one entry or options page. Can be empty.
  *
- * @see \WordPressCollections\StagedChanges, which stores them.
+ * @see \CollectionsDashboard\StagedChanges, which stores them.
  */
 final class Change {
 

@@ -8,9 +8,9 @@ import { useEffect } from 'react';
 import { theme } from '../src/theme';
 
 // What templates/app.php gives the app. Stories never call the server, so these only need to exist.
-window.wordPressCollections = {
+window.collectionsDashboard = {
   root: '/data',
-  api: '/wp-json/wordpress-collections/v1',
+  api: '/wp-json/collections-dashboard/v1',
   nonce: 'storybook',
   nonceUrl: '',
   signOutUrl: '',

@@ -20,9 +20,8 @@ caption `N.` under `== Screenshots ==` in readme.txt. They go to SVN `assets/`, 
 
 ## One-time setup
 
-1. **A name WordPress.org accepts.** Its rules allow "WordPress" neither in a plugin's
-   slug nor at the start of its name, and Plugin Check flags our current name. Rename the
-   plugin (the `Plugin Name:` header and the readme title) before submitting.
+1. **The name** is Collections Dashboard, with `collections-dashboard` as the slug. WordPress.org
+   makes the slug from the plugin's name, and it can't be changed after approval.
 2. **Submit the zip** at https://wordpress.org/plugins/developers/add/ and wait for the
    review. WordPress.org then gives the plugin its slug.
 3. **Repository variable** `WPORG_SLUG` = that slug (Settings → Secrets and variables →
@@ -37,7 +36,7 @@ and runs Plugin Check, and skips the SVN steps.
 
 ## Making a release
 
-1. **Raise the version** in the `* Version:` line of `wordpress-collections.php`, then run
+1. **Raise the version** in the `* Version:` line of `collections-dashboard.php`, then run
    `composer sync-version`. While the version starts with `0.`, the app shows a Beta tag
    and the GitHub Release is a pre-release.
 2. **Write the changelog**: a `= <version> =` block under `== Changelog ==` in readme.txt,
@@ -70,7 +69,7 @@ It lists each image as add, replace, same or remove, and the readme diff. Run it
 
 ```
 npm ci
-npm run zip                 # dist/wordpress-collections-<version>.zip
+npm run zip                 # dist/collections-dashboard-<version>.zip
 npm run plugin:check        # needs Docker
 unzip -l dist/*.zip         # what ships
 ```

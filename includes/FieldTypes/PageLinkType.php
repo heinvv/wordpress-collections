@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** Entries of the field's post types by id, or their archive pages by address when the field allows that. */
 final class PageLinkType extends BasicType {

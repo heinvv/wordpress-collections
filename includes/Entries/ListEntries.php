@@ -1,9 +1,9 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldValues;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldValues;
 
 /** Shows one page of a collection, with waiting changes included. */
 final class ListEntries {

@@ -1,6 +1,6 @@
 # Design system
 
-How WordPress Collections looks and behaves. The values come from direction A, "Repository", on the [design canvas](https://claude.ai/artifact/2obzQuAABd5bTzn6ZhsWVT), and from the built app. Why it looks this way is in [IDENTITY.md](IDENTITY.md).
+How Collections Dashboard looks and behaves. The values come from direction A, "Repository", on the [design canvas](https://claude.ai/artifact/2obzQuAABd5bTzn6ZhsWVT), and from the built app. Why it looks this way is in [IDENTITY.md](IDENTITY.md).
 
 The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.ts). The MUI theme in [`src/theme.ts`](../src/theme.ts) is built from it. Change a value in the tokens file first. Signing in uses the standard WordPress login screen.
 
@@ -53,7 +53,7 @@ Input borders (`lineStrong`) are 3.3:1 on `background` and 3.0:1 on `sidebar`, t
 
 The app follows the device by default and has a menu next to "Sign out" with three choices: "Same as device", "Light" and "Dark". This is the common pattern of GitHub, MDN and the MUI docs.
 
-- **Kept per browser.** The choice is stored in `localStorage` under `wordpress-collections-mode`. Without a choice, the app follows `prefers-color-scheme` and changes along with the device.
+- **Kept per browser.** The choice is stored in `localStorage` under `collections-dashboard-mode`. Without a choice, the app follows `prefers-color-scheme` and changes along with the device.
 - **No flash.** A small script in [`templates/app.php`](../templates/app.php) sets `data-color-scheme` on `<html>` before the app loads, and the page declares `<meta name="color-scheme" content="light dark">` so scroll bars and native controls match.
 - **One set of names.** `lightColor` and `darkColor` in [`src/design/tokens.ts`](../src/design/tokens.ts) have the same tokens. Styles use `color.<token>`, which is a CSS variable such as `var(--wpc-line-strong)`, or `theme.vars.palette`. Both change with the mode without a re-render. Do not use `theme.palette` in styles: it always holds the light values.
 - **The rich text editor** gets the class `wpc-dark` on its content in dark mode, styled in [`public/editor.css`](../public/editor.css). The WordPress media library window keeps its own WordPress look.

@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\Role;
+use CollectionsDashboard\Role;
 
 /**
  * Basic WooCommerce support: products are a collection, their prices, SKU and stock are

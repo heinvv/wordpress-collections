@@ -1,15 +1,15 @@
-=== WordPress Collections ===
+=== Collections Dashboard ===
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 0.1.0
 License: GPL-2.0-or-later
 
-A clean place to manage your site's content, outside the WordPress dashboard.
+A clean, light way to manage your website content.
 
 == Description ==
 
-WordPress Collections opens at yoursite.com/data. It finds your post types, ACF fields, options pages, taxonomies and meta fields by itself.
+Collections Dashboard opens at yoursite.com/data. It finds your post types, ACF fields, options pages, taxonomies and meta fields by itself.
 
 = § Your content, in one list =
 

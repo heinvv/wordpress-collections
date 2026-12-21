@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
 /** The shape of a field, so every source gives the app the same keys. */
 final class Field {

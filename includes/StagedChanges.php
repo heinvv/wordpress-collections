@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Saved but not yet published changes. They live next to the entry and leave the
@@ -110,7 +110,7 @@ final class StagedChanges {
 		return array_map(
 			static fn( array $line ) => array(
 				'time'   => gmdate( 'c', $line['time'] ),
-				'person' => get_userdata( $line['user'] )->display_name ?? __( 'Someone', 'wordpress-collections' ),
+				'person' => get_userdata( $line['user'] )->display_name ?? __( 'Someone', 'collections-dashboard' ),
 				'action' => $line['action'],
 				'labels' => $line['labels'],
 			),

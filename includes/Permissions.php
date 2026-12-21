@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * What the current person may do with an entry, following WordPress's own rules:
@@ -108,21 +108,21 @@ final class Permissions {
 	/** One line for someone who may look at an entry but not change it. */
 	public function who_can_edit( string $kind, string $id ): string {
 		if ( 'single' === $kind ) {
-			return __( 'You can view this page. An editor can change it.', 'wordpress-collections' );
+			return __( 'You can view this page. An editor can change it.', 'collections-dashboard' );
 		}
 		$post   = get_post( (int) $id );
 		$author = $post ? get_userdata( (int) $post->post_author ) : false;
 		if ( $author && get_current_user_id() === (int) $post->post_author ) {
-			return __( 'This entry is on the website or waiting for review. An editor can change it now.', 'wordpress-collections' );
+			return __( 'This entry is on the website or waiting for review. An editor can change it now.', 'collections-dashboard' );
 		}
 		if ( $author ) {
 			/* translators: %s: name of the person who wrote the entry */
-			return sprintf( __( 'You can view this entry. %s and editors can change it.', 'wordpress-collections' ), $author->display_name );
+			return sprintf( __( 'You can view this entry. %s and editors can change it.', 'collections-dashboard' ), $author->display_name );
 		}
-		return __( 'You can view this entry. An editor can change it.', 'wordpress-collections' );
+		return __( 'You can view this entry. An editor can change it.', 'collections-dashboard' );
 	}
 
 	public static function forbidden(): \WP_Error {
-		return new \WP_Error( 'wpcollections_forbidden', __( 'You cannot change this. Ask an editor.', 'wordpress-collections' ), array( 'status' => 403 ) );
+		return new \WP_Error( 'wpcollections_forbidden', __( 'You cannot change this. Ask an editor.', 'collections-dashboard' ), array( 'status' => 403 ) );
 	}
 }

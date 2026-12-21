@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Http;
+namespace CollectionsDashboard\Http;
 
 use WP_Error;
-use WordPressCollections\RestController;
-use WordPressCollections\Role;
+use CollectionsDashboard\RestController;
+use CollectionsDashboard\Role;
 
 /** The REST routes of one area. They translate requests and answers; the rules live elsewhere. */
 abstract class Routes {
@@ -29,7 +29,7 @@ abstract class Routes {
 	}
 
 	protected static function not_found(): WP_Error {
-		return new WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'wordpress-collections' ), array( 'status' => 404 ) );
+		return new WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'collections-dashboard' ), array( 'status' => 404 ) );
 	}
 
 	/** The answer for a task that has nothing else to tell. */

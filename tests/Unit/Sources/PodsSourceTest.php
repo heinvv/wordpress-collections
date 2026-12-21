@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit\Sources;
+namespace CollectionsDashboard\Tests\Unit\Sources;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\Sources\PodsSource;
-use WordPressCollections\Tests\Unit\TestCase;
+use CollectionsDashboard\Sources\PodsSource;
+use CollectionsDashboard\Tests\Unit\TestCase;
 
 #[CoversClass( PodsSource::class )]
 final class PodsSourceTest extends TestCase {

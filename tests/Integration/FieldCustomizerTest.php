@@ -1,9 +1,9 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\FieldCustomizer;
-use WordPressCollections\Role;
+use CollectionsDashboard\FieldCustomizer;
+use CollectionsDashboard\Role;
 
 /**
  * Sites change chosen fields of the form with wpcollections_customize_field().

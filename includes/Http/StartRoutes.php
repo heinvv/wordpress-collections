@@ -1,15 +1,15 @@
 <?php
 
-namespace WordPressCollections\Http;
+namespace CollectionsDashboard\Http;
 
-use WordPressCollections\AdminMenu;
-use WordPressCollections\AppearanceAdmin;
-use WordPressCollections\Entries;
-use WordPressCollections\FieldDetector;
-use WordPressCollections\Permissions;
-use WordPressCollections\Role;
-use WordPressCollections\Settings;
-use WordPressCollections\SetupAdmin;
+use CollectionsDashboard\AdminMenu;
+use CollectionsDashboard\AppearanceAdmin;
+use CollectionsDashboard\Entries;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\Role;
+use CollectionsDashboard\Settings;
+use CollectionsDashboard\SetupAdmin;
 
 /** What the app needs to know when it opens: the site, the person and the collections. */
 final class StartRoutes extends Routes {

@@ -60,7 +60,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          # The same as "Requires PHP" in wordpress-collections.php and readme.txt.
+          # The same as "Requires PHP" in collections-dashboard.php and readme.txt.
           php-version: '8.0'
           coverage: none
       - run: composer lint:php

@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** Terms of a taxonomy: 'terms' for WordPress's own taxonomies, 'taxonomy' for ACF's taxonomy field. */
 final class TermsType extends BasicType {

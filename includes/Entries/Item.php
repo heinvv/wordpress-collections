@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
 /**
  * Something with fields that people open, save and publish: a post, or an options page.

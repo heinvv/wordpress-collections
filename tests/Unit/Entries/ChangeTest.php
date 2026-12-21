@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit\Entries;
+namespace CollectionsDashboard\Tests\Unit\Entries;
 
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\Entries\Change;
-use WordPressCollections\Tests\Unit\TestCase;
+use CollectionsDashboard\Entries\Change;
+use CollectionsDashboard\Tests\Unit\TestCase;
 
 #[CoversClass( Change::class )]
 final class ChangeTest extends TestCase {

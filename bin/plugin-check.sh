@@ -11,8 +11,8 @@ set -euo pipefail
 # this red with no change on our side. That is on purpose: reviewers use the latest.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SLUG="${PLUGIN_SLUG:-wordpress-collections}"
-VERSION="$(sed -n 's/^ \* Version: *//p' "$REPO_DIR/wordpress-collections.php" | head -1)"
+SLUG="${PLUGIN_SLUG:-collections-dashboard}"
+VERSION="$(sed -n 's/^ \* Version: *//p' "$REPO_DIR/collections-dashboard.php" | head -1)"
 ZIP="${1:-$REPO_DIR/dist/$SLUG-$VERSION.zip}"
 
 if [ ! -f "$ZIP" ]; then

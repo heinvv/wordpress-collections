@@ -1,17 +1,17 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
-use WordPressCollections\Entries\DiscardChanges;
-use WordPressCollections\Entries\EntryForm;
-use WordPressCollections\Entries\EntryQuery;
-use WordPressCollections\Entries\Items;
-use WordPressCollections\Entries\ListEntries;
-use WordPressCollections\Entries\OpenEntry;
-use WordPressCollections\Entries\PublishChanges;
-use WordPressCollections\Entries\ReviewChanges;
-use WordPressCollections\Entries\SaveEntry;
-use WordPressCollections\Entries\TrashEntry;
+use CollectionsDashboard\Entries\DiscardChanges;
+use CollectionsDashboard\Entries\EntryForm;
+use CollectionsDashboard\Entries\EntryQuery;
+use CollectionsDashboard\Entries\Items;
+use CollectionsDashboard\Entries\ListEntries;
+use CollectionsDashboard\Entries\OpenEntry;
+use CollectionsDashboard\Entries\PublishChanges;
+use CollectionsDashboard\Entries\ReviewChanges;
+use CollectionsDashboard\Entries\SaveEntry;
+use CollectionsDashboard\Entries\TrashEntry;
 
 /**
  * Lists, opens, saves and publishes entries ("entry": a post) and options pages ("single").

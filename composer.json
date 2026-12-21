@@ -1,6 +1,6 @@
 {
-	"name": "wordpress-collections/wordpress-collections",
-	"description": "A clean place to manage your site's content, outside the WordPress dashboard.",
+	"name": "collections-dashboard/collections-dashboard",
+	"description": "A clean, light way to manage your website content.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require": {
@@ -18,8 +18,8 @@
 	},
 	"autoload-dev": {
 		"psr-4": {
-			"WordPressCollections\\": "includes/",
-			"WordPressCollections\\Tests\\": "tests/"
+			"CollectionsDashboard\\": "includes/",
+			"CollectionsDashboard\\Tests\\": "tests/"
 		}
 	},
 	"config": {
@@ -38,12 +38,12 @@
 		],
 		"test:unit": "phpunit",
 		"lint": "phpcs",
-		"lint:php": "find wordpress-collections.php uninstall.php includes templates -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null",
+		"lint:php": "find collections-dashboard.php uninstall.php includes templates -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null",
 		"sync-version": "php bin/sync-version.php",
 		"sync-version:check": "php bin/sync-version.php --check",
 		"test:integration": [
 			"docker compose run --rm --no-deps cli wp db query \"CREATE DATABASE IF NOT EXISTS wordpress_test\" --dbuser=root --dbpass=wordpress",
-			"docker compose run --rm --no-deps --workdir /var/www/html/wp-content/plugins/wordpress-collections cli php vendor/bin/phpunit -c phpunit-integration.xml.dist"
+			"docker compose run --rm --no-deps --workdir /var/www/html/wp-content/plugins/collections-dashboard cli php vendor/bin/phpunit -c phpunit-integration.xml.dist"
 		]
 	},
 	"scripts-descriptions": {

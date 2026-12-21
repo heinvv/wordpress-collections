@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * How the app looks: a theme (colours, corners, density, font, accent) and custom CSS.
@@ -20,11 +20,11 @@ final class Appearance {
 	/** What the Appearance page shows for each preset, and the corners and density choosing it suggests. Same as src/design/themes.ts. */
 	public static function preset_details(): array {
 		return array(
-			'repository' => array( __( 'Repository', 'wordpress-collections' ), __( 'Neutral greys and quiet lines. The default.', 'wordpress-collections' ), 'default', 'comfortable' ),
-			'paper'      => array( __( 'Paper', 'wordpress-collections' ), __( 'Warm, paper-like greys and rounder corners.', 'wordpress-collections' ), 'round', 'comfortable' ),
-			'slate'      => array( __( 'Slate', 'wordpress-collections' ), __( 'Cool blue-greys, a little more technical.', 'wordpress-collections' ), 'default', 'comfortable' ),
-			'contrast'   => array( __( 'Contrast', 'wordpress-collections' ), __( 'Darker text and lines that stand out, and square corners.', 'wordpress-collections' ), 'square', 'comfortable' ),
-			'compact'    => array( __( 'Compact', 'wordpress-collections' ), __( 'The default colours with smaller controls, so more rows fit.', 'wordpress-collections' ), 'default', 'compact' ),
+			'repository' => array( __( 'Repository', 'collections-dashboard' ), __( 'Neutral greys and quiet lines. The default.', 'collections-dashboard' ), 'default', 'comfortable' ),
+			'paper'      => array( __( 'Paper', 'collections-dashboard' ), __( 'Warm, paper-like greys and rounder corners.', 'collections-dashboard' ), 'round', 'comfortable' ),
+			'slate'      => array( __( 'Slate', 'collections-dashboard' ), __( 'Cool blue-greys, a little more technical.', 'collections-dashboard' ), 'default', 'comfortable' ),
+			'contrast'   => array( __( 'Contrast', 'collections-dashboard' ), __( 'Darker text and lines that stand out, and square corners.', 'collections-dashboard' ), 'square', 'comfortable' ),
+			'compact'    => array( __( 'Compact', 'collections-dashboard' ), __( 'The default colours with smaller controls, so more rows fit.', 'collections-dashboard' ), 'default', 'compact' ),
 		);
 	}
 
@@ -100,10 +100,10 @@ final class Appearance {
 		$stored = self::stored();
 		if ( null !== $css && $css !== $stored['css'] ) {
 			if ( ! self::can_edit_css() ) {
-				return new \WP_Error( 'wpcollections_css', __( 'You may not change the custom CSS of this site.', 'wordpress-collections' ) );
+				return new \WP_Error( 'wpcollections_css', __( 'You may not change the custom CSS of this site.', 'collections-dashboard' ) );
 			}
 			if ( str_contains( $css, '</' ) ) {
-				return new \WP_Error( 'wpcollections_css', __( 'Custom CSS cannot contain HTML tags.', 'wordpress-collections' ) );
+				return new \WP_Error( 'wpcollections_css', __( 'Custom CSS cannot contain HTML tags.', 'collections-dashboard' ) );
 			}
 			$stored['css'] = $css;
 		}

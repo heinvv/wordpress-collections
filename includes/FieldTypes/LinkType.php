@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** An address with a title, opened in the same window or a new one. */
 final class LinkType extends BasicType {

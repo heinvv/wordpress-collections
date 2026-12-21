@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Which WordPress roles may use the app, what each role may do with content,
@@ -19,33 +19,33 @@ final class Roles {
 	 */
 	public static function capability_groups(): array {
 		return array(
-			__( 'Posts and other collections', 'wordpress-collections' ) => array(
-				'edit_posts'             => __( 'Write their own entries', 'wordpress-collections' ),
-				'publish_posts'          => __( 'Publish them', 'wordpress-collections' ),
-				'edit_published_posts'   => __( 'Change their own entries after publishing', 'wordpress-collections' ),
-				'delete_posts'           => __( 'Remove their own drafts', 'wordpress-collections' ),
-				'delete_published_posts' => __( 'Remove their own published entries', 'wordpress-collections' ),
-				'edit_others_posts'      => __( 'Change everyone\'s entries', 'wordpress-collections' ),
-				'delete_others_posts'    => __( 'Remove everyone\'s entries', 'wordpress-collections' ),
-				'read_private_posts'     => __( 'See private entries', 'wordpress-collections' ),
-				'edit_private_posts'     => __( 'Change private entries', 'wordpress-collections' ),
-				'delete_private_posts'   => __( 'Remove private entries', 'wordpress-collections' ),
+			__( 'Posts and other collections', 'collections-dashboard' ) => array(
+				'edit_posts'             => __( 'Write their own entries', 'collections-dashboard' ),
+				'publish_posts'          => __( 'Publish them', 'collections-dashboard' ),
+				'edit_published_posts'   => __( 'Change their own entries after publishing', 'collections-dashboard' ),
+				'delete_posts'           => __( 'Remove their own drafts', 'collections-dashboard' ),
+				'delete_published_posts' => __( 'Remove their own published entries', 'collections-dashboard' ),
+				'edit_others_posts'      => __( 'Change everyone\'s entries', 'collections-dashboard' ),
+				'delete_others_posts'    => __( 'Remove everyone\'s entries', 'collections-dashboard' ),
+				'read_private_posts'     => __( 'See private entries', 'collections-dashboard' ),
+				'edit_private_posts'     => __( 'Change private entries', 'collections-dashboard' ),
+				'delete_private_posts'   => __( 'Remove private entries', 'collections-dashboard' ),
 			),
-			__( 'Pages', 'wordpress-collections' ) => array(
-				'edit_pages'             => __( 'Write their own pages', 'wordpress-collections' ),
-				'publish_pages'          => __( 'Publish them', 'wordpress-collections' ),
-				'edit_published_pages'   => __( 'Change their own pages after publishing', 'wordpress-collections' ),
-				'delete_pages'           => __( 'Remove their own drafts', 'wordpress-collections' ),
-				'delete_published_pages' => __( 'Remove their own published pages', 'wordpress-collections' ),
-				'edit_others_pages'      => __( 'Change everyone\'s pages', 'wordpress-collections' ),
-				'delete_others_pages'    => __( 'Remove everyone\'s pages', 'wordpress-collections' ),
-				'read_private_pages'     => __( 'See private pages', 'wordpress-collections' ),
-				'edit_private_pages'     => __( 'Change private pages', 'wordpress-collections' ),
-				'delete_private_pages'   => __( 'Remove private pages', 'wordpress-collections' ),
+			__( 'Pages', 'collections-dashboard' ) => array(
+				'edit_pages'             => __( 'Write their own pages', 'collections-dashboard' ),
+				'publish_pages'          => __( 'Publish them', 'collections-dashboard' ),
+				'edit_published_pages'   => __( 'Change their own pages after publishing', 'collections-dashboard' ),
+				'delete_pages'           => __( 'Remove their own drafts', 'collections-dashboard' ),
+				'delete_published_pages' => __( 'Remove their own published pages', 'collections-dashboard' ),
+				'edit_others_pages'      => __( 'Change everyone\'s pages', 'collections-dashboard' ),
+				'delete_others_pages'    => __( 'Remove everyone\'s pages', 'collections-dashboard' ),
+				'read_private_pages'     => __( 'See private pages', 'collections-dashboard' ),
+				'edit_private_pages'     => __( 'Change private pages', 'collections-dashboard' ),
+				'delete_private_pages'   => __( 'Remove private pages', 'collections-dashboard' ),
 			),
-			__( 'Other', 'wordpress-collections' ) => array(
-				'upload_files'      => __( 'Upload files', 'wordpress-collections' ),
-				'manage_categories' => __( 'Manage categories and tags', 'wordpress-collections' ),
+			__( 'Other', 'collections-dashboard' ) => array(
+				'upload_files'      => __( 'Upload files', 'collections-dashboard' ),
+				'manage_categories' => __( 'Manage categories and tags', 'collections-dashboard' ),
 			),
 		);
 	}
@@ -121,7 +121,7 @@ final class Roles {
 	public function set_capabilities( string $name, array $granted ): bool|\WP_Error {
 		$role = self::editable( $name );
 		if ( ! $role ) {
-			return new \WP_Error( 'wpcollections_role', __( 'This role cannot be changed here.', 'wordpress-collections' ) );
+			return new \WP_Error( 'wpcollections_role', __( 'This role cannot be changed here.', 'collections-dashboard' ) );
 		}
 		foreach ( self::offered_capabilities() as $capability ) {
 			if ( in_array( $capability, $granted, true ) ) {
@@ -138,10 +138,10 @@ final class Roles {
 		$label = sanitize_text_field( $label );
 		$slug  = str_replace( '-', '_', sanitize_title( $label ) );
 		if ( '' === $label || '' === $slug ) {
-			return new \WP_Error( 'wpcollections_role', __( 'Give the role a name.', 'wordpress-collections' ) );
+			return new \WP_Error( 'wpcollections_role', __( 'Give the role a name.', 'collections-dashboard' ) );
 		}
 		if ( get_role( $slug ) || in_array( strtolower( $label ), array_map( 'strtolower', wp_roles()->get_names() ), true ) ) {
-			return new \WP_Error( 'wpcollections_role', __( 'A role with this name already exists.', 'wordpress-collections' ) );
+			return new \WP_Error( 'wpcollections_role', __( 'A role with this name already exists.', 'collections-dashboard' ) );
 		}
 		$base         = 'administrator' === $based_on ? null : get_role( $based_on );
 		$capabilities = array(
@@ -161,10 +161,10 @@ final class Roles {
 	/** Removes a role added here, once nobody has it any more. */
 	public function delete( string $name ): bool|\WP_Error {
 		if ( ! in_array( $name, $this->custom(), true ) ) {
-			return new \WP_Error( 'wpcollections_role', __( 'Only roles added here can be removed here.', 'wordpress-collections' ) );
+			return new \WP_Error( 'wpcollections_role', __( 'Only roles added here can be removed here.', 'collections-dashboard' ) );
 		}
 		if ( ( count_users()['avail_roles'][ $name ] ?? 0 ) > 0 ) {
-			return new \WP_Error( 'wpcollections_role', __( 'Some people still have this role. Give them another role first.', 'wordpress-collections' ) );
+			return new \WP_Error( 'wpcollections_role', __( 'Some people still have this role. Give them another role first.', 'collections-dashboard' ) );
 		}
 		remove_role( $name );
 		update_option( self::CUSTOM_OPTION, array_values( array_diff( $this->custom(), array( $name ) ) ), false );

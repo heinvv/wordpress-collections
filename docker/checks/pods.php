@@ -2,7 +2,7 @@
 /**
  * Checks how Pods fields (docker/mu-plugins/fixture-pods.php) are picked up, read and saved.
  * Needs the Pods plugin: npm run wp -- plugin install pods --activate
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/pods.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/pods.php
  */
 
 if ( ! function_exists( 'pods' ) ) {
@@ -10,8 +10,8 @@ if ( ! function_exists( 'pods' ) ) {
 }
 wp_set_current_user( 1 );
 
-$detector = new WordPressCollections\FieldDetector( new WordPressCollections\Settings() );
-$values   = new WordPressCollections\FieldValues();
+$detector = new CollectionsDashboard\FieldDetector( new CollectionsDashboard\Settings() );
+$values   = new CollectionsDashboard\FieldValues();
 $all      = $detector->fields( 'post' );
 $fields   = array_column( array_filter( $all, static fn( $field ) => 'pods' === $field['source'] ), null, 'name' );
 $failed   = 0;

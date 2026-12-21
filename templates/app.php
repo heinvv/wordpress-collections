@@ -1,22 +1,22 @@
 <?php
 /**
- * @var WordPressCollections\Settings $settings
+ * @var CollectionsDashboard\Settings $settings
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$build_url = plugins_url( 'build/', WORDPRESS_COLLECTIONS_FILE );
-$build_dir = WORDPRESS_COLLECTIONS_DIRECTORY . '/build/';
-$version   = static fn( string $file ): string => $build_url . $file . '?v=' . ( file_exists( $build_dir . $file ) ? filemtime( $build_dir . $file ) : WORDPRESS_COLLECTIONS_VERSION );
+$build_url = plugins_url( 'build/', COLLECTIONS_DASHBOARD_FILE );
+$build_dir = COLLECTIONS_DASHBOARD_DIRECTORY . '/build/';
+$version   = static fn( string $file ): string => $build_url . $file . '?v=' . ( file_exists( $build_dir . $file ) ? filemtime( $build_dir . $file ) : COLLECTIONS_DASHBOARD_VERSION );
 $config    = array(
 	'root'       => (string) wp_parse_url( $settings->url(), PHP_URL_PATH ),
-	'api'        => esc_url_raw( rest_url( WordPressCollections\RestController::NAMESPACE ) ),
+	'api'        => esc_url_raw( rest_url( CollectionsDashboard\RestController::NAMESPACE ) ),
 	'nonce'      => wp_create_nonce( 'wp_rest' ),
 	'nonceUrl'   => admin_url( 'admin-ajax.php?action=rest-nonce' ),
 	'signOutUrl' => html_entity_decode( wp_logout_url( $settings->url() ), ENT_QUOTES ),
 	'editorCss'  => $version( 'editor.css' ),
-	'version'    => WORDPRESS_COLLECTIONS_VERSION,
-	'slots'      => (object) WordPressCollections\Slots::for_app(),
+	'version'    => COLLECTIONS_DASHBOARD_VERSION,
+	'slots'      => (object) CollectionsDashboard\Slots::for_app(),
 );
 
 wp_enqueue_editor();
@@ -37,21 +37,21 @@ do_action( 'wpcollections_enqueue_scripts' );
 		/* Apply the chosen light or dark mode before the app loads, so the page does not flash. Same key as src/theme.ts. */
 		( function () {
 			var mode = 'system';
-			try { mode = localStorage.getItem( 'wordpress-collections-mode' ) || mode; } catch ( e ) {}
+			try { mode = localStorage.getItem( 'collections-dashboard-mode' ) || mode; } catch ( e ) {}
 			var dark = 'dark' === mode || ( 'light' !== mode && window.matchMedia( '(prefers-color-scheme: dark)' ).matches );
 			document.documentElement.setAttribute( 'data-color-scheme', dark ? 'dark' : 'light' );
 		} )();
 	</script>
 	<title><?php echo esc_html( get_bloginfo( 'name' ) ); ?></title>
 	<?php wp_site_icon(); ?>
-	<script>window.wordPressCollectionsTheme = <?php echo wp_json_encode( WordPressCollections\Appearance::theme(), JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
+	<script>window.collectionsDashboardTheme = <?php echo wp_json_encode( CollectionsDashboard\Appearance::theme(), JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 	<?php // phpcs:ignore WordPress.WP.EnqueuedResources -- The app has its own page, without the theme's head and footer. ?>
 	<link rel="stylesheet" href="<?php echo esc_url( $version( 'app.css' ) ); ?>">
 </head>
 <body>
-	<div id="wordpress-collections"></div>
-	<noscript><?php esc_html_e( 'Turn on JavaScript to manage your content.', 'wordpress-collections' ); ?></noscript>
-	<script>window.wordPressCollections = <?php echo wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
+	<div id="collections-dashboard"></div>
+	<noscript><?php esc_html_e( 'Turn on JavaScript to manage your content.', 'collections-dashboard' ); ?></noscript>
+	<script>window.collectionsDashboard = <?php echo wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 	<script>
 		// Add-on scripts run before the app. Until it starts, registrations wait in this queue.
 		window.wpCollections = window.wpCollections || {
@@ -68,7 +68,7 @@ do_action( 'wpcollections_enqueue_scripts' );
 	<script type="module" src="<?php echo esc_url( $version( 'app.js' ) ); ?>"></script>
 	<?php
 	// Custom CSS from the Appearance page, after the app's own styles so it wins. See docs/THEMES.md.
-	$custom_css = WordPressCollections\Appearance::custom_css();
+	$custom_css = CollectionsDashboard\Appearance::custom_css();
 	if ( '' !== trim( $custom_css ) ) {
 		echo '<style id="wpcollections-custom-css">' . wp_strip_all_tags( $custom_css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS, tags stripped as for Additional CSS.
 	}

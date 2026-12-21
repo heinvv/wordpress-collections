@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
 /**
  * Where fields come from and where their values live: WordPress itself, taxonomies,

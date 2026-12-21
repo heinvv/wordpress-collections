@@ -10,15 +10,15 @@ All are in the category `collections` and shown in the REST API (`/wp-json/wp-ab
 
 | Ability | Changes something | What it does |
 |---|---|---|
-| `wordpress-collections/list-collections` | no | Collections and options pages that are on, entry counts, number of waiting changes |
-| `wordpress-collections/get-fields` | no | The fields of a collection: id, label, type, required, choices, and whether they can be changed here |
-| `wordpress-collections/list-entries` | no | 25 entries per page; search, and filter on visible, hidden or changed |
-| `wordpress-collections/get-entry` | no | One entry or options page with its values, including saved changes, and the names of linked items |
-| `wordpress-collections/save-entry` | yes | New values by field id. The change waits; it is not on the website yet |
-| `wordpress-collections/create-entry` | yes | A new entry that stays off the website until published |
-| `wordpress-collections/list-changes` | no | Every waiting change, with old and new values |
-| `wordpress-collections/publish-changes` | yes (destructive) | Puts waiting changes on the website. Returns a conflict when someone changed a field in WordPress in the meantime, unless `overwrite` is true |
-| `wordpress-collections/discard-changes` | yes (destructive) | Throws waiting changes away; a new entry that was never published is removed |
+| `collections-dashboard/list-collections` | no | Collections and options pages that are on, entry counts, number of waiting changes |
+| `collections-dashboard/get-fields` | no | The fields of a collection: id, label, type, required, choices, and whether they can be changed here |
+| `collections-dashboard/list-entries` | no | 25 entries per page; search, and filter on visible, hidden or changed |
+| `collections-dashboard/get-entry` | no | One entry or options page with its values, including saved changes, and the names of linked items |
+| `collections-dashboard/save-entry` | yes | New values by field id. The change waits; it is not on the website yet |
+| `collections-dashboard/create-entry` | yes | A new entry that stays off the website until published |
+| `collections-dashboard/list-changes` | no | Every waiting change, with old and new values |
+| `collections-dashboard/publish-changes` | yes (destructive) | Puts waiting changes on the website. Returns a conflict when someone changed a field in WordPress in the meantime, unless `overwrite` is true |
+| `collections-dashboard/discard-changes` | yes (destructive) | Throws waiting changes away; a new entry that was never published is removed |
 
 The `readonly`, `destructive` and `idempotent` annotations are set, so a client can ask before it runs the ones that change the website.
 
@@ -34,7 +34,7 @@ The `readonly`, `destructive` and `idempotent` annotations are set, so a client 
 From PHP:
 
 ```php
-$result = wp_get_ability( 'wordpress-collections/save-entry' )->execute( array(
+$result = wp_get_ability( 'collections-dashboard/save-entry' )->execute( array(
 	'id'     => '42',
 	'values' => array( 'core:post_title' => 'Spring menu' ),
 ) );
@@ -43,7 +43,7 @@ $result = wp_get_ability( 'wordpress-collections/save-entry' )->execute( array(
 Over REST, as a signed-in person or with an application password:
 
 ```
-POST /wp-json/wp-abilities/v1/abilities/wordpress-collections/save-entry/run
+POST /wp-json/wp-abilities/v1/abilities/collections-dashboard/save-entry/run
 { "input": { "id": "42", "values": { "core:post_title": "Spring menu" } } }
 ```
 
@@ -54,6 +54,6 @@ For AI assistants: the [MCP Adapter](https://github.com/WordPress/mcp-adapter) t
 ```php
 // Assistants may save, but only people publish.
 add_filter( 'wpcollections_ability', function ( ?array $arguments, string $name ) {
-	return 'wordpress-collections/publish-changes' === $name ? null : $arguments;
+	return 'collections-dashboard/publish-changes' === $name ? null : $arguments;
 }, 10, 2 );
 ```

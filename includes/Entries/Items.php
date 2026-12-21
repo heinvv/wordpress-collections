@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\Permissions;
-use WordPressCollections\StagedChanges;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\StagedChanges;
 
 /** Finds entries and options pages, and the changes that wait for them. */
 final class Items {

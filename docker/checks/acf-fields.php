@@ -2,12 +2,12 @@
 /**
  * Saves and reads back every free ACF field type, and tries values that must be refused.
  * Needs docker/mu-plugins/fixture-acf-fields.php.
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-fields.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-fields.php
  */
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldValues;
-use WordPressCollections\Settings;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Settings;
 
 require_once ABSPATH . 'wp-admin/includes/image.php';
 

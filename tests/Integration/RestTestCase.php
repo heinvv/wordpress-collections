@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
 use WP_REST_Request;
 use WP_REST_Response;
@@ -11,7 +11,7 @@ use WP_UnitTestCase;
  */
 abstract class RestTestCase extends WP_UnitTestCase {
 
-	protected const ROUTES = '/wordpress-collections/v1';
+	protected const ROUTES = '/collections-dashboard/v1';
 
 	public function set_up(): void {
 		parent::set_up();

@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Serves the app on its own address, without the theme or the dashboard around it.
@@ -72,21 +72,21 @@ final class Screen {
 					esc_html(
 						sprintf(
 							/* translators: %s: name */
-							__( 'You are signed in as %s. Ask the administrator of this site for access.', 'wordpress-collections' ),
+							__( 'You are signed in as %s. Ask the administrator of this site for access.', 'collections-dashboard' ),
 							wp_get_current_user()->display_name
 						)
 					),
 					esc_url( wp_logout_url( $this->settings->url() ) ),
-					esc_html__( 'Sign in as someone else', 'wordpress-collections' )
+					esc_html__( 'Sign in as someone else', 'collections-dashboard' )
 				),
-				esc_html__( 'You have no access here', 'wordpress-collections' ),
+				esc_html__( 'You have no access here', 'collections-dashboard' ),
 				array( 'response' => 403 )
 			);
 		}
 
 		status_header( 200 );
 		$settings = $this->settings;
-		require WORDPRESS_COLLECTIONS_DIRECTORY . '/templates/app.php';
+		require COLLECTIONS_DASHBOARD_DIRECTORY . '/templates/app.php';
 		exit;
 	}
 }

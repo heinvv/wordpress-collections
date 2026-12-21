@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Collections → Setup in wp-admin: the address of the app, which collections and single
@@ -8,7 +8,7 @@ namespace WordPressCollections;
  */
 final class SetupAdmin {
 
-	public const SLUG    = 'wordpress-collections-setup';
+	public const SLUG    = 'collections-dashboard-setup';
 	private const ACTION = 'wpcollections_setup';
 	private const NOTICE = 'wpcollections_setup_notice_';
 
@@ -27,7 +27,7 @@ final class SetupAdmin {
 
 	public function add_menu(): void {
 		global $submenu;
-		add_submenu_page( AdminMenu::SLUG, __( 'Setup', 'wordpress-collections' ), __( 'Setup', 'wordpress-collections' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
+		add_submenu_page( AdminMenu::SLUG, __( 'Setup', 'collections-dashboard' ), __( 'Setup', 'collections-dashboard' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
 		$items = $submenu[ AdminMenu::SLUG ] ?? array();
 		$setup = array_filter( $items, static fn( array $item ) => self::SLUG === $item[2] );
 		$rest  = array_diff_key( $items, $setup );
@@ -59,7 +59,7 @@ final class SetupAdmin {
 
 	public function handle(): void {
 		if ( ! current_user_can( Role::ADMINISTER ) ) {
-			wp_die( esc_html__( 'You cannot change the setup of Collections.', 'wordpress-collections' ), 403 );
+			wp_die( esc_html__( 'You cannot change the setup of Collections.', 'collections-dashboard' ), 403 );
 		}
 		check_admin_referer( self::ACTION );
 		$name = sanitize_text_field( wp_unslash( $_POST['collection'] ?? '' ) );
@@ -78,10 +78,10 @@ final class SetupAdmin {
 		$name = sanitize_text_field( $sent['collection'] ?? '' );
 		if ( 'address' === $do ) {
 			$result = $this->settings->save_path( sanitize_text_field( $sent['path'] ?? '' ) );
-			return is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Address changed.', 'wordpress-collections' ) );
+			return is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Address changed.', 'collections-dashboard' ) );
 		}
 		if ( 'collection' !== $do || ! isset( $this->items()[ $name ] ) ) {
-			return array( 'error', __( 'Nothing was changed.', 'wordpress-collections' ) );
+			return array( 'error', __( 'Nothing was changed.', 'collections-dashboard' ) );
 		}
 		$chosen     = (array) ( $sent['fields'] ?? array() );
 		$visibility = array();
@@ -92,7 +92,7 @@ final class SetupAdmin {
 			);
 		}
 		$this->settings->save_collection( $name, ! empty( $sent['enabled'] ), $visibility );
-		return array( 'success', __( 'Setup saved.', 'wordpress-collections' ) );
+		return array( 'success', __( 'Setup saved.', 'collections-dashboard' ) );
 	}
 
 	/** The collections and single entries that can be set up, with whether each is on, by name. */
@@ -111,7 +111,7 @@ final class SetupAdmin {
 
 	public function render(): void {
 		if ( ! current_user_can( Role::ADMINISTER ) ) {
-			wp_die( esc_html__( 'You cannot change the setup of Collections.', 'wordpress-collections' ), 403 );
+			wp_die( esc_html__( 'You cannot change the setup of Collections.', 'collections-dashboard' ), 403 );
 		}
 		$items = $this->items();
 		$name  = sanitize_text_field( wp_unslash( $_GET['collection'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -120,19 +120,19 @@ final class SetupAdmin {
 		}
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Setup', 'wordpress-collections' ); ?></h1>
+			<h1><?php esc_html_e( 'Setup', 'collections-dashboard' ); ?></h1>
 			<?php $this->show_notice(); ?>
 			<p>
 				<?php
 				printf(
 					/* translators: %s: link to Permissions */
-					esc_html__( 'What people see in Collections, and where. Who can use Collections is set in %s.', 'wordpress-collections' ),
-					'<a href="' . esc_url( AdminMenu::permissions_url() ) . '">' . esc_html__( 'Permissions', 'wordpress-collections' ) . '</a>'
+					esc_html__( 'What people see in Collections, and where. Who can use Collections is set in %s.', 'collections-dashboard' ),
+					'<a href="' . esc_url( AdminMenu::permissions_url() ) . '">' . esc_html__( 'Permissions', 'collections-dashboard' ) . '</a>'
 				);
 				?>
 			</p>
 
-			<h2><?php esc_html_e( 'Address', 'wordpress-collections' ); ?></h2>
+			<h2><?php esc_html_e( 'Address', 'collections-dashboard' ); ?></h2>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<?php wp_nonce_field( self::ACTION ); ?>
 				<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>">
@@ -140,16 +140,16 @@ final class SetupAdmin {
 				<input type="hidden" name="collection" value="<?php echo esc_attr( $name ); ?>">
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="wpcollections-path"><?php esc_html_e( 'Address of Collections', 'wordpress-collections' ); ?></label></th>
+						<th scope="row"><label for="wpcollections-path"><?php esc_html_e( 'Address of Collections', 'collections-dashboard' ); ?></label></th>
 						<td>
 							<code><?php echo esc_html( preg_replace( '#^https?://#', '', home_url( '/' ) ) ); ?></code>
 							<input type="text" id="wpcollections-path" name="path" class="regular-text" value="<?php echo esc_attr( $this->settings->path() ); ?>" required>
-							<?php submit_button( __( 'Change address', 'wordpress-collections' ), 'secondary', 'submit', false ); ?>
+							<?php submit_button( __( 'Change address', 'collections-dashboard' ), 'secondary', 'submit', false ); ?>
 							<p class="description">
 								<?php
 								printf(
 									/* translators: %s: address of the app */
-									esc_html__( 'Now at %s. Links people saved to the old address stop working.', 'wordpress-collections' ),
+									esc_html__( 'Now at %s. Links people saved to the old address stop working.', 'collections-dashboard' ),
 									'<a href="' . esc_url( $this->settings->url() ) . '">' . esc_html( preg_replace( '#^https?://#', '', $this->settings->url() ) ) . '</a>'
 								);
 								?>
@@ -159,17 +159,17 @@ final class SetupAdmin {
 				</table>
 			</form>
 
-			<h2><?php esc_html_e( 'What data managers see', 'wordpress-collections' ); ?></h2>
-			<p><?php esc_html_e( 'New fields appear by themselves as soon as they exist in ACF or on an entry.', 'wordpress-collections' ); ?></p>
+			<h2><?php esc_html_e( 'What data managers see', 'collections-dashboard' ); ?></h2>
+			<p><?php esc_html_e( 'New fields appear by themselves as soon as they exist in ACF or on an entry.', 'collections-dashboard' ); ?></p>
 			<?php if ( ! $items ) : ?>
-				<p><?php esc_html_e( 'There is no content to set up yet.', 'wordpress-collections' ); ?></p>
+				<p><?php esc_html_e( 'There is no content to set up yet.', 'collections-dashboard' ); ?></p>
 			<?php else : ?>
-				<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Collections to set up', 'wordpress-collections' ); ?>">
+				<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Collections to set up', 'collections-dashboard' ); ?>">
 					<?php foreach ( $items as $item_name => $item ) : ?>
 						<a href="<?php echo esc_url( self::url( $item_name ) ); ?>" class="nav-tab<?php echo $item_name === $name ? ' nav-tab-active' : ''; ?>"<?php echo $item_name === $name ? ' aria-current="page"' : ''; ?>>
 							<?php echo esc_html( $item['label'] ); ?>
 							<?php if ( ! $item['enabled'] ) : ?>
-								<span class="description">(<?php esc_html_e( 'off', 'wordpress-collections' ); ?>)</span>
+								<span class="description">(<?php esc_html_e( 'off', 'collections-dashboard' ); ?>)</span>
 							<?php endif; ?>
 						</a>
 					<?php endforeach; ?>
@@ -193,19 +193,19 @@ final class SetupAdmin {
 					<input type="checkbox" name="enabled" value="1" <?php checked( $item['enabled'] ); ?>>
 					<?php
 					/* translators: %s: name of a collection */
-					echo esc_html( sprintf( __( 'Show %s in Collections', 'wordpress-collections' ), $item['label'] ) );
+					echo esc_html( sprintf( __( 'Show %s in Collections', 'collections-dashboard' ), $item['label'] ) );
 					?>
 				</label>
 			</p>
 			<table class="wp-list-table widefat fixed striped">
 				<thead><tr>
-					<th scope="col"><?php esc_html_e( 'Field', 'wordpress-collections' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Key', 'wordpress-collections' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Source', 'wordpress-collections' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'Type', 'wordpress-collections' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'In form', 'wordpress-collections' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Field', 'collections-dashboard' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Key', 'collections-dashboard' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Source', 'collections-dashboard' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Type', 'collections-dashboard' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'In form', 'collections-dashboard' ); ?></th>
 					<?php if ( ! $is_single ) : ?>
-						<th scope="col"><?php esc_html_e( 'In list', 'wordpress-collections' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'In list', 'collections-dashboard' ); ?></th>
 					<?php endif; ?>
 				</tr></thead>
 				<tbody>
@@ -215,7 +215,7 @@ final class SetupAdmin {
 							<th scope="row">
 								<strong><?php echo esc_html( $field['label'] ); ?></strong>
 								<?php if ( ! $field['supported'] ) : ?>
-									<br><span class="description"><?php esc_html_e( 'Read-only here', 'wordpress-collections' ); ?></span>
+									<br><span class="description"><?php esc_html_e( 'Read-only here', 'collections-dashboard' ); ?></span>
 								<?php endif; ?>
 							</th>
 							<td><code><?php echo esc_html( $field['name'] ); ?></code></td>
@@ -223,13 +223,13 @@ final class SetupAdmin {
 							<td><?php echo esc_html( str_replace( '_', ' ', $field['type'] ) ); ?></td>
 							<td>
 								<input type="checkbox" name="fields[<?php echo esc_attr( $field['id'] ); ?>][form]" value="1" <?php checked( $field['inForm'] || $is_title ); ?> <?php disabled( $is_title ); ?>
-									aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Show %s in the form', 'wordpress-collections' ), $field['label'] ) ); ?>">
+									aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Show %s in the form', 'collections-dashboard' ), $field['label'] ) ); ?>">
 							</td>
 							<?php if ( ! $is_single ) : ?>
 								<td>
 									<?php if ( $field['listable'] ) : ?>
 										<input type="checkbox" name="fields[<?php echo esc_attr( $field['id'] ); ?>][list]" value="1" <?php checked( $field['inList'] ); ?>
-											aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Show %s in the list', 'wordpress-collections' ), $field['label'] ) ); ?>">
+											aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Show %s in the list', 'collections-dashboard' ), $field['label'] ) ); ?>">
 									<?php endif; ?>
 								</td>
 							<?php endif; ?>
@@ -237,7 +237,7 @@ final class SetupAdmin {
 					<?php endforeach; ?>
 				</tbody>
 			</table>
-			<?php submit_button( __( 'Save setup', 'wordpress-collections' ) ); ?>
+			<?php submit_button( __( 'Save setup', 'collections-dashboard' ) ); ?>
 		</form>
 		<?php
 	}

@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
-use WordPressCollections\FieldTypes\FieldTypes;
+use CollectionsDashboard\FieldTypes\FieldTypes;
 
 /**
  * Pods (pods.io): the fields of the pod that extends or creates a post type. Values are
@@ -90,7 +90,7 @@ final class PodsSource implements FieldSource {
 		$reason = self::unsupported_reason( $settings );
 		$extra['supported'] = $this->types->has( $type ) && null === $reason;
 		if ( ! $extra['supported'] ) {
-			$extra['notice'] = $reason ?? __( 'This kind of field can only be changed in WordPress.', 'wordpress-collections' );
+			$extra['notice'] = $reason ?? __( 'This kind of field can only be changed in WordPress.', 'collections-dashboard' );
 		}
 		if ( '' !== (string) ( $settings['default_value'] ?? '' ) ) {
 			$extra['default_value'] = $settings['default_value'];
@@ -160,16 +160,16 @@ final class PodsSource implements FieldSource {
 	/** Why a field the app may have a type for still cannot be changed here, or null. */
 	private static function unsupported_reason( array $settings ): ?string {
 		if ( ! empty( $settings['repeatable'] ) ) {
-			return __( 'A field that can be repeated can only be changed in WordPress.', 'wordpress-collections' );
+			return __( 'A field that can be repeated can only be changed in WordPress.', 'collections-dashboard' );
 		}
 		if ( ! empty( $settings['read_only'] ) ) {
-			return __( 'This field is read-only in Pods.', 'wordpress-collections' );
+			return __( 'This field is read-only in Pods.', 'collections-dashboard' );
 		}
 		if ( function_exists( 'pods_has_permissions' ) && pods_has_permissions( $settings ) && ! pods_permission( $settings ) ) {
-			return __( 'Pods only lets certain people change this field.', 'wordpress-collections' );
+			return __( 'Pods only lets certain people change this field.', 'collections-dashboard' );
 		}
 		if ( 'file' === $settings['type'] && 'images' !== ( $settings['file_type'] ?? '' ) && 'multi' === ( $settings['file_format_type'] ?? 'single' ) ) {
-			return __( 'A field with several files can only be changed in WordPress.', 'wordpress-collections' );
+			return __( 'A field with several files can only be changed in WordPress.', 'collections-dashboard' );
 		}
 		return null;
 	}

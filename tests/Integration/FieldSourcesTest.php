@@ -1,18 +1,18 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\Entries;
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldValues;
-use WordPressCollections\Permissions;
-use WordPressCollections\Role;
-use WordPressCollections\Settings;
-use WordPressCollections\Sources\Field;
-use WordPressCollections\Sources\FieldSource;
-use WordPressCollections\Sources\FieldSources;
-use WordPressCollections\Sources\WordPressSource;
-use WordPressCollections\StagedChanges;
+use CollectionsDashboard\Entries;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\Role;
+use CollectionsDashboard\Settings;
+use CollectionsDashboard\Sources\Field;
+use CollectionsDashboard\Sources\FieldSource;
+use CollectionsDashboard\Sources\FieldSources;
+use CollectionsDashboard\Sources\WordPressSource;
+use CollectionsDashboard\StagedChanges;
 
 /**
  * "Add-ons can bring their own source": a source registered on the action shows its

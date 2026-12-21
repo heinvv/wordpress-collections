@@ -133,7 +133,7 @@ add_action(
 				'<!-- wp:template-part {"slug":"header","tagName":"header"} /-->',
 				'<!-- wp:group {"tagName":"main","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"var:preset|spacing|50","bottom":"var:preset|spacing|50"}}}} --><main class="wp-block-group" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--50)">',
 				'<!-- wp:post-title {"level":1} /-->',
-				'<!-- wp:paragraph {"style":{"typography":{"fontSize":"0.8rem"}}} --><p style="font-size:0.8rem">Test page for WordPress Collections. Edit this entry in Collections, publish, and reload.</p><!-- /wp:paragraph -->',
+				'<!-- wp:paragraph {"style":{"typography":{"fontSize":"0.8rem"}}} --><p style="font-size:0.8rem">Test page for Collections Dashboard. Edit this entry in Collections, publish, and reload.</p><!-- /wp:paragraph -->',
 				'<!-- wp:heading --><h2 class="wp-block-heading">Bound with Block Bindings</h2><!-- /wp:heading -->',
 				$bound( 'heading', 'text', 'Text' ),
 				$bound( 'paragraph', 'textarea', 'Textarea' ),
@@ -145,10 +145,10 @@ add_action(
 			)
 		);
 		register_block_template(
-			'wordpress-collections-dev//single-field_test',
+			'collections-dashboard-dev//single-field_test',
 			array(
 				'title'       => 'Single Field test',
-				'description' => 'Shows every ACF field of a Field test entry (WordPress Collections test site).',
+				'description' => 'Shows every ACF field of a Field test entry (Collections Dashboard test site).',
 				'content'     => $content,
 				'post_types'  => array( 'field_test' ),
 			)

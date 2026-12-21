@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldValues;
-use WordPressCollections\Permissions;
-use WordPressCollections\StagedChanges;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\StagedChanges;
 
 /**
  * Puts saved changes on the website. Someone who may not publish, such as a contributor,
@@ -43,7 +43,7 @@ final class PublishChanges {
 			return array(
 				'status'  => 'conflict',
 				/* translators: %s: field names */
-				'message' => sprintf( __( 'Changed in WordPress in the meantime: %s.', 'wordpress-collections' ), implode( ', ', $overwritten ) ),
+				'message' => sprintf( __( 'Changed in WordPress in the meantime: %s.', 'collections-dashboard' ), implode( ', ', $overwritten ) ),
 			);
 		}
 
