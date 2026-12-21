@@ -174,6 +174,80 @@ describe('ItemEditor', () => {
     expect(calls[0].body).toMatchObject({ values: { 'acf:venue': 'Church' } });
   });
 
+  describe('compared with the website', () => {
+    const makeEdited = (overrides: Partial<ItemDetail> = {}) =>
+      makeDetail({
+        state: 'edited',
+        values: { 'core:post_title': 'Concert', 'acf:venue': 'Town hall', 'acf:room': 'Balcony' },
+        website: { 'acf:venue': 'Church', 'acf:room': '' },
+        changed: ['acf:venue', 'acf:room'],
+        ...overrides,
+      });
+    const onWebsite = (label: string) => screen.queryByRole('note', { name: `${label} on the website` });
+
+    it('shows what is on the website under the changed fields only', () => {
+      renderEditor(makeEdited());
+      expect(onWebsite('Venue')).toHaveTextContent('On the website: Church');
+      expect(onWebsite('Room')).toHaveTextContent('On the website: Empty');
+      expect(onWebsite('Title')).not.toBeInTheDocument();
+    });
+
+    it('shows nothing extra without saved changes', async () => {
+      const { user } = renderEditor(makeDetail());
+      await retype(user, 'Venue', 'Barn');
+      expect(onWebsite('Venue')).not.toBeInTheDocument();
+      expect(screen.queryByRole('group', { name: 'Changes on this entry' })).not.toBeInTheDocument();
+    });
+
+    it('goes back to the website for one field, and saves that', async () => {
+      answers.set('PUT /items/entry/5', [200, makeEdited()]);
+      const { user } = renderEditor(makeEdited({ values: { 'core:post_title': 'Choir', 'acf:venue': 'Town hall', 'acf:room': '' }, website: { 'core:post_title': 'Concert', 'acf:venue': 'Barn' } }));
+      await user.click(button('Use this for Title'));
+
+      expect(screen.getByLabelText('Title')).toHaveValue('Concert');
+      expect(onWebsite('Title')).not.toBeInTheDocument();
+      expect(onWebsite('Venue')).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByLabelText('Title').closest('[data-field-id]')).toHaveFocus());
+      await user.click(button('Save'));
+      expect(calls[0].body).toEqual({ values: { 'core:post_title': 'Concert' } });
+    });
+
+    it('steps through the changes, around and around', async () => {
+      const scrollIntoView = vi.fn();
+      window.HTMLElement.prototype.scrollIntoView = scrollIntoView;
+      const { user } = renderEditor(makeEdited());
+      const stepper = screen.getByRole('group', { name: 'Changes on this entry' });
+      expect(stepper).toHaveTextContent('2 changes');
+
+      await user.click(button('Next change'));
+      expect(stepper).toHaveTextContent('Change 1 of 2: Venue');
+      expect(scrollIntoView.mock.contexts[0]).toHaveAttribute('data-field-id', 'acf:venue');
+      await user.click(button('Next change'));
+      expect(stepper).toHaveTextContent('Change 2 of 2: Room');
+      await user.click(button('Next change'));
+      expect(stepper).toHaveTextContent('Change 1 of 2: Venue');
+      await user.click(button('Previous change'));
+      expect(stepper).toHaveTextContent('Change 2 of 2: Room');
+    });
+
+    it('can show only the changed fields, and keeps them while typing', async () => {
+      const { user } = renderEditor(makeEdited());
+      await user.click(screen.getByLabelText('Show only the 2 changed fields'));
+      expect(screen.queryByLabelText('Title')).not.toBeInTheDocument();
+
+      await retype(user, 'Venue', 'Church');
+      expect(screen.getByLabelText('Venue')).toHaveValue('Church');
+      await user.click(screen.getByRole('checkbox'));
+      expect(screen.getByLabelText('Title')).toBeInTheDocument();
+    });
+
+    it('offers no way back to someone who may only look', () => {
+      renderEditor(makeEdited({ can: { read: true, edit: false, publish: false, remove: false } }));
+      expect(onWebsite('Venue')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Use this for Venue' })).not.toBeInTheDocument();
+    });
+  });
+
   it('forgets unsaved changes without asking the website', async () => {
     const { user } = renderEditor(makeDetail());
     await retype(user, 'Venue', 'Barn');

@@ -160,6 +160,8 @@ export interface ItemDetail {
   link: string | null;
   fields: Field[];
   values: Values;
+  /** The value on the website of each field with a waiting change. */
+  website?: Values;
   changed: FieldId[];
   references: References;
   history: HistoryLine[];

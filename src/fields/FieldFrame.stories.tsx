@@ -6,13 +6,15 @@ import { FieldFrame } from './FieldFrame';
 import { makeField, makeSubField } from './fixtures';
 
 /** Keeps the value in state, as the entry form does, and reports each change to the Actions panel. */
-const Stateful = ({ field, value: initial, problem, onChange }: { field: Field; value: unknown; problem?: string; onChange: (value: unknown) => void }) => {
+const Stateful = ({ field, value: initial, problem, website, isCurrentChange, onChange }: { field: Field; value: unknown; problem?: string; website?: { value: unknown; onUse?: () => void }; isCurrentChange?: boolean; onChange: (value: unknown) => void }) => {
   const [value, setValue] = useState(initial);
   return (
     <FieldFrame
       field={field}
       value={value}
       problem={problem}
+      website={website}
+      isCurrentChange={isCurrentChange}
       onChange={(next) => {
         setValue(next);
         onChange(next);
@@ -68,6 +70,28 @@ export const WithProblem: Story = {
     await expect(canvas.getByRole('alert')).toHaveTextContent('Enter an email address');
     await expect(canvas.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
   },
+};
+
+const goBack = fn();
+
+/** A saved change that is not published yet: the field shows what the website has, and can go back to it. */
+export const Changed: Story = {
+  args: {
+    field: makeField({ type: 'textarea', label: 'Short description' }),
+    value: 'Hand-thrown stoneware with a deep blue glaze, 350 ml.',
+    website: { value: 'Hand-thrown stoneware, 300 ml.', onUse: goBack },
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('note')).toHaveTextContent('On the website: Hand-thrown stoneware, 300 ml.');
+    await userEvent.click(canvas.getByRole('button', { name: 'Use this for Short description' }));
+    await expect(goBack).toHaveBeenCalled();
+  },
+};
+
+/** The change that the stepper at the top of the form points at. */
+export const CurrentChange: Story = {
+  args: { field: makeField({ type: 'number', label: 'Regular price', prepend: '$' }), value: 24, website: { value: 22, onUse: goBack }, isCurrentChange: true },
+  decorators: [(Story) => <div style={{ padding: 16 }}>{Story()}</div>],
 };
 
 export const Textarea: Story = {

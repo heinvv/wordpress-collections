@@ -3,6 +3,8 @@ import ChevronIcon from '@mui/icons-material/KeyboardArrowRightOutlined';
 import OpenIcon from '@mui/icons-material/OpenInNewOutlined';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
+import Checkbox from '@mui/material/Checkbox';
+import FormControlLabel from '@mui/material/FormControlLabel';
 import Typography from '@mui/material/Typography';
 import { Link } from 'react-router';
 import { StateTag } from '../components/StateTag';
@@ -12,10 +14,12 @@ import { FieldFrame } from '../fields/FieldFrame';
 import { FieldGrid, FormGrid } from '../fields/fields.styles';
 import { useStartData } from '../layout/useStartData';
 import type { Field, ItemDetail } from '../types';
+import { ChangeStepper } from './ChangeStepper';
 import { ItemDialogs } from './ItemDialogs';
 import { groupIntoSections, isAsideField } from './itemFields';
 import { ItemHistory } from './ItemHistory';
 import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, FormColumn, FormSection, ItemHeader, ReadOnlyFields } from './ItemPage.styles';
+import { useChanges } from './useChanges';
 import { useEntryActions } from './useEntryActions';
 import { useEntryForm } from './useEntryForm';
 
@@ -32,11 +36,21 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const canSave = isNew || form.isDirty;
   const isWaiting = form.isDirty || detail.state !== 'unchanged';
   const title = String(form.values['core:post_title'] ?? '') || detail.title;
+  const mainFields = form.visibleFields.filter((field) => !isAsideField(field));
   const asideFields = form.visibleFields.filter(isAsideField);
-  const sections = groupIntoSections(form.visibleFields.filter((field) => !isAsideField(field)));
+  const changes = useChanges(detail, form, [...groupIntoSections(mainFields).flatMap((section) => section.fields), ...asideFields]);
+  const shownAsideFields = asideFields.filter(changes.isShown);
+  const sections = groupIntoSections(mainFields.filter(changes.isShown));
 
   const renderField = (field: Field) => (
-    <FieldFrame key={field.id} field={field} value={form.values[field.id]} problem={form.problems[field.id]} onChange={(value) => form.change(field.id, value)} />
+    <FieldFrame
+      key={`${field.id}-${form.fieldVersions[field.id] ?? 0}`}
+      field={field}
+      value={form.values[field.id]}
+      problem={form.problems[field.id]}
+      onChange={(value) => form.change(field.id, value)}
+      {...changes.propsFor(field, isReadOnly)}
+    />
   );
 
   return (
@@ -55,6 +69,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
           {!isNew && <StateTag state={form.isDirty && detail.state === 'unchanged' ? 'edited' : detail.state} visible={detail.visible} />}
         </Crumbs>
         <Actions>
+          {changes.count > 0 && <ChangeStepper count={changes.count} position={changes.position} label={changes.current?.label} onStep={changes.step} />}
           {detail.link && (
             <Button startIcon={<OpenIcon />} href={detail.link} target="_blank" rel="noreferrer">
               View page
@@ -102,14 +117,20 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
                   </FormSection>
                 ))}
               </ReadOnlyFields>
+              {(changes.count > 0 || changes.isFiltered) && (
+                <FormControlLabel
+                  control={<Checkbox checked={changes.isFiltered} onChange={(event) => changes.setFiltered(event.target.checked)} />}
+                  label={changes.count === 1 ? 'Show only the changed field' : `Show only the ${changes.count || ''} changed fields`.replace('  ', ' ')}
+                />
+              )}
               <button type="submit" hidden />
             </Form>
           </FormColumn>
           {detail.kind === 'entry' || detail.history.length > 0 ? (
             <Aside aria-label="About this entry">
-              {asideFields.length > 0 && (
+              {shownAsideFields.length > 0 && (
                 <ReadOnlyFields disabled={isReadOnly}>
-                  <FieldGrid>{asideFields.map(renderField)}</FieldGrid>
+                  <FieldGrid>{shownAsideFields.map(renderField)}</FieldGrid>
                 </ReadOnlyFields>
               )}
               {detail.link && (
