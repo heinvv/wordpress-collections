@@ -60,13 +60,12 @@ final class StagedChanges {
 		if ( $post_types ) {
 			$post_ids = get_posts(
 				array(
-					'post_type'        => $post_types,
-					'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
-					'meta_key'         => self::POST_META, // phpcs:ignore WordPress.DB.SlowDBQuery
-					'fields'           => 'ids',
-					'numberposts'      => 500, // phpcs:ignore WordPress.WP.PostsPerPage -- Only ids, and every waiting change must show.
-					'orderby'          => 'modified',
-					'suppress_filters' => true,
+					'post_type'   => $post_types,
+					'post_status' => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+					'meta_key'    => self::POST_META, // phpcs:ignore WordPress.DB.SlowDBQuery
+					'fields'      => 'ids',
+					'numberposts' => 500, // phpcs:ignore WordPress.WP.PostsPerPage -- Only ids, and every waiting change must show.
+					'orderby'     => 'modified',
 				)
 			);
 			foreach ( $post_ids as $post_id ) {

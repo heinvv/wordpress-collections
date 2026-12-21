@@ -7,18 +7,20 @@ defined( 'ABSPATH' ) || exit;
 
 $build_url = plugins_url( 'build/', COLLECTIONS_DASHBOARD_FILE );
 $build_dir = COLLECTIONS_DASHBOARD_DIRECTORY . '/build/';
-$version   = static fn( string $file ): string => $build_url . $file . '?v=' . ( file_exists( $build_dir . $file ) ? filemtime( $build_dir . $file ) : COLLECTIONS_DASHBOARD_VERSION );
+$version   = static fn( string $file ): string => (string) ( file_exists( $build_dir . $file ) ? filemtime( $build_dir . $file ) : COLLECTIONS_DASHBOARD_VERSION );
 $config    = array(
 	'root'       => (string) wp_parse_url( $settings->url(), PHP_URL_PATH ),
 	'api'        => esc_url_raw( rest_url( CollectionsDashboard\RestController::NAMESPACE ) ),
 	'nonce'      => wp_create_nonce( 'wp_rest' ),
 	'nonceUrl'   => admin_url( 'admin-ajax.php?action=rest-nonce' ),
 	'signOutUrl' => html_entity_decode( wp_logout_url( $settings->url() ), ENT_QUOTES ),
-	'editorCss'  => $version( 'editor.css' ),
+	'editorCss'  => add_query_arg( 'ver', $version( 'editor.css' ), $build_url . 'editor.css' ),
 	'version'    => COLLECTIONS_DASHBOARD_VERSION,
 	'slots'      => (object) CollectionsDashboard\Slots::for_app(),
 );
 
+wp_register_style( 'collections-dashboard', $build_url . 'app.css', array(), $version( 'app.css' ) );
+wp_enqueue_script_module( 'collections-dashboard', $build_url . 'app.js', array(), $version( 'app.js' ) );
 wp_enqueue_editor();
 
 /**
@@ -45,8 +47,7 @@ do_action( 'wpcollections_enqueue_scripts' );
 	<title><?php echo esc_html( get_bloginfo( 'name' ) ); ?></title>
 	<?php wp_site_icon(); ?>
 	<script>window.collectionsDashboardTheme = <?php echo wp_json_encode( CollectionsDashboard\Appearance::theme(), JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
-	<?php // phpcs:ignore WordPress.WP.EnqueuedResources -- The app has its own page, without the theme's head and footer. ?>
-	<link rel="stylesheet" href="<?php echo esc_url( $version( 'app.css' ) ); ?>">
+	<?php wp_print_styles( 'collections-dashboard' ); ?>
 </head>
 <body>
 	<div id="collections-dashboard"></div>
@@ -63,10 +64,12 @@ do_action( 'wpcollections_enqueue_scripts' );
 			registerSlot: function ( slot, render, options ) { window.wpCollections.slotQueue.push( { slot: slot, render: render, priority: ( options || {} ).priority } ); }
 		};
 	</script>
-	<?php do_action( 'wp_print_footer_scripts' ); ?>
-	<?php // phpcs:ignore WordPress.WP.EnqueuedResources -- See the stylesheet above. ?>
-	<script type="module" src="<?php echo esc_url( $version( 'app.js' ) ); ?>"></script>
 	<?php
+	// The app has its own page, without the theme's head and footer, so it prints its scripts itself.
+	do_action( 'wp_print_footer_scripts' );
+	wp_script_modules()->print_import_map();
+	wp_script_modules()->print_enqueued_script_modules();
+
 	// Custom CSS from the Appearance page, after the app's own styles so it wins. See docs/THEMES.md.
 	$custom_css = CollectionsDashboard\Appearance::custom_css();
 	if ( '' !== trim( $custom_css ) ) {
