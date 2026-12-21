@@ -41,6 +41,8 @@ final class AdminMenu {
 		);
 		add_submenu_page( self::SLUG, __( 'People', 'wordpress-collections' ), __( 'People', 'wordpress-collections' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
 		// The first items are where the top-level menu links to: the app itself, then its Setup.
+		// Someone who may use the app but not set it up has no People item, so the list may be empty.
+		$submenu[ self::SLUG ] = $submenu[ self::SLUG ] ?? array(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride
 		array_unshift(
 			$submenu[ self::SLUG ],
 			array( __( 'Open Collections', 'wordpress-collections' ), Role::ACCESS, $this->settings->url() ),

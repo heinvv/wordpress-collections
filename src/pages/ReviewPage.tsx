@@ -47,6 +47,7 @@ export const ReviewPage = () => {
       const conflicting = results.filter((result) => result.status === 'conflict');
       const failed = results.find((result) => result.status === 'failed');
       const publishedCount = results.filter((result) => result.status === 'published').length;
+      const sentCount = results.filter((result) => result.status === 'sent').length;
       if (conflicting.length > 0) {
         setConflicts({
           items: conflicting.map(({ kind, id }) => ({ kind, id })),
@@ -55,7 +56,13 @@ export const ReviewPage = () => {
       } else if (failed) {
         tellProblem(failed.message);
       } else {
-        tell(publishedCount === 1 ? 'On the website now.' : `${publishedCount} changes are on the website now.`);
+        tell(
+          publishedCount === 0 && sentCount > 0
+            ? 'Sent for review. An editor can now publish it.'
+            : publishedCount === 1
+              ? 'On the website now.'
+              : `${publishedCount} changes are on the website now.`,
+        );
       }
     } catch (problem) {
       tellProblem(problem);

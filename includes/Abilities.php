@@ -313,7 +313,7 @@ final class Abilities {
 		if ( ! $this->entries->is_available( $kind, $id ) ) {
 			return self::not_found();
 		}
-		$this->entries->discard( $kind, $id );
-		return array( 'done' => true );
+		$result = $this->entries->discard( $kind, $id );
+		return is_wp_error( $result ) ? $result : array( 'done' => true );
 	}
 }

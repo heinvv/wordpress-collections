@@ -10,14 +10,15 @@ final class Plugin {
 		$field_detector->register();
 		$field_values   = new FieldValues();
 		$staged_changes = new StagedChanges();
-		$entries        = new Entries( $settings, $field_detector, $field_values, $staged_changes );
+		$permissions    = new Permissions( $field_detector );
+		$entries        = new Entries( $settings, $field_detector, $field_values, $staged_changes, $permissions );
 		$people         = new People( $settings );
 		( new Abilities( $field_detector, $entries ) )->register();
 
 		( new Access( $settings ) )->register();
 		( new Screen( $settings ) )->register();
 		( new AdminMenu( $settings, $people ) )->register();
-		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries ) )->register();
+		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries, $permissions ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
 		( new WooCommerce() )->register();

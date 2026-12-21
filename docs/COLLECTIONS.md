@@ -75,7 +75,18 @@ The WooCommerce support is built on these hooks, so another plugin can add field
 | Action `wpcollections_write_value` | `$field, $object_id, $value` | Store the value of your own field when it is published |
 | Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | Return a reason to make a field read-only for one entry |
 | Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Add checks that look at several fields; `$problems` are messages by field id |
+| Filter `wpcollections_can` | `$allowed, $action, $kind, $id` | Allow or refuse `read`, `edit`, `publish` or `remove` for one entry or single |
 
 ## Access
 
-Data managers reach entries of collections that are on, and nothing else. A post type with its own capabilities (`capability_type`) does not change that yet. The permissions plan covers it.
+Data managers and administrators reach every entry of collections that are on, and nothing else.
+
+Everyone else who may open the app follows their WordPress role, checked with `current_user_can()` on every read, save, publish and remove, so a post type's own capabilities (`capability_type`) count too:
+
+| Role | Entries |
+| --- | --- |
+| Editor | Changes, publishes and removes every entry |
+| Author | Changes, publishes and removes their own entries; views the rest |
+| Contributor | Changes their own drafts; **Send for review** makes a new entry Pending. Cannot upload files |
+
+Someone sees other people's drafts only when they may change them. An entry they may view but not change opens read-only, with a line saying who can change it. The list of changes to publish only holds changes they may publish. A single (ACF options page) needs the page's own capability.

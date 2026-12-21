@@ -116,7 +116,7 @@ export interface EntryList {
 export interface HistoryLine {
   time: string;
   person: string;
-  action: 'created' | 'saved' | 'published' | 'discarded';
+  action: 'created' | 'saved' | 'published' | 'sent' | 'discarded';
   labels: string[];
 }
 
@@ -137,6 +137,18 @@ export interface ItemDetail {
   changed: FieldId[];
   references: References;
   history: HistoryLine[];
+  /** What this person may do here, following their WordPress role. A new entry leaves it out. */
+  can?: ItemPermissions;
+  /** Why this person can only look at the entry, or null when they may change it. */
+  readOnly?: string | null;
+}
+
+export interface ItemPermissions {
+  read: boolean;
+  edit: boolean;
+  /** Without it, publishing sends a new entry for review, as in WordPress. */
+  publish: boolean;
+  remove: boolean;
 }
 
 export interface CollectionSummary {
@@ -145,6 +157,9 @@ export interface CollectionSummary {
   singular: string;
   enabled: boolean;
   count: number;
+  canCreate?: boolean;
+  /** False when this person's new entries wait for review. */
+  canPublish?: boolean;
 }
 
 export interface SingleSummary {
@@ -158,7 +173,8 @@ export interface StartData {
   siteUrl: string;
   icon: string | null;
   address: string;
-  person: { name: string; email: string };
+  /** role: the name of the person's WordPress role, such as Editor. */
+  person: { name: string; email: string; role?: string };
   canAdminister: boolean;
   permissionsUrl: string;
   hasAcf: boolean;
@@ -167,6 +183,7 @@ export interface StartData {
   mediaCount: number;
   waiting: number;
   uploadLimit: number;
+  canUpload?: boolean;
 }
 
 export interface CollectionSchema {
@@ -194,7 +211,8 @@ export interface WaitingItem {
 export interface PublishResult {
   kind: ItemKind;
   id: string;
-  status: 'published' | 'conflict' | 'failed' | 'unchanged';
+  /** sent: the person may not publish, so a new entry now waits for review. */
+  status: 'published' | 'sent' | 'conflict' | 'failed' | 'unchanged';
   message?: string;
 }
 

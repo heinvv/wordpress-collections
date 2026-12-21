@@ -134,7 +134,8 @@ final class FieldDetector {
 				'name'    => $slug,
 				'label'   => $page['page_title'],
 				'enabled' => $enabled,
-				'postId'  => $page['post_id'],
+				'postId'     => $page['post_id'],
+				'capability' => $page['capability'] ?? 'edit_posts',
 			);
 		}
 		return $singles;
