@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Fixture: Meta Box fields
- * Description: A meta box on pages with one field of each common Meta Box type, to test how WordPress Collections picks them up. Only for the Docker dev site, and only when Meta Box is active.
+ * Description: A meta box on pages with one field of each common Meta Box type, to test how Collections Dashboard picks them up. Only for the Docker dev site, and only when Meta Box is active.
  */
 
 add_filter(

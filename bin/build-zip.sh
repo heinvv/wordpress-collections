@@ -12,12 +12,12 @@ set -euo pipefail
 #   --skip-build  use the build/ that is there; for CI jobs that built it already
 #
 # The folder inside the zip, and the zip's name, use PLUGIN_SLUG (default
-# wordpress-collections). WordPress.org gives a plugin its slug when it is approved,
+# collections-dashboard). WordPress.org gives a plugin its slug when it is approved,
 # and the release workflow passes that slug in. See docs/RELEASING.md.
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SLUG="${PLUGIN_SLUG:-wordpress-collections}"
-MAIN_FILE="wordpress-collections.php"
+SLUG="${PLUGIN_SLUG:-collections-dashboard}"
+MAIN_FILE="collections-dashboard.php"
 
 BUILD_DIR=""
 SKIP_BUILD=0

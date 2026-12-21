@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\People;
-use WordPressCollections\Role;
-use WordPressCollections\Roles;
-use WordPressCollections\Settings;
+use CollectionsDashboard\People;
+use CollectionsDashboard\Role;
+use CollectionsDashboard\Roles;
+use CollectionsDashboard\Settings;
 
 /**
  * "Fully manageable": an administrator picks which roles use the app, what each role may do,

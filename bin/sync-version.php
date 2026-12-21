@@ -11,15 +11,15 @@
 $root  = dirname( __DIR__ );
 $check = in_array( '--check', $argv, true );
 
-$main = file_get_contents( "$root/wordpress-collections.php" );
+$main = file_get_contents( "$root/collections-dashboard.php" );
 if ( ! preg_match( '/^ \* Version:\s*(\S+)/m', $main, $match ) ) {
-	fwrite( STDERR, "No \"Version:\" line in wordpress-collections.php.\n" );
+	fwrite( STDERR, "No \"Version:\" line in collections-dashboard.php.\n" );
 	exit( 1 );
 }
 $version = $match[1];
 
 $copies = array(
-	'wordpress-collections.php' => array( "/(define\\( 'WORDPRESS_COLLECTIONS_VERSION', ')[^']*(' \\);)/", '${1}' . $version . '${2}' ),
+	'collections-dashboard.php' => array( "/(define\\( 'COLLECTIONS_DASHBOARD_VERSION', ')[^']*(' \\);)/", '${1}' . $version . '${2}' ),
 	'readme.txt'                => array( '/^(Stable tag:\s*)\S+/m', '${1}' . $version ),
 	'package.json'              => array( '/^(  "version": ")[^"]*(")/m', '${1}' . $version . '${2}' ),
 );

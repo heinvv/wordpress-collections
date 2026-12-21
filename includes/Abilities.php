@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Offers the plugin's content work as WordPress abilities (the Abilities API, WordPress 6.9+),
@@ -12,7 +12,7 @@ namespace WordPressCollections;
 final class Abilities {
 
 	public const CATEGORY = 'collections';
-	private const PREFIX  = 'wordpress-collections/';
+	private const PREFIX  = 'collections-dashboard/';
 
 	public function __construct(
 		private FieldDetector $detector,
@@ -31,8 +31,8 @@ final class Abilities {
 		wp_register_ability_category(
 			self::CATEGORY,
 			array(
-				'label'       => __( 'Collections', 'wordpress-collections' ),
-				'description' => __( 'Read and change the content of the site\'s collections, and publish the changes.', 'wordpress-collections' ),
+				'label'       => __( 'Collections', 'collections-dashboard' ),
+				'description' => __( 'Read and change the content of the site\'s collections, and publish the changes.', 'collections-dashboard' ),
 			)
 		);
 	}
@@ -43,39 +43,39 @@ final class Abilities {
 				'type'        => 'string',
 				'enum'        => array( 'entry', 'single' ),
 				'default'     => 'entry',
-				'description' => __( '"entry" for an entry of a collection, "single" for an options page.', 'wordpress-collections' ),
+				'description' => __( '"entry" for an entry of a collection, "single" for an options page.', 'collections-dashboard' ),
 			),
 			'id'   => array(
 				'type'        => 'string',
-				'description' => __( 'The entry id (a number), or the name of the options page.', 'wordpress-collections' ),
+				'description' => __( 'The entry id (a number), or the name of the options page.', 'collections-dashboard' ),
 			),
 		);
 		$values = array(
 			'type'                 => 'object',
-			'description'          => __( 'New values by field id, as get-fields lists them. Fields left out keep their value.', 'wordpress-collections' ),
+			'description'          => __( 'New values by field id, as get-fields lists them. Fields left out keep their value.', 'collections-dashboard' ),
 			'additionalProperties' => true,
 		);
 
 		$this->add(
 			'list-collections',
-			__( 'List collections', 'wordpress-collections' ),
-			__( 'Lists the collections (post types) and options pages that can be managed, with the number of entries, and how many saved changes wait to be published.', 'wordpress-collections' ),
+			__( 'List collections', 'collections-dashboard' ),
+			__( 'Lists the collections (post types) and options pages that can be managed, with the number of entries, and how many saved changes wait to be published.', 'collections-dashboard' ),
 			null,
 			array( $this, 'list_collections' ),
 			true
 		);
 		$this->add(
 			'get-fields',
-			__( 'Get the fields of a collection', 'wordpress-collections' ),
-			__( 'Describes the fields of a collection: id, label, type, whether it is required, its choices and whether it can be changed here. Use the field ids as keys when saving.', 'wordpress-collections' ),
+			__( 'Get the fields of a collection', 'collections-dashboard' ),
+			__( 'Describes the fields of a collection: id, label, type, whether it is required, its choices and whether it can be changed here. Use the field ids as keys when saving.', 'collections-dashboard' ),
 			$this->object( array( 'collection' => array( 'type' => 'string' ) ), array( 'collection' ) ),
 			array( $this, 'get_fields' ),
 			true
 		);
 		$this->add(
 			'list-entries',
-			__( 'List entries', 'wordpress-collections' ),
-			__( 'Lists the entries of a collection, 25 per page, newest change first. Can search, and filter on a state.', 'wordpress-collections' ),
+			__( 'List entries', 'collections-dashboard' ),
+			__( 'Lists the entries of a collection, 25 per page, newest change first. Can search, and filter on a state.', 'collections-dashboard' ),
 			$this->object(
 				array(
 					'collection' => array( 'type' => 'string' ),
@@ -83,7 +83,7 @@ final class Abilities {
 					'state'      => array(
 						'type'        => 'string',
 						'enum'        => array( '', 'visible', 'hidden', 'changed' ),
-						'description' => __( 'visible: on the website; hidden: drafts; changed: with saved changes that are not published.', 'wordpress-collections' ),
+						'description' => __( 'visible: on the website; hidden: drafts; changed: with saved changes that are not published.', 'collections-dashboard' ),
 					),
 					'page'       => array(
 						'type'    => 'integer',
@@ -98,16 +98,16 @@ final class Abilities {
 		);
 		$this->add(
 			'get-entry',
-			__( 'Get an entry', 'wordpress-collections' ),
-			__( 'Reads one entry or options page: its fields and their values, including saved changes that are not published yet, and the names of linked images, entries, terms and people.', 'wordpress-collections' ),
+			__( 'Get an entry', 'collections-dashboard' ),
+			__( 'Reads one entry or options page: its fields and their values, including saved changes that are not published yet, and the names of linked images, entries, terms and people.', 'collections-dashboard' ),
 			$this->object( $item, array( 'id' ) ),
 			array( $this, 'get_entry' ),
 			true
 		);
 		$this->add(
 			'save-entry',
-			__( 'Save changes to an entry', 'wordpress-collections' ),
-			__( 'Saves new values for an entry or options page. The change is kept aside and is not on the website until it is published. Values are checked the same way as in the app; problems are returned per field.', 'wordpress-collections' ),
+			__( 'Save changes to an entry', 'collections-dashboard' ),
+			__( 'Saves new values for an entry or options page. The change is kept aside and is not on the website until it is published. Values are checked the same way as in the app; problems are returned per field.', 'collections-dashboard' ),
 			$this->object( $item + array( 'values' => $values ), array( 'id', 'values' ) ),
 			array( $this, 'save_entry' ),
 			false,
@@ -116,8 +116,8 @@ final class Abilities {
 		);
 		$this->add(
 			'create-entry',
-			__( 'Create an entry', 'wordpress-collections' ),
-			__( 'Creates a new entry in a collection. It stays off the website until it is published.', 'wordpress-collections' ),
+			__( 'Create an entry', 'collections-dashboard' ),
+			__( 'Creates a new entry in a collection. It stays off the website until it is published.', 'collections-dashboard' ),
 			$this->object(
 				array(
 					'collection' => array( 'type' => 'string' ),
@@ -132,16 +132,16 @@ final class Abilities {
 		);
 		$this->add(
 			'list-changes',
-			__( 'List changes waiting to be published', 'wordpress-collections' ),
-			__( 'Lists every saved change that is not on the website yet, with the old and the new value of each field.', 'wordpress-collections' ),
+			__( 'List changes waiting to be published', 'collections-dashboard' ),
+			__( 'Lists every saved change that is not on the website yet, with the old and the new value of each field.', 'collections-dashboard' ),
 			null,
 			array( $this, 'list_changes' ),
 			true
 		);
 		$this->add(
 			'publish-changes',
-			__( 'Publish changes', 'wordpress-collections' ),
-			__( 'Puts saved changes on the website. When a field was changed in WordPress in the meantime, nothing is published for that item and a conflict is returned, unless overwrite is true.', 'wordpress-collections' ),
+			__( 'Publish changes', 'collections-dashboard' ),
+			__( 'Puts saved changes on the website. When a field was changed in WordPress in the meantime, nothing is published for that item and a conflict is returned, unless overwrite is true.', 'collections-dashboard' ),
 			$this->object(
 				array(
 					'items'     => array(
@@ -162,8 +162,8 @@ final class Abilities {
 		);
 		$this->add(
 			'discard-changes',
-			__( 'Discard changes', 'wordpress-collections' ),
-			__( 'Throws away the saved changes of an entry or options page. A new entry that was never published is removed.', 'wordpress-collections' ),
+			__( 'Discard changes', 'collections-dashboard' ),
+			__( 'Throws away the saved changes of an entry or options page. A new entry that was never published is removed.', 'collections-dashboard' ),
 			$this->object( $item, array( 'id' ) ),
 			array( $this, 'discard_changes' ),
 			false,
@@ -212,7 +212,7 @@ final class Abilities {
 	}
 
 	private static function not_found(): \WP_Error {
-		return new \WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'wordpress-collections' ), array( 'status' => 404 ) );
+		return new \WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'collections-dashboard' ), array( 'status' => 404 ) );
 	}
 
 	/** What an assistant needs to know about a field, without the app's display settings. */

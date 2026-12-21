@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
-use WordPressCollections\FieldTypes\FieldTypes;
+use CollectionsDashboard\FieldTypes\FieldTypes;
 
 /**
  * Advanced Custom Fields (or Secure Custom Fields): the field groups that apply to a post

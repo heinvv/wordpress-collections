@@ -54,7 +54,7 @@ beforeEach(() => {
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string, init: RequestInit) => {
-      const route = `${init.method} ${url.replace('https://example.test/wp-json/wordpress-collections/v1', '')}`;
+      const route = `${init.method} ${url.replace('https://example.test/wp-json/collections-dashboard/v1', '')}`;
       calls.push({ route, body: init.body ? JSON.parse(String(init.body)) : undefined });
       const [status, body] = answers.get(route) ?? [500, { message: `No answer for ${route}` }];
       return Promise.resolve(new Response(JSON.stringify(body), { status }));

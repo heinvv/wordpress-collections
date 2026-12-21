@@ -1,14 +1,21 @@
 # Identity and values
 
-What WordPress Collections is, who it is for, and what it should feel like. Use this page as the starting point for any design, copy or feature decision.
+What Collections Dashboard is, who it is for, and what it should feel like. Use this page as the starting point for any design, copy or feature decision.
 
 ## In one sentence
 
 A calm, separate place where the people who look after a website's content can change it, without ever seeing the WordPress dashboard.
 
+## The name
+
+- **Collections Dashboard** is the plugin's name: on WordPress.org, in the plugin list and at the first mention in a text. The slug is `collections-dashboard`.
+- **Collections** is what people see while they use it: the logo, the menu and the app. In help texts, don't call it "the dashboard", because that is what WordPress calls its own start screen.
+- **Subtitle:** A clean, light way to manage your website content.
+- In code, the short prefix is `wpcollections_`.
+
 ## Where it comes from
 
-The idea started from the small collection managers in Git-based page builders for Astro, such as Pages CMS, Keystatic and Decap. Their appeal is what they leave out: a short list of collections, a clean table of entries and one focused form. WordPress Collections brings that feeling to sites built on WordPress, ACF and meta fields.
+The idea started from the small collection managers in Git-based page builders for Astro, such as Pages CMS, Keystatic and Decap. Their appeal is what they leave out: a short list of collections, a clean table of entries and one focused form. Collections Dashboard brings that feeling to sites built on WordPress, ACF and meta fields.
 
 Of the four directions on the design canvas, direction A, "Repository", was chosen. It is the one closest to the Git-based look.
 

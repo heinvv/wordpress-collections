@@ -9,7 +9,7 @@ import { darkColor, font, lightColor, radiusDefaults, type ColorToken, type Radi
 declare global {
   interface Window {
     /** The saved theme, printed by templates/app.php. */
-    wordPressCollectionsTheme?: unknown;
+    collectionsDashboardTheme?: unknown;
   }
 }
 

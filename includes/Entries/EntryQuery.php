@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\Entries;
-use WordPressCollections\Permissions;
-use WordPressCollections\StagedChanges;
+use CollectionsDashboard\Entries;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\StagedChanges;
 
 /** One page of a collection from the database: searched, filtered, sorted, and only what the person may see. */
 final class EntryQuery {

@@ -1,11 +1,11 @@
 <?php
 /**
  * Checks how registered post meta (docker/mu-plugins/fixture-post-meta.php) is picked up.
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/post-meta.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/post-meta.php
  */
 
-$detector = new WordPressCollections\FieldDetector( new WordPressCollections\Settings() );
-$values   = new WordPressCollections\FieldValues();
+$detector = new CollectionsDashboard\FieldDetector( new CollectionsDashboard\Settings() );
+$values   = new CollectionsDashboard\FieldValues();
 $fields   = array_column( array_filter( $detector->fields( 'post' ), static fn( $field ) => 'meta' === $field['source'] ), null, 'name' );
 $failed   = 0;
 $check    = static function ( string $what, bool $passed ) use ( &$failed ): void {

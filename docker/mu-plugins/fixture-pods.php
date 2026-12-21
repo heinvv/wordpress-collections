@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Fixture: Pods fields
- * Description: Extends posts with a Pods field group holding one field of each common Pods type, to test how WordPress Collections picks them up. Only for the Docker dev site, and only when Pods is active.
+ * Description: Extends posts with a Pods field group holding one field of each common Pods type, to test how Collections Dashboard picks them up. Only for the Docker dev site, and only when Pods is active.
  */
 
 add_action(

@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** One row of sub fields. */
 final class GroupType extends RowsType {

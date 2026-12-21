@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit;
+namespace CollectionsDashboard\Tests\Unit;
 
 use Brain\Monkey;
 use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;

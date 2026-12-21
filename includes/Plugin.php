@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 final class Plugin {
 

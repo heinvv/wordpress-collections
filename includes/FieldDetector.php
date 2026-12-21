@@ -1,16 +1,16 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
-use WordPressCollections\Sources\AcfSource;
-use WordPressCollections\Sources\Field;
-use WordPressCollections\Sources\FieldSources;
-use WordPressCollections\Sources\MetaBoxSource;
-use WordPressCollections\Sources\PodsSource;
-use WordPressCollections\Sources\MetaSource;
-use WordPressCollections\Sources\TaxonomySource;
-use WordPressCollections\Sources\WooCommerceSource;
-use WordPressCollections\Sources\WordPressSource;
+use CollectionsDashboard\Sources\AcfSource;
+use CollectionsDashboard\Sources\Field;
+use CollectionsDashboard\Sources\FieldSources;
+use CollectionsDashboard\Sources\MetaBoxSource;
+use CollectionsDashboard\Sources\PodsSource;
+use CollectionsDashboard\Sources\MetaSource;
+use CollectionsDashboard\Sources\TaxonomySource;
+use CollectionsDashboard\Sources\WooCommerceSource;
+use CollectionsDashboard\Sources\WordPressSource;
 
 /**
  * Finds out what content a site has: its post types and options pages, and for each

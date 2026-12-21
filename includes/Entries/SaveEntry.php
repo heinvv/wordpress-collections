@@ -1,12 +1,12 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\Conditions;
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldValues;
-use WordPressCollections\Permissions;
-use WordPressCollections\StagedChanges;
+use CollectionsDashboard\Conditions;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\StagedChanges;
 
 /** Keeps changes apart from the website. Only values that differ from the website are kept. */
 final class SaveEntry {
@@ -31,7 +31,7 @@ final class SaveEntry {
 				array(
 					'post_type'    => $post_type,
 					'post_status'  => 'draft',
-					'post_title'   => '' === $title ? __( 'Untitled', 'wordpress-collections' ) : $title,
+					'post_title'   => '' === $title ? __( 'Untitled', 'collections-dashboard' ) : $title,
 					'post_content' => '',
 				)
 			),
@@ -98,7 +98,7 @@ final class SaveEntry {
 		if ( $problems ) {
 			return new \WP_Error(
 				'wpcollections_invalid',
-				__( 'Some fields need your attention.', 'wordpress-collections' ),
+				__( 'Some fields need your attention.', 'collections-dashboard' ),
 				array(
 					'status' => 422,
 					'fields' => $problems,

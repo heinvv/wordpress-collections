@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** Several images from the media library. */
 final class GalleryType extends MediaType {

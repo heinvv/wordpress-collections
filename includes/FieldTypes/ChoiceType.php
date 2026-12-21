@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** A value from the field's choices. A choice that is in use stays, also when it is no longer offered. */
 final class ChoiceType extends BasicType {

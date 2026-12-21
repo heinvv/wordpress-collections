@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * The data manager role holds no WordPress editing capabilities on purpose. Everything it may do
@@ -20,7 +20,7 @@ final class Role {
 	public static function install(): void {
 		add_role(
 			self::NAME,
-			__( 'Data manager', 'wordpress-collections' ),
+			__( 'Data manager', 'collections-dashboard' ),
 			array(
 				'read'       => true,
 				self::ACCESS => true,

@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
 /**
  * Custom fields ("post meta") that a post type uses without ACF looking after them:
@@ -20,7 +20,7 @@ final class MetaSource implements FieldSource {
 	}
 
 	public function label(): string {
-		return __( 'Meta field', 'wordpress-collections' );
+		return __( 'Meta field', 'collections-dashboard' );
 	}
 
 	/** Drops what was found so far, so the next call looks again. */

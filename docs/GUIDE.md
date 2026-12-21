@@ -1,6 +1,6 @@
 # Guide
 
-What WordPress Collections does, one screen at a time. Each section has a heading, two sentences and a screenshot from the local site (`npm run env:start`).
+What Collections Dashboard does, one screen at a time. Each section has a heading, two sentences and a screenshot from the local site (`npm run env:start`).
 
 ## § Your content, in one list
 

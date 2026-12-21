@@ -2,12 +2,12 @@
 /**
  * Saves and reads back the Pro field types, and the options page.
  * Needs ACF Pro or Secure Custom Fields, and docker/mu-plugins/fixture-acf-*.php.
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-pro-fields.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-pro-fields.php
  */
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldValues;
-use WordPressCollections\Settings;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Settings;
 
 require_once ABSPATH . 'wp-admin/includes/image.php';
 

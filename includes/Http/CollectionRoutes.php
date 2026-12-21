@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Http;
+namespace CollectionsDashboard\Http;
 
 use WP_Error;
 use WP_REST_Request;
-use WordPressCollections\Entries;
-use WordPressCollections\FieldDetector;
+use CollectionsDashboard\Entries;
+use CollectionsDashboard\FieldDetector;
 
 /** A collection: its fields, columns and filters, and the list of its entries. */
 final class CollectionRoutes extends Routes {
@@ -48,11 +48,11 @@ final class CollectionRoutes extends Routes {
 				'true_false' => array(
 					array(
 						'value' => '1',
-						'label' => __( 'Yes', 'wordpress-collections' ),
+						'label' => __( 'Yes', 'collections-dashboard' ),
 					),
 					array(
 						'value' => '0',
-						'label' => __( 'No', 'wordpress-collections' ),
+						'label' => __( 'No', 'collections-dashboard' ),
 					),
 				),
 				default => $field['choices'] ?? array(),

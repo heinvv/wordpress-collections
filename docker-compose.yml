@@ -1,4 +1,4 @@
-# Local WordPress for developing and testing WordPress Collections.
+# Local WordPress for developing and testing Collections Dashboard.
 #
 #   npm run env:start   start the site and set it up the first time
 #   npm run env:stop    stop it, keeping the data
@@ -10,6 +10,7 @@
 #
 # The repository is mounted as the plugin, so `npm run dev` changes show up on reload.
 
+# Not the plugin's name: Docker finds the site's data by this one.
 name: wordpress-collections
 
 services:
@@ -48,11 +49,11 @@ services:
         define( 'WP_DEBUG_DISPLAY', false );
         define( 'WP_ENVIRONMENT_TYPE', 'local' );
         // Read straight from the repository mount, which survives switching branches.
-        define( 'WPMU_PLUGIN_DIR', '/var/www/html/wp-content/plugins/wordpress-collections/docker/mu-plugins' );
-        define( 'WPMU_PLUGIN_URL', 'http://localhost:8891/wp-content/plugins/wordpress-collections/docker/mu-plugins' );
+        define( 'WPMU_PLUGIN_DIR', '/var/www/html/wp-content/plugins/collections-dashboard/docker/mu-plugins' );
+        define( 'WPMU_PLUGIN_URL', 'http://localhost:8891/wp-content/plugins/collections-dashboard/docker/mu-plugins' );
     volumes:
       - wordpress:/var/www/html
-      - .:/var/www/html/wp-content/plugins/wordpress-collections
+      - .:/var/www/html/wp-content/plugins/collections-dashboard
 
   cli:
     image: wordpress:cli-php8.3
@@ -69,7 +70,7 @@ services:
       WORDPRESS_CONFIG_EXTRA: *config-extra
     volumes:
       - wordpress:/var/www/html
-      - .:/var/www/html/wp-content/plugins/wordpress-collections
+      - .:/var/www/html/wp-content/plugins/collections-dashboard
       - ./docker/setup.sh:/setup.sh:ro
       - ./docker/cli-php.ini:/usr/local/etc/php/conf.d/zz-memory.ini:ro
 

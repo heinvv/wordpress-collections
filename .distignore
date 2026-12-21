@@ -21,6 +21,7 @@ package.json
 package-lock.json
 tsconfig.json
 vite.config.ts
+vite.analyze.config.ts
 vitest.config.ts
 phpcs.xml.dist
 phpunit.xml.dist

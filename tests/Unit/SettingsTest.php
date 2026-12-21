@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit;
+namespace CollectionsDashboard\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\Settings;
+use CollectionsDashboard\Settings;
 
 #[CoversClass( Settings::class )]
 final class SettingsTest extends TestCase {

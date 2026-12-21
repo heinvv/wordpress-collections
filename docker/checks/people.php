@@ -1,12 +1,12 @@
 <?php
 /**
  * Checks giving and taking away access on the People page.
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/people.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/people.php
  */
 
-use WordPressCollections\People;
-use WordPressCollections\Role;
-use WordPressCollections\Settings;
+use CollectionsDashboard\People;
+use CollectionsDashboard\Role;
+use CollectionsDashboard\Settings;
 
 $failed = 0;
 $check  = static function ( string $what, bool $passed ) use ( &$failed ): void {

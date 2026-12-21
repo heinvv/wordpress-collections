@@ -23,7 +23,7 @@ tests_add_filter(
 			define( 'WC_TAX_ROUNDING_MODE', 'auto' );
 			require WP_PLUGIN_DIR . '/woocommerce/woocommerce.php';
 		}
-		require $plugin_dir . '/wordpress-collections.php';
+		require $plugin_dir . '/collections-dashboard.php';
 	}
 );
 

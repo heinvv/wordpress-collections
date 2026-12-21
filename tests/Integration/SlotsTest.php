@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\Slots;
+use CollectionsDashboard\Slots;
 
 /**
  * Sites and agencies add their own content to places in the app.
@@ -37,7 +37,7 @@ final class SlotsTest extends \WP_UnitTestCase {
 	}
 
 	public function test_unknown_slots_are_refused(): void {
-		$this->setExpectedIncorrectUsage( 'WordPressCollections\Slots::add' );
+		$this->setExpectedIncorrectUsage( 'CollectionsDashboard\Slots::add' );
 		wpcollections_add_to_slot( 'sidebar.middle', '<p>Lost</p>' );
 
 		$this->assertSame( array(), Slots::for_app() );

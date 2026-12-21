@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\FieldDetector;
+use CollectionsDashboard\FieldDetector;
 
 /** An ACF options page, called a "single" in the app. */
 final class OptionsPageItem implements Item {

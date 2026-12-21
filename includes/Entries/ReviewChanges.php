@@ -1,9 +1,9 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\FieldValues;
-use WordPressCollections\Role;
+use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Role;
 
 /** Lists every saved change that is waiting, with the old and the new value. */
 final class ReviewChanges {
@@ -36,7 +36,7 @@ final class ReviewChanges {
 			'collection' => $item->collection(),
 			'title'      => $item->summary( $change )['title'],
 			'state'      => $item->state( $change ),
-			'person'     => get_userdata( $change->user )->display_name ?? __( 'Someone', 'wordpress-collections' ),
+			'person'     => get_userdata( $change->user )->display_name ?? __( 'Someone', 'collections-dashboard' ),
 			'time'       => gmdate( 'c', $change->time ),
 			'fields'     => $shown,
 			'before'     => (object) $old,

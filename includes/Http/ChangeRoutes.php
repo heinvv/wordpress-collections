@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Http;
+namespace CollectionsDashboard\Http;
 
 use WP_Error;
 use WP_REST_Request;
-use WordPressCollections\Entries;
+use CollectionsDashboard\Entries;
 
 /** Saved changes that wait: review, publish and discard. */
 final class ChangeRoutes extends Routes {

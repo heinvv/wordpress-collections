@@ -4,11 +4,11 @@
  * cannot be edited here, and repeaters inside flexible content.
  * Saves through the REST API, as the app does. Needs ACF Pro or Secure Custom Fields and
  * docker/mu-plugins/fixture-acf-*.php.
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-repeaters.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-repeaters.php
  */
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\Settings;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\Settings;
 
 if ( ! acf_get_setting( 'pro' ) ) {
 	WP_CLI::error( 'ACF Pro or Secure Custom Fields must be active.' );
@@ -42,7 +42,7 @@ $walk( $fields );
 $id = static fn( string $name ): string => $fields[ $name ]['id'];
 
 $request = static function ( string $method, string $path, array $body = array() ) {
-	$request = new WP_REST_Request( $method, '/wordpress-collections/v1' . $path );
+	$request = new WP_REST_Request( $method, '/collections-dashboard/v1' . $path );
 	if ( $body ) {
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body( wp_json_encode( $body ) );

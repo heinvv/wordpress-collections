@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Http;
+namespace CollectionsDashboard\Http;
 
 use WP_Error;
 use WP_REST_Request;
-use WordPressCollections\Entries;
+use CollectionsDashboard\Entries;
 
 /** One entry or options page: open, save and remove. */
 final class ItemRoutes extends Routes {

@@ -1,4 +1,4 @@
-# WordPress Collections
+# Collections Dashboard
 
 WordPress plugin. A content manager at `/data`, outside wp-admin, that detects post types, ACF fields, options pages, taxonomies and meta fields.
 
@@ -19,7 +19,7 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 | `includes/Entries.php`, `includes/Entries/` | Lists, saves, publishes, one class per task; saved changes wait in `_wpcollections_staged` |
 | `includes/Role.php`, `Roles.php`, `Access.php`, `People.php`, `Permissions.php` | The role, which roles use the app, the lock-out, giving access and per-entry checks |
 | `includes/Screen.php` | The address; signing in goes through wp-login.php |
-| `includes/RestController.php`, `includes/Http/` | `wordpress-collections/v1`, the only door to the data, one class per area |
+| `includes/RestController.php`, `includes/Http/` | `collections-dashboard/v1`, the only door to the data, one class per area |
 | `includes/WooCommerce.php` | Prices, stock and SKUs of products, through WooCommerce's own product API |
 | `includes/FieldCustomizer.php`, `includes/Slots.php` | What sites and agencies change: field labels, widths and controls; content in the sidebar, header and footer |
 | `includes/Abilities.php` | The same work as WordPress abilities, for AI assistants and automations |
@@ -34,7 +34,7 @@ How these parts work together, and where a change belongs: [docs/ARCHITECTURE.md
 npm install
 npm run dev     # rebuild on every change
 npm run build
-npm run zip     # dist/wordpress-collections-<version>.zip, ready to install on a site
+npm run zip     # dist/collections-dashboard-<version>.zip, ready to install on a site
 ```
 
 The built app (`build/`) is not kept in git, so pull requests never conflict over it. Build it before using the plugin from a clone; `npm run env:start` does that for the local site. Install on a real site from the zip. Releasing to WordPress.org and GitHub: [docs/RELEASING.md](docs/RELEASING.md).
@@ -56,7 +56,7 @@ npm run wp -- user list
 | App | http://localhost:8891/data |
 | Mail | http://localhost:8892, every email the site sends |
 
-Checks that run against the site live in `docker/checks/`, for example `npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/post-meta.php`. Fixtures that register test content are the `fixture-*.php` files in `docker/mu-plugins/`.
+Checks that run against the site live in `docker/checks/`, for example `npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/post-meta.php`. Fixtures that register test content are the `fixture-*.php` files in `docker/mu-plugins/`.
 
 There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again.
 
@@ -68,7 +68,7 @@ npm run wp -- plugin deactivate advanced-custom-fields
 npm run wp -- plugin activate secure-custom-fields
 ```
 
-The *Field tests* post type (from `docker/mu-plugins/fixture-acf-*.php`) has every field type, and `docker/checks/acf-fields.php` and `docker/checks/acf-pro-fields.php` check them: `npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-pro-fields.php`.
+The *Field tests* post type (from `docker/mu-plugins/fixture-acf-*.php`) has every field type, and `docker/checks/acf-fields.php` and `docker/checks/acf-pro-fields.php` check them: `npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-pro-fields.php`.
 
 Meta Box and Pods are installed too. Meta Box fields are on *Pages* (from `docker/mu-plugins/fixture-meta-box.php`, checked by `docker/checks/meta-box.php`), Pods fields on *Posts* (from `docker/mu-plugins/fixture-pods.php`, checked by `docker/checks/pods.php`).
 

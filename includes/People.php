@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Gives people the data manager role next to the role they have, or takes it away again.
@@ -15,14 +15,14 @@ final class People {
 
 	public function connect( int $user_id ): array|\WP_Error {
 		if ( 0 === $user_id ) {
-			return new \WP_Error( 'wpcollections_person', __( 'Choose a person first.', 'wordpress-collections' ), array( 'status' => 422 ) );
+			return new \WP_Error( 'wpcollections_person', __( 'Choose a person first.', 'collections-dashboard' ), array( 'status' => 422 ) );
 		}
 		$user = get_userdata( $user_id );
 		if ( ! $user ) {
-			return new \WP_Error( 'wpcollections_person', __( 'This person no longer exists.', 'wordpress-collections' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'wpcollections_person', __( 'This person no longer exists.', 'collections-dashboard' ), array( 'status' => 404 ) );
 		}
 		if ( $user->has_cap( 'manage_options' ) || get_current_user_id() === $user->ID || ! current_user_can( 'promote_user', $user->ID ) ) {
-			return new \WP_Error( 'wpcollections_person', __( 'Administrators already have access and keep their own role.', 'wordpress-collections' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'wpcollections_person', __( 'Administrators already have access and keep their own role.', 'collections-dashboard' ), array( 'status' => 403 ) );
 		}
 		// Added next to their role, so an editor stays an editor in WordPress.
 		$user->add_role( Role::NAME );
@@ -31,15 +31,15 @@ final class People {
 
 	public function invite( string $name, string $email ): array|\WP_Error {
 		if ( ! current_user_can( 'create_users' ) ) {
-			return new \WP_Error( 'wpcollections_person', __( 'You cannot add new people on this site.', 'wordpress-collections' ), array( 'status' => 403 ) );
+			return new \WP_Error( 'wpcollections_person', __( 'You cannot add new people on this site.', 'collections-dashboard' ), array( 'status' => 403 ) );
 		}
 		$name  = sanitize_text_field( $name );
 		$email = sanitize_email( $email );
 		if ( ! is_email( $email ) ) {
-			return new \WP_Error( 'wpcollections_person', __( 'Enter a valid email address.', 'wordpress-collections' ), array( 'status' => 422 ) );
+			return new \WP_Error( 'wpcollections_person', __( 'Enter a valid email address.', 'collections-dashboard' ), array( 'status' => 422 ) );
 		}
 		if ( email_exists( $email ) || username_exists( $email ) ) {
-			return new \WP_Error( 'wpcollections_person', __( 'This person already has an account. Find them under "Existing user".', 'wordpress-collections' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'wpcollections_person', __( 'This person already has an account. Find them under "Existing user".', 'collections-dashboard' ), array( 'status' => 409 ) );
 		}
 		$user_id = wp_insert_user(
 			array(
@@ -64,7 +64,7 @@ final class People {
 	public function disconnect( int $user_id ): bool|\WP_Error {
 		$user = get_userdata( $user_id );
 		if ( ! $user || ! in_array( Role::NAME, $user->roles, true ) || ! current_user_can( 'promote_user', $user->ID ) ) {
-			return new \WP_Error( 'wpcollections_person', __( 'This person is not a data manager.', 'wordpress-collections' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'wpcollections_person', __( 'This person is not a data manager.', 'collections-dashboard' ), array( 'status' => 404 ) );
 		}
 		// Only the data manager role goes; a role they also had stays.
 		$user->remove_role( Role::NAME );
@@ -85,10 +85,10 @@ final class People {
 		return wp_mail(
 			$user->user_email,
 			/* translators: %s: site name */
-			sprintf( __( 'You can now manage the content of %s', 'wordpress-collections' ), $site_name ),
+			sprintf( __( 'You can now manage the content of %s', 'collections-dashboard' ), $site_name ),
 			sprintf(
 				/* translators: 1: name, 2: site name, 3: link to choose a password, 4: address of the app */
-				__( "Hello %1\$s,\n\nYou have been given access to the content of %2\$s.\n\nChoose your password first:\n%3\$s\n\nAfter that you can always sign in at:\n%4\$s", 'wordpress-collections' ),
+				__( "Hello %1\$s,\n\nYou have been given access to the content of %2\$s.\n\nChoose your password first:\n%3\$s\n\nAfter that you can always sign in at:\n%4\$s", 'collections-dashboard' ),
 				$user->display_name,
 				$site_name,
 				$link,

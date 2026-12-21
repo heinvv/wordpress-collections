@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
-use WordPressCollections\WooCommerce;
+use CollectionsDashboard\WooCommerce;
 
 /**
  * A product's prices, SKU, stock and gallery. Values are read and written through
@@ -44,26 +44,26 @@ final class WooCommerceSource implements FieldSource {
 			);
 		}
 		return array(
-			$this->field( 'regular_price', 'number', __( 'Regular price', 'wordpress-collections' ), '_regular_price', $price + array( 'listPreference' => 0 ) ),
-			$this->field( 'sale_price', 'number', __( 'Sale price', 'wordpress-collections' ), '_sale_price', $price + array( 'listPreference' => 1, 'instructions' => __( 'Leave empty when the product is not on sale.', 'wordpress-collections' ) ) ),
-			$this->field( 'sku', 'text', __( 'SKU', 'wordpress-collections' ), '_sku', array( 'listPreference' => 2, 'instructions' => __( 'Stock keeping unit: a code that is unique to this product.', 'wordpress-collections' ) ) ),
+			$this->field( 'regular_price', 'number', __( 'Regular price', 'collections-dashboard' ), '_regular_price', $price + array( 'listPreference' => 0 ) ),
+			$this->field( 'sale_price', 'number', __( 'Sale price', 'collections-dashboard' ), '_sale_price', $price + array( 'listPreference' => 1, 'instructions' => __( 'Leave empty when the product is not on sale.', 'collections-dashboard' ) ) ),
+			$this->field( 'sku', 'text', __( 'SKU', 'collections-dashboard' ), '_sku', array( 'listPreference' => 2, 'instructions' => __( 'Stock keeping unit: a code that is unique to this product.', 'collections-dashboard' ) ) ),
 			$this->field(
 				'manage_stock',
 				'select',
-				__( 'Stock', 'wordpress-collections' ),
+				__( 'Stock', 'collections-dashboard' ),
 				'_manage_stock',
 				array(
 					'choices'       => array(
-						array( 'value' => 'no', 'label' => __( 'Set the status by hand', 'wordpress-collections' ) ),
-						array( 'value' => 'yes', 'label' => __( 'Count the quantity', 'wordpress-collections' ) ),
+						array( 'value' => 'no', 'label' => __( 'Set the status by hand', 'collections-dashboard' ) ),
+						array( 'value' => 'yes', 'label' => __( 'Count the quantity', 'collections-dashboard' ) ),
 					),
 					'default_value'  => 'no',
 					'listPreference' => null,
 				)
 			),
-			$this->field( 'stock_quantity', 'number', __( 'Quantity in stock', 'wordpress-collections' ), '_stock', array( 'step' => 1, 'conditions' => $tracked, 'listPreference' => null ) ),
-			$this->field( 'stock_status', 'select', __( 'Stock status', 'wordpress-collections' ), '_stock_status', array( 'choices' => $statuses, 'conditions' => $untracked, 'listPreference' => -9 ) ),
-			$this->field( 'gallery', 'gallery', __( 'Product gallery', 'wordpress-collections' ), '_product_image_gallery', array( 'multiple' => true, 'mimeTypes' => 'jpg, jpeg, png, gif, webp, avif' ) ),
+			$this->field( 'stock_quantity', 'number', __( 'Quantity in stock', 'collections-dashboard' ), '_stock', array( 'step' => 1, 'conditions' => $tracked, 'listPreference' => null ) ),
+			$this->field( 'stock_status', 'select', __( 'Stock status', 'collections-dashboard' ), '_stock_status', array( 'choices' => $statuses, 'conditions' => $untracked, 'listPreference' => -9 ) ),
+			$this->field( 'gallery', 'gallery', __( 'Product gallery', 'collections-dashboard' ), '_product_image_gallery', array( 'multiple' => true, 'mimeTypes' => 'jpg, jpeg, png, gif, webp, avif' ) ),
 		);
 	}
 
@@ -76,7 +76,7 @@ final class WooCommerceSource implements FieldSource {
 			$meta_key,
 			array(
 				'property' => $name,
-				'group'    => __( 'Product data', 'wordpress-collections' ),
+				'group'    => __( 'Product data', 'collections-dashboard' ),
 			) + $extra
 		);
 	}

@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * ACF's conditional logic: rules inside a group must all match, one group is enough.

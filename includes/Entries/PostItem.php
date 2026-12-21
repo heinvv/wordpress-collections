@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Entries;
+namespace CollectionsDashboard\Entries;
 
-use WordPressCollections\Entries;
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldValues;
+use CollectionsDashboard\Entries;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldValues;
 
 /** A post of any type that has a collection. */
 final class PostItem implements Item {

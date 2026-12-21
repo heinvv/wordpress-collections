@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Fixture: registered post meta
- * Description: Registers post meta the way themes and plugins do, to test how WordPress Collections picks it up. Only for the Docker dev site.
+ * Description: Registers post meta the way themes and plugins do, to test how Collections Dashboard picks it up. Only for the Docker dev site.
  */
 
 add_action(

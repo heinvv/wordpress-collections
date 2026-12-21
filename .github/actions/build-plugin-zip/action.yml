@@ -5,7 +5,7 @@ description: >
 
 inputs:
   slug:
-    description: Folder name inside the zip. Empty means wordpress-collections.
+    description: Folder name inside the zip. Empty means collections-dashboard.
     default: ''
   build-dir:
     description: If set, also leave the staged plugin folder at <build-dir>/<slug>.

@@ -1,16 +1,16 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
-use WordPressCollections\FieldTypes\FieldTypes;
-use WordPressCollections\Sources\AcfSource;
-use WordPressCollections\Sources\FieldSources;
-use WordPressCollections\Sources\MetaBoxSource;
-use WordPressCollections\Sources\PodsSource;
-use WordPressCollections\Sources\MetaSource;
-use WordPressCollections\Sources\TaxonomySource;
-use WordPressCollections\Sources\WooCommerceSource;
-use WordPressCollections\Sources\WordPressSource;
+use CollectionsDashboard\FieldTypes\FieldTypes;
+use CollectionsDashboard\Sources\AcfSource;
+use CollectionsDashboard\Sources\FieldSources;
+use CollectionsDashboard\Sources\MetaBoxSource;
+use CollectionsDashboard\Sources\PodsSource;
+use CollectionsDashboard\Sources\MetaSource;
+use CollectionsDashboard\Sources\TaxonomySource;
+use CollectionsDashboard\Sources\WooCommerceSource;
+use CollectionsDashboard\Sources\WordPressSource;
 
 /**
  * Reads, cleans, checks and writes the value of one field, whatever its source is.
@@ -61,7 +61,7 @@ final class FieldValues {
 			return null;
 		}
 		/* translators: %s: field label */
-		return sprintf( __( '%s is not valid.', 'wordpress-collections' ), $field['label'] );
+		return sprintf( __( '%s is not valid.', 'collections-dashboard' ), $field['label'] );
 	}
 
 	/** Runs ACF's own checks, and the basic ones for other fields. Returns a message when something is wrong. */
@@ -70,7 +70,7 @@ final class FieldValues {
 		$is_empty = null === $value || '' === $value || array() === $value;
 		if ( 'acf' !== $field['source'] ) {
 			/* translators: %s: field label */
-			return $field['required'] && $is_empty ? sprintf( __( '%s is required.', 'wordpress-collections' ), $field['label'] ) : null;
+			return $field['required'] && $is_empty ? sprintf( __( '%s is required.', 'collections-dashboard' ), $field['label'] ) : null;
 		}
 		$too_many = $this->too_many( $field, $value );
 		if ( null !== $too_many ) {
@@ -95,7 +95,7 @@ final class FieldValues {
 		$maximum = $type->item_limit( $field );
 		if ( $maximum > 0 && count( $value ) > $maximum ) {
 			/* translators: 1: field label, 2: largest number of items */
-			return sprintf( _n( '%1$s takes at most %2$d item.', '%1$s takes at most %2$d items.', $maximum, 'wordpress-collections' ), $field['label'], $maximum );
+			return sprintf( _n( '%1$s takes at most %2$d item.', '%1$s takes at most %2$d items.', $maximum, 'collections-dashboard' ), $field['label'], $maximum );
 		}
 		$problem = null;
 		$type->map_rows(
@@ -218,7 +218,7 @@ final class FieldValues {
 	public static function post_label( int $post_id ): string {
 		$title = wp_specialchars_decode( wp_strip_all_tags( get_the_title( $post_id ) ), ENT_QUOTES );
 		/* translators: %d: entry number */
-		return '' === $title ? sprintf( __( 'Untitled (%d)', 'wordpress-collections' ), $post_id ) : $title;
+		return '' === $title ? sprintf( __( 'Untitled (%d)', 'collections-dashboard' ), $post_id ) : $title;
 	}
 
 	public static function describe_media( int $attachment_id ): ?array {

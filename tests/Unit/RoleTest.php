@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit;
+namespace CollectionsDashboard\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use Mockery;
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\Role;
+use CollectionsDashboard\Role;
 
 #[CoversClass( Role::class )]
 final class RoleTest extends TestCase {

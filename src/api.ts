@@ -13,11 +13,11 @@ interface AppConfig {
 
 declare global {
   interface Window {
-    wordPressCollections: AppConfig;
+    collectionsDashboard: AppConfig;
   }
 }
 
-export const config = window.wordPressCollections;
+export const config = window.collectionsDashboard;
 
 export class ApiError extends Error {
   constructor(

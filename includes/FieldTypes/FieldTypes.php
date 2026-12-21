@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
-use WordPressCollections\FieldValues;
+use CollectionsDashboard\FieldValues;
 
 /**
  * The field types the app can edit, by type name. A type the registry does not know is

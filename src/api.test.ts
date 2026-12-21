@@ -11,7 +11,7 @@ describe('request', () => {
     await expect(request('POST', '/entries/5?draft=1', { title: 'Nora' })).resolves.toEqual({ saved: true });
 
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://example.test/wp-json/wordpress-collections/v1/entries/5?draft=1');
+    expect(url).toBe('https://example.test/wp-json/collections-dashboard/v1/entries/5?draft=1');
     expect(init).toMatchObject({ method: 'POST', credentials: 'same-origin', body: '{"title":"Nora"}' });
     expect(init.headers).toMatchObject({ 'X-WP-Nonce': 'nonce1234', 'Content-Type': 'application/json' });
   });

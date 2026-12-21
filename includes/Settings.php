@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 final class Settings {
 
@@ -51,11 +51,11 @@ final class Settings {
 
 	public function path_problem( string $path ): ?string {
 		if ( '' === $path ) {
-			return __( 'Enter an address.', 'wordpress-collections' );
+			return __( 'Enter an address.', 'collections-dashboard' );
 		}
 		$reserved = array( 'wp-admin', 'wp-content', 'wp-includes', 'wp-json', 'wp-login', 'feed', 'embed', 'page', 'comments', 'search', 'author', 'category', 'tag' );
 		if ( in_array( $path, $reserved, true ) ) {
-			return __( 'WordPress uses this address itself. Choose another one.', 'wordpress-collections' );
+			return __( 'WordPress uses this address itself. Choose another one.', 'collections-dashboard' );
 		}
 		$existing = get_posts(
 			array(
@@ -69,13 +69,13 @@ final class Settings {
 		if ( $existing && 0 === (int) $existing[0]->post_parent ) {
 			return sprintf(
 				/* translators: %s: page title */
-				__( 'The page "%s" already uses this address.', 'wordpress-collections' ),
+				__( 'The page "%s" already uses this address.', 'collections-dashboard' ),
 				get_the_title( $existing[0] )
 			);
 		}
 		foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $post_type ) {
 			if ( is_string( $post_type->has_archive ) && $post_type->has_archive === $path ) {
-				return __( 'An archive page already uses this address.', 'wordpress-collections' );
+				return __( 'An archive page already uses this address.', 'collections-dashboard' );
 			}
 		}
 		return null;

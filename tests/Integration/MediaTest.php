@@ -1,14 +1,14 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldTypes\MediaType;
-use WordPressCollections\FieldValues;
-use WordPressCollections\Media;
-use WordPressCollections\Permissions;
-use WordPressCollections\Role;
-use WordPressCollections\Settings;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldTypes\MediaType;
+use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Media;
+use CollectionsDashboard\Permissions;
+use CollectionsDashboard\Role;
+use CollectionsDashboard\Settings;
 
 /**
  * "A wrong upload should not stay": files get their details, can be replaced in place,
@@ -120,7 +120,7 @@ final class MediaTest extends RestTestCase {
 	}
 
 	public function test_a_file_outside_a_fields_limits_is_named(): void {
-		$limits = \WordPressCollections\Sources\AcfSource::media_limits( array( 'min_width' => 5000, 'max_size' => 1 ) );
+		$limits = \CollectionsDashboard\Sources\AcfSource::media_limits( array( 'min_width' => 5000, 'max_size' => 1 ) );
 
 		$this->assertSame( array( 'minWidth' => 5000, 'maxSize' => MB_IN_BYTES ), $limits );
 		$this->assertSame( 'At least 5000 pixels wide', MediaType::outside_limits( $limits, $this->image ) );

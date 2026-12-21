@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\Settings;
-use WordPressCollections\SetupAdmin;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\Settings;
+use CollectionsDashboard\SetupAdmin;
 
 /**
  * Custom post types become collections by themselves. Those with pages on the website
@@ -109,7 +109,7 @@ final class CustomPostTypesTest extends RestTestCase {
 	}
 
 	public function test_a_data_manager_cannot_open_an_internal_post_type(): void {
-		$this->person( \WordPressCollections\Role::NAME );
+		$this->person( \CollectionsDashboard\Role::NAME );
 		$ticket = self::factory()->post->create( array( 'post_type' => 'ticket' ) );
 
 		$this->assertSame( 404, $this->call( 'GET', '/collections/ticket/entries' )->get_status() );

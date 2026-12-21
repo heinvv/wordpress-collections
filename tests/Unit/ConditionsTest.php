@@ -1,10 +1,10 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit;
+namespace CollectionsDashboard\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use WordPressCollections\Conditions;
+use CollectionsDashboard\Conditions;
 
 #[CoversClass( Conditions::class )]
 final class ConditionsTest extends TestCase {

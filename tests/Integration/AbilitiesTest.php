@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\Role;
+use CollectionsDashboard\Role;
 
 /**
  * The plugin's work as WordPress abilities: same rules as the app, nothing goes live by accident.
@@ -25,7 +25,7 @@ final class AbilitiesTest extends RestTestCase {
 	}
 
 	private function run_ability( string $name, ?array $input = null ): mixed {
-		$ability = wp_get_ability( 'wordpress-collections/' . $name );
+		$ability = wp_get_ability( 'collections-dashboard/' . $name );
 		$this->assertNotNull( $ability, $name . ' is not registered' );
 		return $ability->execute( $input );
 	}
@@ -33,10 +33,10 @@ final class AbilitiesTest extends RestTestCase {
 	public function test_the_abilities_are_registered_with_their_annotations(): void {
 		$names = array_map( static fn( \WP_Ability $ability ) => $ability->get_name(), wp_get_abilities() );
 		foreach ( array( 'list-collections', 'get-fields', 'list-entries', 'get-entry', 'save-entry', 'create-entry', 'list-changes', 'publish-changes', 'discard-changes' ) as $name ) {
-			$this->assertContains( 'wordpress-collections/' . $name, $names );
+			$this->assertContains( 'collections-dashboard/' . $name, $names );
 		}
-		$this->assertTrue( wp_get_ability( 'wordpress-collections/get-entry' )->get_meta()['annotations']['readonly'] );
-		$this->assertTrue( wp_get_ability( 'wordpress-collections/publish-changes' )->get_meta()['annotations']['destructive'] );
+		$this->assertTrue( wp_get_ability( 'collections-dashboard/get-entry' )->get_meta()['annotations']['readonly'] );
+		$this->assertTrue( wp_get_ability( 'collections-dashboard/publish-changes' )->get_meta()['annotations']['destructive'] );
 	}
 
 	public function test_people_without_access_cannot_use_them(): void {
@@ -104,7 +104,7 @@ final class AbilitiesTest extends RestTestCase {
 
 	public function test_they_run_over_the_rest_api(): void {
 		$this->person( Role::NAME );
-		$response = rest_do_request( new \WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/wordpress-collections/list-collections/run' ) );
+		$response = rest_do_request( new \WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/collections-dashboard/list-collections/run' ) );
 		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
 		$this->assertContains( 'post', array_column( $response->get_data()['collections'], 'name' ) );
 	}

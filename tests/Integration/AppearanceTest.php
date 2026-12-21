@@ -1,11 +1,11 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\Appearance;
-use WordPressCollections\AppearanceAdmin;
-use WordPressCollections\Role;
-use WordPressCollections\Settings;
+use CollectionsDashboard\Appearance;
+use CollectionsDashboard\AppearanceAdmin;
+use CollectionsDashboard\Role;
+use CollectionsDashboard\Settings;
 
 /**
  * Administrators choose a theme and custom CSS under Collections → Appearance in wp-admin.

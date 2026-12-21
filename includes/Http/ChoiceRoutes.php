@@ -1,12 +1,12 @@
 <?php
 
-namespace WordPressCollections\Http;
+namespace CollectionsDashboard\Http;
 
 use WP_Error;
 use WP_REST_Request;
-use WordPressCollections\Entries;
-use WordPressCollections\FieldDetector;
-use WordPressCollections\FieldValues;
+use CollectionsDashboard\Entries;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\FieldValues;
 
 /** Options for a field that points to entries, terms or people. */
 final class ChoiceRoutes extends Routes {

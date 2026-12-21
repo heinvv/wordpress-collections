@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Changes how chosen fields look in the form, picked by collection, name, type, source or id.

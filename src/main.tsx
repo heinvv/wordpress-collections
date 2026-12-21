@@ -19,7 +19,7 @@ const queryClient = new QueryClient({
 
 startPublicApi();
 
-createRoot(document.getElementById('wordpress-collections')!).render(
+createRoot(document.getElementById('collections-dashboard')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AppThemeProvider>

@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** A field made of rows of sub fields: a group, a repeater or flexible content. */
 abstract class RowsType extends BasicType {

@@ -3,11 +3,11 @@
  * Group fields: nested, with required, conditional, media and reference sub fields,
  * and (with ACF Pro or Secure Custom Fields) inside and around repeaters.
  * Saves through the REST API, as the app does. Needs docker/mu-plugins/fixture-acf-*.php.
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-groups.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-groups.php
  */
 
-use WordPressCollections\FieldDetector;
-use WordPressCollections\Settings;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\Settings;
 
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
@@ -43,7 +43,7 @@ $post  = wp_insert_post( array( 'post_title' => 'Nearby post', 'post_status' => 
 $entry = wp_insert_post( array( 'post_title' => 'Groups', 'post_type' => 'field_test', 'post_status' => 'publish' ) );
 
 $request = static function ( string $method, string $path, array $body = array() ) {
-	$request = new WP_REST_Request( $method, '/wordpress-collections/v1' . $path );
+	$request = new WP_REST_Request( $method, '/collections-dashboard/v1' . $path );
 	if ( $body ) {
 		$request->set_header( 'Content-Type', 'application/json' );
 		$request->set_body( wp_json_encode( $body ) );

@@ -1,8 +1,8 @@
 <?php
 
-namespace WordPressCollections\Tests\Integration;
+namespace CollectionsDashboard\Tests\Integration;
 
-use WordPressCollections\Role;
+use CollectionsDashboard\Role;
 
 /** Searching, filtering and sorting a collection. */
 final class ListTest extends RestTestCase {

@@ -1,12 +1,12 @@
 <?php
 /**
  * Checks which files image, gallery and file fields accept.
- * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/media-fields.php
+ * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/media-fields.php
  */
 
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
-$values = new WordPressCollections\FieldValues();
+$values = new CollectionsDashboard\FieldValues();
 $failed = 0;
 $check  = static function ( string $what, bool $passed ) use ( &$failed ): void {
 	$failed += $passed ? 0 : 1;

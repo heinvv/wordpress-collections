@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
-<ruleset name="WordPress Collections">
+<ruleset name="Collections Dashboard">
 	<description>WordPress's coding standard, and only PHP that works on the oldest version the plugin supports.</description>
 
-	<file>wordpress-collections.php</file>
+	<file>collections-dashboard.php</file>
 	<file>uninstall.php</file>
 	<file>includes</file>
 	<file>templates</file>
@@ -11,7 +11,7 @@
 	<arg name="parallel" value="4"/>
 	<arg value="ps"/>
 
-	<!-- The same as "Requires PHP" in wordpress-collections.php and readme.txt. -->
+	<!-- The same as "Requires PHP" in collections-dashboard.php and readme.txt. -->
 	<config name="testVersion" value="8.0-"/>
 	<rule ref="PHPCompatibilityWP"/>
 
@@ -34,7 +34,7 @@
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
-				<element value="wordpress-collections"/>
+				<element value="collections-dashboard"/>
 			</property>
 		</properties>
 	</rule>

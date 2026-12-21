@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /** People of the site, limited to the field's roles when it has any. */
 final class UserType extends BasicType {

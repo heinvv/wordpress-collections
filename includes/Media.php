@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Files in the media library: their details, where they are used, removing them
@@ -115,7 +115,7 @@ final class Media {
 			$used[] = array(
 				'kind'       => 'single',
 				'id'         => '',
-				'title'      => __( 'Site settings', 'wordpress-collections' ),
+				'title'      => __( 'Site settings', 'collections-dashboard' ),
 				'collection' => null,
 			);
 		}
@@ -158,9 +158,9 @@ final class Media {
 			return $found;
 		}
 		if ( $this->usage( $attachment_id ) ) {
-			return new \WP_Error( 'wpcollections_media_used', __( 'This file is still used. Remove it from those places first.', 'wordpress-collections' ), array( 'status' => 409 ) );
+			return new \WP_Error( 'wpcollections_media_used', __( 'This file is still used. Remove it from those places first.', 'collections-dashboard' ), array( 'status' => 409 ) );
 		}
-		return wp_delete_attachment( $attachment_id, true ) ? true : new \WP_Error( 'wpcollections_media', __( 'The file could not be removed.', 'wordpress-collections' ), array( 'status' => 500 ) );
+		return wp_delete_attachment( $attachment_id, true ) ? true : new \WP_Error( 'wpcollections_media', __( 'The file could not be removed.', 'collections-dashboard' ), array( 'status' => 500 ) );
 	}
 
 	/**
@@ -183,12 +183,12 @@ final class Media {
 		$checked   = wp_check_filetype_and_ext( $upload['tmp_name'] ?? '', $upload['name'] ?? '' );
 		$type      = (string) ( $checked['type'] ?: '' );
 		if ( '' === $type ) {
-			return new \WP_Error( 'wpcollections_upload', __( 'This kind of file is not allowed on this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
+			return new \WP_Error( 'wpcollections_upload', __( 'This kind of file is not allowed on this site.', 'collections-dashboard' ), array( 'status' => 422 ) );
 		}
 		if ( str_starts_with( $type, 'image/' ) !== $was_image ) {
 			return new \WP_Error(
 				'wpcollections_upload',
-				$was_image ? __( 'Replace an image with another image.', 'wordpress-collections' ) : __( 'Replace this file with a file that is not an image.', 'wordpress-collections' ),
+				$was_image ? __( 'Replace an image with another image.', 'collections-dashboard' ) : __( 'Replace this file with a file that is not an image.', 'collections-dashboard' ),
 				array( 'status' => 422 )
 			);
 		}
@@ -225,7 +225,7 @@ final class Media {
 
 	private function find( int $attachment_id, string $action ): bool|\WP_Error {
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
-			return new \WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'wordpress-collections' ), array( 'status' => 404 ) );
+			return new \WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'collections-dashboard' ), array( 'status' => 404 ) );
 		}
 		$allowed = 'remove' === $action ? $this->permissions->can_remove_media( $attachment_id ) : $this->permissions->can_edit_media( $attachment_id );
 		return $allowed ? true : Permissions::forbidden();

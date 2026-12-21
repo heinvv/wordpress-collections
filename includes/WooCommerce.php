@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections;
+namespace CollectionsDashboard;
 
 /**
  * Basic WooCommerce support: products become a collection with their prices, SKU, stock and
@@ -39,7 +39,7 @@ final class WooCommerce {
 	/** This plugin never touches orders, so it works with WooCommerce's order tables. */
 	public function declare_compatibility(): void {
 		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
-			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', WORDPRESS_COLLECTIONS_FILE, true );
+			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', COLLECTIONS_DASHBOARD_FILE, true );
 		}
 	}
 
@@ -50,11 +50,11 @@ final class WooCommerce {
 		$fields = array_values( array_filter( $fields, static fn( array $field ) => 'meta' !== $field['source'] || ! preg_match( self::OWN_META, $field['name'] ) ) );
 		foreach ( $fields as &$field ) {
 			if ( 'core:post_content' === $field['id'] ) {
-				$field['label'] = __( 'Description', 'wordpress-collections' );
+				$field['label'] = __( 'Description', 'collections-dashboard' );
 			} elseif ( 'core:post_excerpt' === $field['id'] ) {
-				$field['label'] = __( 'Short description', 'wordpress-collections' );
+				$field['label'] = __( 'Short description', 'collections-dashboard' );
 			} elseif ( 'core:featured_image' === $field['id'] ) {
-				$field['label'] = __( 'Product image', 'wordpress-collections' );
+				$field['label'] = __( 'Product image', 'collections-dashboard' );
 			} elseif ( 'taxonomy:product_cat' === $field['id'] ) {
 				$field['listPreference'] = 2;
 			} elseif ( 'taxonomy:product_brand' === $field['id'] ) {
@@ -73,7 +73,7 @@ final class WooCommerce {
 		}
 		$product = wc_get_product( (int) $object_id );
 		if ( $product && ! in_array( $product->get_type(), array( 'simple', 'external' ), true ) ) {
-			return __( 'This product has its prices on its variations or grouped products. They can only be changed in WooCommerce.', 'wordpress-collections' );
+			return __( 'This product has its prices on its variations or grouped products. They can only be changed in WooCommerce.', 'collections-dashboard' );
 		}
 		return $reason;
 	}
@@ -92,18 +92,18 @@ final class WooCommerce {
 		}
 		foreach ( self::PRICE_FIELDS as $id ) {
 			if ( in_array( $id, $editable, true ) && ! isset( $problems[ $id ] ) && is_numeric( $effective[ $id ] ?? null ) && (float) $effective[ $id ] < 0 ) {
-				$problems[ $id ] = __( 'A price cannot be below zero.', 'wordpress-collections' );
+				$problems[ $id ] = __( 'A price cannot be below zero.', 'collections-dashboard' );
 			}
 		}
 		$regular = $effective['woo:regular_price'] ?? null;
 		$sale    = $effective['woo:sale_price'] ?? null;
 		if ( in_array( 'woo:sale_price', $editable, true ) && ! isset( $problems['woo:sale_price'] ) && is_numeric( $sale ) && ( ! is_numeric( $regular ) || (float) $sale >= (float) $regular ) ) {
-			$problems['woo:sale_price'] = __( 'The sale price must be lower than the regular price.', 'wordpress-collections' );
+			$problems['woo:sale_price'] = __( 'The sale price must be lower than the regular price.', 'collections-dashboard' );
 		}
 		$sku = (string) ( $effective['woo:sku'] ?? '' );
 		if ( in_array( 'woo:sku', $editable, true ) && ! isset( $problems['woo:sku'] ) && '' !== $sku ) {
 			if ( ! wc_product_has_unique_sku( (int) $object_id, $sku ) ) {
-				$problems['woo:sku'] = __( 'Another product already has this SKU.', 'wordpress-collections' );
+				$problems['woo:sku'] = __( 'Another product already has this SKU.', 'collections-dashboard' );
 			}
 		}
 		return $problems;

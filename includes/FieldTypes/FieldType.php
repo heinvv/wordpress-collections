@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\FieldTypes;
+namespace CollectionsDashboard\FieldTypes;
 
 /**
  * What a kind of field does with its value: how the app gets it, how the form shows it and

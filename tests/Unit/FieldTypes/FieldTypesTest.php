@@ -1,15 +1,15 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit\FieldTypes;
+namespace CollectionsDashboard\Tests\Unit\FieldTypes;
 
 use Brain\Monkey\Actions;
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\FieldTypes\BasicType;
-use WordPressCollections\FieldTypes\FieldTypes;
-use WordPressCollections\FieldTypes\GroupType;
-use WordPressCollections\FieldTypes\RepeaterType;
-use WordPressCollections\Tests\Unit\TestCase;
+use CollectionsDashboard\FieldTypes\BasicType;
+use CollectionsDashboard\FieldTypes\FieldTypes;
+use CollectionsDashboard\FieldTypes\GroupType;
+use CollectionsDashboard\FieldTypes\RepeaterType;
+use CollectionsDashboard\Tests\Unit\TestCase;
 
 #[CoversClass( FieldTypes::class )]
 #[CoversClass( GroupType::class )]

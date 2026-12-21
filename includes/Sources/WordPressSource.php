@@ -1,6 +1,6 @@
 <?php
 
-namespace WordPressCollections\Sources;
+namespace CollectionsDashboard\Sources;
 
 /**
  * The fields WordPress has itself: title, content, excerpt, featured image and whether
@@ -24,32 +24,32 @@ final class WordPressSource implements FieldSource {
 	public function fields( string $post_type, int $post_id = 0 ): array {
 		$fields = array();
 		if ( post_type_supports( $post_type, 'title' ) ) {
-			$fields[] = Field::describe( 'core:post_title', self::NAME, 'text', __( 'Title', 'wordpress-collections' ), 'post_title', array( 'required' => true ) );
+			$fields[] = Field::describe( 'core:post_title', self::NAME, 'text', __( 'Title', 'collections-dashboard' ), 'post_title', array( 'required' => true ) );
 		}
 		if ( post_type_supports( $post_type, 'editor' ) ) {
-			$fields[] = Field::describe( 'core:post_content', self::NAME, 'wysiwyg', __( 'Content', 'wordpress-collections' ), 'post_content' );
+			$fields[] = Field::describe( 'core:post_content', self::NAME, 'wysiwyg', __( 'Content', 'collections-dashboard' ), 'post_content' );
 		}
 		if ( post_type_supports( $post_type, 'excerpt' ) ) {
-			$fields[] = Field::describe( 'core:post_excerpt', self::NAME, 'textarea', __( 'Excerpt', 'wordpress-collections' ), 'post_excerpt' );
+			$fields[] = Field::describe( 'core:post_excerpt', self::NAME, 'textarea', __( 'Excerpt', 'collections-dashboard' ), 'post_excerpt' );
 		}
 		if ( post_type_supports( $post_type, 'thumbnail' ) ) {
-			$fields[] = Field::describe( 'core:featured_image', self::NAME, 'image', __( 'Featured image', 'wordpress-collections' ), '_thumbnail_id' );
+			$fields[] = Field::describe( 'core:featured_image', self::NAME, 'image', __( 'Featured image', 'collections-dashboard' ), '_thumbnail_id' );
 		}
 		$fields[] = Field::describe(
 			'core:post_status',
 			self::NAME,
 			'select',
-			__( 'On the website', 'wordpress-collections' ),
+			__( 'On the website', 'collections-dashboard' ),
 			'post_status',
 			array(
 				'choices' => array(
 					array(
 						'value' => 'publish',
-						'label' => __( 'Visible', 'wordpress-collections' ),
+						'label' => __( 'Visible', 'collections-dashboard' ),
 					),
 					array(
 						'value' => 'draft',
-						'label' => __( 'Hidden', 'wordpress-collections' ),
+						'label' => __( 'Hidden', 'collections-dashboard' ),
 					),
 				),
 			)

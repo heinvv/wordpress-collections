@@ -1,12 +1,12 @@
 <?php
 
-namespace WordPressCollections\Tests\Unit\Sources;
+namespace CollectionsDashboard\Tests\Unit\Sources;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
-use WordPressCollections\Sources\FieldSources;
-use WordPressCollections\Sources\WordPressSource;
-use WordPressCollections\Tests\Unit\TestCase;
+use CollectionsDashboard\Sources\FieldSources;
+use CollectionsDashboard\Sources\WordPressSource;
+use CollectionsDashboard\Tests\Unit\TestCase;
 
 #[CoversClass( WordPressSource::class )]
 #[CoversClass( FieldSources::class )]
