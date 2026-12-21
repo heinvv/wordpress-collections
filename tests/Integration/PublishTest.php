@@ -48,4 +48,48 @@ final class PublishTest extends RestTestCase {
 		$this->assertSame( 'Live title', get_post( $this->post )->post_title );
 		$this->assertSame( array(), $this->call( 'GET', '/changes' )->get_data() );
 	}
+
+	private function publish( bool $overwrite = false ): array {
+		return $this->call(
+			'POST',
+			'/changes/publish',
+			array(
+				'items'     => array( array( 'kind' => 'entry', 'id' => (string) $this->post ) ),
+				'overwrite' => $overwrite,
+			)
+		)->get_data()[0];
+	}
+
+	public function test_a_change_made_in_wordpress_in_the_meantime_is_not_overwritten_unasked(): void {
+		$this->save_title( 'Mine' );
+		wp_update_post( array( 'ID' => $this->post, 'post_title' => 'Theirs' ) );
+
+		$result = $this->publish();
+		$this->assertSame( 'conflict', $result['status'] );
+		$this->assertStringContainsString( 'Title', $result['message'] );
+		$this->assertSame( 'Theirs', get_post( $this->post )->post_title );
+		$this->assertCount( 1, $this->call( 'GET', '/changes' )->get_data(), 'the change is still waiting' );
+
+		$this->assertSame( 'published', $this->publish( true )['status'] );
+		$this->assertSame( 'Mine', get_post( $this->post )->post_title );
+	}
+
+	public function test_publishing_without_changes_does_nothing(): void {
+		$this->assertSame( 'unchanged', $this->publish()['status'] );
+	}
+
+	public function test_changing_a_value_back_leaves_nothing_waiting(): void {
+		$this->save_title( 'Other' );
+		$this->save_title( 'Live title' );
+		$this->assertSame( array(), $this->call( 'GET', '/changes' )->get_data() );
+	}
+
+	public function test_discarding_a_new_entry_moves_it_to_the_trash(): void {
+		$id = $this->call( 'POST', '/collections/post/entries', array( 'values' => array( 'core:post_title' => 'Brand new' ) ) )->get_data()['id'];
+		$this->assertSame( 'draft', get_post_status( $id ) );
+
+		$this->call( 'DELETE', '/changes/entry/' . $id );
+
+		$this->assertSame( 'trash', get_post_status( $id ) );
+	}
 }

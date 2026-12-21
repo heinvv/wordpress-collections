@@ -1,0 +1,58 @@
+<?php
+
+namespace WordPressCollections\Entries;
+
+use WordPressCollections\FieldValues;
+
+/** The fields someone may see and change, with the reason when a field is read-only. */
+final class EntryForm {
+
+	public function __construct( private FieldValues $values ) {}
+
+	public function fields( Item $item ): array {
+		$object_id = $item->object_id();
+		$fields    = array_values( array_filter( $item->fields(), static fn( array $field ) => $field['inForm'] ) );
+		foreach ( $fields as &$field ) {
+			$field['notice'] = $field['supported']
+				? $this->read_only_reason( $field, $object_id )
+				: ( $field['notice'] ?? __( 'This kind of field can only be changed in WordPress.', 'wordpress-collections' ) );
+			if ( $field['notice'] ) {
+				$field['supported'] = false;
+			}
+		}
+		return $fields;
+	}
+
+	private function read_only_reason( array $field, int|string $object_id ): string {
+		/** Lets a plugin make a field read-only for one entry. Return the reason, or '' to leave it editable. */
+		return (string) apply_filters( 'wpcollections_read_only_reason', $this->own_read_only_reason( $field, $object_id ), $field, $object_id );
+	}
+
+	private function own_read_only_reason( array $field, int|string $object_id ): string {
+		if ( 'core:post_content' === $field['id'] ) {
+			if ( 'builder' === get_post_meta( (int) $object_id, '_elementor_edit_mode', true ) ) {
+				return __( 'This page is designed in Elementor. Its content can only be changed there.', 'wordpress-collections' );
+			}
+			if ( has_blocks( (int) $object_id ) ) {
+				return __( 'This content is made with blocks. It can only be changed in WordPress.', 'wordpress-collections' );
+			}
+		}
+		if ( 'flexible_content' === $field['type'] && self::has_changed_layouts( $field, $object_id ) ) {
+			return __( 'Some sections here are switched off or renamed. They can only be changed in WordPress.', 'wordpress-collections' );
+		}
+		if ( in_array( $field['type'], array( 'wysiwyg', 'textarea' ), true ) && ! current_user_can( 'unfiltered_html' ) ) {
+			$value = $this->values->read( $field, $object_id );
+			if ( is_string( $value ) && preg_match( '/<(iframe|script|style|form|input|object|embed|svg)\b/i', $value ) ) {
+				return __( 'This text contains embedded code, such as a video or a form. An administrator can change it.', 'wordpress-collections' );
+			}
+		}
+		return '';
+	}
+
+	private static function has_changed_layouts( array $field, int|string $object_id ): bool {
+		$layout_meta = is_string( $object_id )
+			? get_option( '_' . $object_id . '_' . $field['name'] . '_layout_meta' )
+			: get_post_meta( $object_id, '_' . $field['name'] . '_layout_meta', true );
+		return is_array( $layout_meta ) && array_filter( $layout_meta );
+	}
+}

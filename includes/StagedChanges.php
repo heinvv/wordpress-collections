@@ -11,7 +11,7 @@ namespace WordPressCollections;
  */
 final class StagedChanges {
 
-	private const POST_META      = '_wpcollections_staged';
+	public const POST_META       = '_wpcollections_staged';
 	public const TIME_META       = '_wpcollections_staged_at';
 	private const HISTORY_META   = '_wpcollections_history';
 	private const OPTION         = 'wpcollections_staged_singles';
