@@ -32,7 +32,7 @@ declare module '@mui/material/Typography' {
 
 const palette = (values: Record<ColorToken, string>) => ({
   primary: { main: values.primary, dark: values.primaryHover, contrastText: values.primaryText },
-  secondary: { main: values.muted },
+  secondary: { main: values.textSecondary },
   error: { main: values.error },
   text: { primary: values.ink, secondary: values.textSecondary },
   divider: values.line,
@@ -57,7 +57,7 @@ export const makeTheme = (resolved: ResolvedTheme) => {
   typography: {
     fontFamily: resolved.fontFamily,
     fontSize: compact ? 13 : 14,
-    h1: { fontSize: compact ? 22 : 24, fontWeight: 600, letterSpacing: '-0.02em', lineHeight: 1.25 },
+    h1: { fontSize: compact ? 24 : 28, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.2 },
     h2: { fontSize: compact ? 15 : 16, fontWeight: 600, lineHeight: 1.35 },
     h3: { fontSize: compact ? 13 : 14, fontWeight: 600, lineHeight: 1.4 },
     body1: { fontSize: compact ? 13 : 14, lineHeight: 1.5 },
@@ -83,7 +83,7 @@ export const makeTheme = (resolved: ResolvedTheme) => {
     MuiButton: {
       defaultProps: { variant: 'outlined', disableElevation: true },
       styleOverrides: {
-        root: { minHeight: control, paddingInline: compact ? 11 : 13, whiteSpace: 'nowrap', '@media (pointer: coarse)': { minHeight: 44 } },
+        root: { minHeight: control, paddingInline: compact ? 11 : 12, whiteSpace: 'nowrap', '@media (pointer: coarse)': { minHeight: 44 } },
         outlined: {
           // Outlined and text buttons stay ink; only the one main button takes the accent.
           variants: [{ props: { color: 'primary' }, style: { color: color.ink, borderColor: color.lineStrong, '&:hover': { borderColor: color.lineHover, backgroundColor: color.subtle } } }],
@@ -91,7 +91,7 @@ export const makeTheme = (resolved: ResolvedTheme) => {
         text: { variants: [{ props: { color: 'primary' }, style: { color: color.ink } }] },
       },
     },
-    MuiIconButton: { styleOverrides: { root: { borderRadius: resolved.radius.control, variants: [{ props: { color: 'default' }, style: { color: color.muted } }], '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 } } } },
+    MuiIconButton: { styleOverrides: { root: { borderRadius: resolved.radius.control, variants: [{ props: { color: 'default' }, style: { color: color.textSecondary } }], '@media (pointer: coarse)': { minWidth: 44, minHeight: 44 } } } },
     MuiOutlinedInput: {
       defaultProps: { size: 'small' },
       styleOverrides: {
@@ -109,13 +109,13 @@ export const makeTheme = (resolved: ResolvedTheme) => {
     MuiCheckbox: { defaultProps: { size: 'small' } },
     MuiTableCell: {
       styleOverrides: {
-        root: { borderColor: color.lineSoft, padding: compact ? '6px 10px' : '9px 12px' },
-        head: { fontSize: 12, fontWeight: 500, color: color.muted, backgroundColor: color.subtle, whiteSpace: 'nowrap', lineHeight: 1.4 },
+        root: { borderColor: color.line, padding: compact ? '6px 10px' : '8px 12px' },
+        head: { fontSize: 12, fontWeight: 500, color: color.textSecondary, backgroundColor: color.subtle, whiteSpace: 'nowrap', lineHeight: 1.4 },
       },
     },
     MuiDialog: { styleOverrides: { paper: { borderRadius: resolved.radius.dialog } } },
     MuiDialogTitle: { styleOverrides: { root: { fontSize: 18, fontWeight: 600, letterSpacing: '-0.01em' } } },
-    MuiDialogActions: { styleOverrides: { root: { padding: '12px 24px 20px' } } },
+    MuiDialogActions: { styleOverrides: { root: { padding: '12px 24px 24px' } } },
     MuiAlert: { styleOverrides: { root: { fontSize: 14 } } },
     MuiTooltip: { styleOverrides: { tooltip: { fontSize: 12, backgroundColor: color.ink } } },
     MuiToggleButton: {
@@ -124,7 +124,7 @@ export const makeTheme = (resolved: ResolvedTheme) => {
           textTransform: 'none',
           minHeight: input,
           paddingBlock: compact ? 4 : 6,
-          paddingInline: 14,
+          paddingInline: 12,
           color: color.ink,
           borderColor: color.lineStrong,
           '&.Mui-selected': { backgroundColor: color.primary, color: color.primaryText, '&:hover': { backgroundColor: color.primaryHover } },

@@ -2,6 +2,10 @@
 
 WordPress plugin. A content manager at `/data`, outside wp-admin, that detects post types, ACF fields, options pages, taxonomies and meta fields.
 
+## Guide
+
+What the plugin does, one screen at a time, with screenshots: [docs/GUIDE.md](docs/GUIDE.md). The same screenshots are on the wordpress.org plugin page (`.wordpress-org/`).
+
 ## Identity
 
 What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md](docs/IDENTITY.md).
@@ -28,10 +32,10 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 npm install
 npm run dev     # rebuild on every change
 npm run build
-npm run zip     # wordpress-collections.zip, ready to install on a site
+npm run zip     # dist/wordpress-collections-<version>.zip, ready to install on a site
 ```
 
-The built app (`build/`) is not kept in git, so pull requests never conflict over it. Build it before using the plugin from a clone; `npm run env:start` does that for the local site. Install on a real site from the zip.
+The built app (`build/`) is not kept in git, so pull requests never conflict over it. Build it before using the plugin from a clone; `npm run env:start` does that for the local site. Install on a real site from the zip. Releasing to WordPress.org and GitHub: [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Local site
 
@@ -91,6 +95,8 @@ npm run test:stories     # every story as a test in headless Chromium: renders, 
 ```
 
 PHP tests: `composer run test:unit` runs on your machine, `composer run test:integration` runs in the Docker site (start it first). What each suite covers: [tests/README.md](tests/README.md). Run `npm run build` before pushing: it also checks the TypeScript, including the test and Storybook setup.
+
+GitHub Actions runs all of this on every pull request and every push to main ([.github/workflows/ci.yml](.github/workflows/ci.yml)): the build, unit tests and story tests, the PHP unit tests, and the integration tests in the same Docker site, with ACF and WooCommerce.
 
 Unit tests sit next to the code they test and use Vitest with Testing Library: find elements by role and label, act with `user-event`, and mock `fetch` with `vi.stubGlobal`. `renderWithApp()` in `src/test/render.tsx` adds the theme and a query client. Field data comes from `makeField()` in `src/fields/fixtures.ts`.
 

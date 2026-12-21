@@ -11,7 +11,7 @@ export const PresetCard = styled('label')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(1),
-  padding: theme.spacing(1.25),
+  padding: theme.spacing(1.5),
   border: `1px solid ${color.lineStrong}`,
   borderRadius: radius.panel,
   cursor: 'pointer',
@@ -40,7 +40,7 @@ export const OptionRows = styled('div')(({ theme }) => ({
   display: 'grid',
   gridTemplateColumns: 'minmax(120px, 180px) 1fr',
   alignItems: 'center',
-  gap: theme.spacing(1.75, 2),
+  gap: theme.spacing(2, 2),
   [theme.breakpoints.down('sm')]: { gridTemplateColumns: '1fr' },
 }));
 
@@ -56,14 +56,14 @@ export const Swatch = styled('span')(({ theme }) => ({
   ...theme.typography.caption,
   display: 'inline-flex',
   alignItems: 'center',
-  gap: theme.spacing(0.75),
+  gap: theme.spacing(1),
   '&::before': { content: '""', width: 14, height: 14, borderRadius: radius.tag, backgroundColor: 'var(--swatch)', border: `1px solid ${color.line}` },
 }));
 
 export const CssInput = styled('textarea')(({ theme }) => ({
   ...theme.typography.code,
   minHeight: 180,
-  padding: theme.spacing(1.25, 1.5),
+  padding: theme.spacing(1.5, 1.5),
   resize: 'vertical',
   color: color.ink,
   backgroundColor: color.background,

@@ -1,0 +1,106 @@
+name: Plugin release
+
+# Publishes the plugin to WordPress.org SVN (trunk/, tags/<version>/ and assets/) and
+# makes a GitHub Release with the zip. Manual only, from main. Leave dry_run on (the
+# default) to rehearse: it builds, runs Plugin Check and shows the SVN diff, but
+# commits nothing and makes no release. See docs/RELEASING.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Rehearse: build, check and show the SVN diff, but publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      SLUG: ${{ vars.WPORG_SLUG }}
+    steps:
+      - name: Runs from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this from main, not ${{ github.ref_name }}."
+          exit 1
+
+      - name: The WordPress.org slug is set
+        if: env.SLUG == '' && !inputs.dry_run
+        run: |
+          echo "::error::Set the repository variable WPORG_SLUG to the slug WordPress.org approved."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - id: build
+        uses: ./.github/actions/build-plugin-zip
+        with:
+          slug: ${{ env.SLUG }}
+          build-dir: ${{ runner.temp }}/plugin-build
+
+      - name: This version is not released yet
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          git fetch --tags --quiet
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::v$VERSION is already released. Raise the Version: line and run composer sync-version."
+            exit 1
+          fi
+
+      - name: The changelog has this version
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          awk -v v="= $VERSION =" '
+            $0 == v { grab = 1; next }
+            grab && (/^= / || /^== /) { exit }
+            grab { print }
+          ' readme.txt > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::readme.txt has no \"= $VERSION =\" entry under == Changelog ==."
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Plugin Check
+        env:
+          PLUGIN_SLUG: ${{ env.SLUG }}
+        run: bash bin/plugin-check.sh "${{ steps.build.outputs.zip }}"
+
+      - name: Deploy to WordPress.org
+        if: env.SLUG != ''
+        uses: 10up/action-wordpress-plugin-deploy@stable
+        with:
+          dry-run: ${{ inputs.dry_run }}
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+          BUILD_DIR: ${{ runner.temp }}/plugin-build/${{ env.SLUG }}
+          ASSETS_DIR: .wordpress-org
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plugin-zip
+          path: dist/*.zip
+
+      - name: Create GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          # 0.x is the beta: mark it as a pre-release, as the app's Beta tag does.
+          prerelease=()
+          case "$VERSION" in 0.*) prerelease=(--prerelease) ;; esac
+          gh release create "v$VERSION" \
+            --target "$GITHUB_SHA" \
+            --title "$VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "${prerelease[@]}" \
+            "${{ steps.build.outputs.zip }}"

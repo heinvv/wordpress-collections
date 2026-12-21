@@ -18,15 +18,12 @@ The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.
 | `ink` | `#18181b` | Text, primary buttons, focus ring, selected toggles |
 | `inkHover` | `#333338` | Hover on selected toggles |
 | `inkSoft` | `#3f3f46` | Sidebar links, neutral tags |
-| `muted` | `#52525b` | Icons, secondary table headers, small code text |
-| `textSecondary` | `#5b5b64` | Secondary text, counts, captions |
+| `textSecondary` | `#5b5b64` | Secondary text, counts, captions, icons, table headers, small code text |
 | `dot` | `#a1a1aa` | History dots, strike-through lines |
 | `dashed` | `#8f8f99` | Dashed outline of "Add photo" |
-| `lineHover` | `#b5b5bd` | Border of outlined controls on hover |
-| `lineStrong` | `#d6d6db` | Borders of inputs and outlined buttons |
-| `lineFrame` | `#e0e0e4` | Frame around tables and change cards |
-| `line` | `#e6e6e9` | Dividers between areas |
-| `lineSoft` | `#ededf0` | Lines between table rows |
+| `lineHover` | `#76767a` | Border of inputs and outlined controls on hover |
+| `lineStrong` | `#8e8e92` | Borders of inputs and outlined buttons (3:1) |
+| `line` | `rgba(0, 0, 0, 0.1)` | The one hairline: dividers, table rows, frames around tables and cards |
 | `hover` | `#efeff1` | Hover on sidebar links |
 | `selected` | `#e9e9ec` | Current sidebar link, empty image slot |
 | `sidebar` | `#f6f6f7` | Sidebar, read-only fields |
@@ -44,14 +41,13 @@ Contrast of text pairs, checked against WCAG 2.2:
 | `ink` on `background` | 17.7:1 |
 | `textSecondary` on `background` | 6.7:1 |
 | `textSecondary` on `sidebar` | 6.2:1 |
-| `muted` on `subtle` | 7.4:1 |
 | `inkSoft` on `selected` | 8.6:1 |
 | `waitingText` on `waitingBackground` | 6.0:1 |
 | `error` on `background` | 6.5:1 |
 
 `waiting` (`#d97706`) is 3.2:1 on white, so it is only used for shapes next to text, never for text itself.
 
-Known gap: input borders (`lineStrong`) are 1.4:1 against white, below the 3:1 that WCAG asks for component boundaries. The label above every input makes the field findable, but a darker border is worth trying.
+Input borders (`lineStrong`) are 3.3:1 on `background` and 3.0:1 on `sidebar`, the 3:1 that WCAG asks for component boundaries. Every other line is the see-through `line`, so it looks the same on any surface. The theme tests check both in every preset.
 
 ## Light and dark mode
 
@@ -64,15 +60,14 @@ The app follows the device by default and has a menu next to "Sign out" with thr
 
 | Token | Dark value | Token | Dark value |
 |---|---|---|---|
-| `ink` | `#ececee` | `lineFrame` | `#2e2e33` |
-| `inkHover` | `#d4d4d8` | `line` | `#2a2a2f` |
-| `inkSoft` | `#d4d4d8` | `lineSoft` | `#232327` |
-| `muted` | `#a8a8b0` | `hover` | `#232327` |
-| `textSecondary` | `#a1a1aa` | `selected` | `#2a2a2f` |
-| `dot` | `#71717a` | `sidebar` | `#18181b` |
-| `dashed` | `#7a7a84` | `subtle` | `#18181b` |
-| `lineHover` | `#7a7a84` | `background` | `#111113` |
-| `lineStrong` | `#62626c` | `error` | `#f2857c` |
+| `ink` | `#ececee` | `line` | `rgba(255, 255, 255, 0.1)` |
+| `inkHover` | `#d4d4d8` | `hover` | `#232327` |
+| `inkSoft` | `#d4d4d8` | `selected` | `#2a2a2f` |
+| `textSecondary` | `#a1a1aa` | `sidebar` | `#18181b` |
+| `dot` | `#71717a` | `subtle` | `#18181b` |
+| `dashed` | `#7a7a84` | `background` | `#111113` |
+| `lineHover` | `#7d7d86` | `error` | `#f2857c` |
+| `lineStrong` | `#65656f` | | |
 | `waiting` | `#f59e0b` | `waitingText` | `#fbc46a` |
 | | | `waitingBackground` | `#3a2606` |
 
@@ -83,13 +78,12 @@ Contrast in dark mode, checked against WCAG 2.2:
 | `ink` on `background` | 16.0:1 |
 | `textSecondary` on `background` | 7.4:1 |
 | `textSecondary` on `sidebar` | 6.9:1 |
-| `muted` on `subtle` | 7.5:1 |
 | `inkSoft` on `selected` | 9.7:1 |
 | `waitingText` on `waitingBackground` | 9.0:1 |
 | `error` on `background` | 7.6:1 |
-| `lineStrong` (input border) on `background` | 3.1:1 |
+| `lineStrong` (input border) on `background` | 3.3:1 |
 
-In dark mode the primary button turns light with dark text, so "one filled button per screen" still holds. Input borders meet the 3:1 for component boundaries here, unlike in light mode.
+In dark mode the primary button turns light with dark text, so "one filled button per screen" still holds.
 
 ## Type
 
@@ -97,7 +91,7 @@ Geist (variable) for everything, Geist Mono for web addresses, slugs and field k
 
 | Style | Size | Weight | Line height | Use |
 |---|---|---|---|---|
-| `h1` | 24 px | 600, −0.02 em | 1.25 | Page and entry title |
+| `h1` | 28 px | 500, −0.02 em | 1.2 | Page and entry title (24 px when compact). Lighter and larger, so it leads without shouting; see the "Page titles" story |
 | `h2` | 16 px | 600 | 1.35 | Section titles, change cards |
 | `h3` | 14 px | 600 | 1.4 | Aside titles, site name |
 | `subtitle2` | 14 px | 500 | 1.4 | Field labels, entry names |
@@ -111,7 +105,7 @@ On touch screens, inputs use 16 px text so phones do not zoom in.
 
 ## Space and size
 
-MUI's 8 px spacing unit, with these steps in use: 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32.
+MUI's 8 px spacing unit, with seven steps: 4, 8, 12, 16, 24, 32 and 48 px (`theme.spacing(0.5)` to `theme.spacing(6)`). Use no other values for space between and around things. Small insides of a component, such as the 1 × 6 px padding of a state tag, are not space steps.
 
 | Token | Value | Use |
 |---|---|---|
@@ -122,7 +116,7 @@ MUI's 8 px spacing unit, with these steps in use: 4, 6, 8, 10, 12, 14, 16, 18, 2
 | `size.sidebar` | 252 px | Sidebar width |
 | `size.form` | 720 px | Maximum width of an entry form |
 
-Page padding is 28 px, or 16 px below 900 px wide.
+Page padding is 32 px, or 16 px below 900 px wide.
 
 ## Radius
 

@@ -13,7 +13,7 @@ export const SetupLink = styled(NavLink)(({ theme }) => ({
   justifyContent: 'space-between',
   gap: theme.spacing(1),
   minHeight: 38,
-  paddingInline: theme.spacing(1.25),
+  paddingInline: theme.spacing(1.5),
   borderRadius: radius.item,
   textDecoration: 'none',
   '&:hover': { backgroundColor: theme.vars.palette.surface.sidebar },

@@ -1,0 +1,51 @@
+name: Build plugin zip
+description: >
+  Install the node modules, check that the version is the same everywhere, and build
+  the installable zip with bin/build-zip.sh. The repository must be checked out.
+
+inputs:
+  slug:
+    description: Folder name inside the zip. Empty means wordpress-collections.
+    default: ''
+  build-dir:
+    description: If set, also leave the staged plugin folder at <build-dir>/<slug>.
+    default: ''
+
+outputs:
+  version:
+    description: The plugin version, from the header's Version line.
+    value: ${{ steps.build.outputs.version }}
+  zip:
+    description: Path of the built zip.
+    value: ${{ steps.build.outputs.zip }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+        cache: npm
+
+    - uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        tools: none
+
+    - shell: bash
+      run: npm ci
+
+    - name: Version is the same everywhere
+      shell: bash
+      run: php bin/sync-version.php --check
+
+    - id: build
+      shell: bash
+      env:
+        PLUGIN_SLUG: ${{ inputs.slug }}
+      run: |
+        args=()
+        if [ -n "${{ inputs.build-dir }}" ]; then
+          args+=(--build-dir "${{ inputs.build-dir }}")
+        fi
+        bash bin/build-zip.sh "${args[@]}" "$GITHUB_WORKSPACE/dist"

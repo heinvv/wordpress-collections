@@ -1,0 +1,27 @@
+# Left out of the plugin zip (bin/build-zip.sh). Everything else that git tracks ships.
+.distignore
+.gitignore
+.gitattributes
+.github/
+.storybook/
+.wordpress-org/
+.claude/
+bin/
+docker/
+docker-compose.yml
+docs/
+scripts/
+src/
+tests/
+node_modules/
+vendor/
+composer.json
+composer.lock
+package.json
+package-lock.json
+tsconfig.json
+vite.config.ts
+vitest.config.ts
+phpunit.xml.dist
+phpunit-integration.xml.dist
+README.md

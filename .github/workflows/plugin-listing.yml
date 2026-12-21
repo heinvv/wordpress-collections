@@ -1,0 +1,70 @@
+name: Plugin listing
+
+# Updates the WordPress.org listing, readme.txt and the images in .wordpress-org/,
+# without a new version, so sites get no update notice. Manual only, from main.
+# Leave dry_run on (the default) to see the diff first. See docs/RELEASING.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Rehearse: show what would change on WordPress.org, but commit nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    env:
+      SLUG: ${{ vars.WPORG_SLUG }}
+    steps:
+      - name: Runs from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Run this from main, not ${{ github.ref_name }}."
+          exit 1
+
+      - name: The WordPress.org slug is set
+        if: env.SLUG == ''
+        run: |
+          echo "::error::Set the repository variable WPORG_SLUG to the slug WordPress.org approved."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: Version is the same everywhere
+        run: php bin/sync-version.php --check
+
+      # 10up's asset update has no dry run, so the preview is ours: compare each image
+      # and the readme with what WordPress.org has now.
+      - name: Show what would change
+        run: |
+          sudo apt-get install -y -qq subversion >/dev/null
+          svn="https://plugins.svn.wordpress.org/$SLUG"
+          svn export -q --force "$svn/assets" "$RUNNER_TEMP/served-assets" || mkdir -p "$RUNNER_TEMP/served-assets"
+          for file in .wordpress-org/*; do
+            name="$(basename "$file")"
+            if [ ! -f "$RUNNER_TEMP/served-assets/$name" ]; then echo "add      $name"
+            elif cmp -s "$file" "$RUNNER_TEMP/served-assets/$name"; then echo "same     $name"
+            else echo "replace  $name"; fi
+          done
+          for file in "$RUNNER_TEMP"/served-assets/*; do
+            [ -e "$file" ] || continue
+            [ -f ".wordpress-org/$(basename "$file")" ] || echo "remove   $(basename "$file")"
+          done
+          echo
+          svn cat "$svn/trunk/readme.txt" > "$RUNNER_TEMP/served-readme.txt" 2>/dev/null || true
+          diff -u "$RUNNER_TEMP/served-readme.txt" readme.txt && echo "readme.txt: no change" || true
+
+      - name: Update WordPress.org listing
+        if: ${{ !inputs.dry_run }}
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          ASSETS_DIR: .wordpress-org
+          README_NAME: readme.txt
+          IGNORE_OTHER_FILES: true
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

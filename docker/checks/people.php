@@ -1,6 +1,6 @@
 <?php
 /**
- * Checks giving and taking away access on Permissions & Login.
+ * Checks giving and taking away access on the People page.
  * Run: npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/people.php
  */
 
@@ -67,7 +67,7 @@ $check( 'An invited person has no admin bar', $new && 'false' === get_user_meta(
 
 wp_set_current_user( get_user_by( 'login', 'editor' )->ID );
 $check( 'An editor cannot give access', is_wp_error( $people->connect( get_user_by( 'login', 'author' )->ID ) ) || ! current_user_can( Role::ADMINISTER ) );
-$check( 'An editor has no Permissions & Login capability', ! current_user_can( Role::ADMINISTER ) );
+$check( 'An editor cannot manage People', ! current_user_can( Role::ADMINISTER ) );
 
 require_once ABSPATH . 'wp-admin/includes/user.php';
 foreach ( array( $editor->ID, $both->ID, $admin->ID, $new ? $new->ID : 0 ) as $id ) {

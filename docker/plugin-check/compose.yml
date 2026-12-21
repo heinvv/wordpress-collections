@@ -1,0 +1,50 @@
+# A throwaway WordPress for Plugin Check (bin/plugin-check.sh). It runs as its own
+# project, with no ports and its own volumes, so the development site is not touched.
+# PLUGIN_DIR is the unzipped plugin folder and PLUGIN_SLUG its name.
+
+name: wpc-plugin-check
+
+x-db-env: &db-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_USER: wordpress
+  WORDPRESS_DB_PASSWORD: wordpress
+  WORDPRESS_DB_NAME: wordpress
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_ROOT_PASSWORD: wordpress
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *db-env
+    volumes:
+      - site:/var/www/html
+      - ${PLUGIN_DIR:?}:/var/www/html/wp-content/plugins/${PLUGIN_SLUG:?}:ro
+
+  cli:
+    image: wordpress:cli-php8.3
+    profiles: ["tools"]
+    user: "33:33"
+    environment:
+      <<: *db-env
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+    volumes:
+      - site:/var/www/html
+      - ${PLUGIN_DIR:?}:/var/www/html/wp-content/plugins/${PLUGIN_SLUG:?}:ro
+      - ../cli-php.ini:/usr/local/etc/php/conf.d/zz-memory.ini:ro
+
+volumes:
+  site:

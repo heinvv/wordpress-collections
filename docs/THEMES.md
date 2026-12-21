@@ -2,6 +2,14 @@
 
 An administrator can change how the app looks on **Appearance**, in the sidebar under Administrator. A theme only changes the app itself, never the public website. A developer can do the same in code with two filters.
 
+## § Appearance
+
+Five themes, corners, density, font and an accent colour, tried live on the page before anyone else sees them. The app takes the client's brand, not the plugin's.
+
+![Appearance: five theme cards and the options for corners, density and font](../.wordpress-org/screenshot-6.png)
+
+*Appearance, under Administrator in the sidebar.*
+
 ## What an administrator can choose
 
 | Setting | Values | What it does |

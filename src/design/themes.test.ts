@@ -45,6 +45,16 @@ describe('resolveTheme', () => {
     }
   });
 
+  it('keeps input borders at 3:1 in every preset', () => {
+    for (const name of Object.keys(presets) as (keyof typeof presets)[]) {
+      const { light, dark } = resolveTheme({ ...defaultThemeSettings, preset: name });
+      for (const palette of [light, dark]) {
+        expect(contrast(palette.lineStrong, palette.background)).toBeGreaterThanOrEqual(3);
+        expect(contrast(palette.lineStrong, palette.sidebar)).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
   it('keeps an accent visible on both backgrounds, with readable button text', () => {
     for (const accent of ['#2563eb', '#facc15', '#111827', '#f472b6']) {
       const { light, dark } = resolveTheme({ ...defaultThemeSettings, accent });

@@ -3,8 +3,11 @@
 namespace WordPressCollections;
 
 /**
- * The "Collections" menu in wp-admin: a link to the app and the Permissions & Login page,
+ * The "Collections" menu in wp-admin: links to the app and to its Setup, and the People page,
  * where administrators decide who may use the app.
+ *
+ * One home per kind of setting: everything about content (collections, fields, the address,
+ * the look) is set up in the app; everything about access is here, next to WordPress's own Users.
  */
 final class AdminMenu {
 
@@ -28,7 +31,7 @@ final class AdminMenu {
 	public function add_menu(): void {
 		global $submenu;
 		add_menu_page(
-			__( 'Permissions & Login', 'wordpress-collections' ),
+			__( 'People', 'wordpress-collections' ),
 			__( 'Collections', 'wordpress-collections' ),
 			Role::ACCESS,
 			self::SLUG,
@@ -36,9 +39,13 @@ final class AdminMenu {
 			'dashicons-database',
 			26
 		);
-		add_submenu_page( self::SLUG, __( 'Permissions & Login', 'wordpress-collections' ), __( 'Permissions & Login', 'wordpress-collections' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
-		// The first item is where the top-level menu links to: the app itself.
-		array_unshift( $submenu[ self::SLUG ], array( __( 'Open Collections', 'wordpress-collections' ), Role::ACCESS, $this->settings->url() ) );
+		add_submenu_page( self::SLUG, __( 'People', 'wordpress-collections' ), __( 'People', 'wordpress-collections' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
+		// The first items are where the top-level menu links to: the app itself, then its Setup.
+		array_unshift(
+			$submenu[ self::SLUG ],
+			array( __( 'Open Collections', 'wordpress-collections' ), Role::ACCESS, $this->settings->url() ),
+			array( __( 'Setup', 'wordpress-collections' ), Role::ADMINISTER, $this->settings->url( 'setup' ) )
+		);
 	}
 
 	public function add_admin_bar_link( \WP_Admin_Bar $bar ): void {
@@ -57,7 +64,7 @@ final class AdminMenu {
 	public function add_plugin_links( array $links ): array {
 		$own = array( sprintf( '<a href="%s">%s</a>', esc_url( $this->settings->url() ), esc_html__( 'Open', 'wordpress-collections' ) ) );
 		if ( current_user_can( Role::ADMINISTER ) ) {
-			$own[] = sprintf( '<a href="%s">%s</a>', esc_url( self::permissions_url() ), esc_html__( 'Permissions', 'wordpress-collections' ) );
+			$own[] = sprintf( '<a href="%s">%s</a>', esc_url( self::permissions_url() ), esc_html__( 'People', 'wordpress-collections' ) );
 		}
 		return array_merge( $own, $links );
 	}
@@ -120,7 +127,7 @@ final class AdminMenu {
 		$people = $this->people->all();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Permissions & Login', 'wordpress-collections' ); ?></h1>
+			<h1><?php esc_html_e( 'People', 'wordpress-collections' ); ?></h1>
 			<?php $this->show_notice(); ?>
 			<p>
 				<?php
@@ -128,6 +135,15 @@ final class AdminMenu {
 					/* translators: %s: address of the app */
 					esc_html__( 'Data managers can only use Collections at %s. The WordPress dashboard is closed for them. Administrators always have access and are not in this list.', 'wordpress-collections' ),
 					'<a href="' . esc_url( $this->settings->url() ) . '"><code>' . esc_html( preg_replace( '#^https?://#', '', $this->settings->url() ) ) . '</code></a>'
+				);
+				?>
+			</p>
+			<p>
+				<?php
+				printf(
+					/* translators: %s: link to Setup in the app */
+					esc_html__( 'Which collections and fields they see, the address and the look are set up in the app: %s.', 'wordpress-collections' ),
+					'<a href="' . esc_url( $this->settings->url( 'setup' ) ) . '">' . esc_html__( 'Setup', 'wordpress-collections' ) . '</a>'
 				);
 				?>
 			</p>
