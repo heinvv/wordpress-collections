@@ -27,6 +27,65 @@ final class Conditions {
 		return false;
 	}
 
+	/** Two sets of conditions that must both be met, as one. No conditions are always met. */
+	public static function all_of( array $first, array $second ): array {
+		if ( ! $first || ! $second ) {
+			return $first ?: $second;
+		}
+		$joined = array();
+		foreach ( $first as $rules ) {
+			foreach ( $second as $more ) {
+				$joined[] = array_merge( (array) $rules, (array) $more );
+			}
+		}
+		return $joined;
+	}
+
+	/**
+	 * The conditions left once the rules about known values are decided: an empty list when
+	 * they are met whatever the rest is, null when they can no longer be met.
+	 *
+	 * @param array<string, mixed> $known Values by field key.
+	 */
+	public static function settle( array $groups, array $known ): ?array {
+		$left = array();
+		foreach ( $groups as $rules ) {
+			$open = array();
+			foreach ( (array) $rules as $rule ) {
+				if ( ! array_key_exists( $rule['field'] ?? '', $known ) ) {
+					$open[] = $rule;
+				} elseif ( ! self::matches( $rule, $known[ $rule['field'] ] ) ) {
+					continue 2;
+				}
+			}
+			if ( ! $open ) {
+				return array();
+			}
+			$left[] = $open;
+		}
+		return $groups && ! $left ? null : $left;
+	}
+
+	/**
+	 * Fields with the rules about known values decided, and without those that can no longer show.
+	 *
+	 * @param array<string, mixed> $known Values by field key.
+	 */
+	public static function settle_fields( array $fields, array $known ): array {
+		if ( ! $known ) {
+			return $fields;
+		}
+		$kept = array();
+		foreach ( $fields as $field ) {
+			$conditions = self::settle( $field['conditions'] ?? array(), $known );
+			if ( null !== $conditions ) {
+				$field['conditions'] = $conditions;
+				$kept[]              = $field;
+			}
+		}
+		return $kept;
+	}
+
 	/**
 	 * Values by field key, with the fields inside groups added, because ACF lets a condition
 	 * point at a field in a group, and a field in a group at one outside it.

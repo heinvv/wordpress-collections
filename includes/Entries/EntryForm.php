@@ -2,6 +2,7 @@
 
 namespace CollectionsDashboard\Entries;
 
+use CollectionsDashboard\Conditions;
 use CollectionsDashboard\FieldValues;
 
 /** The fields someone may see and change, with the reason when a field is read-only. */
@@ -11,7 +12,7 @@ final class EntryForm {
 
 	public function fields( Item $item ): array {
 		$object_id = $item->object_id();
-		$fields    = array_values( array_filter( $item->fields(), static fn( array $field ) => $field['inForm'] ) );
+		$fields    = $this->with_known_terms( $item, array_values( array_filter( $item->fields(), static fn( array $field ) => $field['inForm'] ) ) );
 		foreach ( $fields as &$field ) {
 			$field['notice'] = $field['supported']
 				? $this->read_only_reason( $field, $object_id )
@@ -21,6 +22,23 @@ final class EntryForm {
 			}
 		}
 		return $fields;
+	}
+
+	/**
+	 * A field group can depend on terms that are not in the form, such as categories that Setup
+	 * leaves out. The saved terms decide those, as in the WordPress editor; fields that
+	 * cannot show for this entry are left out.
+	 */
+	private function with_known_terms( Item $item, array $fields ): array {
+		$in_form = array_column( $fields, 'key' );
+		$known   = array();
+		foreach ( $item->fields() as $field ) {
+			if ( 'taxonomy' === $field['source'] && ! in_array( $field['key'], $in_form, true ) ) {
+				$terms                  = $item->object_id() ? $this->values->read( $field, $item->object_id() ) : array();
+				$known[ $field['key'] ] = is_array( $terms ) ? $terms : array();
+			}
+		}
+		return Conditions::settle_fields( $fields, $known );
 	}
 
 	private function read_only_reason( array $field, int|string $object_id ): string {
