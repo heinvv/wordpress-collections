@@ -43,7 +43,7 @@ final class Entries {
 		$fields    = 'single' === $kind ? $this->detector->single_fields( $id ) : $this->detector->fields( get_post_type( $object_id ), $object_id );
 		$fields    = array_values( array_filter( $fields, static fn( array $field ) => $field['inForm'] ) );
 		foreach ( $fields as &$field ) {
-			$field['notice'] = $field['supported'] ? $this->read_only_reason( $field, $object_id ) : __( 'This kind of field can only be changed in WordPress.', 'wordpress-collections' );
+			$field['notice'] = $field['supported'] ? $this->read_only_reason( $field, $object_id ) : ( $field['notice'] ?? __( 'This kind of field can only be changed in WordPress.', 'wordpress-collections' ) );
 			if ( $field['notice'] ) {
 				$field['supported'] = false;
 			}

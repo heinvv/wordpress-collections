@@ -12,11 +12,12 @@ fi
 wp rewrite structure '/%postname%/' --hard
 wp plugin is-installed advanced-custom-fields || wp plugin install advanced-custom-fields
 wp plugin is-installed woocommerce || wp plugin install woocommerce
+wp plugin is-installed meta-box || wp plugin install meta-box
 # ACF Pro cannot be downloaded without a license. Drop its zip in docker/plugins/ to use it.
 for zip in /var/www/html/wp-content/plugins/wordpress-collections/docker/plugins/*.zip; do
 	[ -e "$zip" ] && wp plugin install "$zip" --force
 done
-wp plugin activate advanced-custom-fields woocommerce wordpress-collections
+wp plugin activate advanced-custom-fields woocommerce meta-box wordpress-collections
 # Skip WooCommerce's setup wizard and its marketing pages on the local site.
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null
 

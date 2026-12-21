@@ -5,6 +5,7 @@ namespace WordPressCollections;
 use WordPressCollections\Sources\AcfSource;
 use WordPressCollections\Sources\Field;
 use WordPressCollections\Sources\FieldSources;
+use WordPressCollections\Sources\MetaBoxSource;
 use WordPressCollections\Sources\MetaSource;
 use WordPressCollections\Sources\TaxonomySource;
 use WordPressCollections\Sources\WooCommerceSource;
@@ -54,12 +55,15 @@ final class FieldDetector {
 	);
 
 	/** The built-in sources, in the order their fields appear. Add-on sources follow. */
-	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaSource::NAME );
+	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaBoxSource::NAME, MetaSource::NAME );
+
+	/** Sources whose fields are not stored as post meta of their own name. */
+	private const NOT_META = array( WordPressSource::NAME, TaxonomySource::NAME, MetaSource::NAME );
 
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaBoxSource(), new MetaSource() );
 	}
 
 	public function register(): void {
@@ -203,6 +207,9 @@ final class FieldDetector {
 		foreach ( array_diff_key( $sources, array_flip( self::BUILT_IN ) ) as $source ) {
 			array_push( $fields, ...$source->fields( $post_type, $post_id ) );
 		}
+		// A meta key that a field plugin looks after is not shown a second time as loose meta.
+		$claimed = array_column( array_filter( $fields, static fn( array $field ) => ! in_array( $field['source'], self::NOT_META, true ) ), 'name' );
+		$fields  = array_values( array_filter( $fields, static fn( array $field ) => MetaSource::NAME !== $field['source'] || ! in_array( $field['name'], $claimed, true ) ) );
 
 		/**
 		 * Lets a plugin add, remove or change the fields of a collection. A field with a
