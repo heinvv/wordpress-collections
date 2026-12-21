@@ -6,7 +6,7 @@ final class Plugin {
 
 	public static function start(): void {
 		$settings       = new Settings();
-		$field_sources  = new Sources\FieldSources( new Sources\WordPressSource(), new Sources\TaxonomySource() );
+		$field_sources  = new Sources\FieldSources( new Sources\WordPressSource(), new Sources\TaxonomySource(), new Sources\AcfSource() );
 		$field_detector = new FieldDetector( $settings, $field_sources );
 		$field_detector->register();
 		$field_values   = new FieldValues( $field_sources );
