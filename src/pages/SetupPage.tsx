@@ -40,7 +40,7 @@ export const SetupPage = () => {
       <Stack spacing={0.5}>
         <Typography variant="h1">Setup</Typography>
         <Typography color="textSecondary">
-          What data managers see, and where. Who can use Collections is set in <Link href={permissionsUrl}>People</Link>, in the
+          What people see in Collections, and where. Who can use Collections is set in <Link href={permissionsUrl}>Permissions</Link>, in the
           WordPress dashboard.
         </Typography>
       </Stack>

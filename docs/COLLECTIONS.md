@@ -81,6 +81,8 @@ The WooCommerce support is built on these hooks, so another plugin can add field
 
 Data managers and administrators reach every entry of collections that are on, and nothing else.
 
+Which roles may open the app is set on **Collections → Permissions** in wp-admin. That page also changes what each role may do with content (only content capabilities, never `unfiltered_html`, settings, plugins or users; the administrator role is never changed) and adds roles of your own, starting from another role. Data manager is added next to someone's role, never instead of it.
+
 Everyone else who may open the app follows their WordPress role, checked with `current_user_can()` on every read, save, publish and remove, so a post type's own capabilities (`capability_type`) count too:
 
 | Role | Entries |

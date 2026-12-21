@@ -80,7 +80,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
         <NavLabel>Administrator</NavLabel>
         <NavExternal href={start.permissionsUrl}>
           <PeopleIcon />
-          <NavName>People</NavName>
+          <NavName>Permissions</NavName>
           <OpenIcon fontSize="inherit" />
         </NavExternal>
         <Item to="/setup" icon={<TuneIcon />} label="Setup" />

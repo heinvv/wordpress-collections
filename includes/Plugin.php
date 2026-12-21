@@ -17,7 +17,7 @@ final class Plugin {
 
 		( new Access( $settings ) )->register();
 		( new Screen( $settings ) )->register();
-		( new AdminMenu( $settings, $people ) )->register();
+		( new AdminMenu( $settings, $people, new Roles() ) )->register();
 		( new RestController( $settings, $field_detector, $field_values, $staged_changes, $entries, $permissions ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );

@@ -89,7 +89,7 @@ const navItem = ({ theme }: { theme: Theme }) => ({
 
 export const NavItem = styled(NavLink)(navItem);
 
-/** A sidebar link that leaves the app, such as to the People page in wp-admin. */
+/** A sidebar link that leaves the app, such as to the Permissions page in wp-admin. */
 export const NavExternal = styled('a')(navItem);
 
 export const NavName = styled('span')({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });
