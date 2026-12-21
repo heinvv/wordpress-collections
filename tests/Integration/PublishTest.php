@@ -30,6 +30,34 @@ final class PublishTest extends RestTestCase {
 		$this->assertSame( 1, $this->call( 'GET', '/start' )->get_data()['waiting'] );
 	}
 
+	public function test_an_entry_with_a_change_also_tells_what_is_on_the_website(): void {
+		$this->assertSame( array(), (array) $this->call( 'GET', '/items/entry/' . $this->post )->get_data()['website'] );
+
+		$this->save_title( 'Saved title' );
+		$detail = $this->call( 'GET', '/items/entry/' . $this->post )->get_data();
+		$this->assertSame( 'Saved title', ( (array) $detail['values'] )['core:post_title'] );
+		$this->assertSame( array( 'core:post_title' => 'Live title' ), (array) $detail['website'] );
+
+		$this->publish();
+		$this->assertSame( array(), (array) $this->call( 'GET', '/items/entry/' . $this->post )->get_data()['website'] );
+	}
+
+	public function test_a_changed_image_comes_with_the_old_and_the_new_file(): void {
+		$old = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$new = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		set_post_thumbnail( $this->post, $old );
+		$this->call( 'PUT', '/items/entry/' . $this->post, array( 'values' => array( 'core:featured_image' => $new ) ) );
+
+		$detail = $this->call( 'GET', '/items/entry/' . $this->post )->get_data();
+		$this->assertSame( $old, ( (array) $detail['website'] )['core:featured_image'] );
+		$this->assertEqualsCanonicalizing( array( $old, $new ), array_keys( (array) $detail['references']['media'] ) );
+	}
+
+	public function test_a_new_entry_is_not_compared_with_the_website(): void {
+		$detail = $this->call( 'POST', '/collections/post/entries', array( 'values' => array( 'core:post_title' => 'Brand new' ) ) )->get_data();
+		$this->assertSame( array(), (array) $detail['website'] );
+	}
+
 	public function test_publishing_puts_the_change_on_the_website(): void {
 		$this->save_title( 'Published title' );
 

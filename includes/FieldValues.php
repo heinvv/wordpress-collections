@@ -160,6 +160,16 @@ final class FieldValues {
 		return $simplify( $first ) === $simplify( $second );
 	}
 
+	/** The files, entries, terms and people that the new and the old values point at. */
+	public function references_of_both( array $fields, array $new_values, array $old_values ): array {
+		$old_references = $this->references( $fields, $old_values );
+		$references     = $this->references( $fields, $new_values );
+		foreach ( $references as $kind => $found ) {
+			$references[ $kind ] = (object) ( (array) $found + (array) $old_references[ $kind ] );
+		}
+		return $references;
+	}
+
 	/** Names, images and links for the ids inside a set of values. */
 	public function references( array $fields, array $values ): array {
 		$ids  = array(

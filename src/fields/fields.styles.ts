@@ -34,6 +34,34 @@ export const FieldBox = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
   gap: theme.spacing(1),
+  '&[data-current]': { outline: `2px solid ${color.waiting}`, outlineOffset: 10, borderRadius: radius.item },
+}));
+
+export const MarkedLabel = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'baseline', gap: theme.spacing(1), minWidth: 0 }));
+
+/** The amber square of a waiting change, as in the bar at the top. */
+export const ChangedMark = styled('span')({ width: 7, height: 7, flex: 'none', alignSelf: 'center', borderRadius: 2, backgroundColor: color.waiting });
+
+export const WebsiteBar = styled('div')(({ theme }) => ({
+  ...theme.typography.body2,
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: theme.spacing(1, 1.5),
+  padding: theme.spacing(1, 1.5),
+  borderRadius: radius.control,
+  backgroundColor: theme.vars.palette.waiting.background,
+  color: theme.vars.palette.waiting.text,
+  '& > p': { flex: '1 1 120px', minWidth: 0, margin: 0, overflowWrap: 'anywhere', whiteSpace: 'pre-line', display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 6, overflow: 'hidden' },
+  '& strong': { fontWeight: 600 },
+  '& button': { flex: 'none', color: 'inherit', borderColor: 'currentColor' },
+}));
+
+export const WebsiteImages = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: theme.spacing(0.5),
+  '& > img': { width: 40, height: 40, objectFit: 'cover', borderRadius: radius.item, display: 'block' },
 }));
 
 export const LabelRow = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: theme.spacing(1.5), minWidth: 0, '& > span:last-child': { overflow: 'hidden', textOverflow: 'ellipsis' } }));

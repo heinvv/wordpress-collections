@@ -4,7 +4,7 @@ import type { EntryContext } from '../fields/EntryContext';
 import type { FieldContext } from '../fields/FieldContext';
 import type { Field, ItemDetail, References, Values } from '../types';
 
-const isSame = (first: unknown, second: unknown): boolean => JSON.stringify(first ?? null) === JSON.stringify(second ?? null);
+export const isSame = (first: unknown, second: unknown): boolean => JSON.stringify(first ?? null) === JSON.stringify(second ?? null);
 
 const nothing: References = { media: {}, posts: {}, terms: {}, users: {} };
 
@@ -28,6 +28,10 @@ export interface EntryForm {
   /** Goes up when the form must start over, because some controls keep a value of their own. */
   version: number;
   change: (fieldId: string, value: unknown) => void;
+  /** Sets a value from outside its control, so the control starts over with it. */
+  replace: (fieldId: string, value: unknown) => void;
+  /** Goes up when the control of one field must start over. */
+  fieldVersions: Record<string, number>;
   setProblems: (problems: Record<string, string>) => void;
   /** After saving: the edits are in the entry now. */
   accept: () => void;
@@ -42,6 +46,7 @@ export const useEntryForm = (detail: ItemDetail, { isReadOnly, showsKeys }: { is
   const [edits, setEdits] = useState<Values>({});
   const [problems, setProblems] = useState<Record<string, string>>({});
   const [version, setVersion] = useState(0);
+  const [fieldVersions, setFieldVersions] = useState<Record<string, number>>({});
   const [extraReferences, setExtraReferences] = useState<References>(nothing);
 
   const values = useMemo<Values>(() => ({ ...detail.values, ...edits }), [detail.values, edits]);
@@ -91,6 +96,11 @@ export const useEntryForm = (detail: ItemDetail, { isReadOnly, showsKeys }: { is
     visibleFields: detail.fields.filter((field) => areConditionsMet(field.conditions, conditionValues)),
     version,
     change,
+    replace: (fieldId, value) => {
+      change(fieldId, value);
+      setFieldVersions((current) => ({ ...current, [fieldId]: (current[fieldId] ?? 0) + 1 }));
+    },
+    fieldVersions,
     setProblems,
     accept,
     reset: () => {

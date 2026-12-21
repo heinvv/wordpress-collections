@@ -29,7 +29,7 @@ Each layer only uses the ones below it. `Plugin::start()` creates every object a
 
 ## What happens to a change
 
-1. **Save.** `SaveEntry` cleans each value, compares it with the website and keeps only what differs, through `StagedChanges`. The website stays as it is.
+1. **Save.** `SaveEntry` cleans each value, compares it with the website and keeps only what differs, through `StagedChanges`. The website stays as it is. Opening the entry again gives both values of each changed field, `values` and `website`, so the form can show them together.
 2. **Review.** `ReviewChanges` lists what is waiting, with the old and the new value.
 3. **Publish.** `PublishChanges` first checks whether someone changed the same field in WordPress in the meantime. Then it writes each value through its field source. Someone who may not publish sends the entry for review instead.
 4. Or **discard**: `DiscardChanges` forgets the change. A new entry goes to the trash.

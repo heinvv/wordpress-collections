@@ -41,17 +41,7 @@ final class ReviewChanges {
 			'fields'     => $shown,
 			'before'     => (object) $old,
 			'after'      => (object) array_intersect_key( $change->values, $old ),
-			'references' => $this->references( $shown, $change->values, $old ),
+			'references' => $this->values->references_of_both( $shown, $change->values, $old ),
 		);
-	}
-
-	/** The files, entries, terms and people that the new and the old values point at. */
-	private function references( array $fields, array $new, array $old ): array {
-		$old_references = $this->values->references( $fields, $old );
-		$references     = $this->values->references( $fields, $new );
-		foreach ( $references as $kind => $found ) {
-			$references[ $kind ] = (object) ( (array) $found + (array) $old_references[ $kind ] );
-		}
-		return $references;
 	}
 }
