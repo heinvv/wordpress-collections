@@ -64,7 +64,15 @@ final class WooCommerce {
 		}
 		unset( $field );
 
-		$currency   = html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES );
+		// Prices look the way the shop shows them: its number of decimals, and its currency symbol on its side.
+		$position   = (string) get_option( 'woocommerce_currency_pos', 'left' );
+		$price      = array(
+			str_starts_with( $position, 'right' ) ? 'append' : 'prepend' => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES ),
+			'isAffixAttached' => ! str_ends_with( $position, '_space' ),
+			'decimals'        => wc_get_price_decimals(),
+			'min'             => 0,
+			'step'            => 'any',
+		);
 		$tracked    = array( array( array( 'field' => 'woo:manage_stock', 'operator' => '==', 'value' => 'yes' ) ) );
 		$untracked  = array( array( array( 'field' => 'woo:manage_stock', 'operator' => '!=', 'value' => 'yes' ) ) );
 		$statuses   = array();
@@ -75,8 +83,8 @@ final class WooCommerce {
 			);
 		}
 		$own = array(
-			$this->field( 'regular_price', 'number', __( 'Regular price', 'wordpress-collections' ), '_regular_price', array( 'prepend' => $currency, 'min' => 0, 'step' => 'any', 'listPreference' => 0 ) ),
-			$this->field( 'sale_price', 'number', __( 'Sale price', 'wordpress-collections' ), '_sale_price', array( 'prepend' => $currency, 'min' => 0, 'step' => 'any', 'listPreference' => 1, 'instructions' => __( 'Leave empty when the product is not on sale.', 'wordpress-collections' ) ) ),
+			$this->field( 'regular_price', 'number', __( 'Regular price', 'wordpress-collections' ), '_regular_price', $price + array( 'listPreference' => 0 ) ),
+			$this->field( 'sale_price', 'number', __( 'Sale price', 'wordpress-collections' ), '_sale_price', $price + array( 'listPreference' => 1, 'instructions' => __( 'Leave empty when the product is not on sale.', 'wordpress-collections' ) ) ),
 			$this->field( 'sku', 'text', __( 'SKU', 'wordpress-collections' ), '_sku', array( 'listPreference' => 2, 'instructions' => __( 'Stock keeping unit: a code that is unique to this product.', 'wordpress-collections' ) ) ),
 			$this->field(
 				'manage_stock',

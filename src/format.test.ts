@@ -37,6 +37,16 @@ describe('formatValue', () => {
     expect(formatValue(makeField({ type: 'number', append: 'kg' }), 7, references)).toBe('7 kg');
   });
 
+  it('shows prices with the shop decimals and its currency symbol', () => {
+    const price = makeField({ type: 'number', prepend: '$', isAffixAttached: true, decimals: 2 });
+    expect(formatValue(price, '22', references)).toBe('$22.00');
+    expect(formatValue(price, '9.95', references)).toBe('$9.95');
+    expect(formatValue(price, '9.955', references)).toBe('$9.96');
+    expect(formatValue(price, '12500', references)).toBe('$12,500.00');
+    expect(formatValue(makeField({ type: 'number', append: '€', decimals: 2 }), '22', references)).toBe('22.00 €');
+    expect(formatValue(makeField({ type: 'number', prepend: '¥', isAffixAttached: true, decimals: 0 }), '1500', references)).toBe('¥1500');
+  });
+
   it('shows choice labels, not values', () => {
     const field = makeField({ type: 'checkbox', choices: [{ value: 'red', label: 'Red' }, { value: 'blue', label: 'Blue' }] });
     expect(formatValue(field, ['red', 'blue', 'own'], references)).toBe('Red, Blue, own');

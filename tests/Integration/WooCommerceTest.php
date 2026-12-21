@@ -59,6 +59,27 @@ final class WooCommerceTest extends RestTestCase {
 		$this->assertSame( 'no', $values->{'woo:manage_stock'} );
 	}
 
+	public function test_prices_use_the_shop_decimals_and_currency_symbol(): void {
+		update_option( 'woocommerce_currency', 'USD' );
+		update_option( 'woocommerce_price_num_decimals', '2' );
+		update_option( 'woocommerce_currency_pos', 'left' );
+		$price = $this->fields()['woo:regular_price'];
+		$this->assertSame( '$', $price['prepend'] );
+		$this->assertTrue( $price['isAffixAttached'] );
+		$this->assertSame( 2, $price['decimals'] );
+	}
+
+	public function test_a_currency_on_the_right_is_appended(): void {
+		update_option( 'woocommerce_currency', 'EUR' );
+		update_option( 'woocommerce_price_num_decimals', '0' );
+		update_option( 'woocommerce_currency_pos', 'right_space' );
+		$price = $this->fields()['woo:sale_price'];
+		$this->assertSame( '€', $price['append'] );
+		$this->assertArrayNotHasKey( 'prepend', $price );
+		$this->assertFalse( $price['isAffixAttached'] );
+		$this->assertSame( 0, $price['decimals'] );
+	}
+
 	public function test_a_price_change_waits_and_then_reaches_woocommerce(): void {
 		$this->assertSame( 200, $this->save( array( 'woo:regular_price' => '20', 'woo:sale_price' => '15' ) )->get_status() );
 		$this->assertSame( '14.50', wc_get_product( $this->product )->get_price() );

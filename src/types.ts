@@ -33,6 +33,10 @@ export interface SubField {
   step?: number | string;
   prepend?: string;
   append?: string;
+  /** Numbers: no space between the number and prepend or append, as in "$9.95". */
+  isAffixAttached?: boolean;
+  /** Numbers: always show this many decimals, as a shop does with its prices. */
+  decimals?: number;
   placeholder?: string;
   default_value?: unknown;
   storageFormat?: string;

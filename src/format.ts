@@ -30,13 +30,18 @@ export const formatMoment = (value: string): string => {
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(isThisYear ? {} : { year: 'numeric' }) });
 };
 
-const formatNumber = (value: string): string => {
+/** Large numbers get thousands separators. With `decimals`, every number shows exactly that many, as prices do. */
+const formatNumber = (value: string, decimals?: number): string => {
   const amount = Number(value);
-  if (Number.isNaN(amount) || Math.abs(amount) < 10000) {
+  if (Number.isNaN(amount) || (decimals === undefined && Math.abs(amount) < 10000)) {
     return value;
   }
-  const decimals = value.split('.')[1]?.length ?? 0;
-  return amount.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const places = decimals ?? value.split('.')[1]?.length ?? 0;
+  return amount.toLocaleString(locale, {
+    minimumFractionDigits: places,
+    maximumFractionDigits: places,
+    useGrouping: Math.abs(amount) >= 10000,
+  });
 };
 
 const asList = (value: unknown): (string | number)[] => (Array.isArray(value) ? value : [value as string | number]);
@@ -71,8 +76,12 @@ export const formatValue = (field: Field | SubField, value: unknown, references:
   }
   switch (field.type) {
     case 'number':
-    case 'range':
-      return [field.prepend, formatNumber(String(value)), field.append].filter(Boolean).join(' ');
+    case 'range': {
+      const space = field.isAffixAttached ? '' : ' ';
+      return [field.prepend && field.prepend + space, formatNumber(String(value), field.decimals), field.append && space + field.append]
+        .filter(Boolean)
+        .join('');
+    }
     case 'select':
     case 'radio':
     case 'button_group':
