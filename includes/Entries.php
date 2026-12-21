@@ -604,7 +604,7 @@ final class Entries {
 		return array( 'status' => $is_sent_for_review ? 'sent' : 'published' );
 	}
 
-	public function discard( string $kind, string $id ): true|\WP_Error {
+	public function discard( string $kind, string $id ): bool|\WP_Error {
 		if ( ! $this->permissions->can( 'edit', $kind, $id ) ) {
 			return Permissions::forbidden();
 		}
@@ -619,7 +619,7 @@ final class Entries {
 		return true;
 	}
 
-	public function trash( int $post_id ): true|\WP_Error {
+	public function trash( int $post_id ): bool|\WP_Error {
 		if ( ! $this->permissions->can( 'remove', 'entry', (string) $post_id ) ) {
 			return Permissions::forbidden();
 		}

@@ -50,6 +50,19 @@ jobs:
       - uses: ramsey/composer-install@v3
       - run: composer test:unit
 
+  php-oldest:
+    name: Runs on the oldest PHP
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          # The same as "Requires PHP" in wordpress-collections.php and readme.txt.
+          php-version: '8.0'
+          coverage: none
+      - run: composer lint:php
+
   integration:
     name: Integration tests (WordPress, ACF, WooCommerce)
     runs-on: ubuntu-latest
