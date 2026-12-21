@@ -14,7 +14,7 @@ export default defineConfig({
       input: 'src/main.tsx',
       output: {
         entryFileNames: 'app.js',
-        // app.js gets ?v= from templates/app.php. Chunks are loaded by app.js itself, so the hash in the name keeps them fresh.
+        // app.js gets ?ver= from templates/app.php. Chunks are loaded by app.js itself, so the hash in the name keeps them fresh.
         chunkFileNames: 'chunks/[name]-[hash].js',
         assetFileNames: (asset) => (asset.names.some((name) => name.endsWith('.css')) ? 'app.css' : 'fonts/[name][extname]'),
         /*

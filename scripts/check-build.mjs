@@ -1,5 +1,5 @@
 // A chunk that imports app.js runs the whole app a second time: templates/app.php loads it as
-// app.js?v=…, which the browser treats as another module. That mounts a second React root on
+// app.js?ver=…, which the browser treats as another module. That mounts a second React root on
 // the same element. Vite does this when a page shares a module with app.js and nothing else,
 // so fail the build and keep such code in a module the pages import, or use a hook instead.
 import { readdirSync, readFileSync } from 'node:fs';

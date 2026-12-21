@@ -56,7 +56,8 @@ final class Media {
 		$keys     = self::media_field_keys();
 		$in_keys  = $keys ? implode( ', ', array_map( static fn( string $key ) => $wpdb->prepare( '%s', $key ), $keys ) ) : "''";
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		// $statuses is a fixed list, and every key in $in_keys has been through $wpdb->prepare().
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
 		$post_ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT p.ID FROM {$wpdb->posts} p

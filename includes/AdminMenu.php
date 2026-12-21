@@ -86,7 +86,7 @@ final class AdminMenu {
 			'disconnect'  => $this->people->disconnect( absint( $_POST['user'] ?? 0 ) ),
 			'roles'       => $this->roles->set_access(
 				array_map( 'sanitize_key', (array) wp_unslash( $_POST['access'] ?? array() ) ),
-				array_keys( array_filter( (array) wp_unslash( $_POST['dashboard'] ?? array() ), static fn( $choice ) => 'open' === $choice ) )
+				array_keys( array_filter( array_map( 'sanitize_key', (array) wp_unslash( $_POST['dashboard'] ?? array() ) ), static fn( $choice ) => 'open' === $choice ) )
 			),
 			'role_caps'   => $this->roles->set_capabilities( $role, array_map( 'sanitize_key', (array) wp_unslash( $_POST['capabilities'] ?? array() ) ) ),
 			'add_role'    => $this->roles->create( sanitize_text_field( wp_unslash( $_POST['label'] ?? '' ) ), sanitize_key( wp_unslash( $_POST['based_on'] ?? '' ) ) ),
