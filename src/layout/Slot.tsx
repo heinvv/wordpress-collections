@@ -9,10 +9,41 @@ const SlotBox = styled('div')(({ theme }) => ({
   flexDirection: 'column',
   gap: theme.spacing(1),
   ...theme.typography.body2,
-  color: theme.palette.text.secondary,
+  color: theme.vars.palette.text.secondary,
   '& a': { color: 'inherit' },
   '& img': { maxWidth: '100%', height: 'auto' },
   '& p': { margin: 0 },
+  // Class names for slot HTML, so it follows light and dark mode without inline colours,
+  // which wp_kses_post() partly removes anyway. See docs/SLOTS.md.
+  '& .wpc-card': {
+    display: 'flex',
+    alignItems: 'center',
+    gap: theme.spacing(1.5),
+    padding: theme.spacing(1.5),
+    border: `1px solid ${theme.vars.palette.divider}`,
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: theme.vars.palette.background.paper,
+    color: theme.vars.palette.text.secondary,
+    textDecoration: 'none',
+  },
+  '& a.wpc-card:hover': { borderColor: theme.vars.palette.text.secondary },
+  '& .wpc-title': { display: 'block', color: theme.vars.palette.text.primary, fontWeight: 600 },
+  '& .wpc-muted': { color: theme.vars.palette.text.secondary },
+  '& .wpc-line': { width: '100%', height: 0, margin: 0, border: 0, borderTop: `1px solid ${theme.vars.palette.divider}` },
+  '& .wpc-mark': {
+    flexShrink: 0,
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 28,
+    height: 28,
+    borderRadius: 6,
+    backgroundColor: theme.vars.palette.text.primary,
+    color: theme.vars.palette.background.paper,
+    fontWeight: 700,
+    overflow: 'hidden',
+    '& img': { width: '100%', height: '100%', objectFit: 'cover' },
+  },
 }));
 
 /**
@@ -58,13 +89,13 @@ export const SidebarTopArea = styled('div')(({ theme }) => ({ padding: theme.spa
 
 export const HeaderArea = styled('div')(({ theme }) => ({
   padding: theme.spacing(1.25, 3.5),
-  borderBottom: `1px solid ${theme.palette.divider}`,
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { paddingInline: theme.spacing(2) },
 }));
 
 export const FooterArea = styled('footer')(({ theme }) => ({
   marginTop: 'auto',
   padding: theme.spacing(2, 3.5),
-  borderTop: `1px solid ${theme.palette.divider}`,
+  borderTop: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { paddingInline: theme.spacing(2) },
 }));

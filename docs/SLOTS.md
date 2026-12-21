@@ -20,16 +20,31 @@ add_action( 'init', function () {
 	}
 	wpcollections_add_to_slot(
 		'sidebar.bottom',
-		'<a href="https://studio.example"><img src="https://studio.example/logo.svg" alt="" width="24"> Website by Studio</a>'
+		'<a class="wpc-card" href="https://studio.example">'
+		. '<span class="wpc-mark"><img src="https://studio.example/logo.svg" alt=""></span>'
+		. '<span><strong class="wpc-title">Studio</strong>Website by our team</span></a>'
 	);
 	wpcollections_add_to_slot( 'footer', '<p>Questions? Mail <a href="mailto:help@studio.example">help@studio.example</a>.</p>', 5 );
 } );
 ```
 
-- The HTML is cleaned like post content (`wp_kses_post`): links, images, text and simple inline styles stay, while scripts and event handlers are removed. Colours in inline styles must be hex or names, because `rgba()` is removed.
+- The HTML is cleaned like post content (`wp_kses_post`): links, images, text, classes and simple inline styles stay, while scripts and event handlers are removed. Inline styles lose `rgba()` and `var()`.
+- Use the class names below for cards, muted text and lines, not inline colours: they follow the app's theme in light and dark mode.
 - The third argument is the priority. Lower comes first, and the default is 10.
 - Links and text take the colours of the app, so they work in light and dark mode.
 - Call it before the app page is shown, e.g. on `init`. You can check who is signed in first, for example to show a notice only to data managers.
+
+### Class names
+
+| Class | Gives |
+|---|---|
+| `wpc-card` | A bordered card on the app's surface colour, with its content in a row. Use it on a link for a "made by" card. |
+| `wpc-mark` | A 28 px square for a logo or a letter: an `<img>` inside fills it, a letter shows in the app's text colour, inverted. |
+| `wpc-title` | Text in the main text colour and semibold, on its own line. Slot text is muted by default. |
+| `wpc-muted` | Text in the muted colour, for a line inside a `wpc-title` block. |
+| `wpc-line` | A hairline, for an `<hr>` or an empty `<div>` between pieces. |
+
+Links and text without a class take the app's muted text colour. Your own inline colours stay as they are in both modes, so keep them for brand marks that work on light and dark.
 
 The `wpcollections_slot` filter (`$html_pieces, $slot`) changes what goes in a slot. A site can use it to remove what an agency plugin added.
 
