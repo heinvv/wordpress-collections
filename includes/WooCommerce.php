@@ -4,15 +4,16 @@ namespace WordPressCollections;
 
 /**
  * Basic WooCommerce support: products become a collection with their prices, SKU, stock and
- * gallery. Values are read and written through WooCommerce's own product objects, never as
- * loose meta, so WooCommerce keeps its price lookups, stock status and caches up to date.
+ * gallery. Those fields are a source of their own (Sources\WooCommerceSource); this class
+ * names the product's WordPress fields the way WooCommerce does, keeps WooCommerce's own meta
+ * keys out of the loose meta fields, checks prices and SKUs, and syncs the product after publishing.
  *
  * Only simple and external products have their prices edited here. Variations, orders and
  * coupons stay in WooCommerce.
  */
 final class WooCommerce {
 
-	public const SOURCE = 'woocommerce';
+	public const SOURCE = Sources\WooCommerceSource::NAME;
 
 	/** WooCommerce's own meta keys for products, kept out of the loose meta fields. */
 	private const OWN_META = '/^(_price|_regular_price|_sale_price|_sale_price_dates_(from|to)|_sku|_global_unique_id|_stock|_stock_status|_manage_stock|_backorders|_low_stock_amount|_sold_individually|_weight|_length|_width|_height|_tax_status|_tax_class|_virtual|_downloadable|_downloadable_files|_download_limit|_download_expiry|_product_image_gallery|_product_attributes|_default_attributes|_upsell_ids|_crosssell_ids|_purchase_note|_product_url|_button_text|_children|_product_version|_wc_.*|total_sales|_edit_lock)$/';
@@ -30,8 +31,6 @@ final class WooCommerce {
 			return;
 		}
 		add_filter( 'wpcollections_fields', array( $this, 'fields' ), 10, 2 );
-		add_filter( 'wpcollections_read_value', array( $this, 'read' ), 10, 3 );
-		add_action( 'wpcollections_write_value', array( $this, 'write' ), 10, 3 );
 		add_filter( 'wpcollections_read_only_reason', array( $this, 'read_only_reason' ), 10, 3 );
 		add_filter( 'wpcollections_entry_problems', array( $this, 'problems' ), 10, 5 );
 		add_action( 'wpcollections_published', array( $this, 'sync' ), 10, 2 );
@@ -64,126 +63,7 @@ final class WooCommerce {
 		}
 		unset( $field );
 
-		// Prices look the way the shop shows them: its number of decimals, and its currency symbol on its side.
-		$position   = (string) get_option( 'woocommerce_currency_pos', 'left' );
-		$price      = array(
-			str_starts_with( $position, 'right' ) ? 'append' : 'prepend' => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES ),
-			'isAffixAttached' => ! str_ends_with( $position, '_space' ),
-			'decimals'        => wc_get_price_decimals(),
-			'min'             => 0,
-			'step'            => 'any',
-		);
-		$tracked    = array( array( array( 'field' => 'woo:manage_stock', 'operator' => '==', 'value' => 'yes' ) ) );
-		$untracked  = array( array( array( 'field' => 'woo:manage_stock', 'operator' => '!=', 'value' => 'yes' ) ) );
-		$statuses   = array();
-		foreach ( wc_get_product_stock_status_options() as $value => $label ) {
-			$statuses[] = array(
-				'value' => (string) $value,
-				'label' => (string) $label,
-			);
-		}
-		$own = array(
-			$this->field( 'regular_price', 'number', __( 'Regular price', 'wordpress-collections' ), '_regular_price', $price + array( 'listPreference' => 0 ) ),
-			$this->field( 'sale_price', 'number', __( 'Sale price', 'wordpress-collections' ), '_sale_price', $price + array( 'listPreference' => 1, 'instructions' => __( 'Leave empty when the product is not on sale.', 'wordpress-collections' ) ) ),
-			$this->field( 'sku', 'text', __( 'SKU', 'wordpress-collections' ), '_sku', array( 'listPreference' => 2, 'instructions' => __( 'Stock keeping unit: a code that is unique to this product.', 'wordpress-collections' ) ) ),
-			$this->field(
-				'manage_stock',
-				'select',
-				__( 'Stock', 'wordpress-collections' ),
-				'_manage_stock',
-				array(
-					'choices'       => array(
-						array( 'value' => 'no', 'label' => __( 'Set the status by hand', 'wordpress-collections' ) ),
-						array( 'value' => 'yes', 'label' => __( 'Count the quantity', 'wordpress-collections' ) ),
-					),
-					'default_value'  => 'no',
-					'listPreference' => null,
-				)
-			),
-			$this->field( 'stock_quantity', 'number', __( 'Quantity in stock', 'wordpress-collections' ), '_stock', array( 'step' => 1, 'conditions' => $tracked, 'listPreference' => null ) ),
-			$this->field( 'stock_status', 'select', __( 'Stock status', 'wordpress-collections' ), '_stock_status', array( 'choices' => $statuses, 'conditions' => $untracked, 'listPreference' => -9 ) ),
-			$this->field( 'gallery', 'gallery', __( 'Product gallery', 'wordpress-collections' ), '_product_image_gallery', array( 'multiple' => true, 'mimeTypes' => 'jpg, jpeg, png, gif, webp, avif' ) ),
-		);
-
-		// Right after the WordPress fields, before the categories and any ACF fields.
-		$position = 0;
-		foreach ( $fields as $index => $field ) {
-			if ( 'wordpress' === $field['source'] ) {
-				$position = $index + 1;
-			}
-		}
-		array_splice( $fields, $position, 0, $own );
 		return $fields;
-	}
-
-	private function field( string $name, string $type, string $label, string $meta_key, array $extra = array() ): array {
-		return array_merge(
-			array(
-				'id'             => 'woo:' . $name,
-				'key'            => 'woo:' . $name,
-				'source'         => self::SOURCE,
-				'type'           => $type,
-				'label'          => $label,
-				'name'           => $meta_key,
-				'property'       => $name,
-				'group'          => __( 'Product data', 'wordpress-collections' ),
-				'section'        => '',
-				'instructions'   => '',
-				'required'       => false,
-				'supported'      => true,
-				'shownByDefault' => true,
-				'multiple'       => false,
-				'conditions'     => array(),
-			),
-			$extra
-		);
-	}
-
-	public function read( mixed $value, array $field, int|string $object_id ): mixed {
-		if ( self::SOURCE !== $field['source'] ) {
-			return $value;
-		}
-		$product = wc_get_product( (int) $object_id );
-		if ( ! $product ) {
-			return null;
-		}
-		return match ( $field['property'] ) {
-			'regular_price' => $product->get_regular_price( 'edit' ),
-			'sale_price' => $product->get_sale_price( 'edit' ),
-			'sku' => $product->get_sku( 'edit' ),
-			'manage_stock' => $product->get_manage_stock( 'edit' ) ? 'yes' : 'no',
-			'stock_quantity' => null === $product->get_stock_quantity( 'edit' ) ? null : (string) wc_stock_amount( $product->get_stock_quantity( 'edit' ) ),
-			'stock_status' => $product->get_stock_status( 'edit' ),
-			'gallery' => $product->get_gallery_image_ids( 'edit' ),
-			default => null,
-		};
-	}
-
-	public function write( array $field, int|string $object_id, mixed $value ): void {
-		if ( self::SOURCE !== $field['source'] ) {
-			return;
-		}
-		$product = wc_get_product( (int) $object_id );
-		if ( ! $product ) {
-			return;
-		}
-		try {
-			match ( $field['property'] ) {
-				'regular_price' => $product->set_regular_price( null === $value ? '' : wc_format_decimal( $value ) ),
-				'sale_price' => $product->set_sale_price( null === $value ? '' : wc_format_decimal( $value ) ),
-				'sku' => $product->set_sku( (string) $value ),
-				'manage_stock' => $product->set_manage_stock( 'yes' === $value ),
-				'stock_quantity' => $product->set_stock_quantity( null === $value ? null : wc_stock_amount( $value ) ),
-				'stock_status' => $product->set_stock_status( (string) ( $value ?? 'instock' ) ),
-				'gallery' => $product->set_gallery_image_ids( array_map( 'intval', (array) $value ) ),
-				default => null,
-			};
-			$product->save();
-		} catch ( \WC_Data_Exception $exception ) {
-			// Checked before saving; a SKU taken in the meantime is the one way to get here.
-			// The other changes of the entry are still published.
-			return;
-		}
 	}
 
 	/** Variable and grouped products keep their prices on the variations or the products they group. */

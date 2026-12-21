@@ -6,6 +6,7 @@ use WordPressCollections\Sources\AcfSource;
 use WordPressCollections\Sources\FieldSources;
 use WordPressCollections\Sources\MetaSource;
 use WordPressCollections\Sources\TaxonomySource;
+use WordPressCollections\Sources\WooCommerceSource;
 use WordPressCollections\Sources\WordPressSource;
 
 /**
@@ -18,7 +19,7 @@ final class FieldValues {
 	private FieldSources $sources;
 
 	public function __construct( ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource(), new AcfSource(), new MetaSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaSource() );
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {

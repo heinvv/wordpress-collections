@@ -7,6 +7,7 @@ use WordPressCollections\Sources\Field;
 use WordPressCollections\Sources\FieldSources;
 use WordPressCollections\Sources\MetaSource;
 use WordPressCollections\Sources\TaxonomySource;
+use WordPressCollections\Sources\WooCommerceSource;
 use WordPressCollections\Sources\WordPressSource;
 
 /**
@@ -53,12 +54,12 @@ final class FieldDetector {
 	);
 
 	/** The built-in sources, in the order their fields appear. Add-on sources follow. */
-	private const BUILT_IN = array( WordPressSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaSource::NAME );
+	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaSource::NAME );
 
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource(), new AcfSource(), new MetaSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaSource() );
 	}
 
 	public function register(): void {
