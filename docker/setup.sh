@@ -14,11 +14,12 @@ wp plugin is-installed advanced-custom-fields || wp plugin install advanced-cust
 wp plugin is-installed woocommerce || wp plugin install woocommerce
 wp plugin is-installed meta-box || wp plugin install meta-box
 wp plugin is-installed pods || wp plugin install pods
+wp plugin is-installed elementor || wp plugin install elementor
 # ACF Pro cannot be downloaded without a license. Drop its zip in docker/plugins/ to use it.
 for zip in /var/www/html/wp-content/plugins/collections-dashboard/docker/plugins/*.zip; do
 	[ -e "$zip" ] && wp plugin install "$zip" --force
 done
-wp plugin activate advanced-custom-fields woocommerce meta-box pods collections-dashboard
+wp plugin activate advanced-custom-fields woocommerce meta-box pods elementor collections-dashboard
 # Skip WooCommerce's setup wizard and its marketing pages on the local site.
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null
 
