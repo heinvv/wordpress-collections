@@ -1,0 +1,77 @@
+<?php
+
+namespace CollectionsDashboard\Tests\Integration;
+
+use CollectionsDashboard\Role;
+
+/** A site as agencies build them: Elementor pages, each with its own ACF group and the same field names. */
+final class PageBuilderSiteTest extends RestTestCase {
+
+	/** @var int[] */
+	private array $pages = array();
+
+	public function set_up(): void {
+		parent::set_up();
+		foreach ( array( 'home', 'about' ) as $name ) {
+			// ACF remembers a group by its key for the whole run, so each test has its own.
+			$name         .= '_' . $this->name();
+			$page          = self::factory()->post->create( array( 'post_type' => 'page', 'post_title' => $name ) );
+			$this->pages[] = $page;
+			acf_add_local_field_group(
+				array(
+					'key'      => "group_$name",
+					'title'    => $name,
+					'fields'   => array(
+						array( 'key' => "field_{$name}_title", 'name' => 'heading', 'label' => 'Heading', 'type' => 'text' ),
+						array( 'key' => "field_{$name}_photo", 'name' => 'photo', 'label' => 'Photo', 'type' => 'image' ),
+					),
+					'location' => array( array( array( 'param' => 'page', 'operator' => '==', 'value' => (string) $page ) ) ),
+				)
+			);
+		}
+		$this->person( Role::NAME );
+	}
+
+	public function tear_down(): void {
+		acf_remove_local_field_group( 'group_home_' . $this->name() );
+		acf_remove_local_field_group( 'group_about_' . $this->name() );
+		parent::tear_down();
+	}
+
+	public function test_fields_with_the_same_name_share_one_column(): void {
+		$columns = array_column( $this->call( 'GET', '/collections/page' )->get_data()['columns'], 'name' );
+		$this->assertSame( array( 'heading' ), array_values( array_intersect( $columns, array( 'heading' ) ) ) );
+	}
+
+	public function test_the_list_shows_another_image_when_there_is_no_featured_image(): void {
+		$photo = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		update_field( 'field_about_' . $this->name() . '_photo', $photo, $this->pages[1] );
+
+		$images = array_column( $this->call( 'GET', '/collections/page/entries' )->get_data()['entries'], 'image', 'id' );
+		$this->assertNull( $images[ $this->pages[0] ] );
+		$this->assertStringContainsString( 'canola', (string) $images[ $this->pages[1] ] );
+	}
+
+	public function test_publishing_clears_the_html_that_elementor_keeps(): void {
+		$route = '/items/entry/' . $this->pages[0];
+		foreach ( $this->pages as $page ) {
+			update_post_meta( $page, '_elementor_element_cache', '{}' );
+		}
+		$this->call( 'PUT', $route, array( 'values' => array( 'acf:field_home_' . $this->name() . '_title' => 'New' ) ) );
+		$this->assertTrue( metadata_exists( 'post', $this->pages[0], '_elementor_element_cache' ), 'Saving changes nothing on the website.' );
+
+		$this->person( 'administrator' );
+		$this->call( 'POST', '/changes/publish', array( 'items' => array( array( 'kind' => 'entry', 'id' => (string) $this->pages[0] ) ) ) );
+		$this->assertSame( 'New', get_post_meta( $this->pages[0], 'heading', true ) );
+		foreach ( $this->pages as $page ) {
+			$this->assertFalse( metadata_exists( 'post', $page, '_elementor_element_cache' ) );
+		}
+	}
+
+	public function test_settings_of_the_cookie_banner_are_no_content(): void {
+		update_post_meta( $this->pages[0], 'cmplz_hide_cookiebanner', '' );
+		$names = array_column( $this->call( 'GET', '/items/entry/' . $this->pages[0] )->get_data()['fields'], 'name' );
+		$this->assertContains( 'heading', $names );
+		$this->assertNotContains( 'cmplz_hide_cookiebanner', $names );
+	}
+}

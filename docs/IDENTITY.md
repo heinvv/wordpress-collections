@@ -41,7 +41,7 @@ When the two pull in different directions, the data manager wins. Administrators
 - Write as a helpful colleague: short, direct, friendly, never cute.
 - Say what happened and what it means for the website: "Saved. It is not on the website yet."
 - Name things the way the person sees them: "Boats", "Add boat", "Remove entry". Use the collection's own labels from WordPress.
-- When something cannot be done, say why and who can do it: "This page is designed in Elementor. Its content can only be changed there."
+- When something cannot be done, say why and who can do it: "This page is designed in Elementor. Anything without a field here can only be changed there."
 - Ask before anything that cannot be undone, and say what happens: "It disappears from the website right away."
 - No exclamation marks, no emoji, no blame ("You entered an invalid value" becomes "Enter a date").
 - Sentence case everywhere, including buttons and titles.

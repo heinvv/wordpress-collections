@@ -34,6 +34,7 @@ final class Plugin {
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
 		( new WooCommerce() )->register();
+		( new Elementor() )->register();
 		( new FieldCustomizer() )->register();
 	}
 }

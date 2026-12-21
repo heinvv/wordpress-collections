@@ -133,6 +133,8 @@ export const formatValue = (field: Field | SubField, value: unknown, references:
     case 'wysiwyg':
     case 'textarea':
       return toPlainText(String(value));
+    case 'text':
+      return /<[a-z][^>]*>/i.test(String(value)) ? toPlainText(String(value)) : String(value);
     default:
       return String(value);
   }

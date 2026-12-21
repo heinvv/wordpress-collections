@@ -234,6 +234,7 @@ final class FieldDetector {
 
 	private function with_visibility( string $collection, array $fields ): array {
 		$candidates = array();
+		$by_id      = array_column( $fields, null, 'id' );
 		foreach ( $fields as $index => $field ) {
 			// A field may set its own listPreference; null keeps it out of the default columns.
 			$preference = array_key_exists( 'listPreference', $field ) ? $field['listPreference'] : ( self::LIST_PREFERENCE[ $field['type'] ] ?? null );
@@ -242,7 +243,12 @@ final class FieldDetector {
 			}
 		}
 		asort( $candidates );
-		$default_columns = array_slice( array_keys( $candidates ), 0, self::LIST_COLUMNS );
+		// Field groups of different pages often share a name, such as "title". They show the same value, so one column will do.
+		$names = array();
+		foreach ( array_keys( $candidates ) as $id ) {
+			$names[ $id ] = $by_id[ $id ]['source'] . ':' . $by_id[ $id ]['name'];
+		}
+		$default_columns = array_slice( array_keys( array_unique( $names ) ), 0, self::LIST_COLUMNS );
 
 		foreach ( $fields as &$field ) {
 			$can_be_listed   = in_array( $field['type'], self::LISTABLE_TYPES, true ) && ! in_array( $field['id'], array( 'core:post_title', 'core:post_status' ), true );
