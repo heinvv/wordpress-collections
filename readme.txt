@@ -17,7 +17,7 @@ Every post type, product and options page becomes a collection, found by itself 
 
 = § One form per entry =
 
-An entry opens as one plain form with every field, each labelled with its key. ACF or ACF Pro is optional: without it you still manage WordPress fields, taxonomies and meta fields (screenshots 2 and 7).
+An entry opens as one plain form with every field. Administrators also see the key of each field. ACF or ACF Pro is optional: without it you still manage WordPress fields, taxonomies and meta fields (screenshots 2 and 7).
 
 = § Saved is not yet live =
 
@@ -51,8 +51,8 @@ With WooCommerce, products are a collection with their prices, SKU, stock and ga
 
 == Screenshots ==
 
-1. A collection: WooCommerce products with their SKU, prices, stock and categories.
-2. An entry: one form with WordPress, ACF and WooCommerce fields, each labelled with its key.
+1. A collection: WooCommerce products with their prices, SKU and stock, and an ACF field, Capacity.
+2. An entry: one form with its text, prices, picture and categories.
 3. Changes to publish: each change shows what is different before it goes live.
 4. Media: the site's files, without the WordPress dashboard.
 5. Setup in the WordPress dashboard: the address of the app and the fields per collection.
