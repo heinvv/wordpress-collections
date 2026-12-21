@@ -17,6 +17,8 @@ final class SetupAdmin {
 		'woocommerce' => 'WooCommerce',
 		'taxonomy'    => 'Taxonomy',
 		'acf'         => 'ACF',
+		'metabox'     => 'Meta Box',
+		'pods'        => 'Pods',
 		'meta'        => 'Meta field',
 	);
 
