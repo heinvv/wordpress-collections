@@ -2,6 +2,8 @@
 
 namespace WordPressCollections\Sources;
 
+use WordPressCollections\FieldTypes\FieldTypes;
+
 /**
  * Advanced Custom Fields (or Secure Custom Fields): the field groups that apply to a post
  * type or entry, and the options pages ("singles") with theirs. Values are read and
@@ -11,12 +13,12 @@ final class AcfSource implements FieldSource {
 
 	public const NAME = 'acf';
 
-	private const SUPPORTED_TYPES = array(
-		'text', 'textarea', 'number', 'range', 'email', 'url', 'password', 'image', 'file', 'gallery', 'wysiwyg',
-		'oembed', 'select', 'checkbox', 'radio', 'button_group', 'true_false', 'link', 'post_object', 'page_link',
-		'relationship', 'taxonomy', 'user', 'date_picker', 'date_time_picker', 'time_picker', 'color_picker',
-		'repeater', 'flexible_content', 'group',
-	);
+	/** The app edits an ACF field when it has a type for it. */
+	private FieldTypes $types;
+
+	public function __construct( ?FieldTypes $types = null ) {
+		$this->types = $types ?? FieldTypes::built_in();
+	}
 
 	public function name(): string {
 		return self::NAME;
@@ -250,7 +252,7 @@ final class AcfSource implements FieldSource {
 			'type'           => $type,
 			'instructions'   => wp_strip_all_tags( $acf_field['instructions'] ?? '' ),
 			'required'       => ! empty( $acf_field['required'] ),
-			'supported'      => in_array( $type, self::SUPPORTED_TYPES, true ) && (bool) acf_get_field_type( $type ),
+			'supported'      => $this->types->has( $type ) && (bool) acf_get_field_type( $type ),
 			'shownByDefault' => true,
 			'conditions'     => is_array( $acf_field['conditional_logic'] ?? null ) ? array_values( $acf_field['conditional_logic'] ) : array(),
 		);
