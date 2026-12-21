@@ -6,6 +6,11 @@ const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   staticDirs: [{ from: '../public', to: '/' }],
   core: { disableTelemetry: true },
+  // Storybook has a React of its own; only the app shares React with add-ons.
+  viteFinal: async (viteConfig) => ({
+    ...viteConfig,
+    plugins: (await Promise.all((viteConfig.plugins ?? []).flat())).filter((plugin) => !(plugin && 'name' in plugin && plugin.name === 'shared-react')),
+  }),
 };
 
 export default config;

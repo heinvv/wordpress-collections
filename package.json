@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit",
     "analyze": "vite build --config vite.analyze.config.ts",
     "build": "tsc --noEmit && vite build && node scripts/check-build.mjs",
+    "example:check": "node scripts/check-example.mjs",
     "zip": "bash bin/build-zip.sh",
     "plugin:check": "bash bin/plugin-check.sh",
     "env:start": "npm run build && docker compose up -d --wait && docker compose run --rm --no-deps cli sh /setup.sh",

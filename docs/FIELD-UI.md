@@ -64,11 +64,11 @@ What a data manager sees can also be chosen by an administrator in Setup, per fi
 
 ## 2. In JavaScript: `wpCollections.registerFieldControl()`
 
-Enqueue a script on the `wpcollections_enqueue_scripts` action. It runs on the app page, before the app.
+Enqueue a script on the `wpcollections_enqueue_scripts` action. It runs on the app page, before the app. Give `collections-dashboard-react` as a dependency, so that React is there.
 
 ```php
 add_action( 'wpcollections_enqueue_scripts', function () {
-	wp_enqueue_script( 'my-shop-fields', plugins_url( 'fields.js', __FILE__ ), array(), '1.0', true );
+	wp_enqueue_script( 'my-shop-fields', plugins_url( 'fields.js', __FILE__ ), array( 'collections-dashboard-react' ), '1.0', true );
 } );
 ```
 
@@ -126,6 +126,16 @@ registerFieldType( 'stars', {
 - The control becomes the `Default` that `registerFieldControl()` hands to its render component. Other fields can ask for it with `'control' => 'stars'` in PHP.
 - A type with no control shows as a text input.
 
-**Use the app's React.** Make elements with `window.wpCollections.React`, not with `wp.element` or a React of your own: a second copy of React cannot render inside the app. With a bundler, map `react` to the global, for example in Vite with `build.rollupOptions.external: ['react']` and `output.globals: { react: 'wpCollections.React' }`.
+### Use the app's React
+
+There is one copy of React on the page, for the app and every add-on. Do not use `wp.element` or bundle a React of your own: a second copy cannot render inside the app. WordPress has its own React for its own screens, often an older version; it does not matter here.
+
+| Import | On the page |
+|---|---|
+| `react` | `wpCollections.React` |
+| `react/jsx-runtime` | `wpCollections.ReactJSXRuntime` |
+| `react-dom` | `wpCollections.ReactDOM` (for `createPortal`; not for `createRoot`) |
+
+**With JSX and a bundler**, start from [`examples/react-addon`](../examples/react-addon): a small add-on with JSX and hooks, and a ready-made setup for both Vite and webpack. It maps the three imports above, so you write `import { useState } from 'react'` as usual and the built file stays small.
 
 Values still go through the server's checks when they are saved, so a control cannot store something the field does not accept.

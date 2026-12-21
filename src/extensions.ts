@@ -1,4 +1,6 @@
-import * as React from 'react';
+import type * as React from 'react';
+import type * as ReactJSXRuntime from 'react/jsx-runtime';
+import type * as ReactDOM from 'react-dom';
 import { type ComponentType, useSyncExternalStore } from 'react';
 import type { ControlProps } from './fields/controlTypes';
 import type { Field, References, SubField, Values } from './types';
@@ -70,7 +72,10 @@ export interface SlotRegistration {
 }
 
 interface PublicApi {
+  /** One copy for the app and every add-on. Set by src/react.ts, before add-ons and the app run. */
   React: typeof React;
+  ReactJSXRuntime: typeof ReactJSXRuntime;
+  ReactDOM: typeof ReactDOM;
   registerFieldControl: (registration: ControlRegistration) => void;
   registerSlot: (slot: SlotName, render: ComponentType<SlotProps>, options?: { priority?: number }) => void;
   registerFieldType: (type: string, registration: FieldTypeRegistration) => void;
@@ -172,7 +177,7 @@ export const startPublicApi = (): void => {
   const queued = existing.queue ?? [];
   const queuedSlots = existing.slotQueue ?? [];
   const queuedTypes = existing.typeQueue ?? [];
-  window.wpCollections = Object.assign(existing, { React, registerFieldControl, registerSlot, registerFieldType, queue: undefined, slotQueue: undefined, typeQueue: undefined });
+  window.wpCollections = Object.assign(existing, { registerFieldControl, registerSlot, registerFieldType, queue: undefined, slotQueue: undefined, typeQueue: undefined });
   queuedTypes.forEach((item) => registerFieldType(item.type, item.registration));
   queued.forEach(registerFieldControl);
   queuedSlots.forEach((item) => registerSlot(item.slot, item.render, { priority: item.priority }));

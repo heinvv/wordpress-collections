@@ -10,6 +10,7 @@ bin/
 docker/
 docker-compose.yml
 docs/
+examples/
 scripts/
 src/
 tests/

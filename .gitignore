@@ -11,3 +11,5 @@ node_modules
 .DS_Store
 .playwright-mcp/
 /stats.html
+/examples/*/build/
+/examples/*/package-lock.json
