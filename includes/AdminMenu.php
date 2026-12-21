@@ -99,7 +99,7 @@ final class AdminMenu {
 		exit;
 	}
 
-	private function remember_notice( string $do, array|string|true|\WP_Error $result ): void {
+	private function remember_notice( string $do, array|string|bool|\WP_Error $result ): void {
 		if ( is_wp_error( $result ) ) {
 			$notice = array( 'error', $result->get_error_message() );
 		} elseif ( 'roles' === $do || 'role_caps' === $do ) {

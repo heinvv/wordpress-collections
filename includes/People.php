@@ -61,7 +61,7 @@ final class People {
 		return $person;
 	}
 
-	public function disconnect( int $user_id ): true|\WP_Error {
+	public function disconnect( int $user_id ): bool|\WP_Error {
 		$user = get_userdata( $user_id );
 		if ( ! $user || ! in_array( Role::NAME, $user->roles, true ) || ! current_user_can( 'promote_user', $user->ID ) ) {
 			return new \WP_Error( 'wpcollections_person', __( 'This person is not a data manager.', 'wordpress-collections' ), array( 'status' => 404 ) );

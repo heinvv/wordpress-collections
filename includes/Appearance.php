@@ -96,7 +96,7 @@ final class Appearance {
 	 * Saves the theme, and the custom CSS when it was sent and changed.
 	 * CSS needs the same capability as Additional CSS in the Customizer.
 	 */
-	public static function save( mixed $theme, ?string $css ): true|\WP_Error {
+	public static function save( mixed $theme, ?string $css ): bool|\WP_Error {
 		$stored = self::stored();
 		if ( null !== $css && $css !== $stored['css'] ) {
 			if ( ! self::can_edit_css() ) {

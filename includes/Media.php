@@ -152,7 +152,7 @@ final class Media {
 	}
 
 	/** Removes a file for good, but only when nothing uses it. */
-	public function delete( int $attachment_id ): true|\WP_Error {
+	public function delete( int $attachment_id ): bool|\WP_Error {
 		$found = $this->find( $attachment_id, 'remove' );
 		if ( is_wp_error( $found ) ) {
 			return $found;
@@ -223,7 +223,7 @@ final class Media {
 		return FieldValues::describe_media( $attachment_id );
 	}
 
-	private function find( int $attachment_id, string $action ): true|\WP_Error {
+	private function find( int $attachment_id, string $action ): bool|\WP_Error {
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
 			return new \WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'wordpress-collections' ), array( 'status' => 404 ) );
 		}
