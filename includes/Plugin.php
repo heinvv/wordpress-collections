@@ -6,9 +6,10 @@ final class Plugin {
 
 	public static function start(): void {
 		$settings       = new Settings();
-		$field_detector = new FieldDetector( $settings );
+		$field_sources  = new Sources\FieldSources( new Sources\WordPressSource() );
+		$field_detector = new FieldDetector( $settings, $field_sources );
 		$field_detector->register();
-		$field_values   = new FieldValues();
+		$field_values   = new FieldValues( $field_sources );
 		$staged_changes = new StagedChanges();
 		$permissions    = new Permissions( $field_detector );
 		$entries        = new Entries( $settings, $field_detector, $field_values, $staged_changes, $permissions );

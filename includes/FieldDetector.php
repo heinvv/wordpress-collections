@@ -2,6 +2,10 @@
 
 namespace WordPressCollections;
 
+use WordPressCollections\Sources\Field;
+use WordPressCollections\Sources\FieldSources;
+use WordPressCollections\Sources\WordPressSource;
+
 /**
  * Finds out what content a site has: its post types and options pages, and for each
  * of them the WordPress fields, taxonomies, ACF fields and loose meta fields in use.
@@ -46,7 +50,18 @@ final class FieldDetector {
 	private array $field_cache = array();
 	private array $meta_cache  = array();
 
-	public function __construct( private Settings $settings ) {}
+	/** What ACF's "Hide on screen" setting calls the WordPress fields. */
+	private const HIDDEN_BY_ACF = array(
+		'core:post_content'   => 'the_content',
+		'core:post_excerpt'   => 'excerpt',
+		'core:featured_image' => 'featured_image',
+	);
+
+	private FieldSources $sources;
+
+	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
+		$this->sources = $sources ?? new FieldSources( new WordPressSource() );
+	}
 
 	public function register(): void {
 		// The caches last one request, but a request can add meta keys after reading fields:
@@ -201,11 +216,25 @@ final class FieldDetector {
 		}
 		$hidden_by_acf = $groups && is_array( $groups[0]['hide_on_screen'] ?? null ) ? $groups[0]['hide_on_screen'] : array();
 
-		$fields = array_merge( $this->wordpress_fields( $post_type, $hidden_by_acf ), $this->taxonomy_fields( $post_type ) );
+		$sources = $this->sources->all();
+		$fields  = isset( $sources[ WordPressSource::NAME ] ) ? $sources[ WordPressSource::NAME ]->fields( $post_type, $post_id ) : array();
+		foreach ( $fields as &$field ) {
+			if ( isset( self::HIDDEN_BY_ACF[ $field['id'] ] ) && in_array( self::HIDDEN_BY_ACF[ $field['id'] ], $hidden_by_acf, true ) ) {
+				$field['shownByDefault'] = false;
+			}
+		}
+		unset( $field );
+		// Taxonomies, ACF and loose meta move into sources of their own one by one; until then they are found here.
+		array_push( $fields, ...$this->taxonomy_fields( $post_type ) );
 		foreach ( $groups as $group ) {
 			array_push( $fields, ...$this->group_fields( $group ) );
 		}
 		array_push( $fields, ...$this->meta_fields( $post_type ) );
+		foreach ( $sources as $name => $source ) {
+			if ( WordPressSource::NAME !== $name ) {
+				array_push( $fields, ...$source->fields( $post_type, $post_id ) );
+			}
+		}
 
 		/**
 		 * Lets a plugin add, remove or change the fields of a collection. A field with a
@@ -216,42 +245,6 @@ final class FieldDetector {
 
 		$this->field_cache[ $cache_key ] = $this->with_visibility( $post_type, $fields );
 		return $this->field_cache[ $cache_key ];
-	}
-
-	private function wordpress_fields( string $post_type, array $hidden_by_acf ): array {
-		$fields = array();
-		if ( post_type_supports( $post_type, 'title' ) ) {
-			$fields[] = $this->field( 'core:post_title', 'wordpress', 'text', __( 'Title', 'wordpress-collections' ), 'post_title', array( 'required' => true ) );
-		}
-		if ( post_type_supports( $post_type, 'editor' ) ) {
-			$fields[] = $this->field( 'core:post_content', 'wordpress', 'wysiwyg', __( 'Content', 'wordpress-collections' ), 'post_content', array( 'shownByDefault' => ! in_array( 'the_content', $hidden_by_acf, true ) ) );
-		}
-		if ( post_type_supports( $post_type, 'excerpt' ) ) {
-			$fields[] = $this->field( 'core:post_excerpt', 'wordpress', 'textarea', __( 'Excerpt', 'wordpress-collections' ), 'post_excerpt', array( 'shownByDefault' => ! in_array( 'excerpt', $hidden_by_acf, true ) ) );
-		}
-		if ( post_type_supports( $post_type, 'thumbnail' ) ) {
-			$fields[] = $this->field( 'core:featured_image', 'wordpress', 'image', __( 'Featured image', 'wordpress-collections' ), '_thumbnail_id', array( 'shownByDefault' => ! in_array( 'featured_image', $hidden_by_acf, true ) ) );
-		}
-		$fields[] = $this->field(
-			'core:post_status',
-			'wordpress',
-			'select',
-			__( 'On the website', 'wordpress-collections' ),
-			'post_status',
-			array(
-				'choices' => array(
-					array(
-						'value' => 'publish',
-						'label' => __( 'Visible', 'wordpress-collections' ),
-					),
-					array(
-						'value' => 'draft',
-						'label' => __( 'Hidden', 'wordpress-collections' ),
-					),
-				),
-			)
-		);
-		return $fields;
 	}
 
 	private function taxonomy_fields( string $post_type ): array {
@@ -626,25 +619,7 @@ final class FieldDetector {
 	}
 
 	private function field( string $id, string $source, string $type, string $label, string $name, array $extra = array() ): array {
-		return array_merge(
-			array(
-				'id'             => $id,
-				'key'            => $id,
-				'source'         => $source,
-				'type'           => $type,
-				'label'          => $label,
-				'name'           => $name,
-				'group'          => '',
-				'section'        => '',
-				'instructions'   => '',
-				'required'       => false,
-				'supported'      => true,
-				'shownByDefault' => true,
-				'multiple'       => false,
-				'conditions'     => array(),
-			),
-			$extra
-		);
+		return Field::describe( $id, $source, $type, $label, $name, $extra );
 	}
 
 	private function with_visibility( string $collection, array $fields ): array {
