@@ -29,11 +29,11 @@ final class AccessTest extends RestTestCase {
 		$this->assertSame( 403, $this->call( 'GET', '/start' )->get_status() );
 	}
 
-	public function test_a_data_manager_opens_the_app_but_not_its_setup(): void {
+	public function test_a_data_manager_opens_the_app_but_not_its_settings(): void {
 		$this->person( Role::NAME );
 
 		$this->assertSame( 200, $this->call( 'GET', '/start' )->get_status() );
-		$this->assertSame( 403, $this->call( 'GET', '/appearance' )->get_status() );
+		$this->assertFalse( current_user_can( Role::ADMINISTER ), 'Setup, Appearance and Permissions in wp-admin need this capability.' );
 	}
 
 	public function test_a_data_manager_cannot_edit_through_the_core_rest_api(): void {

@@ -1,6 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { request } from './api';
-import type { ThemeSettings } from './design/themes';
 import type {
   CollectionSchema,
   EntryList,
@@ -163,22 +162,5 @@ export const useReplaceMedia = () => {
       return request<MediaFile>('POST', `/media/${id}/file`, form);
     },
     onSuccess: () => refresh('media', 'item'),
-  });
-};
-
-export interface AppearanceData {
-  theme: unknown;
-  css: string;
-  canEditCss: boolean;
-}
-
-export const useAppearanceSettings = () =>
-  useQuery({ queryKey: ['appearance'], queryFn: () => request<AppearanceData>('GET', '/appearance'), refetchOnWindowFocus: false });
-
-export const useSaveAppearance = () => {
-  const refresh = useRefresh();
-  return useMutation({
-    mutationFn: (body: { theme: ThemeSettings; css?: string }) => request<AppearanceData>('PUT', '/appearance', body),
-    onSuccess: () => refresh('appearance'),
   });
 };
