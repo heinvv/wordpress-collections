@@ -2,6 +2,7 @@
 
 namespace CollectionsDashboard\Sources;
 
+use CollectionsDashboard\Conditions;
 use CollectionsDashboard\FieldTypes\FieldTypes;
 
 /**
@@ -32,11 +33,26 @@ final class AcfSource implements FieldSource {
 		return function_exists( 'acf_get_field_groups' );
 	}
 
-	/** With an entry, only the groups that apply to that one entry, the way the WordPress editor decides it. */
+	/**
+	 * The fields of every group that can apply. A group that only applies with some categories
+	 * or terms gets that as a condition on the taxonomy field, so the form shows it as soon as
+	 * someone picks one, also before saving and on a new entry. With an entry, ACF decides its
+	 * other rules, such as the template, the way the WordPress editor does.
+	 */
 	public function fields( string $post_type, int $post_id = 0 ): array {
+		if ( ! self::is_active() ) {
+			return array();
+		}
 		$fields = array();
-		foreach ( $this->groups( $post_type, $post_id ) as $group ) {
-			array_push( $fields, ...$this->group_fields( $group ) );
+		foreach ( acf_get_field_groups() as $group ) {
+			$location = empty( $group['active'] ) ? null : $this->location( $group, $post_type, $post_id );
+			if ( null === $location ) {
+				continue;
+			}
+			foreach ( $this->group_fields( $group ) as $field ) {
+				$field['conditions'] = Conditions::all_of( $location, $field['conditions'] );
+				$fields[]            = $field;
+			}
 		}
 		return $fields;
 	}
@@ -187,35 +203,103 @@ final class AcfSource implements FieldSource {
 		);
 	}
 
+	/** The rules that ACF's term rules become: about the form's taxonomy fields. */
+	private const TERM_RULES = array( 'post_category', 'post_taxonomy' );
+
 	private function group_can_apply( array $group, string $post_type ): bool {
+		return null !== $this->location( $group, $post_type, 0 );
+	}
+
+	/**
+	 * When a group applies, as conditions on the taxonomy fields: an empty list when it always
+	 * does, null when it never does. ACF's rules inside a group must all match, one group of
+	 * rules is enough, the same as conditional logic, so they combine the same way.
+	 */
+	private function location( array $group, string $post_type, int $post_id ): ?array {
+		$screen       = $post_id ? acf_get_location_screen( array( 'post_id' => $post_id, 'post_type' => $post_type ) ) : array();
+		$alternatives = array();
 		foreach ( (array) ( $group['location'] ?? array() ) as $rules ) {
-			$about_entries = false;
-			$applies       = true;
+			$about_entries = (bool) $post_id;
+			$conditions    = array( array() );
 			foreach ( (array) $rules as $rule ) {
-				$is      = '!=' !== ( $rule['operator'] ?? '==' );
-				$value   = (string) ( $rule['value'] ?? '' );
-				$matches = match ( $rule['param'] ?? '' ) {
-					'post_type' => ( 'all' === $value || $post_type === $value ) === $is,
-					'page', 'page_type', 'page_parent', 'page_template' => 'page' === $post_type,
-					'post' => ! $is || get_post_type( (int) $value ) === $post_type,
-					'post_template', 'post_status' => true,
-					'post_format' => post_type_supports( $post_type, 'post-formats' ),
-					'post_category' => is_object_in_taxonomy( $post_type, 'category' ),
-					'post_taxonomy' => is_object_in_taxonomy( $post_type, strtok( $value, ':' ) ),
-					'current_user', 'current_user_role' => null,
-					default => false,
-				};
+				if ( in_array( $rule['param'] ?? '', self::TERM_RULES, true ) ) {
+					$about_entries = true;
+					$conditions    = self::both( $conditions, $this->term_rule( $rule, $post_type ) );
+					continue;
+				}
+				$matches = $post_id ? acf_match_location_rule( $rule, $screen, $group ) : $this->can_match( $rule, $post_type );
 				if ( null === $matches ) {
 					continue;
 				}
 				$about_entries = true;
-				$applies       = $applies && $matches;
+				if ( ! $matches ) {
+					$conditions = array();
+				}
 			}
-			if ( $about_entries && $applies ) {
-				return true;
+			if ( $about_entries ) {
+				array_push( $alternatives, ...$conditions );
 			}
 		}
-		return false;
+		if ( ! $alternatives ) {
+			return null;
+		}
+		return in_array( array(), $alternatives, true ) ? array() : array_values( $alternatives );
+	}
+
+	/**
+	 * Lists of rules of which one must match, where both must: every pair joined.
+	 * Here an empty list never matches, and a list with an empty list of rules always does.
+	 */
+	private static function both( array $first, array $second ): array {
+		$joined = array();
+		foreach ( $first as $rules ) {
+			foreach ( $second as $more ) {
+				$joined[] = array_merge( $rules, $more );
+			}
+		}
+		return $joined;
+	}
+
+	/** Whether a rule that is not about terms can match some entry of a post type. Null: not about entries. */
+	private function can_match( array $rule, string $post_type ): ?bool {
+		$is    = '!=' !== ( $rule['operator'] ?? '==' );
+		$value = (string) ( $rule['value'] ?? '' );
+		return match ( $rule['param'] ?? '' ) {
+			'post_type' => ( 'all' === $value || $post_type === $value ) === $is,
+			'page', 'page_type', 'page_parent', 'page_template' => 'page' === $post_type,
+			'post' => ! $is || get_post_type( (int) $value ) === $post_type,
+			'post_template', 'post_status' => true,
+			'post_format' => post_type_supports( $post_type, 'post-formats' ),
+			'current_user', 'current_user_role' => null,
+			default => false,
+		};
+	}
+
+	/**
+	 * A category or term rule as conditions on the taxonomy field: one list of rules that must
+	 * all match, or several of which one is enough. An empty list never matches.
+	 * Like ACF, an entry without a category counts as in the first one, Uncategorized.
+	 */
+	private function term_rule( array $rule, string $post_type ): array {
+		$term = acf_get_term( (string) ( $rule['value'] ?? '' ) );
+		if ( ! $term instanceof \WP_Term ) {
+			return array();
+		}
+		$is = '!=' !== ( $rule['operator'] ?? '==' );
+		if ( ! is_object_in_taxonomy( $post_type, $term->taxonomy ) ) {
+			// Its entries have no such terms.
+			return $is ? array() : array( array() );
+		}
+		$field       = 'taxonomy:' . $term->taxonomy;
+		$id          = (string) $term->term_id;
+		$is_fallback = 'category' === $term->taxonomy && 1 === $term->term_id;
+		$has         = array( 'field' => $field, 'operator' => '==', 'value' => $id );
+		$empty       = array( 'field' => $field, 'operator' => '==empty', 'value' => '' );
+		if ( $is ) {
+			return $is_fallback ? array( array( $has ), array( $empty ) ) : array( array( $has ) );
+		}
+		$has_not = array( 'field' => $field, 'operator' => '!=', 'value' => $id );
+		return array( $is_fallback ? array( $has_not, array( 'field' => $field, 'operator' => '!=empty', 'value' => '' ) ) : array( $has_not ) );
 	}
 
 	private function group_fields( array $group ): array {

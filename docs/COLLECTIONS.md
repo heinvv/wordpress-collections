@@ -26,6 +26,8 @@ Once an admin saves a collection in Setup, that choice wins over the default.
 
 The form follows what a post type supports: title, editor (content), excerpt and thumbnail (featured image). Every taxonomy with an admin screen becomes a terms field, and ACF field groups, Meta Box and Pods fields and registered meta are added as for posts.
 
+ACF field groups follow their location rules, as in the WordPress editor. A group that only applies to some categories or terms shows as soon as someone picks one in the form, before saving and on a new entry too; an entry without a category counts as Uncategorized, as in ACF. When the taxonomy is not in the form, the saved terms decide. ACF decides the other rules, such as the template, for each entry.
+
 Not supported yet: the parent and order of hierarchical post types (`page-attributes`), and comments.
 
 ## WooCommerce
