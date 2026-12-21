@@ -1,0 +1,106 @@
+<?php
+
+namespace WordPressCollections\Http;
+
+use WP_Error;
+use WP_REST_Request;
+use WordPressCollections\Entries;
+use WordPressCollections\FieldValues;
+use WordPressCollections\Media;
+use WordPressCollections\Permissions;
+
+/** The media library. */
+final class MediaRoutes extends Routes {
+
+	public function __construct(
+		private Entries $entries,
+		private Permissions $permissions,
+		private Media $media
+	) {}
+
+	public function register(): void {
+		$this->route( 'GET', '/media', array( $this, 'list_media' ) );
+		$this->route( 'POST', '/media', array( $this, 'upload_media' ) );
+		$this->route( 'PUT', '/media/(?P<id>\d+)', array( $this, 'describe_media' ) );
+		$this->route( 'DELETE', '/media/(?P<id>\d+)', array( $this, 'delete_media' ) );
+		$this->route( 'GET', '/media/(?P<id>\d+)/usage', array( $this, 'media_usage' ) );
+		$this->route( 'POST', '/media/(?P<id>\d+)/file', array( $this, 'replace_media' ) );
+	}
+
+	public function list_media( WP_REST_Request $request ): array {
+		$arguments = array(
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'posts_per_page' => 40,
+			'paged'          => max( 1, (int) $request['page'] ),
+			's'              => sanitize_text_field( (string) ( $request['search'] ?? '' ) ),
+			'orderby'        => array(
+				'date' => 'DESC',
+				'ID'   => 'DESC',
+			),
+		);
+		if ( 'image' === $request['kind'] ) {
+			$arguments['post_mime_type'] = 'image';
+		}
+		$query = new \WP_Query( $arguments );
+		return array(
+			'files' => array_values( array_filter( array_map( static fn( \WP_Post $post ) => FieldValues::describe_media( $post->ID ), $query->posts ) ) ),
+			'total' => (int) $query->found_posts,
+			'pages' => (int) $query->max_num_pages,
+		);
+	}
+
+	public function upload_media( WP_REST_Request $request ): array|WP_Error {
+		if ( ! $this->permissions->can_upload() ) {
+			return Permissions::forbidden();
+		}
+		if ( empty( $request->get_file_params()['file'] ) ) {
+			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
+		}
+		if ( in_array( $request->get_file_params()['file']['error'] ?? 0, array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) ) {
+			return new WP_Error(
+				'wpcollections_upload',
+				/* translators: %s: size such as 2 MB */
+				sprintf( __( 'This file is too large. The most this site accepts is %s.', 'wordpress-collections' ), size_format( wp_max_upload_size() ) ),
+				array( 'status' => 422 )
+			);
+		}
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		// An upload from an entry is attached to it, as WordPress does: "Uploaded to".
+		$post_id = absint( $request['post'] ?? 0 );
+		if ( $post_id && ! ( $this->entries->is_available( 'entry', (string) $post_id ) && $this->permissions->can( 'edit', 'entry', (string) $post_id ) ) ) {
+			$post_id = 0;
+		}
+		$attachment_id = media_handle_upload( 'file', $post_id );
+		if ( is_wp_error( $attachment_id ) ) {
+			return new WP_Error( 'wpcollections_upload', $attachment_id->get_error_message(), array( 'status' => 422 ) );
+		}
+		return FieldValues::describe_media( $attachment_id );
+	}
+
+	public function describe_media( WP_REST_Request $request ): array|WP_Error {
+		return $this->media->update( (int) $request['id'], (array) $request->get_json_params() );
+	}
+
+	public function delete_media( WP_REST_Request $request ): array|WP_Error {
+		return self::done( $this->media->delete( (int) $request['id'] ) );
+	}
+
+	public function media_usage( WP_REST_Request $request ): array|WP_Error {
+		$attachment_id = (int) $request['id'];
+		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
+			return self::not_found();
+		}
+		return array( 'usedIn' => $this->media->usage( $attachment_id ) );
+	}
+
+	public function replace_media( WP_REST_Request $request ): array|WP_Error {
+		$upload = $request->get_file_params()['file'] ?? null;
+		if ( ! is_array( $upload ) || UPLOAD_ERR_OK !== ( $upload['error'] ?? UPLOAD_ERR_NO_FILE ) ) {
+			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
+		}
+		return $this->media->replace( (int) $request['id'], $upload );
+	}
+}
