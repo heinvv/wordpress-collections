@@ -3,6 +3,7 @@
 namespace WordPressCollections\Tests\Integration;
 
 use WordPressCollections\FieldDetector;
+use WordPressCollections\FieldTypes\MediaType;
 use WordPressCollections\FieldValues;
 use WordPressCollections\Media;
 use WordPressCollections\Permissions;
@@ -122,8 +123,8 @@ final class MediaTest extends RestTestCase {
 		$limits = \WordPressCollections\Sources\AcfSource::media_limits( array( 'min_width' => 5000, 'max_size' => 1 ) );
 
 		$this->assertSame( array( 'minWidth' => 5000, 'maxSize' => MB_IN_BYTES ), $limits );
-		$this->assertSame( 'At least 5000 pixels wide', FieldValues::outside_limits( $limits, $this->image ) );
-		$this->assertSame( '', FieldValues::outside_limits( array( 'maxWidth' => 5000 ), $this->image ) );
+		$this->assertSame( 'At least 5000 pixels wide', MediaType::outside_limits( $limits, $this->image ) );
+		$this->assertSame( '', MediaType::outside_limits( array( 'maxWidth' => 5000 ), $this->image ) );
 	}
 
 	public function test_a_file_knows_where_it_was_uploaded_to(): void {

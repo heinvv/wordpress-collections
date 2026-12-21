@@ -78,6 +78,42 @@ Its fields come after the built-in ones, then go through the `wpcollections_fiel
 
 The built-in sources are, in form order: WordPress itself (`WordPressSource`), WooCommerce products (`WooCommerceSource`), taxonomies (`TaxonomySource`), ACF (`AcfSource`, also for options pages) and loose meta (`MetaSource`).
 
+## Field types
+
+What a field does with its value depends on its type: how the app gets it, how the form shows it, and how a value sent from the browser is made safe before it is stored. Each type is a class in `includes/FieldTypes/`, and the registry `FieldTypes` finds the one for a field. A type nobody registered is treated as text.
+
+An ACF field can be edited in the app when there is a type for it, so an add-on that registers a type for an ACF field type (from ACF itself or another plugin) makes those fields editable. Extend `BasicType` for the usual defaults:
+
+```php
+use WordPressCollections\FieldTypes\BasicType;
+
+final class Stars_Type extends BasicType {
+	public function names(): array { return array( 'stars' ); }
+
+	// Only called for a value that is not empty; the registry handles empty ones.
+	public function clean( array $field, mixed $value, mixed $current ): mixed {
+		return is_numeric( $value ) ? max( 1, min( 5, (int) $value ) ) : null;
+	}
+}
+
+add_action( 'wpcollections_register_field_types', static fn( $types ) => $types->add( new Stars_Type() ) );
+```
+
+A type registered for a name that is already taken replaces the built-in one. What a type can change:
+
+| Method | Default | Use |
+|---|---|---|
+| `for_client( $field, $value )` | Text, or the value as it is | The stored value as the app gets it |
+| `for_form( $field, $value )` | As it is | The value as the form shows it |
+| `clean( $field, $value, $current )` | Text, through `wp_kses_post` for people who may not post HTML | What the browser sent as a safe value; `$current` is the value in use |
+| `empty_value()` | `null` | The value of an empty field |
+| `reports_invalid()` | `true` | Report "… is not valid." when a value that was sent cleans to nothing |
+| `references()` | `null` | `media`, `posts`, `terms` or `users` when the value holds their ids, so the form gets their names and images |
+| `item_limit( $field )` | `0` | The most items the field takes |
+| `map_rows( $field, $value, $change )` | As it is | For fields with sub fields: calls `$change( $sub_fields, $row )` for each row |
+
+The form shows a field of an unknown type as a text input. Give it a control of its own with `registerFieldControl( { match: { type: 'stars' }, render } )` (see [FIELD-UI.md](FIELD-UI.md)).
+
 ## Filters
 
 ```php
@@ -93,7 +129,7 @@ add_filter( 'wpcollections_enabled_by_default', function ( bool $on, WP_Post_Typ
 }, 10, 2 );
 ```
 
-The WooCommerce support is built on these hooks, so another plugin can add fields the same way (see `includes/WooCommerce.php`):
+These hooks change fields from any source. Before field sources, another plugin added fields through them, and that keeps working:
 
 | Hook | Arguments | Use |
 |---|---|---|
