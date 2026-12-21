@@ -4,6 +4,7 @@ namespace WordPressCollections;
 
 use WordPressCollections\Sources\AcfSource;
 use WordPressCollections\Sources\FieldSources;
+use WordPressCollections\Sources\MetaSource;
 use WordPressCollections\Sources\TaxonomySource;
 use WordPressCollections\Sources\WordPressSource;
 
@@ -17,16 +18,15 @@ final class FieldValues {
 	private FieldSources $sources;
 
 	public function __construct( ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource(), new AcfSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource(), new AcfSource(), new MetaSource() );
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {
 		$source = $this->sources->get( (string) $field['source'] );
-		$value  = $source ? $source->read( $field, $object_id ) : match ( $field['source'] ) {
-			'meta'      => 'structured' === $field['type'] ? null : get_post_meta( (int) $object_id, $field['name'], true ),
-			/** Reads the value of a field whose source a plugin added. */
-			default     => apply_filters( 'wpcollections_read_value', null, $field, $object_id ),
-		};
+		$value  = $source
+			? $source->read( $field, $object_id )
+			/** Reads the value of a field whose source a plugin added through filters instead of a FieldSource. */
+			: apply_filters( 'wpcollections_read_value', null, $field, $object_id );
 		return is_wp_error( $value ) ? null : $this->for_client( $field, $value );
 	}
 
@@ -455,10 +455,6 @@ final class FieldValues {
 		);
 	}
 
-	private static function is_registered_meta( string $meta_key, int $post_id ): bool {
-		return registered_meta_key_exists( 'post', $meta_key ) || registered_meta_key_exists( 'post', $meta_key, (string) get_post_type( $post_id ) );
-	}
-
 	public function write( array $field, int|string $object_id, mixed $value ): void {
 		if ( ! $field['supported'] ) {
 			return;
@@ -468,23 +464,8 @@ final class FieldValues {
 			$source->write( $field, $object_id, $value );
 			return;
 		}
-		switch ( $field['source'] ) {
-			case 'meta':
-				if ( null === $value && 'true_false' !== $field['type'] && self::is_registered_meta( $field['name'], (int) $object_id ) ) {
-					// Without a row, WordPress falls back to the registered default again.
-					delete_post_meta( (int) $object_id, $field['name'] );
-					return;
-				}
-				if ( null === $value && 'true_false' !== $field['type'] ) {
-					metadata_exists( 'post', (int) $object_id, $field['name'] ) && update_post_meta( (int) $object_id, $field['name'], '' );
-					return;
-				}
-				update_post_meta( (int) $object_id, $field['name'], 'true_false' === $field['type'] ? ( $value ? '1' : '0' ) : wp_slash( $value ) );
-				return;
-			default:
-				/** Writes the value of a field whose source a plugin added. */
-				do_action( 'wpcollections_write_value', $field, $object_id, $value );
-		}
+		/** Writes the value of a field whose source a plugin added through filters instead of a FieldSource. */
+		do_action( 'wpcollections_write_value', $field, $object_id, $value );
 	}
 
 	public static function is_same( mixed $first, mixed $second ): bool {
