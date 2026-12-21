@@ -1,0 +1,135 @@
+<?php
+
+namespace WordPressCollections\Tests\Integration;
+
+use WordPressCollections\FieldDetector;
+use WordPressCollections\FieldValues;
+use WordPressCollections\Media;
+use WordPressCollections\Permissions;
+use WordPressCollections\Role;
+use WordPressCollections\Settings;
+
+/**
+ * "A wrong upload should not stay": files get their details, can be replaced in place,
+ * and can be removed, but never while something still uses them.
+ */
+final class MediaTest extends RestTestCase {
+
+	private int $image;
+
+	public function set_up(): void {
+		parent::set_up();
+		$this->person( Role::NAME );
+		$this->image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+	}
+
+	private function media(): Media {
+		return new Media( new Permissions( new FieldDetector( new Settings() ) ) );
+	}
+
+	public function test_title_caption_description_and_alt_text_can_be_changed(): void {
+		$response = $this->call(
+			'PUT',
+			'/media/' . $this->image,
+			array(
+				'title'       => 'Field of canola',
+				'caption'     => 'Spring <em>2026</em>',
+				'description' => 'Yellow flowers <script>bad()</script>',
+				'alt'         => 'A yellow field',
+			)
+		);
+
+		$data = $response->get_data();
+		$this->assertSame( 200, $response->get_status() );
+		$this->assertSame( 'Field of canola', $data['title'] );
+		$this->assertSame( 'Spring <em>2026</em>', $data['caption'] );
+		$this->assertStringNotContainsString( '<script>', $data['description'] );
+		$this->assertSame( 'A yellow field', $data['alt'] );
+	}
+
+	public function test_an_unused_file_can_be_removed(): void {
+		$this->assertSame( array(), $this->call( 'GET', '/media/' . $this->image . '/usage' )->get_data()['usedIn'] );
+
+		$this->assertSame( 200, $this->call( 'DELETE', '/media/' . $this->image )->get_status() );
+		$this->assertNull( get_post( $this->image ) );
+	}
+
+	public function test_a_featured_image_is_not_removed(): void {
+		$post = self::factory()->post->create( array( 'post_title' => 'Spring news' ) );
+		set_post_thumbnail( $post, $this->image );
+
+		$used = $this->call( 'GET', '/media/' . $this->image . '/usage' )->get_data()['usedIn'];
+
+		$this->assertSame( 'Spring news', $used[0]['title'] );
+		$this->assertSame( 409, $this->call( 'DELETE', '/media/' . $this->image )->get_status() );
+		$this->assertNotNull( get_post( $this->image ) );
+	}
+
+	public function test_a_file_in_text_is_not_removed(): void {
+		self::factory()->post->create( array( 'post_content' => '<img class="wp-image-' . $this->image . '" src="x.jpg">' ) );
+
+		$this->assertSame( 409, $this->call( 'DELETE', '/media/' . $this->image )->get_status() );
+	}
+
+	public function test_a_number_that_happens_to_match_does_not_count_as_use(): void {
+		$post = self::factory()->post->create();
+		update_post_meta( $post, 'reading_minutes', (string) $this->image );
+
+		$this->assertSame( array(), $this->call( 'GET', '/media/' . $this->image . '/usage' )->get_data()['usedIn'] );
+	}
+
+	public function test_replacing_keeps_the_id_and_the_address(): void {
+		$address = wp_get_attachment_url( $this->image );
+		$copy    = wp_tempnam( 'replacement.jpg' );
+		copy( DIR_TESTDATA . '/images/33772.jpg', $copy );
+
+		$result = $this->media()->replace(
+			$this->image,
+			array(
+				'name'     => 'replacement.jpg',
+				'tmp_name' => $copy,
+				'error'    => 0,
+				'size'     => filesize( $copy ),
+			),
+			'wp_handle_sideload'
+		);
+
+		$this->assertIsArray( $result, is_wp_error( $result ) ? $result->get_error_message() : '' );
+		$this->assertSame( $this->image, $result['id'] );
+		$this->assertSame( $address, wp_get_attachment_url( $this->image ) );
+		$this->assertSame( filesize( DIR_TESTDATA . '/images/33772.jpg' ), $result['bytes'] );
+	}
+
+	public function test_an_image_is_not_replaced_by_a_document(): void {
+		$copy = wp_tempnam( 'notes.txt' );
+		file_put_contents( $copy, 'Not an image' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+		$result = $this->media()->replace( $this->image, array( 'name' => 'notes.txt', 'tmp_name' => $copy, 'error' => 0, 'size' => 12 ), 'wp_handle_sideload' );
+
+		$this->assertWPError( $result );
+	}
+
+	public function test_a_contributor_cannot_remove_files(): void {
+		$contributor = self::factory()->user->create( array( 'role' => 'contributor' ) );
+		get_user_by( 'id', $contributor )->add_cap( Role::ACCESS );
+		wp_set_current_user( 0 );
+		wp_set_current_user( $contributor );
+
+		$this->assertSame( 403, $this->call( 'DELETE', '/media/' . $this->image )->get_status() );
+	}
+
+	public function test_a_file_outside_a_fields_limits_is_named(): void {
+		$limits = FieldDetector::media_limits( array( 'min_width' => 5000, 'max_size' => 1 ) );
+
+		$this->assertSame( array( 'minWidth' => 5000, 'maxSize' => MB_IN_BYTES ), $limits );
+		$this->assertSame( 'At least 5000 pixels wide', FieldValues::outside_limits( $limits, $this->image ) );
+		$this->assertSame( '', FieldValues::outside_limits( array( 'maxWidth' => 5000 ), $this->image ) );
+	}
+
+	public function test_a_file_knows_where_it_was_uploaded_to(): void {
+		$post = self::factory()->post->create( array( 'post_title' => 'Spring news' ) );
+		wp_update_post( array( 'ID' => $this->image, 'post_parent' => $post ) );
+
+		$this->assertSame( 'Spring news', FieldValues::describe_media( $this->image )['uploadedTo']['title'] );
+	}
+}

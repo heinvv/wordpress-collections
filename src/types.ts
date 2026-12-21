@@ -41,6 +41,8 @@ export interface SubField {
   default_value?: unknown;
   storageFormat?: string;
   mimeTypes?: string;
+  /** Image and file fields: what a file must be, as set in ACF. */
+  limits?: MediaLimits;
   subFields?: SubField[];
   layouts?: Layout[];
   buttonLabel?: string;
@@ -68,9 +70,26 @@ export interface Field extends SubField {
 
 export type Values = Record<string, unknown>;
 
+/** Widths and heights in pixels, sizes in bytes. Limits that are not set are left out. */
+export interface MediaLimits {
+  minWidth?: number;
+  minHeight?: number;
+  maxWidth?: number;
+  maxHeight?: number;
+  minSize?: number;
+  maxSize?: number;
+}
+
 export interface MediaFile {
   id: number;
   title: string;
+  caption?: string;
+  description?: string;
+  /** When it was uploaded, ISO 8601. */
+  date?: string | null;
+  bytes?: number;
+  /** The entry it was uploaded from, as WordPress shows "Uploaded to". */
+  uploadedTo?: { id: number; title: string; collection: string } | null;
   fileName: string;
   alt: string;
   isImage: boolean;
@@ -121,6 +140,13 @@ export interface HistoryLine {
 }
 
 export type ItemKind = 'entry' | 'single';
+
+export interface MediaUse {
+  kind: ItemKind;
+  id: number | string;
+  title: string;
+  collection: string | null;
+}
 
 export interface ItemDetail {
   kind: ItemKind;

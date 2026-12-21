@@ -225,7 +225,8 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const sections = groupIntoSections(visibleFields.filter((field) => !isAsideField(field)));
   const hasSomethingToPublish = isNew || isDirty || detail.state !== 'unchanged';
 
-  const entryContext = useMemo(() => ({ collection: detail.collection, values }), [detail.collection, values]);
+  const entryId = !isNew && detail.kind === 'entry' ? Number(detail.id) : null;
+  const entryContext = useMemo(() => ({ collection: detail.collection, id: entryId, values }), [detail.collection, entryId, values]);
 
   const renderField = (field: Field) => (
     <FieldFrame key={field.id} field={field} value={values[field.id]} problem={problems[field.id]} onChange={(value) => change(field.id, value)} />

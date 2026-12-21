@@ -15,6 +15,7 @@ export const Tile = styled('button')(({ theme }) => ({
   font: 'inherit',
   textAlign: 'left',
   cursor: 'pointer',
+  '&:disabled': { cursor: 'not-allowed', '& img': { opacity: 0.4 } },
   '&:focus-visible': { outline: 'none' },
   '&:focus-visible > span:first-of-type': { outline: `2px solid ${theme.vars.palette.primary.main}`, outlineOffset: 2 },
 }));
@@ -46,3 +47,5 @@ export const PickedMark = styled('span')(({ theme }) => ({
 }));
 
 export const TileName = styled('span')(({ theme }) => ({ ...theme.typography.body2, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }));
+
+export const TileReason = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: theme.vars.palette.text.secondary, marginTop: theme.spacing(-0.75) }));

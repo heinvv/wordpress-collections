@@ -1,6 +1,7 @@
 import UploadIcon from '@mui/icons-material/FileUploadOutlined';
 import Button from '@mui/material/Button';
 import { useRef } from 'react';
+import { useEntryContext } from '../fields/EntryContext';
 import { useStartData } from '../layout/useStartData';
 import { useUpload } from '../queries';
 import type { MediaFile } from '../types';
@@ -17,6 +18,8 @@ export const UploadButton = ({ kind, isMultiple, onUploaded }: UploadButtonProps
   const upload = useUpload();
   const { tell, tellProblem } = useMessages();
   const { canUpload } = useStartData();
+  // Uploads from an entry are attached to it, so they show as "Uploaded to" it, as in WordPress.
+  const { id: post } = useEntryContext();
   if (canUpload === false) {
     return null;
   }
@@ -32,7 +35,7 @@ export const UploadButton = ({ kind, isMultiple, onUploaded }: UploadButtonProps
           const files = [...(event.target.files ?? [])];
           event.target.value = '';
           if (files.length > 0) {
-            upload.mutate(files, {
+            upload.mutate({ files, post }, {
               onSuccess: (uploaded) => {
                 tell(uploaded.length === 1 ? 'File uploaded' : `${uploaded.length} files uploaded`);
                 onUploaded?.(uploaded);

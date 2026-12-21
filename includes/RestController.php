@@ -16,7 +16,8 @@ final class RestController {
 		private FieldValues $values,
 		private StagedChanges $staged_changes,
 		private Entries $entries,
-		private Permissions $permissions
+		private Permissions $permissions,
+		private Media $media
 	) {}
 
 	public function register(): void {
@@ -40,6 +41,9 @@ final class RestController {
 		$this->route( 'GET', '/media', 'list_media' );
 		$this->route( 'POST', '/media', 'upload_media' );
 		$this->route( 'PUT', '/media/(?P<id>\d+)', 'describe_media' );
+		$this->route( 'DELETE', '/media/(?P<id>\d+)', 'delete_media' );
+		$this->route( 'GET', '/media/(?P<id>\d+)/usage', 'media_usage' );
+		$this->route( 'POST', '/media/(?P<id>\d+)/file', 'replace_media' );
 
 		$this->route( 'GET', '/setup', 'setup', Role::ADMINISTER );
 		$this->route( 'PUT', '/setup/address', 'save_address', Role::ADMINISTER );
@@ -374,7 +378,12 @@ final class RestController {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$attachment_id = media_handle_upload( 'file', 0 );
+		// An upload from an entry is attached to it, as WordPress does: "Uploaded to".
+		$post_id = absint( $request['post'] ?? 0 );
+		if ( $post_id && ! ( $this->entries->is_available( 'entry', (string) $post_id ) && $this->permissions->can( 'edit', 'entry', (string) $post_id ) ) ) {
+			$post_id = 0;
+		}
+		$attachment_id = media_handle_upload( 'file', $post_id );
 		if ( is_wp_error( $attachment_id ) ) {
 			return new WP_Error( 'wpcollections_upload', $attachment_id->get_error_message(), array( 'status' => 422 ) );
 		}
@@ -382,15 +391,28 @@ final class RestController {
 	}
 
 	public function describe_media( WP_REST_Request $request ): array|WP_Error {
+		return $this->media->update( (int) $request['id'], (array) $request->get_json_params() );
+	}
+
+	public function delete_media( WP_REST_Request $request ): array|WP_Error {
+		$result = $this->media->delete( (int) $request['id'] );
+		return is_wp_error( $result ) ? $result : array( 'done' => true );
+	}
+
+	public function media_usage( WP_REST_Request $request ): array|WP_Error {
 		$attachment_id = (int) $request['id'];
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
 			return self::not_found();
 		}
-		if ( ! $this->permissions->can_edit_media( $attachment_id ) ) {
-			return Permissions::forbidden();
+		return array( 'usedIn' => $this->media->usage( $attachment_id ) );
+	}
+
+	public function replace_media( WP_REST_Request $request ): array|WP_Error {
+		$upload = $request->get_file_params()['file'] ?? null;
+		if ( ! is_array( $upload ) || UPLOAD_ERR_OK !== ( $upload['error'] ?? UPLOAD_ERR_NO_FILE ) ) {
+			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
 		}
-		update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( (string) ( $request->get_json_params()['alt'] ?? '' ) ) ) );
-		return FieldValues::describe_media( $attachment_id );
+		return $this->media->replace( (int) $request['id'], $upload );
 	}
 
 	public function setup(): array {
