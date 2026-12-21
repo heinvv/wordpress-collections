@@ -17,6 +17,10 @@ final class WordPressSource implements FieldSource {
 		return self::NAME;
 	}
 
+	public function label(): string {
+		return 'WordPress';
+	}
+
 	public function fields( string $post_type, int $post_id = 0 ): array {
 		$fields = array();
 		if ( post_type_supports( $post_type, 'title' ) ) {

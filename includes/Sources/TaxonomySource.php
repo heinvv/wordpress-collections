@@ -11,6 +11,10 @@ final class TaxonomySource implements FieldSource {
 		return self::NAME;
 	}
 
+	public function label(): string {
+		return __( 'Taxonomy', 'wordpress-collections' );
+	}
+
 	public function fields( string $post_type, int $post_id = 0 ): array {
 		$fields = array();
 		foreach ( get_object_taxonomies( $post_type, 'objects' ) as $taxonomy ) {

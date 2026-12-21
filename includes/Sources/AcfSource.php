@@ -24,6 +24,10 @@ final class AcfSource implements FieldSource {
 		return self::NAME;
 	}
 
+	public function label(): string {
+		return 'ACF';
+	}
+
 	public static function is_active(): bool {
 		return function_exists( 'acf_get_field_groups' );
 	}

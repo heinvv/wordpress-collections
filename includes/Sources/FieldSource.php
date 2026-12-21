@@ -20,6 +20,9 @@ interface FieldSource {
 	/** A short, unique name, such as "acf". Fields of this source carry it as their `source`. */
 	public function name(): string;
 
+	/** What administrators see as the source of a field on the Setup page, such as "ACF". */
+	public function label(): string;
+
 	/**
 	 * The fields this source has for a collection (a post type).
 	 *
