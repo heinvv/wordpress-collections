@@ -23,6 +23,10 @@ tests_add_filter(
 			define( 'WC_TAX_ROUNDING_MODE', 'auto' );
 			require WP_PLUGIN_DIR . '/woocommerce/woocommerce.php';
 		}
+		// Elementor is optional too: its tests are skipped when it is not installed.
+		if ( is_readable( WP_PLUGIN_DIR . '/elementor/elementor.php' ) ) {
+			require WP_PLUGIN_DIR . '/elementor/elementor.php';
+		}
 		require $plugin_dir . '/collections-dashboard.php';
 	}
 );

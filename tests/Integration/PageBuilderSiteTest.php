@@ -2,6 +2,7 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
+use CollectionsDashboard\Elementor;
 use CollectionsDashboard\Role;
 
 /** A site as agencies build them: Elementor pages, each with its own ACF group and the same field names. */
@@ -53,6 +54,9 @@ final class PageBuilderSiteTest extends RestTestCase {
 	}
 
 	public function test_publishing_clears_the_html_that_elementor_keeps(): void {
+		if ( ! Elementor::is_active() ) {
+			$this->markTestSkipped( 'Elementor is not installed.' );
+		}
 		$route = '/items/entry/' . $this->pages[0];
 		foreach ( $this->pages as $page ) {
 			update_post_meta( $page, '_elementor_element_cache', '{}' );
