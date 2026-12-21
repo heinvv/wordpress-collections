@@ -16,15 +16,17 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 |---|---|
 | `includes/FieldDetector.php` | Finds collections and fields, guesses the type of loose meta |
 | `includes/FieldValues.php` | Reads, cleans, validates and writes one field |
-| `includes/Entries.php` | Lists, saves, publishes; saved changes wait in `_wpcollections_staged` |
+| `includes/Entries.php`, `includes/Entries/` | Lists, saves, publishes, one class per task; saved changes wait in `_wpcollections_staged` |
 | `includes/Role.php`, `Roles.php`, `Access.php`, `People.php`, `Permissions.php` | The role, which roles use the app, the lock-out, giving access and per-entry checks |
 | `includes/Screen.php` | The address; signing in goes through wp-login.php |
-| `includes/RestController.php` | `wordpress-collections/v1`, the only door to the data |
+| `includes/RestController.php`, `includes/Http/` | `wordpress-collections/v1`, the only door to the data, one class per area |
 | `includes/WooCommerce.php` | Prices, stock and SKUs of products, through WooCommerce's own product API |
 | `includes/FieldCustomizer.php`, `includes/Slots.php` | What sites and agencies change: field labels, widths and controls; content in the sidebar, header and footer |
 | `includes/Abilities.php` | The same work as WordPress abilities, for AI assistants and automations |
 | `includes/AdminMenu.php`, `Settings.php` | The Collections menu in wp-admin and the stored settings |
 | `src/` | React, TypeScript and MUI; styles in `.styles.ts` files |
+
+How these parts work together, and where a change belongs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Develop
 
