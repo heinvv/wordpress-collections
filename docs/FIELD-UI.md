@@ -60,7 +60,7 @@ add_action( 'init', function () {
 
 Rules apply in the order they were added, so a later rule wins. Call the function on `init` or earlier.
 
-What a data manager sees can also be chosen by an administrator in Setup, per field and per collection. Those choices decide whether a field is in the form or list at all. The rules here decide how it looks when it is.
+What a data manager sees can also be chosen by an administrator in Setup, per field and per collection. Those choices decide whether a field is in the form or list at all, and set its order, column and label. The rules here decide how it looks when it is; their `before`, `after` and `placement` come after the order from Setup, so they win.
 
 ## 2. In JavaScript: `wpCollections.registerFieldControl()`
 

@@ -29,7 +29,7 @@ The role "Data manager" can only use this place, with its own media library: the
 
 = § The administrator decides =
 
-Setup chooses the address and, per collection, which fields are shown in the form and the list. New fields appear by themselves (screenshot 5).
+Setup chooses the address and, per collection, which fields are shown in the form and the list, in which order and under which label. New fields appear by themselves (screenshot 5).
 
 = § Your look, not ours =
 

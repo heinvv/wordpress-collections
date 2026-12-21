@@ -179,7 +179,8 @@ final class FieldDetector {
 	}
 
 	public function single_fields( string $slug ): array {
-		return $this->with_visibility( 'options:' . $slug, $this->acf()?->options_page_fields( $slug ) ?? array() );
+		$collection = 'options:' . $slug;
+		return $this->with_visibility( $collection, $this->arranged( $collection, $this->acf()?->options_page_fields( $slug ) ?? array() ) );
 	}
 
 	/**
@@ -217,6 +218,8 @@ final class FieldDetector {
 		$claimed = array_column( array_filter( $fields, static fn( array $field ) => ! in_array( $field['source'], self::NOT_META, true ) ), 'name' );
 		$fields  = array_values( array_filter( $fields, static fn( array $field ) => MetaSource::NAME !== $field['source'] || ! in_array( $field['name'], $claimed, true ) ) );
 
+		$fields = $this->arranged( $post_type, $fields );
+
 		/**
 		 * Lets a plugin add, remove or change the fields of a collection. A field with a
 		 * source of its own is read and written through `wpcollections_read_value` and
@@ -230,6 +233,39 @@ final class FieldDetector {
 
 	private function field( string $id, string $source, string $type, string $label, string $name, array $extra = array() ): array {
 		return Field::describe( $id, $source, $type, $label, $name, $extra );
+	}
+
+	/** Whether a field goes in the column beside the form: where it was put, else the WordPress side boxes. Matches isAsideField in the app. */
+	public static function is_aside( array $field ): bool {
+		if ( isset( $field['placement'] ) ) {
+			return 'aside' === $field['placement'];
+		}
+		return in_array( $field['id'], array( 'core:post_status', 'core:featured_image' ), true ) || TaxonomySource::NAME === $field['source'];
+	}
+
+	/**
+	 * The fields in the order and columns an admin chose in Setup. Fields that are new since
+	 * then keep their place among each other at the end. Rules in code (before, after,
+	 * placement) come later, so they still win.
+	 */
+	private function arranged( string $collection, array $fields ): array {
+		foreach ( $fields as &$field ) {
+			$place = $this->settings->field_place( $collection, $field['id'] );
+			if ( '' !== $place ) {
+				$field['placement'] = $place;
+			}
+		}
+		unset( $field );
+		$order = array_flip( $this->settings->field_order( $collection ) );
+		if ( ! $order ) {
+			return $fields;
+		}
+		$position = array();
+		foreach ( $fields as $index => $field ) {
+			$position[ $index ] = array( isset( $order[ $field['id'] ] ) ? 0 : 1, $order[ $field['id'] ] ?? 0, $index );
+		}
+		uksort( $fields, static fn( $first, $second ) => $position[ $first ] <=> $position[ $second ] );
+		return array_values( $fields );
 	}
 
 	private function with_visibility( string $collection, array $fields ): array {
@@ -253,6 +289,11 @@ final class FieldDetector {
 		foreach ( $fields as &$field ) {
 			$can_be_listed   = in_array( $field['type'], self::LISTABLE_TYPES, true ) && ! in_array( $field['id'], array( 'core:post_title', 'core:post_status' ), true );
 			$visibility      = $this->settings->field_visibility( $collection, $field['id'], $field['shownByDefault'], in_array( $field['id'], $default_columns, true ) );
+			$label           = $this->settings->field_label( $collection, $field['id'] );
+			if ( '' !== $label ) {
+				$field['defaultLabel'] = $field['label'];
+				$field['label']        = $label;
+			}
 			$field['inForm'] = $visibility['form'] || 'core:post_title' === $field['id'];
 			$field['inList'] = $can_be_listed && $visibility['list'];
 			$field['listable']   = $can_be_listed;
