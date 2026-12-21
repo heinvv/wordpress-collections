@@ -1,0 +1,3 @@
+.closing { display: flex; flex-direction: column; gap: 24px; padding-block: clamp(64px, 6.7vw, 96px); }
+.closing__title { font-size: clamp(36px, 3.9vw, 56px); font-weight: 600; letter-spacing: -.03em; line-height: 1.02; }
+.closing__lead { max-width: 600px; color: var(--on-navy); font-size: 19px; line-height: 1.5; }

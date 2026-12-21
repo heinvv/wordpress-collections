@@ -1,92 +1,19 @@
 ---
 import { getImage } from 'astro:assets';
-import Base from '../layouts/Base.astro';
-import TidySquares from '../components/TidySquares.astro';
 import app from '../assets/app.png';
 import appOnPhone from '../assets/app-phone.png';
 import releases from '../data/changelog.json';
+import Base from '../layouts/Base.astro';
 import { plugin } from '../lib/structured-data';
-import { site } from '../site';
+import HomeView from '../views/HomeView';
 
-// A phone gets a picture of the app on a phone: the wide one would be too small to read.
 const wide = await getImage( { src: app, widths: [ 960, 1312, 1968, 2624 ], width: 1312, height: 820, quality: 85 } );
 const phone = await getImage( { src: appOnPhone, widths: [ 390, 780, 1170 ], width: 390, height: 620, quality: 85 } );
-
-const points = [
-	{ title: 'Clean', text: 'You see your pages, products, posts and media. Plugin notices, settings and tools stay in the WordPress admin.' },
-	{ title: 'Light', text: 'Lists you can search, forms with only the fields you use, and light or dark mode.' },
-	{ title: 'Calm', text: 'Your changes wait in one list. Check them, then publish them together.' },
-	{ title: 'Yours', text: 'It opens at your own web address, in your own colours. Your content stays in WordPress.' },
-];
 ---
 
 <Base data={ [ plugin( Astro.site, releases[ 0 ].version ) ] }>
-	<div class="navy">
-		<section class="wrap hero">
-			<div class="text">
-				<p class="mono eyebrow">Collections Dashboard, for WordPress</p>
-				<h1>WordPress runs your website. You just see your content.</h1>
-				<p class="lead">Everything your developer needs stays where it is, in the WordPress admin. You get a clean dashboard with your pages, products and media, and none of the rest.</p>
-				<div class="buttons">
-					<a class="button" href={ site.download }>Download the plugin</a>
-					<a class="button quiet" href="/docs/">Read the documentation</a>
-				</div>
-			</div>
-			<TidySquares />
-		</section>
-	</div>
-
-	<div class="wrap">
-		<picture>
-			<source media="(max-width: 600px)" srcset={ phone.srcSet.attribute } sizes="92vw" width={ 390 } height={ 620 }>
-			<img class="app" src={ wide.src } srcset={ wide.srcSet.attribute } sizes="(min-width: 1440px) 1312px, 92vw" width="1312" height="820" fetchpriority="high"
-				alt="The Collections app, open at Products: four mugs with their price and stock, and one change that is not on the website yet">
-		</picture>
-
-		<section class="points" id="product">
-			<h2 class="section-title">Everything you need. Nothing you don’t.</h2>
-			<ol>
-				{ points.map( ( { title, text }, i ) => (
-					<li>
-						<span class="mono" aria-hidden="true">{ `0${ i + 1 }` }</span>
-						<h3>{ title }</h3>
-						<p>{ text }</p>
-					</li>
-				) ) }
-			</ol>
-		</section>
-	</div>
-
-	<div class="navy closing">
-		<section class="wrap">
-			<h2>Leave the rest to WordPress.</h2>
-			<p class="lead">Free while in beta. Installs on the WordPress website you already have.</p>
-			<div class="buttons">
-				<a class="button" href={ site.download }>Download the plugin</a>
-				<a class="button quiet" href="/docs/">Read the documentation</a>
-			</div>
-		</section>
-	</div>
+	<HomeView
+		wide={ { src: wide.src, srcSet: wide.srcSet.attribute, width: 1312, height: 820 } }
+		phone={ { src: phone.src, srcSet: phone.srcSet.attribute, width: 390, height: 620 } }
+	/>
 </Base>
-
-<style>
-	.hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 48px; padding-block: clamp(56px, 6.2vw, 88px) 120px; }
-	.text { display: flex; flex-direction: column; gap: 24px; max-width: 880px; }
-	.eyebrow { color: #b8bccf; line-height: 1.4; }
-	h1 { font-size: clamp(44px, 5.56vw, 80px); }
-	.lead { max-width: 600px; font-size: 19px; line-height: 1.5; color: #d5d7e2; }
-	.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
-	.hero :global(.squares) { flex: none; }
-	.app { width: 100%; margin-top: -56px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 16px 48px rgba(0, 0, 0, .22); }
-	.points { display: flex; flex-direction: column; gap: 32px; padding-block: clamp(80px, 8.4vw, 120px); }
-	ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 32px 24px; }
-	li { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 16px; }
-	li .mono { color: var(--navy); letter-spacing: 0; line-height: 1.4; }
-	li p { font-size: 15px; line-height: 1.5; color: var(--muted); }
-	.closing section { display: flex; flex-direction: column; gap: 24px; padding-block: clamp(64px, 6.7vw, 96px); }
-	.closing h2 { font-size: clamp(36px, 3.9vw, 56px); font-weight: 600; letter-spacing: -.03em; line-height: 1.02; }
-	@media (max-width: 1240px) {
-		.hero { flex-direction: column; }
-		.hero :global(.squares) { width: 260px; }
-	}
-</style>

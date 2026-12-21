@@ -1,9 +1,10 @@
 ---
-import Article from '../layouts/Article.astro';
 import releases from '../data/changelog.json';
+import Base from '../layouts/Base.astro';
 import { pages } from '../site';
+import ChangelogView from '../views/ChangelogView';
 ---
 
-<Article title={ pages.changelog.title } description={ pages.changelog.description }>
-	{ releases.map( ( { version, changes } ) => <h2 id={ version }>{ version }</h2><ul>{ changes.map( ( change ) => <li>{ change }</li> ) }</ul> ) }
-</Article>
+<Base title={ pages.changelog.title } description={ pages.changelog.description }>
+	<ChangelogView releases={ releases } />
+</Base>

@@ -1,0 +1,9 @@
+/* Only visible when someone reaches it with the keyboard. */
+.skip-link {
+	position: absolute;
+	top: -60px;
+	left: var(--margin);
+	z-index: 10;
+
+	&:focus { top: 12px; }
+}

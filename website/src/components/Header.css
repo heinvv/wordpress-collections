@@ -1,0 +1,44 @@
+.site-header { border-bottom: 1px solid var(--line); background: var(--surface); }
+
+.site-header__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px 32px;
+	padding-block: 24px;
+}
+
+.site-header__menu {
+	display: flex;
+	flex-grow: 1;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	font-size: 15px;
+
+	a { padding-block: 4px 2px; border-bottom: 2px solid transparent; text-decoration: none; }
+	a[aria-current] { border-color: var(--vermilion); }
+}
+
+.site-header__beta {
+	padding: 4px 10px;
+	border: 1px solid var(--line);
+	border-radius: 999px;
+	color: var(--muted);
+	font-family: var(--mono);
+	font-size: 12px;
+	letter-spacing: .06em;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+/* On a phone or tablet: logo and Download on one line, the menu below. */
+@media (max-width: 900px) {
+	.site-header__bar { justify-content: space-between; gap: 12px 10px; padding-block: 16px 12px; }
+	.site-header__menu { order: 1; flex-basis: 100%; gap: 4px clamp(12px, 4vw, 24px); }
+	.site-header__beta { margin-left: auto; }
+	.site-header__download { padding-inline: 14px; }
+}
+
+@media (max-width: 350px) {
+	.site-header__beta { display: none; }
+}

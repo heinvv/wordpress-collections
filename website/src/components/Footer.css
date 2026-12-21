@@ -1,0 +1,21 @@
+.site-footer__line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 24px;
+	padding-block: 32px 48px;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: 14px;
+}
+
+.site-footer__name { display: flex; align-items: center; gap: 12px; }
+
+.site-footer__menu {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+
+	a { padding-block: 4px; text-decoration: none; }
+}

@@ -1,0 +1,17 @@
+.file-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+	column-gap: 48px;
+}
+
+.file-list__file {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 16px 0;
+	border-bottom: 1px solid var(--line);
+	text-decoration: none;
+}
+
+.file-list__about { display: block; font-size: 14px; }

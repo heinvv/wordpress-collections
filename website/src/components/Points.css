@@ -1,0 +1,11 @@
+.points { display: flex; flex-direction: column; gap: 32px; padding-block: clamp(80px, 8.4vw, 120px); }
+
+.points__list {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+	gap: 32px 24px;
+}
+
+.points__point { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+.points__number { color: var(--navy); letter-spacing: 0; line-height: 1.4; }
+.points__text { color: var(--muted); font-size: 15px; line-height: 1.5; }

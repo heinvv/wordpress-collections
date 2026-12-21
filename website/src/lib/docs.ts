@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { DocsGroup } from '../components/DocsMenu';
 import { pages, type Page } from '../site';
 import type { DocText } from './llms';
 
@@ -20,4 +21,16 @@ export async function getPages(): Promise<Page[]> {
 
 export function docText( doc: Doc ): DocText {
 	return { ...docPage( doc ), group: doc.data.group, text: doc.body ?? '' };
+}
+
+/** The documentation in its groups. `current` is the page that is open. */
+export async function getDocsMenu( current?: string ): Promise<DocsGroup[]> {
+	const docs = await getDocs();
+	return [ ...new Set( docs.map( ( doc ) => doc.data.group ) ) ].map( ( name ) => ( {
+		name,
+		links: docs.filter( ( doc ) => doc.data.group === name ).map( ( doc ) => {
+			const { path, title, description } = docPage( doc );
+			return { href: path, title, description, current: doc.id === current };
+		} ),
+	} ) );
 }

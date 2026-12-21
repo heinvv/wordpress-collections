@@ -1,0 +1,21 @@
+.colour-shares {
+	display: flex;
+	height: 96px;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+
+	i { flex: var(--share); background: var(--colour); }
+}
+
+.colour-shares__legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 24px;
+	color: var(--muted);
+	font-family: var(--mono);
+	font-size: 13px;
+
+	li { display: inline-flex; align-items: center; gap: 8px; }
+	i { width: 12px; height: 12px; border-radius: 3px; background: var(--colour); box-shadow: inset 0 0 0 1px var(--line); }
+}

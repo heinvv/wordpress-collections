@@ -1,0 +1,32 @@
+.docs-menu {
+	position: sticky;
+	top: 32px;
+	display: flex;
+	flex: 0 0 220px;
+	flex-direction: column;
+	align-self: flex-start;
+	gap: 28px;
+	font-size: 15px;
+
+	/* On a small screen the text comes first, the menu after it. */
+	@media (max-width: 960px) {
+		position: static;
+		order: 1;
+		flex: 1 1 100%;
+		flex-flow: row wrap;
+		gap: 24px 48px;
+		padding-top: 32px;
+		border-top: 1px solid var(--line);
+	}
+}
+
+.docs-menu__group { margin-bottom: 6px; font-size: 13px; }
+
+.docs-menu__link {
+	display: block;
+	padding: 5px 0 5px 14px;
+	border-left: 2px solid var(--line);
+	text-decoration: none;
+
+	&[aria-current] { border-color: var(--vermilion); font-weight: 500; }
+}

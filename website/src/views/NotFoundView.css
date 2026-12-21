@@ -1,0 +1,2 @@
+.not-found { display: flex; flex-direction: column; gap: 20px; padding-block: 120px 160px; }
+.not-found__title { font-size: clamp(40px, 5vw, 64px); }

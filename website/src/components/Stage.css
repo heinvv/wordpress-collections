@@ -1,0 +1,14 @@
+/* The background that shows a logo. */
+.stage {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 176px;
+	overflow: hidden;
+	background: var(--stage);
+}
+
+.stage--dark { background: var(--dark-canvas); }
+.stage--vermilion { background: var(--vermilion); }
+.stage--navy { background: var(--navy); }

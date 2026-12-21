@@ -1,0 +1,17 @@
+.logo-card { overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+
+.logo-card__about { display: flex; flex-direction: column; gap: 4px; padding: 20px; border-top: 1px solid var(--line); }
+.logo-card__name { font-size: 16px; }
+.logo-card__text { font-size: 14px; }
+.logo-card__files { display: flex; gap: 8px; padding-top: 12px; font-size: 14px; }
+
+.logo-card__file {
+	display: inline-flex;
+	gap: 10px;
+	padding: 6px 12px;
+	border: 1px solid var(--line);
+	border-radius: 6px;
+	text-decoration: none;
+
+	&:hover { border-color: currentColor; }
+}
