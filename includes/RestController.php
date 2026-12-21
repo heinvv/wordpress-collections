@@ -45,10 +45,6 @@ final class RestController {
 		$this->route( 'GET', '/media/(?P<id>\d+)/usage', 'media_usage' );
 		$this->route( 'POST', '/media/(?P<id>\d+)/file', 'replace_media' );
 
-		$this->route( 'GET', '/setup', 'setup', Role::ADMINISTER );
-		$this->route( 'PUT', '/setup/address', 'save_address', Role::ADMINISTER );
-		$this->route( 'GET', '/setup/(?P<collection>[\w\-.:]+)', 'setup_collection', Role::ADMINISTER );
-		$this->route( 'PUT', '/setup/(?P<collection>[\w\-.:]+)', 'save_setup_collection', Role::ADMINISTER );
 	}
 
 	private function route( string $method, string $path, string $callback, string $capability = Role::ACCESS ): void {
@@ -81,6 +77,7 @@ final class RestController {
 			),
 			'canAdminister' => current_user_can( Role::ADMINISTER ),
 			'permissionsUrl' => AdminMenu::permissions_url(),
+			'setupUrl'     => SetupAdmin::url(),
 			'hasAcf'       => FieldDetector::has_acf(),
 			'collections'  => array_map( fn( array $collection ) => $collection + array(
 					'canCreate'  => $this->permissions->can_create( $collection['name'] ),
@@ -413,64 +410,5 @@ final class RestController {
 			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
 		}
 		return $this->media->replace( (int) $request['id'], $upload );
-	}
-
-	public function setup(): array {
-		return array(
-			'path'        => $this->settings->path(),
-			'homeUrl'     => preg_replace( '#^https?://#', '', home_url( '/' ) ),
-			'collections' => $this->detector->collections( true ),
-			'singles'     => array_map(
-				static fn( array $single ) => array(
-					'name'    => 'options:' . $single['name'],
-					'label'   => $single['label'],
-					'enabled' => $single['enabled'],
-				),
-				$this->detector->singles( true )
-			),
-		);
-	}
-
-	private function setup_fields( string $collection ): ?array {
-		if ( str_starts_with( $collection, 'options:' ) ) {
-			$slug = substr( $collection, 8 );
-			return in_array( $slug, array_column( $this->detector->singles( true ), 'name' ), true ) ? $this->detector->single_fields( $slug ) : null;
-		}
-		return isset( $this->detector->post_types()[ $collection ] ) ? $this->detector->fields( $collection ) : null;
-	}
-
-	public function setup_collection( WP_REST_Request $request ): array|WP_Error {
-		$fields = $this->setup_fields( $request['collection'] );
-		if ( null === $fields ) {
-			return self::not_found();
-		}
-		return array(
-			'name'    => $request['collection'],
-			'enabled' => $this->detector->is_enabled( $request['collection'] ),
-			'fields'  => $fields,
-		);
-	}
-
-	public function save_setup_collection( WP_REST_Request $request ): array|WP_Error {
-		$fields = $this->setup_fields( $request['collection'] );
-		if ( null === $fields ) {
-			return self::not_found();
-		}
-		$body  = $request->get_json_params();
-		$known = array_column( $fields, 'id' );
-		$this->settings->save_collection(
-			$request['collection'],
-			! empty( $body['enabled'] ),
-			array_intersect_key( (array) ( $body['fields'] ?? array() ), array_flip( $known ) )
-		);
-		return array( 'done' => true );
-	}
-
-	public function save_address( WP_REST_Request $request ): array|WP_Error {
-		$result = $this->settings->save_path( (string) ( $request->get_json_params()['path'] ?? '' ) );
-		return is_wp_error( $result ) ? $result : array(
-			'path' => $this->settings->path(),
-			'url'  => $this->settings->url(),
-		);
 	}
 }

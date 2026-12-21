@@ -3,7 +3,6 @@ import { request } from './api';
 import type { ThemeSettings } from './design/themes';
 import type {
   CollectionSchema,
-  CollectionSetup,
   EntryList,
   ItemDetail,
   ItemKind,
@@ -11,7 +10,6 @@ import type {
   MediaUse,
   PublishResult,
   ReferenceChoice,
-  SetupData,
   StartData,
   Values,
   WaitingItem,
@@ -168,15 +166,6 @@ export const useReplaceMedia = () => {
   });
 };
 
-export const useSetup = () => useQuery({ queryKey: ['setup'], queryFn: () => request<SetupData>('GET', '/setup') });
-
-export const useCollectionSetup = (name: string) =>
-  useQuery({
-    queryKey: ['setup-collection', name],
-    queryFn: () => request<CollectionSetup>('GET', `/setup/${name}`),
-    refetchOnWindowFocus: false,
-  });
-
 export interface AppearanceData {
   theme: unknown;
   css: string;
@@ -192,16 +181,4 @@ export const useSaveAppearance = () => {
     mutationFn: (body: { theme: ThemeSettings; css?: string }) => request<AppearanceData>('PUT', '/appearance', body),
     onSuccess: () => refresh('appearance'),
   });
-};
-
-export const useSaveSetup = () => {
-  const refresh = useRefresh();
-  return {
-    collection: useMutation({
-      mutationFn: ({ name, ...body }: { name: string; enabled: boolean; fields: Record<string, { form: boolean; list: boolean }> }) =>
-        request('PUT', `/setup/${name}`, body),
-      onSuccess: () => refresh('setup', 'setup-collection', 'start', 'collection', 'entries', 'waiting'),
-    }),
-    address: useMutation({ mutationFn: (path: string) => request<{ path: string; url: string }>('PUT', '/setup/address', { path }) }),
-  };
 };
