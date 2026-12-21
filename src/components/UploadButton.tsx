@@ -1,6 +1,7 @@
 import UploadIcon from '@mui/icons-material/FileUploadOutlined';
 import Button from '@mui/material/Button';
 import { useRef } from 'react';
+import { useStartData } from '../layout/useStartData';
 import { useUpload } from '../queries';
 import type { MediaFile } from '../types';
 import { useMessages } from './Messages';
@@ -15,6 +16,10 @@ export const UploadButton = ({ kind, isMultiple, onUploaded }: UploadButtonProps
   const input = useRef<HTMLInputElement>(null);
   const upload = useUpload();
   const { tell, tellProblem } = useMessages();
+  const { canUpload } = useStartData();
+  if (canUpload === false) {
+    return null;
+  }
   return (
     <>
       <input

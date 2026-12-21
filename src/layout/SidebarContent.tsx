@@ -93,7 +93,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
       <Stacked>
         <Typography variant="subtitle2">{start.person.name}</Typography>
         <Typography variant="caption" color="textSecondary">
-          {start.canAdminister ? 'Administrator' : 'Data manager'}
+          {start.person.role || (start.canAdminister ? 'Administrator' : 'Data manager')}
         </Typography>
       </Stacked>
       <ColorModeMenu />

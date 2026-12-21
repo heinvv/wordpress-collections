@@ -15,7 +15,8 @@ final class RestController {
 		private FieldDetector $detector,
 		private FieldValues $values,
 		private StagedChanges $staged_changes,
-		private Entries $entries
+		private Entries $entries,
+		private Permissions $permissions
 	) {}
 
 	public function register(): void {
@@ -72,16 +73,36 @@ final class RestController {
 			'person'       => array(
 				'name'  => $user->display_name,
 				'email' => $user->user_email,
+				'role'  => self::role_name( $user ),
 			),
 			'canAdminister' => current_user_can( Role::ADMINISTER ),
 			'permissionsUrl' => AdminMenu::permissions_url(),
 			'hasAcf'       => FieldDetector::has_acf(),
-			'collections'  => $this->detector->collections(),
-			'singles'      => array_map( static fn( array $single ) => array_diff_key( $single, array( 'postId' => 1 ) ), $this->detector->singles() ),
+			'collections'  => array_map( fn( array $collection ) => $collection + array(
+					'canCreate'  => $this->permissions->can_create( $collection['name'] ),
+					'canPublish' => $this->permissions->can_publish_in( $collection['name'] ),
+				), $this->detector->collections() ),
+			'singles'      => array_values(
+				array_map(
+					static fn( array $single ) => array_diff_key( $single, array( 'postId' => 1, 'capability' => 1 ) ),
+					array_filter( $this->detector->singles(), fn( array $single ) => $this->permissions->can( 'read', 'single', $single['name'] ) )
+				)
+			),
 			'mediaCount'   => array_sum( array_map( 'intval', array_diff_key( (array) wp_count_attachments(), array( 'trash' => 1 ) ) ) ),
 			'waiting'      => $this->entries->waiting_count(),
 			'uploadLimit'  => wp_max_upload_size(),
+			'canUpload'    => $this->permissions->can_upload(),
 		);
+	}
+
+	/** The name of the person's role as WordPress shows it, such as Editor. */
+	private static function role_name( \WP_User $user ): string {
+		if ( current_user_can( Role::ADMINISTER ) ) {
+			return translate_user_role( 'Administrator' );
+		}
+		$names = wp_roles()->get_names();
+		$role  = in_array( Role::NAME, $user->roles, true ) ? Role::NAME : ( $user->roles[0] ?? '' );
+		return isset( $names[ $role ] ) ? translate_user_role( $names[ $role ] ) : '';
 	}
 
 	private function has_collection( string $collection ): bool {
@@ -175,8 +196,8 @@ final class RestController {
 		if ( 'entry' !== $request['kind'] || ! $this->entries->is_available( 'entry', $request['id'] ) ) {
 			return self::not_found();
 		}
-		$this->entries->trash( (int) $request['id'] );
-		return array( 'done' => true );
+		$result = $this->entries->trash( (int) $request['id'] );
+		return is_wp_error( $result ) ? $result : array( 'done' => true );
 	}
 
 	public function review(): array {
@@ -187,8 +208,8 @@ final class RestController {
 		if ( ! $this->entries->is_available( $request['kind'], $request['id'] ) ) {
 			return self::not_found();
 		}
-		$this->entries->discard( $request['kind'], $request['id'] );
-		return array( 'done' => true );
+		$result = $this->entries->discard( $request['kind'], $request['id'] );
+		return is_wp_error( $result ) ? $result : array( 'done' => true );
 	}
 
 	public function publish( WP_REST_Request $request ): array {
@@ -336,6 +357,9 @@ final class RestController {
 	}
 
 	public function upload_media( WP_REST_Request $request ): array|WP_Error {
+		if ( ! $this->permissions->can_upload() ) {
+			return Permissions::forbidden();
+		}
 		if ( empty( $request->get_file_params()['file'] ) ) {
 			return new WP_Error( 'wpcollections_upload', __( 'No file arrived. It may be too large for this site.', 'wordpress-collections' ), array( 'status' => 422 ) );
 		}
@@ -361,6 +385,9 @@ final class RestController {
 		$attachment_id = (int) $request['id'];
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
 			return self::not_found();
+		}
+		if ( ! $this->permissions->can_edit_media( $attachment_id ) ) {
+			return Permissions::forbidden();
 		}
 		update_post_meta( $attachment_id, '_wp_attachment_image_alt', wp_slash( sanitize_text_field( (string) ( $request->get_json_params()['alt'] ?? '' ) ) ) );
 		return FieldValues::describe_media( $attachment_id );

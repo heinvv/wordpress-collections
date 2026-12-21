@@ -39,6 +39,21 @@ export const FormColumn = styled('div')(({ theme }) => ({
   [theme.breakpoints.down('md')]: { padding: theme.spacing(3, 2, 4) },
 }));
 
+/** Keeps the fields of an entry someone may only look at from taking input. */
+export const ReadOnlyFields = styled('fieldset')(({ theme }) => ({
+  margin: 0,
+  padding: 0,
+  border: 0,
+  minWidth: 0,
+  display: 'contents',
+  '&:disabled': {
+    '& [role="combobox"], & [role="button"], & [contenteditable], & iframe, & .mce-container': { pointerEvents: 'none' },
+    '& .MuiOutlinedInput-root, & .mce-tinymce': { backgroundColor: theme.vars.palette.action.hover },
+    '& .MuiOutlinedInput-notchedOutline': { borderStyle: 'dashed' },
+    '& .mce-toolbar-grp, & button, & .MuiAutocomplete-endAdornment, & .MuiSelect-icon': { display: 'none' },
+  },
+}));
+
 export const Form = styled('form')(({ theme }) => ({ width: '100%', maxWidth: 720, display: 'flex', flexDirection: 'column', gap: theme.spacing(4) }));
 
 export const FormSection = styled('section')(({ theme }) => ({ display: 'flex', flexDirection: 'column', gap: theme.spacing(2), '& + &': { paddingTop: theme.spacing(4), borderTop: `1px solid ${theme.vars.palette.divider}` } }));

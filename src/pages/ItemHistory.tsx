@@ -10,6 +10,8 @@ const describe = ({ action, labels }: HistoryLine): string => {
       return 'Entry created';
     case 'published':
       return names ? `Published: ${names}` : 'Published';
+    case 'sent':
+      return 'Sent for review';
     case 'discarded':
       return 'Unpublished changes discarded';
     default:
@@ -18,7 +20,7 @@ const describe = ({ action, labels }: HistoryLine): string => {
 };
 
 export const ItemHistory = ({ history }: { history: HistoryLine[] }) => {
-  const lastPublished = history.findIndex((line) => line.action === 'published' || line.action === 'discarded');
+  const lastPublished = history.findIndex((line) => line.action === 'published' || line.action === 'sent' || line.action === 'discarded');
   return (
     <AsideSection>
       <Typography variant="h3" component="h2">

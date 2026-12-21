@@ -66,11 +66,12 @@ export const CollectionPage = () => {
     </TableSortLabel>
   );
 
-  const addButton = (
-    <Button startIcon={<AddIcon />} component={Link} to={`/content/${name}/new`}>
-      Add {summary.singular.toLowerCase()}
-    </Button>
-  );
+  const addButton =
+    summary.canCreate === false ? null : (
+      <Button startIcon={<AddIcon />} component={Link} to={`/content/${name}/new`}>
+        Add {summary.singular.toLowerCase()}
+      </Button>
+    );
 
   return (
     <PageBody>

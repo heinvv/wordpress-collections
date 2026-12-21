@@ -1,6 +1,7 @@
 import ChevronIcon from '@mui/icons-material/KeyboardArrowRightOutlined';
 import DeleteIcon from '@mui/icons-material/DeleteOutlined';
 import OpenIcon from '@mui/icons-material/OpenInNewOutlined';
+import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -18,7 +19,7 @@ import { useStartData } from '../layout/useStartData';
 import { useCreateEntry, useDiscard, usePublish, useSaveItem, useTrash } from '../queries';
 import type { Field, ItemDetail, References, Values } from '../types';
 import { ItemHistory } from './ItemHistory';
-import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, FormColumn, FormSection, ItemHeader } from './ItemPage.styles';
+import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, FormColumn, FormSection, ItemHeader, ReadOnlyFields } from './ItemPage.styles';
 
 const isSame = (first: unknown, second: unknown): boolean => JSON.stringify(first ?? null) === JSON.stringify(second ?? null);
 
@@ -73,6 +74,9 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const collection = collections.find((candidate) => candidate.name === detail.collection);
   const collectionPath = detail.collection ? `/content/${detail.collection}` : '/';
   const currentTitle = String(values['core:post_title'] ?? '') || detail.title;
+  const can = detail.can ?? { read: true, edit: true, publish: collection?.canPublish !== false, remove: false };
+  const isReadOnly = !can.edit;
+  const publishLabel = can.publish ? 'Publish' : 'Send for review';
 
   const blocker = useBlocker(({ currentLocation, nextLocation }) => isDirty && !isLeaving.current && currentLocation.pathname !== nextLocation.pathname);
 
@@ -87,13 +91,16 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
 
   const change = useCallback(
     (fieldId: string, value: unknown) => {
+      if (isReadOnly) {
+        return;
+      }
       setEdits((current) => {
         const { [fieldId]: _previous, ...others } = current;
         return isSame(detail.values[fieldId], value) ? others : { ...others, [fieldId]: value };
       });
       setProblems(({ [fieldId]: _solved, ...others }) => others);
     },
-    [detail.values],
+    [detail.values, isReadOnly],
   );
 
   const valuesByKey = useMemo<Values>(
@@ -113,8 +120,9 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
         setExtraReferences((current) => ({ ...current, [kind]: { ...current[kind], [referenceId]: value } })),
       showsKeys: canAdminister,
       conditionValues: valuesByKey,
+      isReadOnly,
     }),
-    [canAdminister, detail.references, extraReferences, valuesByKey],
+    [canAdminister, detail.references, extraReferences, valuesByKey, isReadOnly],
   );
 
   const showProblem = (problem: unknown) => {
@@ -168,6 +176,10 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
         setDialog('conflict');
       } else if (result?.status === 'failed') {
         tellProblem(result.message);
+      } else if (result?.status === 'sent') {
+        setDialog('none');
+        tell('Sent for review. An editor can now publish it.');
+        openSaved(savedId);
       } else {
         setDialog('none');
         tell(values['core:post_status'] === 'draft' ? 'Published. This entry is hidden on the website.' : 'On the website now.');
@@ -240,17 +252,21 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               View page
             </Button>
           )}
-          {!isNew && (isDirty || detail.state !== 'unchanged') && (
-            <Button disabled={isBusy} onClick={() => setDialog('discard')}>
-              Discard
-            </Button>
+          {!isReadOnly && (
+            <>
+              {!isNew && (isDirty || detail.state !== 'unchanged') && (
+                <Button disabled={isBusy} onClick={() => setDialog('discard')}>
+                  Discard
+                </Button>
+              )}
+              <Button disabled={isBusy || !(isNew || isDirty)} loading={saveItem.isPending || createEntry.isPending} onClick={() => void saveOnly()}>
+                Save
+              </Button>
+              <Button variant="contained" disabled={isBusy || !hasSomethingToPublish} loading={publish.isPending} onClick={() => void publishNow()}>
+                {publishLabel}
+              </Button>
+            </>
           )}
-          <Button disabled={isBusy || !(isNew || isDirty)} loading={saveItem.isPending || createEntry.isPending} onClick={() => void saveOnly()}>
-            Save
-          </Button>
-          <Button variant="contained" disabled={isBusy || !hasSomethingToPublish} loading={publish.isPending} onClick={() => void publishNow()}>
-            Publish
-          </Button>
         </Actions>
       </ItemHeader>
 
@@ -267,20 +283,27 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               }}
             >
               <Typography variant="h1">{currentTitle}</Typography>
-              {sections.map((section) => (
-                <FormSection key={section.title || 'main'}>
-                  {section.title && <Typography variant="h2">{section.title}</Typography>}
-                  <FormGrid>
-                    <div>{section.fields.map(renderField)}</div>
-                  </FormGrid>
-                </FormSection>
-              ))}
+              {detail.readOnly && <Alert severity="info">{detail.readOnly}</Alert>}
+              <ReadOnlyFields disabled={isReadOnly}>
+                {sections.map((section) => (
+                  <FormSection key={section.title || 'main'}>
+                    {section.title && <Typography variant="h2">{section.title}</Typography>}
+                    <FormGrid>
+                      <div>{section.fields.map(renderField)}</div>
+                    </FormGrid>
+                  </FormSection>
+                ))}
+              </ReadOnlyFields>
               <button type="submit" hidden />
             </Form>
           </FormColumn>
           {detail.kind === 'entry' || detail.history.length > 0 ? (
             <Aside aria-label="About this entry">
-              {asideFields.length > 0 && <FieldGrid>{asideFields.map(renderField)}</FieldGrid>}
+              {asideFields.length > 0 && (
+                <ReadOnlyFields disabled={isReadOnly}>
+                  <FieldGrid>{asideFields.map(renderField)}</FieldGrid>
+                </ReadOnlyFields>
+              )}
               {detail.link && (
                 <AsideSection>
                   <Typography variant="h3" component="h2">
@@ -290,7 +313,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
                 </AsideSection>
               )}
               {!isNew && <ItemHistory history={detail.history} />}
-              {!isNew && detail.kind === 'entry' && detail.state !== 'new' && (
+              {!isNew && detail.kind === 'entry' && detail.state !== 'new' && can.remove && (
                 <div>
                   <Button color="error" variant="text" startIcon={<DeleteIcon />} onClick={() => setDialog('trash')}>
                     Remove entry

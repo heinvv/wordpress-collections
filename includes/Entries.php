@@ -14,7 +14,8 @@ final class Entries {
 		private Settings $settings,
 		private FieldDetector $detector,
 		private FieldValues $values,
-		private StagedChanges $staged_changes
+		private StagedChanges $staged_changes,
+		private Permissions $permissions
 	) {}
 
 	/** @return string[] */
@@ -22,12 +23,14 @@ final class Entries {
 		return array_column( $this->detector->collections(), 'name' );
 	}
 
+	/** Whether the entry exists here and the current person may at least look at it. */
 	public function is_available( string $kind, string $id ): bool {
 		if ( 'single' === $kind ) {
-			return null !== $this->detector->single( $id );
+			return null !== $this->detector->single( $id ) && $this->permissions->can( 'read', $kind, $id );
 		}
 		$post = get_post( (int) $id );
-		return $post && in_array( $post->post_type, $this->enabled_post_types(), true ) && in_array( $post->post_status, self::STATUSES, true );
+		return $post && in_array( $post->post_type, $this->enabled_post_types(), true ) && in_array( $post->post_status, self::STATUSES, true )
+			&& $this->permissions->can( 'read', $kind, $id );
 	}
 
 	private function storage_id( string $kind, string $id ): int|string {
@@ -174,6 +177,15 @@ final class Entries {
 			$clauses['orderby'] = "CASE WHEN wpcollections_staged.meta_value > {$wpdb->posts}.post_modified_gmt THEN wpcollections_staged.meta_value ELSE {$wpdb->posts}.post_modified_gmt END {$direction}, {$wpdb->posts}.ID {$direction}";
 			return $clauses;
 		};
+		$others_statuses = $this->permissions->statuses_of_others( $post_type );
+		$only_readable   = static function ( string $where ) use ( $others_statuses ): string {
+			global $wpdb;
+			$statuses = implode( ', ', array_map( static fn( string $status ) => $wpdb->prepare( '%s', $status ), (array) $others_statuses ) );
+			return $where . $wpdb->prepare( " AND ( {$wpdb->posts}.post_status IN ( {$statuses} ) OR {$wpdb->posts}.post_author = %d )", get_current_user_id() );
+		};
+		if ( null !== $others_statuses ) {
+			add_filter( 'posts_where', $only_readable );
+		}
 		$sorts_by_change = isset( $arguments['orderby']['modified'] );
 		if ( $sorts_by_change ) {
 			add_filter( 'posts_clauses', $by_last_change );
@@ -182,6 +194,7 @@ final class Entries {
 		if ( $sorts_by_change ) {
 			remove_filter( 'posts_clauses', $by_last_change );
 		}
+		remove_filter( 'posts_where', $only_readable );
 		$columns     = array_values( array_filter( $fields, static fn( array $field ) => $field['inList'] ) );
 		$image_field = $this->image_field( $fields );
 		$entries     = array();
@@ -289,7 +302,10 @@ final class Entries {
 			)
 			: $this->summary( get_post( $object_id ), $staged );
 
+		$can = $this->permissions->all( $kind, $id );
 		return $header + array(
+			'can'        => $can,
+			'readOnly'   => $can['edit'] ? null : $this->permissions->who_can_edit( $kind, $id ),
 			'kind'       => $kind,
 			'fields'     => $fields,
 			'values'     => (object) $values,
@@ -300,6 +316,9 @@ final class Entries {
 	}
 
 	public function create( string $post_type, array $values ): array|\WP_Error {
+		if ( ! $this->permissions->can_create( $post_type ) ) {
+			return Permissions::forbidden();
+		}
 		$title   = sanitize_text_field( is_scalar( $values['core:post_title'] ?? null ) ? (string) $values['core:post_title'] : '' );
 		$post_id = wp_insert_post(
 			wp_slash(
@@ -324,6 +343,9 @@ final class Entries {
 
 	/** Keeps changes apart from the website. Only values that differ from the website are kept. */
 	public function save( string $kind, string $id, array $values, bool $is_new = false ): array|\WP_Error {
+		if ( ! $this->permissions->can( 'edit', $kind, $id ) ) {
+			return Permissions::forbidden();
+		}
 		$object_id = $this->storage_id( $kind, $id );
 		$fields    = $this->form_fields( $kind, $id );
 		$existing  = $this->staged_changes->get( $kind, $id );
@@ -452,7 +474,7 @@ final class Entries {
 	public function review(): array {
 		$items = array();
 		foreach ( $this->staged_changes->all( $this->enabled_post_types() ) as $item ) {
-			if ( ! $this->is_available( $item['kind'], $item['id'] ) ) {
+			if ( ! $this->is_waiting_for_me( $item ) ) {
 				continue;
 			}
 			$staged    = $this->staged_changes->get( $item['kind'], $item['id'] );
@@ -490,14 +512,38 @@ final class Entries {
 	}
 
 	public function waiting_count(): int {
-		return count( array_filter( $this->staged_changes->all( $this->enabled_post_types() ), fn( array $item ) => $this->is_available( $item['kind'], $item['id'] ) ) );
+		return count( array_filter( $this->staged_changes->all( $this->enabled_post_types() ), array( $this, 'is_waiting_for_me' ) ) );
 	}
 
-	/** @return array{status: string, message?: string} */
+	/** Changes someone may publish or discard. Other people's changes they cannot touch stay out of their list. */
+	private function is_waiting_for_me( array $item ): bool {
+		return $this->is_available( $item['kind'], $item['id'] ) && $this->permissions->can( 'edit', $item['kind'], $item['id'] );
+	}
+
+	/**
+	 * Puts saved changes on the website. Someone who may not publish, such as a contributor,
+	 * sends a new entry for review instead: it becomes Pending, as in WordPress.
+	 *
+	 * @return array{status: string, message?: string}
+	 */
 	public function publish( string $kind, string $id, bool $overwrite ): array {
+		if ( ! $this->permissions->can( 'edit', $kind, $id ) ) {
+			return array(
+				'status'  => 'failed',
+				'message' => Permissions::forbidden()->get_error_message(),
+			);
+		}
 		$staged = $this->staged_changes->get( $kind, $id );
 		if ( ! $staged ) {
 			return array( 'status' => 'unchanged' );
+		}
+		$is_sent_for_review = false;
+		if ( 'entry' === $kind && ! $this->permissions->can( 'publish', $kind, $id ) ) {
+			$status = $staged['values']['core:post_status'] ?? get_post_status( (int) $id );
+			if ( in_array( $status, array( 'publish', 'future', 'private' ), true ) ) {
+				$staged['values']['core:post_status'] = 'pending';
+			}
+			$is_sent_for_review = 'pending' === ( $staged['values']['core:post_status'] ?? $status );
 		}
 		$object_id = $this->storage_id( $kind, $id );
 		$fields    = array_column( 'single' === $kind ? $this->detector->single_fields( $id ) : $this->detector->fields( get_post_type( $object_id ), $object_id ), null, 'id' );
@@ -552,25 +598,33 @@ final class Entries {
 			do_action( 'acf/save_post', $object_id );
 		}
 		$this->staged_changes->clear( $kind, $id );
-		$this->staged_changes->add_history( $kind, $id, 'published', $labels );
+		$this->staged_changes->add_history( $kind, $id, $is_sent_for_review ? 'sent' : 'published', $labels );
 		/** Lets a site clear its cache or rebuild after something was published. */
 		do_action( 'wpcollections_published', $kind, $object_id );
-		return array( 'status' => 'published' );
+		return array( 'status' => $is_sent_for_review ? 'sent' : 'published' );
 	}
 
-	public function discard( string $kind, string $id ): void {
+	public function discard( string $kind, string $id ): true|\WP_Error {
+		if ( ! $this->permissions->can( 'edit', $kind, $id ) ) {
+			return Permissions::forbidden();
+		}
 		$staged = $this->staged_changes->get( $kind, $id );
 		$is_new = 'entry' === $kind && 'new' === $this->state( get_post( (int) $id ), $staged );
 		$this->staged_changes->clear( $kind, $id );
 		if ( $is_new ) {
 			wp_trash_post( (int) $id );
-			return;
+			return true;
 		}
 		$this->staged_changes->add_history( $kind, $id, 'discarded', array() );
+		return true;
 	}
 
-	public function trash( int $post_id ): void {
+	public function trash( int $post_id ): true|\WP_Error {
+		if ( ! $this->permissions->can( 'remove', 'entry', (string) $post_id ) ) {
+			return Permissions::forbidden();
+		}
 		$this->staged_changes->clear( 'entry', (string) $post_id );
 		wp_trash_post( $post_id );
+		return true;
 	}
 }
