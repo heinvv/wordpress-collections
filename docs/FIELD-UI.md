@@ -106,6 +106,26 @@ The render component gets:
 
 When several registrations fit, the one with the highest `priority` wins (default 10). Among equal ones, the last registered wins.
 
+### A field type of its own: `registerFieldType()`
+
+`registerFieldControl()` changes chosen fields. `registerFieldType()` says how every field of a type looks, as the app does for its own types: the control in the form, and the text in the list, the review and block previews.
+
+```js
+const { React, registerFieldType } = window.wpCollections;
+const h = React.createElement;
+
+registerFieldType( 'stars', {
+	control: ( { value, onChange, controlId } ) =>
+		h( 'input', { id: controlId, type: 'range', min: 1, max: 5, value: value ?? 1, onChange: ( event ) => onChange( event.target.value ) } ),
+	format: ( value ) => '★'.repeat( Number( value ) ),
+} );
+```
+
+- The server needs a type with the same name, or the field stays read-only (see "Field types" in [COLLECTIONS.md](COLLECTIONS.md)).
+- A registration for a built-in type, such as `'number'`, replaces how all fields of that type look. Give only `control` or only `format` to keep the other.
+- The control becomes the `Default` that `registerFieldControl()` hands to its render component. Other fields can ask for it with `'control' => 'stars'` in PHP.
+- A type with no control shows as a text input.
+
 **Use the app's React.** Make elements with `window.wpCollections.React`, not with `wp.element` or a React of your own: a second copy of React cannot render inside the app. With a bundler, map `react` to the global, for example in Vite with `build.rollupOptions.external: ['react']` and `output.globals: { react: 'wpCollections.React' }`.
 
 Values still go through the server's checks when they are saved, so a control cannot store something the field does not accept.

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { type ComponentType, useSyncExternalStore } from 'react';
 import type { ControlProps } from './fields/controlTypes';
-import type { Field, SubField, Values } from './types';
+import type { Field, References, SubField, Values } from './types';
 
 /**
  * The public JavaScript API of the app, on `window.wpCollections`.
@@ -41,6 +41,17 @@ export interface ControlRegistration {
   priority?: number;
 }
 
+/**
+ * A field type of its own, or a new look for a built-in one. The server needs a matching
+ * type too (see docs/COLLECTIONS.md, "Field types"), or the field stays read-only.
+ */
+export interface FieldTypeRegistration {
+  /** The control in the form. Without one, the field is a text input. */
+  control?: ComponentType<ControlProps>;
+  /** The value as text, for the list, the review and the preview of a block. Gets a value that is not empty. */
+  format?: (value: unknown, field: Field | SubField, references: References) => string;
+}
+
 export const slotNames = ['sidebar.top', 'sidebar.bottom', 'header', 'footer'] as const;
 export type SlotName = (typeof slotNames)[number];
 
@@ -62,7 +73,9 @@ interface PublicApi {
   React: typeof React;
   registerFieldControl: (registration: ControlRegistration) => void;
   registerSlot: (slot: SlotName, render: ComponentType<SlotProps>, options?: { priority?: number }) => void;
+  registerFieldType: (type: string, registration: FieldTypeRegistration) => void;
   queue?: ControlRegistration[];
+  typeQueue?: { type: string; registration: FieldTypeRegistration }[];
   slotQueue?: SlotRegistration[];
 }
 
@@ -74,6 +87,7 @@ declare global {
 
 let registrations: ControlRegistration[] = [];
 let slotRegistrations: SlotRegistration[] = [];
+let fieldTypes: Record<string, FieldTypeRegistration> = {};
 const listeners = new Set<() => void>();
 
 const isValid = (registration: ControlRegistration): boolean => {
@@ -128,12 +142,27 @@ export const registerSlot = (slot: SlotName, render: ComponentType<SlotProps>, o
   listeners.forEach((listener) => listener());
 };
 
+/** Adds a field type, or replaces what a built-in type shows. A later registration for the same type wins. */
+export const registerFieldType = (type: string, registration: FieldTypeRegistration): void => {
+  if (!type || typeof type !== 'string' || !registration || (typeof registration.control !== 'function' && typeof registration.format !== 'function')) {
+    console.warn('wpCollections.registerFieldType() needs a type name and a control or a format function.', type, registration);
+    return;
+  }
+  fieldTypes = { ...fieldTypes, [type]: { ...fieldTypes[type], ...registration } };
+  listeners.forEach((listener) => listener());
+};
+
+/** A registered type, for code outside React such as formatting. */
+export const registeredFieldType = (type: string): FieldTypeRegistration | undefined => fieldTypes[type];
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
 
 export const useRegisteredControls = (): ControlRegistration[] => useSyncExternalStore(subscribe, () => registrations);
+
+export const useRegisteredFieldTypes = (): Record<string, FieldTypeRegistration> => useSyncExternalStore(subscribe, () => fieldTypes);
 
 export const useRegisteredSlots = (): SlotRegistration[] => useSyncExternalStore(subscribe, () => slotRegistrations);
 
@@ -142,7 +171,9 @@ export const startPublicApi = (): void => {
   const existing = window.wpCollections ?? {};
   const queued = existing.queue ?? [];
   const queuedSlots = existing.slotQueue ?? [];
-  window.wpCollections = Object.assign(existing, { React, registerFieldControl, registerSlot, queue: undefined, slotQueue: undefined });
+  const queuedTypes = existing.typeQueue ?? [];
+  window.wpCollections = Object.assign(existing, { React, registerFieldControl, registerSlot, registerFieldType, queue: undefined, slotQueue: undefined, typeQueue: undefined });
+  queuedTypes.forEach((item) => registerFieldType(item.type, item.registration));
   queued.forEach(registerFieldControl);
   queuedSlots.forEach((item) => registerSlot(item.slot, item.render, { priority: item.priority }));
 };
