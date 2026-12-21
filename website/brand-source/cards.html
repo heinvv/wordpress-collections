@@ -1,5 +1,6 @@
 <!doctype html>
-<!-- The social card (1200 × 630) and the plugin directory banner (1544 × 500). See the README for how to make pictures of them. -->
+<!-- The social card (1200 × 630) and the plugin directory banner (1544 × 500). See the README for how to make pictures of them.
+     dashboard.png is the real app, 1000 pixels wide, with the demo content of The Mug Shop. -->
 <html lang="en">
 <meta charset="utf-8">
 <style>
@@ -14,11 +15,13 @@
 	#social .text { padding: 0 64px; gap: 40px; } #social img { width: 420px; } #social p { font-size: 48px; font-weight: 500; }
 	#social .squares { width: 470px; grid-template: repeat(10, 46px) / repeat(8, 46px); gap: 7px; }
 	#banner { width: 1544px; height: 500px; }
-	#banner .text { padding: 0 96px; gap: 32px; } #banner img { width: 440px; } #banner p { font-size: 40px; color: #5b5b64; }
-	#banner .squares { width: 644px; grid-template: repeat(8, 48px) / repeat(11, 48px); gap: 8px; }
+	#banner .text { gap: 32px; } #banner .text img { width: 440px; } #banner p { font-size: 40px; color: #5b5b64; }
+	#banner .text { flex: none; width: 640px; box-sizing: border-box; padding: 0 40px 0 72px; }
+	#banner .app { flex: 1; background: #14215e; padding: 60px 0 0 52px; }
+	#banner .app img { display: block; width: 1250px; border-radius: 14px 0 0 0; }
 </style>
 <section id="social"><div class="text"><img src="collections-logo-dark-lettering.svg" alt=""><p>WordPress runs your website. You just see your content.</p></div><div class="squares"></div></section>
-<section id="banner"><div class="text"><img src="collections-logo-dark-lettering.svg" alt=""><p>A clean, light way to manage your website content.</p></div><div class="squares"></div></section>
+<section id="banner"><div class="text"><img src="collections-logo-dark-lettering.svg" alt=""><p>A clean, light way to manage your website content.</p></div><div class="app"><img src="dashboard.png" alt=""></div></section>
 <script>
 	// Column, row, width, height, tone: the same kind of blocks as on the homepage.
 	const draw = ( id, blocks, [ x, y ] ) => blocks.forEach( ( [ c, r, w, h, tone ] ) => {
@@ -31,6 +34,5 @@
 		}
 	} );
 	draw( 'social', [ [ 0, 0, 3, 2, .45 ], [ 4, 0, 4, 3, .28 ], [ 0, 3, 3, 4, .32 ], [ 4, 4, 2, 2, .6 ], [ 7, 4, 1, 2, .45 ], [ 4, 7, 4, 3, .45 ], [ 0, 8, 3, 2, .24 ] ], [ 4, 4 ] );
-	draw( 'banner', [ [ 0, 0, 4, 2, .45 ], [ 5, 0, 3, 3, .28 ], [ 9, 0, 2, 2, .6 ], [ 0, 3, 2, 5, .32 ], [ 3, 3, 1, 1, .28 ], [ 3, 5, 4, 3, .45 ], [ 8, 4, 3, 4, .36 ] ], [ 4, 5 ] );
 </script>
 </html>

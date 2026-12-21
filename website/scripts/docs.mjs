@@ -15,7 +15,7 @@ export const DOCS = [
 /** Parts that only make sense inside the repository. A text that has gone missing stops the build. */
 const CHANGES = {
 	'docs/GUIDE.md': [
-		[ 'What Collections Dashboard does, one screen at a time. Each section has a heading, two sentences and a screenshot from the local site (`npm run env:start`).', '' ], // The page shows this sentence as its introduction.
+		[ 'What Collections Dashboard does, one screen at a time. Each section has a heading, two sentences and a screenshot from a demo shop.', '' ], // The page shows this sentence as its introduction.
 		[ /\n## Taking the screenshots again\n[\s\S]*$/, '\n' ],
 	],
 	'docs/SLOTS.md': [
