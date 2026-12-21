@@ -63,5 +63,6 @@ The social card and the plugin directory banner are pictures of `brand-source/ca
 npm test           # the squares, the documentation, the changelog and llms.txt
 npm run check      # types
 npm run links      # after a build, with the same SITE_URL: every link, image and download exists, every page is
-                   # complete for search engines, and no page has JavaScript
+                   # complete for search engines
+npm run speed      # after a build: no page has JavaScript, and no page or picture is too heavy
 ```

@@ -15,7 +15,8 @@
     "test": "node --test scripts/website.test.mjs",
     "links": "node scripts/check-links.mjs",
     "brand": "node scripts/brand-assets.mjs",
-    "docs": "node scripts/sync-docs.mjs"
+    "docs": "node scripts/sync-docs.mjs",
+    "speed": "node scripts/check-speed.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
