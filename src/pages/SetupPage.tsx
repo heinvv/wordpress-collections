@@ -1,4 +1,5 @@
 import Button from '@mui/material/Button';
+import Link from '@mui/material/Link';
 import InputAdornment from '@mui/material/InputAdornment';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import Stack from '@mui/material/Stack';
@@ -8,6 +9,7 @@ import { Navigate, useParams } from 'react-router';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { PageBody } from '../components/Page.styles';
+import { useStartData } from '../layout/useStartData';
 import { useSaveSetup, useSetup } from '../queries';
 import { CollectionSetupForm } from './CollectionSetupForm';
 import { AddressRow, SetupColumns, SetupLink, SetupMain, SetupNav } from './SetupPage.styles';
@@ -17,6 +19,7 @@ export const SetupPage = () => {
   const setup = useSetup();
   const { address } = useSaveSetup();
   const { tellProblem } = useMessages();
+  const { permissionsUrl } = useStartData();
   const [path, setPath] = useState('');
 
   useEffect(() => setPath(setup.data?.path ?? ''), [setup.data?.path]);
@@ -34,7 +37,13 @@ export const SetupPage = () => {
 
   return (
     <PageBody>
-      <Typography variant="h1">Setup</Typography>
+      <Stack spacing={0.5}>
+        <Typography variant="h1">Setup</Typography>
+        <Typography color="textSecondary">
+          What data managers see, and where. Who can use Collections is set in <Link href={permissionsUrl}>People</Link>, in the
+          WordPress dashboard.
+        </Typography>
+      </Stack>
       <Stack spacing={1}>
         <Typography variant="h2">Address</Typography>
         <AddressRow
