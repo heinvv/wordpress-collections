@@ -119,7 +119,7 @@ final class MediaTest extends RestTestCase {
 	}
 
 	public function test_a_file_outside_a_fields_limits_is_named(): void {
-		$limits = FieldDetector::media_limits( array( 'min_width' => 5000, 'max_size' => 1 ) );
+		$limits = \WordPressCollections\Sources\AcfSource::media_limits( array( 'min_width' => 5000, 'max_size' => 1 ) );
 
 		$this->assertSame( array( 'minWidth' => 5000, 'maxSize' => MB_IN_BYTES ), $limits );
 		$this->assertSame( 'At least 5000 pixels wide', FieldValues::outside_limits( $limits, $this->image ) );

@@ -2,6 +2,7 @@
 
 namespace WordPressCollections;
 
+use WordPressCollections\Sources\AcfSource;
 use WordPressCollections\Sources\Field;
 use WordPressCollections\Sources\FieldSources;
 use WordPressCollections\Sources\TaxonomySource;
@@ -12,13 +13,6 @@ use WordPressCollections\Sources\WordPressSource;
  * of them the WordPress fields, taxonomies, ACF fields and loose meta fields in use.
  */
 final class FieldDetector {
-
-	private const SUPPORTED_ACF_TYPES = array(
-		'text', 'textarea', 'number', 'range', 'email', 'url', 'password', 'image', 'file', 'gallery', 'wysiwyg',
-		'oembed', 'select', 'checkbox', 'radio', 'button_group', 'true_false', 'link', 'post_object', 'page_link',
-		'relationship', 'taxonomy', 'user', 'date_picker', 'date_time_picker', 'time_picker', 'color_picker',
-		'repeater', 'flexible_content', 'group',
-	);
 
 	private const LIST_PREFERENCE = array(
 		'select'           => 0,
@@ -61,7 +55,7 @@ final class FieldDetector {
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource(), new AcfSource() );
 	}
 
 	public function register(): void {
@@ -79,7 +73,12 @@ final class FieldDetector {
 	}
 
 	public static function has_acf(): bool {
-		return function_exists( 'acf_get_field_groups' );
+		return AcfSource::is_active();
+	}
+
+	private function acf(): ?AcfSource {
+		$source = $this->sources->get( AcfSource::NAME );
+		return $source instanceof AcfSource ? $source : null;
 	}
 
 	/** @return array<string, \WP_Post_Type> */
@@ -136,23 +135,18 @@ final class FieldDetector {
 
 	/** ACF options pages that hold fields. */
 	public function singles( bool $include_disabled = false ): array {
-		if ( ! function_exists( 'acf_get_options_pages' ) ) {
-			return array();
-		}
 		$singles = array();
-		foreach ( acf_get_options_pages() ?: array() as $page ) {
-			$slug    = $page['menu_slug'];
-			$enabled = $this->settings->is_enabled( 'options:' . $slug );
-			if ( ( ! $enabled && ! $include_disabled ) || ! acf_get_field_groups( array( 'options_page' => $slug ) ) ) {
-				continue;
+		foreach ( $this->acf()?->options_pages() ?? array() as $page ) {
+			$enabled = $this->settings->is_enabled( 'options:' . $page['name'] );
+			if ( $enabled || $include_disabled ) {
+				$singles[] = array(
+					'name'       => $page['name'],
+					'label'      => $page['label'],
+					'enabled'    => $enabled,
+					'postId'     => $page['postId'],
+					'capability' => $page['capability'],
+				);
 			}
-			$singles[] = array(
-				'name'    => $slug,
-				'label'   => $page['page_title'],
-				'enabled' => $enabled,
-				'postId'     => $page['post_id'],
-				'capability' => $page['capability'] ?? 'edit_posts',
-			);
 		}
 		return $singles;
 	}
@@ -166,30 +160,8 @@ final class FieldDetector {
 		return null;
 	}
 
-	/**
-	 * An ACF image or file field's limits: width and height in pixels, size in bytes.
-	 * ACF keeps sizes in megabytes. Limits that are not set are left out.
-	 *
-	 * @return array<string, int>
-	 */
-	public static function media_limits( array $acf_field ): array {
-		$limits = array(
-			'minWidth'  => (int) ( $acf_field['min_width'] ?? 0 ),
-			'minHeight' => (int) ( $acf_field['min_height'] ?? 0 ),
-			'maxWidth'  => (int) ( $acf_field['max_width'] ?? 0 ),
-			'maxHeight' => (int) ( $acf_field['max_height'] ?? 0 ),
-			'minSize'   => (int) round( (float) ( $acf_field['min_size'] ?? 0 ) * MB_IN_BYTES ),
-			'maxSize'   => (int) round( (float) ( $acf_field['max_size'] ?? 0 ) * MB_IN_BYTES ),
-		);
-		return array_filter( $limits, static fn( int $limit ) => $limit > 0 );
-	}
-
 	public function single_fields( string $slug ): array {
-		$fields = array();
-		foreach ( acf_get_field_groups( array( 'options_page' => $slug ) ) as $group ) {
-			array_push( $fields, ...$this->group_fields( $group ) );
-		}
-		return $this->with_visibility( 'options:' . $slug, $fields );
+		return $this->with_visibility( 'options:' . $slug, $this->acf()?->options_page_fields( $slug ) ?? array() );
 	}
 
 	/**
@@ -204,30 +176,15 @@ final class FieldDetector {
 			return $this->field_cache[ $cache_key ];
 		}
 
-		$groups = array();
-		if ( self::has_acf() ) {
-			$groups = $post_id
-				? acf_get_field_groups(
-					array(
-						'post_id'   => $post_id,
-						'post_type' => $post_type,
-					)
-				)
-				: $this->groups_for_post_type( $post_type );
-		}
-		$hidden_by_acf = $groups && is_array( $groups[0]['hide_on_screen'] ?? null ) ? $groups[0]['hide_on_screen'] : array();
+		$hidden_by_acf = $this->acf()?->hidden_on_screen( $post_type, $post_id ) ?? array();
 
 		$sources = $this->sources->all();
 		$fields  = array();
 		// The built-in sources first, in this order; then those of add-ons.
-		// ACF and loose meta move into sources of their own one by one; until then they are found here.
-		foreach ( array( WordPressSource::NAME, TaxonomySource::NAME, 'acf', 'meta' ) as $name ) {
+		// Loose meta moves into a source of its own next; until then it is found here.
+		foreach ( array( WordPressSource::NAME, TaxonomySource::NAME, AcfSource::NAME, 'meta' ) as $name ) {
 			if ( isset( $sources[ $name ] ) ) {
 				array_push( $fields, ...$sources[ $name ]->fields( $post_type, $post_id ) );
-			} elseif ( 'acf' === $name ) {
-				foreach ( $groups as $group ) {
-					array_push( $fields, ...$this->group_fields( $group ) );
-				}
 			} elseif ( 'meta' === $name ) {
 				array_push( $fields, ...$this->meta_fields( $post_type ) );
 			}
@@ -238,7 +195,7 @@ final class FieldDetector {
 			}
 		}
 		unset( $field );
-		foreach ( array_diff_key( $sources, array_flip( array( WordPressSource::NAME, TaxonomySource::NAME, 'acf', 'meta' ) ) ) as $source ) {
+		foreach ( array_diff_key( $sources, array_flip( array( WordPressSource::NAME, TaxonomySource::NAME, AcfSource::NAME, 'meta' ) ) ) as $source ) {
 			array_push( $fields, ...$source->fields( $post_type, $post_id ) );
 		}
 
@@ -251,169 +208,6 @@ final class FieldDetector {
 
 		$this->field_cache[ $cache_key ] = $this->with_visibility( $post_type, $fields );
 		return $this->field_cache[ $cache_key ];
-	}
-
-	private function groups_for_post_type( string $post_type ): array {
-		return array_values(
-			array_filter(
-				acf_get_field_groups(),
-				fn( array $group ) => ! empty( $group['active'] ) && $this->group_can_apply( $group, $post_type )
-			)
-		);
-	}
-
-	private function group_can_apply( array $group, string $post_type ): bool {
-		foreach ( (array) ( $group['location'] ?? array() ) as $rules ) {
-			$about_entries = false;
-			$applies       = true;
-			foreach ( (array) $rules as $rule ) {
-				$is      = '!=' !== ( $rule['operator'] ?? '==' );
-				$value   = (string) ( $rule['value'] ?? '' );
-				$matches = match ( $rule['param'] ?? '' ) {
-					'post_type' => $is === ( 'all' === $value || $value === $post_type ),
-					'page', 'page_type', 'page_parent', 'page_template' => 'page' === $post_type,
-					'post' => ! $is || get_post_type( (int) $value ) === $post_type,
-					'post_template', 'post_status' => true,
-					'post_format' => post_type_supports( $post_type, 'post-formats' ),
-					'post_category' => is_object_in_taxonomy( $post_type, 'category' ),
-					'post_taxonomy' => is_object_in_taxonomy( $post_type, strtok( $value, ':' ) ),
-					'current_user', 'current_user_role' => null,
-					default => false,
-				};
-				if ( null === $matches ) {
-					continue;
-				}
-				$about_entries = true;
-				$applies       = $applies && $matches;
-			}
-			if ( $about_entries && $applies ) {
-				return true;
-			}
-		}
-		return false;
-	}
-
-	private function group_fields( array $group ): array {
-		$section = '';
-		$fields  = array();
-		foreach ( acf_get_fields( $group ) ?: array() as $acf_field ) {
-			if ( in_array( $acf_field['type'], array( 'tab', 'accordion' ), true ) ) {
-				$section = empty( $acf_field['endpoint'] ) ? $acf_field['label'] : '';
-				continue;
-			}
-			if ( in_array( $acf_field['type'], array( 'message', 'separator' ), true ) ) {
-				continue;
-			}
-			$field = $this->describe_acf_field( $acf_field );
-			// A field from a seamless clone only exists inside that clone, so it is read and saved through it.
-			if ( ! empty( $acf_field['_clone'] ) ) {
-				$field['cloneOf'] = $acf_field['_clone'];
-			}
-			$field['id']      = 'acf:' . $acf_field['key'];
-			$field['source']  = 'acf';
-			$field['group']   = $group['title'];
-			$field['section'] = $section;
-			$fields[]         = $field;
-		}
-		return $fields;
-	}
-
-	public function describe_acf_field( array $acf_field ): array {
-		$type = $acf_field['type'];
-		// A clone shown as a group is read and saved by ACF just like a group. (Seamless clones are already replaced by their fields.)
-		if ( 'clone' === $type && 'group' === ( $acf_field['display'] ?? '' ) && ! empty( $acf_field['sub_fields'] ) ) {
-			$type = 'group';
-		}
-		$field = array(
-			'key'            => $acf_field['key'],
-			'name'           => $acf_field['name'],
-			'label'          => '' !== (string) $acf_field['label'] ? $acf_field['label'] : $acf_field['name'],
-			'type'           => $type,
-			'instructions'   => wp_strip_all_tags( $acf_field['instructions'] ?? '' ),
-			'required'       => ! empty( $acf_field['required'] ),
-			'supported'      => in_array( $type, self::SUPPORTED_ACF_TYPES, true ) && (bool) acf_get_field_type( $type ),
-			'shownByDefault' => true,
-			'conditions'     => is_array( $acf_field['conditional_logic'] ?? null ) ? array_values( $acf_field['conditional_logic'] ) : array(),
-		);
-
-		foreach ( array( 'min', 'max', 'step', 'prepend', 'append', 'placeholder', 'default_value' ) as $setting ) {
-			if ( isset( $acf_field[ $setting ] ) && '' !== $acf_field[ $setting ] && ! is_array( $acf_field[ $setting ] ) ) {
-				$field[ $setting ] = $acf_field[ $setting ];
-			}
-		}
-		if ( 'checkbox' === $type && ! empty( $acf_field['default_value'] ) ) {
-			$field['default_value'] = (array) $acf_field['default_value'];
-		}
-		if ( is_array( $acf_field['choices'] ?? null ) ) {
-			$field['choices']       = $this->choices( $acf_field['choices'] );
-			$field['allowCustom']   = ! empty( $acf_field['allow_custom'] ) || ! empty( $acf_field['other_choice'] ) || ! empty( $acf_field['create_options'] );
-			$field['allowNothing']  = ! empty( $acf_field['allow_null'] );
-		}
-		$field['multiple'] = match ( $type ) {
-			'checkbox', 'relationship', 'gallery' => true,
-			'taxonomy' => in_array( $acf_field['field_type'] ?? '', array( 'checkbox', 'multi_select' ), true ),
-			default => ! empty( $acf_field['multiple'] ),
-		};
-		if ( 'taxonomy' === $type ) {
-			$field['taxonomy'] = $acf_field['taxonomy'];
-		}
-		if ( 'user' === $type ) {
-			$field['roles'] = array_values( array_filter( (array) ( $acf_field['role'] ?? array() ) ) );
-		}
-		if ( 'page_link' === $type ) {
-			$field['allowArchives'] = ! empty( $acf_field['allow_archives'] );
-		}
-		if ( in_array( $type, array( 'post_object', 'relationship', 'page_link' ), true ) ) {
-			$post_types         = array_filter( (array) ( $acf_field['post_type'] ?? array() ) );
-			$field['postTypes'] = array_values( $post_types ?: array_diff( get_post_types( array( 'public' => true ) ), array( 'attachment' ) ) );
-		}
-		if ( in_array( $type, array( 'image', 'gallery', 'file' ), true ) ) {
-			$field['mimeTypes'] = (string) ( $acf_field['mime_types'] ?? '' );
-			$field['limits']    = self::media_limits( $acf_field );
-		}
-		if ( ! empty( $acf_field['sub_fields'] ) ) {
-			$field['subFields'] = $this->describe_sub_fields( $acf_field['sub_fields'] );
-			$field['buttonLabel'] = (string) ( $acf_field['button_label'] ?? '' );
-		}
-		if ( 'flexible_content' === $type ) {
-			$field['buttonLabel'] = (string) ( $acf_field['button_label'] ?? '' );
-			$field['layouts']     = array_values(
-				array_map(
-					fn( array $layout ) => array(
-						'name'      => $layout['name'],
-						'label'     => $layout['label'],
-						'subFields' => $this->describe_sub_fields( $layout['sub_fields'] ?? array() ),
-					),
-					$acf_field['layouts'] ?? array()
-				)
-			);
-		}
-		return $field;
-	}
-
-	private function describe_sub_fields( array $sub_fields ): array {
-		$described = array();
-		foreach ( $sub_fields as $sub_field ) {
-			if ( ! in_array( $sub_field['type'], array( 'tab', 'accordion', 'message', 'separator' ), true ) ) {
-				$described[] = $this->describe_acf_field( $sub_field );
-			}
-		}
-		return $described;
-	}
-
-	private function choices( array $choices ): array {
-		$list = array();
-		foreach ( $choices as $value => $label ) {
-			if ( is_array( $label ) ) {
-				array_push( $list, ...$this->choices( $label ) );
-				continue;
-			}
-			$list[] = array(
-				'value' => (string) $value,
-				'label' => wp_strip_all_tags( (string) $label ),
-			);
-		}
-		return $list;
 	}
 
 	/**
@@ -500,7 +294,7 @@ final class FieldDetector {
 		}
 		if ( ! empty( $schema['enum'] ) && is_array( $schema['enum'] ) ) {
 			$details['type']    = 'select';
-			$details['choices'] = $this->choices( array_combine( array_map( 'strval', $schema['enum'] ), array_map( 'strval', $schema['enum'] ) ) );
+			$details['choices'] = Field::choices( array_combine( array_map( 'strval', $schema['enum'] ), array_map( 'strval', $schema['enum'] ) ) );
 		}
 		if ( isset( $arguments['default'] ) && is_scalar( $arguments['default'] ) ) {
 			$details['default_value'] = $arguments['default'];

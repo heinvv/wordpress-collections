@@ -34,4 +34,24 @@ final class Field {
 			$extra
 		);
 	}
+
+	/**
+	 * Choices as the app lists them, from a value => label map. Groups of choices (optgroups) are flattened.
+	 *
+	 * @return array<int, array{value: string, label: string}>
+	 */
+	public static function choices( array $choices ): array {
+		$list = array();
+		foreach ( $choices as $value => $label ) {
+			if ( is_array( $label ) ) {
+				array_push( $list, ...self::choices( $label ) );
+				continue;
+			}
+			$list[] = array(
+				'value' => (string) $value,
+				'label' => wp_strip_all_tags( (string) $label ),
+			);
+		}
+		return $list;
+	}
 }

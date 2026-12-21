@@ -2,6 +2,7 @@
 
 namespace WordPressCollections;
 
+use WordPressCollections\Sources\AcfSource;
 use WordPressCollections\Sources\FieldSources;
 use WordPressCollections\Sources\TaxonomySource;
 use WordPressCollections\Sources\WordPressSource;
@@ -16,15 +17,12 @@ final class FieldValues {
 	private FieldSources $sources;
 
 	public function __construct( ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new TaxonomySource(), new AcfSource() );
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {
 		$source = $this->sources->get( (string) $field['source'] );
 		$value  = $source ? $source->read( $field, $object_id ) : match ( $field['source'] ) {
-			'acf'       => empty( $field['cloneOf'] )
-				? acf_get_value( $object_id, acf_get_field( $field['key'] ) )
-				: ( acf_get_value( $object_id, acf_get_field( $field['cloneOf'] ) )[ $field['key'] ] ?? null ),
 			'meta'      => 'structured' === $field['type'] ? null : get_post_meta( (int) $object_id, $field['name'], true ),
 			/** Reads the value of a field whose source a plugin added. */
 			default     => apply_filters( 'wpcollections_read_value', null, $field, $object_id ),
@@ -396,7 +394,7 @@ final class FieldValues {
 			return $too_many;
 		}
 		acf_reset_validation_errors();
-		acf_validate_value( $this->without_hidden_sub_fields( $field, $value, $context ) ?? '', self::acf_field( $field ), 'acf[' . $field['key'] . ']' );
+		acf_validate_value( $this->without_hidden_sub_fields( $field, $value, $context ) ?? '', AcfSource::settings_of( $field ), 'acf[' . $field['key'] . ']' );
 		$errors = acf_get_validation_errors();
 		acf_reset_validation_errors();
 		return $errors ? implode( ' ', array_unique( array_map( static fn( array $error ) => wp_strip_all_tags( $error['message'] ), $errors ) ) ) : null;
@@ -430,19 +428,6 @@ final class FieldValues {
 			}
 		}
 		return null;
-	}
-
-	/** ACF's own settings for a field, also for one that comes from a seamless clone. */
-	private static function acf_field( array $field ): array|false {
-		if ( empty( $field['cloneOf'] ) ) {
-			return acf_get_field( $field['key'] );
-		}
-		foreach ( acf_get_field( $field['cloneOf'] )['sub_fields'] ?? array() as $sub_field ) {
-			if ( $sub_field['key'] === $field['key'] ) {
-				return $sub_field;
-			}
-		}
-		return false;
 	}
 
 	/** Sub fields that are hidden by a condition must not be reported as missing. */
@@ -484,20 +469,6 @@ final class FieldValues {
 			return;
 		}
 		switch ( $field['source'] ) {
-			case 'acf':
-				$stored = $this->for_storage( $field, $value );
-				if ( empty( $field['cloneOf'] ) ) {
-					$acf_field = acf_get_field( $field['key'] );
-					// A paginated repeater treats what it gets as one page of edits once acf/save_post
-					// has run in this request (publishing several entries at once). This app always
-					// sends every row, so save it as a whole list.
-					$acf_field['pagination'] = 0;
-					acf_update_value( wp_slash( $stored ), acf_get_valid_post_id( $object_id ), $acf_field );
-				} else {
-					// The clone saves only the fields it is given.
-					update_field( $field['cloneOf'], wp_slash( array( $field['key'] => $stored ) ), $object_id );
-				}
-				return;
 			case 'meta':
 				if ( null === $value && 'true_false' !== $field['type'] && self::is_registered_meta( $field['name'], (int) $object_id ) ) {
 					// Without a row, WordPress falls back to the registered default again.
@@ -514,25 +485,6 @@ final class FieldValues {
 				/** Writes the value of a field whose source a plugin added. */
 				do_action( 'wpcollections_write_value', $field, $object_id, $value );
 		}
-	}
-
-	private function for_storage( array $field, mixed $value ): mixed {
-		$for_row = function ( array $sub_fields, array $row ): array {
-			foreach ( $sub_fields as $sub_field ) {
-				$row[ $sub_field['key'] ] = $this->for_storage( $sub_field, $row[ $sub_field['key'] ] ?? null );
-			}
-			return $row;
-		};
-		if ( null === $value ) {
-			return '';
-		}
-		return match ( $field['type'] ) {
-			'true_false' => $value ? 1 : 0,
-			'group' => $for_row( $field['subFields'] ?? array(), $value ),
-			'repeater' => array_map( static fn( array $row ) => $for_row( $field['subFields'] ?? array(), $row ), $value ),
-			'flexible_content' => array_map( fn( array $row ) => $for_row( $this->layout_fields( $field, $row['acf_fc_layout'] ), $row ), $value ),
-			default => $value,
-		};
 	}
 
 	public static function is_same( mixed $first, mixed $second ): bool {
