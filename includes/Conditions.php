@@ -43,6 +43,41 @@ final class Conditions {
 		return $values;
 	}
 
+	/**
+	 * Whether a condition of this field, or of a field inside it, points at one of the changed
+	 * fields: it can appear, and become required, because another field changed. Such a rule may
+	 * point inside a group, whose value is saved as the group's.
+	 *
+	 * @param string[] $changed_ids The ids of the changed fields.
+	 * @param array[]  $fields      Every field of the form.
+	 */
+	public static function depend_on( array $field, array $changed_ids, array $fields ): bool {
+		$changed_keys = array();
+		foreach ( $fields as $other ) {
+			if ( $other['id'] !== $field['id'] && in_array( $other['id'], $changed_ids, true ) ) {
+				array_push( $changed_keys, ...array_column( self::with_inner_fields( $other ), 'key' ) );
+			}
+		}
+		foreach ( self::with_inner_fields( $field ) as $part ) {
+			foreach ( $part['conditions'] ?? array() as $rules ) {
+				if ( array_intersect( array_column( (array) $rules, 'field' ), $changed_keys ) ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** @return array[] The field itself and every field in its group, rows or layouts. */
+	private static function with_inner_fields( array $field ): array {
+		$all   = array( $field );
+		$inner = array_merge( $field['subFields'] ?? array(), ...array_column( $field['layouts'] ?? array(), 'subFields' ) );
+		foreach ( $inner as $part ) {
+			array_push( $all, ...self::with_inner_fields( $part ) );
+		}
+		return $all;
+	}
+
 	private static function matches( array $rule, mixed $value ): bool {
 		$list     = array_map( static fn( $item ) => is_scalar( $item ) ? (string) ( true === $item ? '1' : $item ) : 'filled', array_filter( (array) $value, static fn( $item ) => null !== $item && '' !== $item && false !== $item ) );
 		$expected = (string) ( $rule['value'] ?? '' );

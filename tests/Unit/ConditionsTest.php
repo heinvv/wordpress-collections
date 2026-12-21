@@ -58,4 +58,29 @@ final class ConditionsTest extends TestCase {
 	public function test_rules_about_fields_outside_the_form_are_ignored(): void {
 		$this->assertTrue( Conditions::are_met( array( array( self::rule( '==', 'red', 'field_elsewhere' ) ) ), array() ) );
 	}
+
+	private static function field( string $id, array $more = array() ): array {
+		return $more + array(
+			'id'         => $id,
+			'key'        => 'field_' . $id,
+			'conditions' => array(),
+		);
+	}
+
+	public function test_a_field_depends_on_the_changed_field_that_its_rule_points_at(): void {
+		$colour = self::field( 'colour' );
+		$shade  = self::field( 'shade', array( 'conditions' => array( array( self::rule( '==', 'red' ) ) ) ) );
+		$fields = array( $colour, $shade );
+		$this->assertTrue( Conditions::depend_on( $shade, array( 'colour' ), $fields ) );
+		$this->assertFalse( Conditions::depend_on( $shade, array( 'size' ), $fields ), 'another field changed' );
+		$this->assertFalse( Conditions::depend_on( $shade, array( 'shade' ), $fields ), 'the field itself changed' );
+		$this->assertFalse( Conditions::depend_on( $colour, array( 'shade' ), $fields ), 'no rules' );
+	}
+
+	public function test_a_rule_inside_rows_can_depend_on_a_field_inside_a_group(): void {
+		$group = self::field( 'look', array( 'subFields' => array( self::field( 'colour' ) ) ) );
+		$shade = self::field( 'shade', array( 'conditions' => array( array( self::rule( '==', 'red' ) ) ) ) );
+		$rows  = self::field( 'rows', array( 'layouts' => array( array( 'subFields' => array( $shade ) ) ) ) );
+		$this->assertTrue( Conditions::depend_on( $rows, array( 'look' ), array( $group, $rows ) ) );
+	}
 }

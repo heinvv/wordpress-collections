@@ -7,7 +7,7 @@ namespace WordPressCollections\Sources;
  * an entry is on the website.
  *
  * Title, content, excerpt and status are saved together with wp_update_post() when a change
- * is published (see Entries::publish()), so write() only stores the featured image.
+ * is published (see Entries\PublishChanges), so write() only stores the featured image.
  */
 final class WordPressSource implements FieldSource {
 
