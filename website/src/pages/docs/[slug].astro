@@ -1,11 +1,11 @@
 ---
 import { render } from 'astro:content';
-import Article from '../../layouts/Article.astro';
-import DocsMenu from '../../components/DocsMenu.astro';
+import Base from '../../layouts/Base.astro';
 import { address, shareImagePath } from '../../lib/address';
-import { docPage, getDocs, type Doc } from '../../lib/docs';
+import { docPage, getDocs, getDocsMenu, type Doc } from '../../lib/docs';
 import { article } from '../../lib/structured-data';
 import { site } from '../../site';
+import ArticleView from '../../views/ArticleView';
 
 export async function getStaticPaths() {
 	return ( await getDocs() ).map( ( doc ) => ( { params: { slug: doc.id }, props: { doc } } ) );
@@ -14,15 +14,12 @@ interface Props { doc: Doc }
 const { doc } = Astro.props;
 const { Content } = await render( doc );
 const page = docPage( doc );
+const { title, description } = page;
 const data = article( page, address( shareImagePath( page.path ), Astro.site ), Astro.site );
 ---
 
-<Article title={ page.title } description={ page.description } data={ data }>
-	<DocsMenu slot="side" current={ doc.id } />
-	<Content />
-	<p class="source"><a href={ `${ site.repository }/blob/main/${ doc.data.source }` }>Improve this page on GitHub</a></p>
-</Article>
-
-<style>
-	.source { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; }
-</style>
+<Base title={ title } description={ description } data={ data }>
+	<ArticleView title={ title } description={ description } menu={ await getDocsMenu( doc.id ) } source={ `${ site.repository }/blob/main/${ doc.data.source }` }>
+		<Content />
+	</ArticleView>
+</Base>

@@ -16,7 +16,7 @@ for ( const [ page, text ] of html ) {
 	const base = new URL( page.replace( /index\.html$/, '' ), SITE );
 	const targets = [ ...text.matchAll( /\s(?:href|src)="([^"]+)"/g ) ].map( ( m ) => m[ 1 ] );
 	targets.push( ...[ ...text.matchAll( /property="og:image" content="([^"]+)"/g ) ].map( ( m ) => m[ 1 ] ) );
-	for ( const [ , set ] of text.matchAll( /\ssrcset="([^"]+)"/g ) ) targets.push( ...set.split( ',' ).map( ( part ) => part.trim().split( ' ' )[ 0 ] ) );
+	for ( const [ , set ] of text.matchAll( /\ssrcset="([^"]+)"/gi ) ) targets.push( ...set.split( ',' ).map( ( part ) => part.trim().split( ' ' )[ 0 ] ) );
 	for ( const target of targets ) {
 		const url = new URL( target.replaceAll( '&amp;', '&' ), base );
 		if ( url.host !== base.host || ! /^https?:$/.test( url.protocol ) ) continue;

@@ -1,0 +1,11 @@
+/*
+ * The styles of every page. The styles of a component are in the file next to it.
+ * Layers: a component always wins from shared classes, and those always win from plain HTML.
+ */
+@layer base, shared;
+
+@import '@fontsource-variable/outfit/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+@import './tokens.css';
+@import './base.css';
+@import './shared.css';

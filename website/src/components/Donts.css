@@ -1,0 +1,23 @@
+.donts {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
+	gap: 16px;
+	font-size: 14px;
+
+	.stage { height: 150px; margin-bottom: 10px; border-radius: 8px; }
+}
+
+.donts__cross {
+	position: absolute;
+	top: 8px;
+	right: 12px;
+	color: var(--fired);
+
+	.stage--navy & { color: #fff; }
+}
+
+/* The mistakes themselves. */
+.donts__mark--rotated { transform: rotate(90deg); }
+.donts__mark--recoloured { filter: hue-rotate(160deg); }
+.donts__mark--stretched { transform: scaleX(1.5); }
+.donts__mark--shadow { filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5)); }

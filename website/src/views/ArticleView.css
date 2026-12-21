@@ -1,0 +1,47 @@
+/* A page of text: the documentation, the changelog and privacy. Its HTML mostly comes from Markdown. */
+.article-page {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 32px 72px;
+	padding-block: clamp(40px, 5vw, 72px) 120px;
+}
+
+.article {
+	flex: 1 1 560px;
+	min-width: 0;
+	max-width: 760px;
+	font-size: 17px;
+
+	h1 { font-size: clamp(36px, 4vw, 52px); }
+	h2, h3, h4 { scroll-margin-top: 24px; }
+	h2 { margin-top: 64px; }
+	h2::before { content: '§ ' / ''; color: var(--navy); font-weight: 400; }
+	h3 { margin-top: 40px; font-size: 21px; }
+
+	p, ul, ol, table, pre { margin-block: 18px 0; }
+	ul, ol { padding-left: 24px; }
+	li + li { margin-top: 8px; }
+
+	a { color: var(--navy); text-underline-offset: 3px; }
+	a:hover { color: var(--fired); }
+
+	img { width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+	p:has(> img) { margin-top: 24px; }
+	/* The caption: a line in italics below a picture. */
+	p:has(> img) + p:has(> em:only-child) { margin-top: 10px; font-size: 14px; color: var(--muted); }
+	p:has(> img) + p > em { font-style: normal; }
+
+	code { padding: 2px 5px; border-radius: 4px; background: rgba(20, 20, 20, .055); font-family: var(--mono); font-size: .86em; overflow-wrap: anywhere; }
+	/* !important: the code colouring sets its own background. */
+	pre { padding: 16px 18px; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface) !important; font-size: 14px; line-height: 1.6; }
+	pre code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal; }
+
+	/* A wide table scrolls inside its own box. */
+	table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+	th, td { min-width: 120px; padding: 10px 20px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+	th { font-weight: 500; }
+	th code, td code { overflow-wrap: normal; }
+
+	.article__intro { margin-top: 16px; font-size: 20px; line-height: 1.5; color: var(--muted); }
+	.article__source { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; }
+}

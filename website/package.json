@@ -19,17 +19,22 @@
     "speed": "node scripts/check-speed.mjs"
   },
   "dependencies": {
+    "@astrojs/react": "^7.1.10",
     "@astrojs/sitemap": "^3.7.8",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/outfit": "^5.3.1",
     "@fontsource/outfit": "^5.3.1",
     "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "satori": "^0.67.1",
     "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "fflate": "^0.8.4",
     "typescript": "^6.0.3"
   }

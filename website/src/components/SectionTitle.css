@@ -1,0 +1,2 @@
+/* The § is part of the brand. Screen readers skip it. */
+.section-title::before { content: '§ ' / ''; color: var(--navy); font-weight: 400; }

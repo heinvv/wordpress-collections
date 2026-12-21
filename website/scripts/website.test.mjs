@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
 import { llms, llmsFull, toPlain } from '../src/lib/llms.ts';
 import { toJson } from '../src/lib/structured-data.ts';
@@ -58,4 +59,14 @@ test( 'plain Markdown has full addresses, and leaves code alone', () => {
 
 test( 'structured data cannot close its script tag', () => {
 	assert.doesNotMatch( toJson( [ { name: '</script>' } ] ), /</ );
+} );
+
+test( 'styling is in CSS files, not in pages or components', () => {
+	const files = readdirSync( 'src', { recursive: true } ).filter( ( file ) => /\.(astro|tsx)$/.test( file ) );
+	assert.ok( files.length > 20 );
+	for ( const file of files ) {
+		const code = readFileSync( `src/${ file }`, 'utf8' );
+		assert.doesNotMatch( code, /<style/, `${ file } has a style block` );
+		assert.doesNotMatch( code, /style=(?!\{ (variables|places)\()/, `${ file } has inline styling: use a class, or variables() for a value` );
+	}
 } );

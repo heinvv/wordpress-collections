@@ -1,39 +1,12 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getDocs } from '../../lib/docs';
+import { getDocsMenu } from '../../lib/docs';
 import { pages } from '../../site';
+import DocsView from '../../views/DocsView';
 
-const docs = await getDocs();
-const groups = [ ...new Set( docs.map( ( doc ) => doc.data.group ) ) ];
+const { title, description } = pages.docs;
 ---
 
-<Base title={ pages.docs.title } description={ pages.docs.description }>
-	<div class="wrap">
-		<header>
-			<h1>{ pages.docs.title }</h1>
-			<p class="muted">{ pages.docs.description }</p>
-		</header>
-		{ groups.map( ( group ) => (
-			<section>
-				<h2 class="section-title">{ group }</h2>
-				<ul>
-					{ docs.filter( ( doc ) => doc.data.group === group ).map( ( doc ) => (
-						<li><a href={ `/docs/${ doc.id }/` }><h3>{ doc.data.title }</h3><p class="muted">{ doc.data.description }</p></a></li>
-					) ) }
-				</ul>
-			</section>
-		) ) }
-	</div>
+<Base title={ title } description={ description }>
+	<DocsView title={ title } description={ description } groups={ await getDocsMenu() } />
 </Base>
-
-<style>
-	.wrap { padding-bottom: 120px; }
-	header { padding-block: clamp(48px, 6vw, 88px) 16px; }
-	h1 { font-size: clamp(40px, 5vw, 64px); margin-bottom: 16px; }
-	header p { font-size: 20px; }
-	section { padding-top: 56px; }
-	ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px 24px; }
-	a { display: block; height: 100%; padding: 16px 0 12px; border-top: 1px solid var(--line); text-decoration: none; }
-	a:hover { border-color: var(--navy); }
-	h3 { margin-bottom: 6px; }
-</style>

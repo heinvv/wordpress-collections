@@ -1,0 +1,14 @@
+/* The five glazes of the mark, side by side. */
+.glazes {
+	display: flex;
+	overflow: hidden;
+
+	i { flex: 1; background: var(--glaze-1); }
+	i:nth-child(2) { background: var(--glaze-2); }
+	i:nth-child(3) { background: var(--glaze-3); }
+	i:nth-child(4) { background: var(--glaze-4); }
+	i:nth-child(5) { background: var(--glaze-5); }
+}
+
+.glazes--strip { height: 24px; border-radius: 6px; }
+.glazes--picture { height: 220px; border-radius: 6px; }

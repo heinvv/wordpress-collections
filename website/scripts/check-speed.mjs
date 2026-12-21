@@ -13,7 +13,7 @@ const WITH_JAVASCRIPT = [];
 
 const problems = [];
 const size = ( file ) => statSync( path.join( DIST, file ) ).size / 1024;
-const attribute = ( tag, name ) => tag.match( new RegExp( `\\s${ name }="([^"]*)"` ) )?.[ 1 ];
+const attribute = ( tag, name ) => tag.match( new RegExp( `\\s${ name }="([^"]*)"`, 'i' ) )?.[ 1 ];
 
 /** The file a phone picks from a srcset: the first that is wide enough, or else the widest. */
 function forPhone( srcset ) {

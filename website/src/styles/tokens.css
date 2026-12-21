@@ -1,0 +1,33 @@
+/* Colours, fonts and sizes, from the Collections brand design system. */
+@layer base {
+	:root {
+		--paper: #fafafa;
+		--surface: #fff;
+		--ink: #141414;
+		--muted: #5b5b64;
+		--line: rgba(20, 20, 20, .12);
+		--stage: #f1f1f1;
+
+		--vermilion: #f0441a;
+		--vermilion-hover: #f5603b;
+		--navy: #14215e;
+
+		/* The five glazes of the mark, from dark to light. */
+		--glaze-1: #6c1f0c;
+		--glaze-2: #ad3113;
+		--glaze-3: var(--vermilion);
+		--glaze-4: #f5856a;
+		--glaze-5: #f9b4a3;
+		--fired: var(--glaze-2);
+
+		/* On dark. */
+		--dark-canvas: #161616;
+		--light-ink: #f2f2f2;
+		--on-navy: #d5d7e2;
+		--on-navy-quiet: #b8bccf;
+
+		--margin: clamp(20px, 4.45vw, 64px);
+		--sans: 'Outfit Variable', system-ui, sans-serif;
+		--mono: 'Geist Mono Variable', ui-monospace, monospace;
+	}
+}

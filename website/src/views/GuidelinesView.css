@@ -1,0 +1,40 @@
+.guidelines__cover {
+	background:
+		radial-gradient(40% 80% at 88% 15%, rgba(240, 68, 26, .55), transparent 70%),
+		radial-gradient(50% 80% at 62% 110%, var(--navy), transparent 75%),
+		var(--dark-canvas);
+	color: var(--light-ink);
+}
+
+.guidelines__cover-text { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 460px; padding-block: 48px; }
+.guidelines__title { font-size: clamp(40px, 6vw, 72px); }
+
+.guidelines__section {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding-bottom: 96px;
+
+	&:first-child { padding-top: 96px; }
+}
+
+/* The title on the left, the text on the right. */
+.guidelines__section--split {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	gap: 24px 48px;
+
+	@media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.guidelines__stack { display: flex; flex-direction: column; gap: 16px; }
+
+.guidelines__text { max-width: 720px; font-size: 17px; }
+.guidelines__text--big { font-size: 24px; line-height: 1.4; }
+
+/* The typefaces show themselves. */
+.guidelines__outfit { max-width: 720px; font-size: 64px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
+.guidelines__outfit-text { max-width: 720px; font-size: 22px; }
+.guidelines__geist-mono { max-width: 720px; font-family: var(--mono); font-size: 15px; }
+
+.guidelines__back { padding-bottom: 64px; }

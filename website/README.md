@@ -1,6 +1,6 @@
 # The website
 
-The website of Collections Dashboard, built with [Astro](https://astro.build). Every page is plain HTML and CSS: no JavaScript, no cookies, and fonts from the website itself.
+The website of Collections Dashboard, built with [Astro](https://astro.build) and React. Every page is plain HTML and CSS: no JavaScript, no cookies, and fonts from the website itself.
 
 ## Start
 
@@ -26,11 +26,14 @@ SITE_URL=https://example.com npm run build
 | --- | --- |
 | Name, tagline, download address | `src/site.ts` |
 | Title and description of the other pages | `src/site.ts`; for documentation: `scripts/docs.mjs` |
-| Homepage | `src/pages/index.astro` |
-| The moving squares | `src/tidy.ts` (which square goes where), `src/components/TidySquares.astro` (the motion) |
-| Colours and sizes | `src/styles/global.css` |
+| One view per page | `src/views/` |
+| The parts of a view, each with its own CSS file | `src/components/` |
+| The moving squares | `src/tidy.ts` (which square goes where), `src/components/TidySquares.css` (the motion) |
+| Colours, fonts and shared styles | `src/styles/` |
 | Documentation and changelog | the plugin's own files, see below |
 | Logos | `brand-source/` |
+
+The conventions are in [CLAUDE.md](CLAUDE.md).
 
 ## Documentation and changelog
 
@@ -60,7 +63,7 @@ The social card and the plugin directory banner are pictures of `brand-source/ca
 ## Checks
 
 ```sh
-npm test           # the squares, the documentation, the changelog and llms.txt
+npm test           # styling only in CSS files, the squares, the documentation, the changelog and llms.txt
 npm run check      # types
 npm run links      # after a build, with the same SITE_URL: every link, image and download exists, every page is
                    # complete for search engines

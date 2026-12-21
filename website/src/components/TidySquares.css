@@ -1,0 +1,76 @@
+/*
+ * The squares move in a loop of 24 seconds: scattered, three tidy arrangements, scattered again.
+ * TidySquares.tsx gives every square its places, as variables:
+ *   --column, --row  its scattered place         --tone           its scattered tone
+ *   --place-1 to 3   how far it moves            --tone-1 to 3    its tone there
+ *   --shown-1 to 3   whether it is visible       --delay          when it starts to move
+ */
+.tidy-squares {
+	display: grid;
+	flex: none;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	gap: 6px;
+	width: 362px;
+
+	@media (max-width: 1240px) { width: 260px; }
+}
+
+/* The box around a square is one step wide, so 100% is exactly one column or row. */
+.tidy-squares__square {
+	position: relative;
+	grid-area: var(--row) / var(--column);
+	margin: -3px;
+	padding: 3px;
+	opacity: var(--shown-1);
+	transform: translate(var(--place-1));
+	animation: tidy-squares-move 24s cubic-bezier(.65, 0, .35, 1) var(--delay) infinite backwards;
+
+	i {
+		display: block;
+		aspect-ratio: 1;
+		border-radius: 3px;
+		background: #fff;
+		opacity: var(--tone-1);
+		animation: tidy-squares-tone 24s ease-in-out var(--delay) infinite backwards;
+	}
+
+	/* A square lights up under the mouse. */
+	&::after {
+		content: '';
+		position: absolute;
+		inset: 3px;
+		border-radius: 3px;
+		background: #fff;
+		opacity: 0;
+		transition: opacity 1.8s ease-out;
+	}
+
+	&:hover::after { opacity: .6; transition-duration: .12s; }
+}
+
+.tidy-squares__square--vermilion {
+	z-index: 1;
+
+	i { background: var(--vermilion); opacity: 1; animation: none; }
+	&::after { content: none; }
+}
+
+@keyframes tidy-squares-move {
+	0%, 6% { opacity: 1; transform: translate(0%, 0%); }
+	19%, 32% { opacity: var(--shown-1); transform: translate(var(--place-1)); }
+	44%, 57% { opacity: var(--shown-2); transform: translate(var(--place-2)); }
+	69%, 82% { opacity: var(--shown-3); transform: translate(var(--place-3)); }
+	96%, 100% { opacity: 1; transform: translate(0%, 0%); }
+}
+
+@keyframes tidy-squares-tone {
+	0%, 6%, 96%, 100% { opacity: var(--tone); }
+	19%, 32% { opacity: var(--tone-1); }
+	44%, 57% { opacity: var(--tone-2); }
+	69%, 82% { opacity: var(--tone-3); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.tidy-squares__square, .tidy-squares__square i { animation: none; }
+	.tidy-squares__square::after { transition: none; }
+}

@@ -1,0 +1,14 @@
+.hero {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 48px;
+	padding-block: clamp(56px, 6.2vw, 88px) 120px;
+
+	@media (max-width: 1240px) { flex-direction: column; }
+}
+
+.hero__text { display: flex; flex-direction: column; gap: 24px; max-width: 880px; }
+.hero__eyebrow { color: var(--on-navy-quiet); line-height: 1.4; }
+.hero__title { font-size: clamp(44px, 5.56vw, 80px); }
+.hero__lead { max-width: 600px; color: var(--on-navy); font-size: 19px; line-height: 1.5; }
