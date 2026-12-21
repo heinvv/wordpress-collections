@@ -3,7 +3,7 @@
 namespace WordPressCollections;
 
 /**
- * Gives people the data manager role, or takes it away again.
+ * Gives people the data manager role next to the role they have, or takes it away again.
  */
 final class People {
 
@@ -24,7 +24,8 @@ final class People {
 		if ( $user->has_cap( 'manage_options' ) || get_current_user_id() === $user->ID || ! current_user_can( 'promote_user', $user->ID ) ) {
 			return new \WP_Error( 'wpcollections_person', __( 'Administrators already have access and keep their own role.', 'wordpress-collections' ), array( 'status' => 403 ) );
 		}
-		$user->set_role( Role::NAME );
+		// Added next to their role, so an editor stays an editor in WordPress.
+		$user->add_role( Role::NAME );
 		return $this->describe( $user );
 	}
 
