@@ -43,14 +43,16 @@ $check( 'Another administrator cannot be made data manager', is_wp_error( $peopl
 $check( 'You cannot change yourself', is_wp_error( $people->connect( get_current_user_id() ) ) );
 
 $result = $people->connect( $editor->ID );
-$check( 'An editor becomes data manager', ! is_wp_error( $result ) && get_userdata( $editor->ID )->roles === array( Role::NAME ) );
+$roles = get_userdata( $editor->ID )->roles;
+sort( $roles );
+$check( 'An editor becomes data manager and stays an editor', ! is_wp_error( $result ) && array( Role::NAME, 'editor' ) === $roles );
 $check( 'They are closed out of the dashboard', Role::is_locked_out_of_wordpress( get_userdata( $editor->ID ) ) );
 $check( 'They show up in the list', in_array( $editor->ID, array_column( $people->all(), 'id' ), true ) );
 
 WP_Session_Tokens::get_instance( $editor->ID )->create( time() + HOUR_IN_SECONDS );
-$check( 'Taking away access works', true === $people->disconnect( $editor->ID ) && get_userdata( $editor->ID )->roles === array( 'subscriber' ) );
+$check( 'Taking away access leaves their own role', true === $people->disconnect( $editor->ID ) && array_values( get_userdata( $editor->ID )->roles ) === array( 'editor' ) );
 $check( 'They are signed out everywhere', ! WP_Session_Tokens::get_instance( $editor->ID )->get_all() );
-$check( 'A subscriber cannot be "taken away"', is_wp_error( $people->disconnect( $editor->ID ) ) );
+$check( 'Someone who is no longer a data manager cannot be "taken away"', is_wp_error( $people->disconnect( $editor->ID ) ) );
 
 $check( 'Someone with two roles is listed', in_array( $both->ID, array_column( $people->all(), 'id' ), true ) );
 $people->disconnect( $both->ID );
