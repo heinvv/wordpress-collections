@@ -5,6 +5,7 @@ namespace WordPressCollections;
 use WordPressCollections\FieldTypes\FieldTypes;
 use WordPressCollections\Sources\AcfSource;
 use WordPressCollections\Sources\FieldSources;
+use WordPressCollections\Sources\MetaBoxSource;
 use WordPressCollections\Sources\MetaSource;
 use WordPressCollections\Sources\TaxonomySource;
 use WordPressCollections\Sources\WooCommerceSource;
@@ -23,7 +24,7 @@ final class FieldValues {
 
 	public function __construct( ?FieldSources $sources = null, ?FieldTypes $types = null ) {
 		$this->types   = $types ?? FieldTypes::built_in();
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource( $this->types ), new MetaSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource( $this->types ), new MetaBoxSource( $this->types ), new MetaSource() );
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {

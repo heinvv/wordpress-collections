@@ -68,6 +68,8 @@ npm run wp -- plugin activate secure-custom-fields
 
 The *Field tests* post type (from `docker/mu-plugins/fixture-acf-*.php`) has every field type, and `docker/checks/acf-fields.php` and `docker/checks/acf-pro-fields.php` check them: `npm run wp -- eval-file wp-content/plugins/wordpress-collections/docker/checks/acf-pro-fields.php`.
 
+Meta Box is installed too. Its fields are on *Pages* (from `docker/mu-plugins/fixture-meta-box.php`), checked by `docker/checks/meta-box.php`.
+
 ## Not editable yet
 
 Google Map, icon picker, nav menu and third-party ACF field types, block content, Elementor pages and structured meta are shown read-only, and kept as they are on save. ACF fields on terms and users are not shown.

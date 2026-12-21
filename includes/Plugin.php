@@ -12,6 +12,7 @@ final class Plugin {
 			new Sources\WooCommerceSource(),
 			new Sources\TaxonomySource(),
 			new Sources\AcfSource( $field_types ),
+			new Sources\MetaBoxSource( $field_types ),
 			new Sources\MetaSource()
 		);
 		$field_detector = new FieldDetector( $settings, $field_sources );
