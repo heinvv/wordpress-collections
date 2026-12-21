@@ -23,6 +23,18 @@ final class SetupAdmin {
 		// After AdminMenu, so Setup can take its place right under "Open Collections".
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 11 );
 		add_action( 'admin_post_' . self::ACTION, array( $this, 'handle' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+	}
+
+	public function enqueue( string $hook ): void {
+		if ( ! str_ends_with( $hook, '_page_' . self::SLUG ) ) {
+			return;
+		}
+		// Vite copies public/ into build/, like the editor's CSS. Without a build the arrows and dragging are missing; saving still works.
+		$url     = plugins_url( 'build/', COLLECTIONS_DASHBOARD_FILE );
+		$version = static fn( string $file ): string => (string) ( @filemtime( COLLECTIONS_DASHBOARD_DIRECTORY . '/build/' . $file ) ?: COLLECTIONS_DASHBOARD_VERSION ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		wp_enqueue_style( 'wpcollections-setup', $url . 'setup.css', array(), $version( 'setup.css' ) );
+		wp_enqueue_script( 'wpcollections-setup', $url . 'setup.js', array( 'wp-a11y' ), $version( 'setup.js' ), true );
 	}
 
 	public function add_menu(): void {
@@ -83,15 +95,23 @@ final class SetupAdmin {
 		if ( 'collection' !== $do || ! isset( $this->items()[ $name ] ) ) {
 			return array( 'error', __( 'Nothing was changed.', 'collections-dashboard' ) );
 		}
-		$chosen     = (array) ( $sent['fields'] ?? array() );
-		$visibility = array();
-		foreach ( $this->fields_of( $name ) as $field ) {
-			$visibility[ $field['id'] ] = array(
-				'form' => 'core:post_title' === $field['id'] || ! empty( $chosen[ $field['id'] ]['form'] ),
-				'list' => ! empty( $chosen[ $field['id'] ]['list'] ),
+		$chosen = (array) ( $sent['fields'] ?? array() );
+		$fields = $this->fields_of( $name );
+		$ids    = array_column( $fields, 'id' );
+		$order  = array_values( array_intersect( array_map( 'strval', (array) ( $sent['order'] ?? array() ) ), $ids ) );
+		$choice = array();
+		foreach ( $fields as $field ) {
+			$sent_field = (array) ( $chosen[ $field['id'] ] ?? array() );
+			$label      = mb_substr( sanitize_text_field( (string) ( $sent_field['label'] ?? '' ) ), 0, 100 );
+			$choice[ $field['id'] ] = array(
+				'form'  => 'core:post_title' === $field['id'] || ! empty( $sent_field['form'] ),
+				'list'  => ! empty( $sent_field['list'] ),
+				// The field's own name needs no saving: it is shown when there is no label.
+				'label' => ( $field['defaultLabel'] ?? $field['label'] ) === $label ? '' : $label,
+				'place' => sanitize_key( (string) ( $sent_field['place'] ?? '' ) ),
 			);
 		}
-		$this->settings->save_collection( $name, ! empty( $sent['enabled'] ), $visibility );
+		$this->settings->save_collection( $name, ! empty( $sent['enabled'] ), $choice, $order );
 		return array( 'success', __( 'Setup saved.', 'collections-dashboard' ) );
 	}
 
@@ -182,6 +202,15 @@ final class SetupAdmin {
 
 	private function render_collection( string $name, array $item ): void {
 		$is_single = str_starts_with( $name, 'options:' );
+		$fields    = $this->fields_of( $name );
+		// Single entries have no column beside the form.
+		$sections = $is_single
+			? array( 'main' => array( '', $fields ) )
+			: array(
+				'main'  => array( __( 'Form', 'collections-dashboard' ), array_filter( $fields, static fn( array $field ) => ! FieldDetector::is_aside( $field ) ) ),
+				'aside' => array( __( 'Side column', 'collections-dashboard' ), array_filter( $fields, array( FieldDetector::class, 'is_aside' ) ) ),
+			);
+		$columns  = $is_single ? 7 : 8;
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<?php wp_nonce_field( self::ACTION ); ?>
@@ -197,48 +226,85 @@ final class SetupAdmin {
 					?>
 				</label>
 			</p>
-			<table class="wp-list-table widefat fixed striped">
+			<p class="description">
+				<?php
+				echo esc_html(
+					$is_single
+						? __( 'Drag the fields into the order of the form, or use the arrows. A label replaces the field’s name for data managers.', 'collections-dashboard' )
+						: __( 'Drag the fields into the order of the form, or use the arrows. Drag a field to the side column to show it beside the form. A label replaces the field’s name for data managers.', 'collections-dashboard' )
+				);
+				?>
+			</p>
+			<table class="wp-list-table widefat fixed striped wpcollections-setup-fields">
 				<thead><tr>
+					<th scope="col" class="wpcollections-setup-move"><span class="screen-reader-text"><?php esc_html_e( 'Order', 'collections-dashboard' ); ?></span></th>
 					<th scope="col"><?php esc_html_e( 'Field', 'collections-dashboard' ); ?></th>
+					<th scope="col"><?php esc_html_e( 'Label for data managers', 'collections-dashboard' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Key', 'collections-dashboard' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Source', 'collections-dashboard' ); ?></th>
 					<th scope="col"><?php esc_html_e( 'Type', 'collections-dashboard' ); ?></th>
-					<th scope="col"><?php esc_html_e( 'In form', 'collections-dashboard' ); ?></th>
+					<th scope="col" class="wpcollections-setup-tick"><?php esc_html_e( 'In form', 'collections-dashboard' ); ?></th>
 					<?php if ( ! $is_single ) : ?>
-						<th scope="col"><?php esc_html_e( 'In list', 'collections-dashboard' ); ?></th>
+						<th scope="col" class="wpcollections-setup-tick"><?php esc_html_e( 'In list', 'collections-dashboard' ); ?></th>
 					<?php endif; ?>
 				</tr></thead>
-				<tbody>
-					<?php foreach ( $this->fields_of( $name ) as $field ) : ?>
-						<?php $is_title = 'core:post_title' === $field['id']; ?>
-						<tr>
-							<th scope="row">
-								<strong><?php echo esc_html( $field['label'] ); ?></strong>
-								<?php if ( ! $field['supported'] ) : ?>
-									<br><span class="description"><?php esc_html_e( 'Read-only here', 'collections-dashboard' ); ?></span>
-								<?php endif; ?>
-							</th>
-							<td><code><?php echo esc_html( $field['name'] ); ?></code></td>
-							<td><?php echo esc_html( $this->detector->source_label( $field['source'] ) ); ?></td>
-							<td><?php echo esc_html( str_replace( '_', ' ', $field['type'] ) ); ?></td>
-							<td>
-								<input type="checkbox" name="fields[<?php echo esc_attr( $field['id'] ); ?>][form]" value="1" <?php checked( $field['inForm'] || $is_title ); ?> <?php disabled( $is_title ); ?>
-									aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Show %s in the form', 'collections-dashboard' ), $field['label'] ) ); ?>">
-							</td>
-							<?php if ( ! $is_single ) : ?>
-								<td>
-									<?php if ( $field['listable'] ) : ?>
-										<input type="checkbox" name="fields[<?php echo esc_attr( $field['id'] ); ?>][list]" value="1" <?php checked( $field['inList'] ); ?>
-											aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Show %s in the list', 'collections-dashboard' ), $field['label'] ) ); ?>">
-									<?php endif; ?>
-								</td>
-							<?php endif; ?>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
+				<?php foreach ( $sections as $place => list( $title, $section_fields ) ) : ?>
+					<tbody data-place="<?php echo esc_attr( $place ); ?>" data-title="<?php echo esc_attr( $title ); ?>">
+						<?php if ( '' !== $title ) : ?>
+							<tr class="wpcollections-setup-section">
+								<th scope="rowgroup" colspan="<?php echo esc_attr( (string) $columns ); ?>"><?php echo esc_html( $title ); ?></th>
+							</tr>
+						<?php endif; ?>
+						<?php foreach ( $section_fields as $field ) : ?>
+							<?php $this->render_field( $field, $is_single, $place ); ?>
+						<?php endforeach; ?>
+					</tbody>
+				<?php endforeach; ?>
 			</table>
 			<?php submit_button( __( 'Save setup', 'collections-dashboard' ) ); ?>
 		</form>
+		<?php
+	}
+
+	private function render_field( array $field, bool $is_single, string $place ): void {
+		$is_title = 'core:post_title' === $field['id'];
+		$own      = $field['defaultLabel'] ?? $field['label'];
+		$input    = 'fields[' . $field['id'] . ']';
+		?>
+		<tr class="wpcollections-setup-field" data-label="<?php echo esc_attr( $own ); ?>">
+			<td class="wpcollections-setup-move">
+				<input type="hidden" name="order[]" value="<?php echo esc_attr( $field['id'] ); ?>">
+				<input type="hidden" name="<?php echo esc_attr( $input ); ?>[place]" value="<?php echo esc_attr( $place ); ?>" data-place>
+				<span class="wpcollections-setup-handle dashicons dashicons-menu" aria-hidden="true"></span>
+				<button type="button" class="button-link" data-move="up" aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Move %s up', 'collections-dashboard' ), $own ) ); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
+				<button type="button" class="button-link" data-move="down" aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Move %s down', 'collections-dashboard' ), $own ) ); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
+			</td>
+			<th scope="row">
+				<strong><?php echo esc_html( $own ); ?></strong>
+				<?php if ( ! $field['supported'] ) : ?>
+					<br><span class="description"><?php esc_html_e( 'Read-only here', 'collections-dashboard' ); ?></span>
+				<?php endif; ?>
+			</th>
+			<td>
+				<input type="text" class="widefat" name="<?php echo esc_attr( $input ); ?>[label]" maxlength="100" value="<?php echo esc_attr( $field['label'] === $own ? '' : $field['label'] ); ?>" placeholder="<?php echo esc_attr( $own ); ?>"
+					aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Label of %s for data managers', 'collections-dashboard' ), $own ) ); ?>">
+			</td>
+			<td><code><?php echo esc_html( $field['name'] ); ?></code></td>
+			<td><?php echo esc_html( $this->detector->source_label( $field['source'] ) ); ?></td>
+			<td><?php echo esc_html( str_replace( '_', ' ', $field['type'] ) ); ?></td>
+			<td class="wpcollections-setup-tick">
+				<input type="checkbox" name="<?php echo esc_attr( $input ); ?>[form]" value="1" <?php checked( $field['inForm'] || $is_title ); ?> <?php disabled( $is_title ); ?>
+					aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Show %s in the form', 'collections-dashboard' ), $own ) ); ?>">
+			</td>
+			<?php if ( ! $is_single ) : ?>
+				<td class="wpcollections-setup-tick">
+					<?php if ( $field['listable'] ) : ?>
+						<input type="checkbox" name="<?php echo esc_attr( $input ); ?>[list]" value="1" <?php checked( $field['inList'] ); ?>
+							aria-label="<?php /* translators: %s: field label */ echo esc_attr( sprintf( __( 'Show %s in the list', 'collections-dashboard' ), $own ) ); ?>">
+					<?php endif; ?>
+				</td>
+			<?php endif; ?>
+		</tr>
 		<?php
 	}
 }

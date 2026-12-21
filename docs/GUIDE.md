@@ -36,7 +36,7 @@ The media library is part of the app, so a data manager never needs the WordPres
 
 ## § The administrator decides what is shown
 
-Setup, in the WordPress dashboard under Collections, chooses the address of the app and, per collection, which fields data managers see in the form and in the list. New fields appear by themselves as soon as they exist in ACF or on an entry.
+Setup, in the WordPress dashboard under Collections, chooses the address of the app and, per collection, which fields data managers see in the form and in the list, in which order, under which label, and which go in the column beside the form. New fields appear by themselves as soon as they exist in ACF or on an entry.
 
 ![Setup: the address, and a table of fields with checkboxes for form and list](../.wordpress-org/screenshot-5.png)
 

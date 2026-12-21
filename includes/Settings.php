@@ -7,7 +7,7 @@ final class Settings {
 	private const OPTION       = 'wpcollections_settings';
 	public const DEFAULT_PATH  = 'data';
 
-	/** @return array{path: string, collections: array<string, array{enabled?: bool, fields?: array<string, array{form?: bool, list?: bool}>}>} */
+	/** @return array{path: string, collections: array<string, array{enabled?: bool, order?: string[], fields?: array<string, array{form?: bool, list?: bool, label?: string, place?: string}>}>} */
 	public function all(): array {
 		$saved = get_option( self::OPTION, array() );
 		return array(
@@ -35,6 +35,21 @@ final class Settings {
 			'form' => (bool) ( $saved['form'] ?? $default_form ),
 			'list' => (bool) ( $saved['list'] ?? $default_list ),
 		);
+	}
+
+	/** The order of the fields that an admin chose in Setup, as field ids. Empty until Setup is saved. */
+	public function field_order( string $collection ): array {
+		$order = $this->all()['collections'][ $collection ]['order'] ?? array();
+		return is_array( $order ) ? array_values( array_filter( $order, 'is_string' ) ) : array();
+	}
+
+	/** What an admin chose in Setup for one field: its label and column. An empty string means no choice. */
+	public function field_label( string $collection, string $field_id ): string {
+		return (string) ( $this->all()['collections'][ $collection ]['fields'][ $field_id ]['label'] ?? '' );
+	}
+
+	public function field_place( string $collection, string $field_id ): string {
+		return (string) ( $this->all()['collections'][ $collection ]['fields'][ $field_id ]['place'] ?? '' );
 	}
 
 	public function save_path( string $path ): bool|\WP_Error {
@@ -80,15 +95,21 @@ final class Settings {
 		return null;
 	}
 
-	/** @param array<string, array{form: bool, list: bool}> $fields */
-	public function save_collection( string $collection, bool $enabled, array $fields ): void {
+	/**
+	 * @param array<string, array{form: bool, list: bool, label?: string, place?: string}> $fields By field id.
+	 * @param string[]                                                                     $order  Field ids, in the order of the form.
+	 */
+	public function save_collection( string $collection, bool $enabled, array $fields, array $order = array() ): void {
 		$settings                               = $this->all();
 		$settings['collections'][ $collection ] = array(
 			'enabled' => $enabled,
+			'order'   => array_values( array_unique( array_filter( $order, 'is_string' ) ) ),
 			'fields'  => array_map(
-				static fn( $visibility ) => array(
-					'form' => (bool) ( $visibility['form'] ?? false ),
-					'list' => (bool) ( $visibility['list'] ?? false ),
+				static fn( $choice ) => array(
+					'form'  => (bool) ( $choice['form'] ?? false ),
+					'list'  => (bool) ( $choice['list'] ?? false ),
+					'label' => (string) ( $choice['label'] ?? '' ),
+					'place' => in_array( $choice['place'] ?? '', FieldCustomizer::PLACEMENTS, true ) ? $choice['place'] : '',
 				),
 				$fields
 			),

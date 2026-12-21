@@ -1,0 +1,29 @@
+/* Collections → Setup: the table of fields, which can be put in another order. */
+
+.wpcollections-setup-fields .wpcollections-setup-move {
+	width: 5.5em;
+	white-space: nowrap;
+}
+
+.wpcollections-setup-fields .wpcollections-setup-tick {
+	width: 5em;
+}
+
+.wpcollections-setup-handle {
+	cursor: grab;
+	color: #787c82;
+	vertical-align: middle;
+}
+
+.wpcollections-setup-move .button-link {
+	vertical-align: middle;
+}
+
+.wpcollections-setup-section th {
+	font-weight: 600;
+	background: #f0f0f1;
+}
+
+.wpcollections-setup-field.is-dragged {
+	opacity: 0.5;
+}
