@@ -1,9 +1,9 @@
 ---
 import Article from '../layouts/Article.astro';
-import { site } from '../site';
+import { pages, site } from '../site';
 ---
 
-<Article title="Privacy" description="In short: we don’t follow you.">
+<Article title={ pages.privacy.title } description={ pages.privacy.description }>
 	<h2>This website</h2>
 	<p>This website sets no cookies, has no analytics and no advertising. The fonts and images come from the website itself, so your browser contacts no other company to show a page.</p>
 	<p>Like every web server, the server that hosts this website sees your IP address when it sends you a page, and may keep it in a log for a while for security.</p>

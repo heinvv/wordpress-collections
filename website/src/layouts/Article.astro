@@ -1,16 +1,16 @@
 ---
 /** A page of text. */
 import Base from './Base.astro';
-interface Props { title: string; description?: string; intro?: boolean }
-const { title, description, intro = true } = Astro.props;
+interface Props { title: string; description?: string; data?: Array<Record<string, unknown>> }
+const { title, description, data } = Astro.props;
 ---
 
-<Base title={ title } description={ description }>
+<Base title={ title } description={ description } data={ data }>
 	<div class="wrap page">
 		<slot name="side" />
 		<article>
 			<h1>{ title }</h1>
-			{ intro && description && <p class="intro">{ description }</p> }
+			{ description && <p class="intro">{ description }</p> }
 			<slot />
 		</article>
 	</div>

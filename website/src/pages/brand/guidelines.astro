@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { pages } from '../../site';
 
 const mark = '/brand/collections-mark.svg';
 const donts = [
@@ -17,7 +18,7 @@ const voice = [
 ];
 ---
 
-<Base title="Brand guidelines" description="How the Collections brand looks and sounds.">
+<Base title={ pages.guidelines.title } description={ pages.guidelines.description }>
 	<div class="cover">
 		<div class="wrap narrow">
 			<p class="mono">Brand guidelines 1.0</p>

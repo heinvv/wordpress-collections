@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import TidySquares from '../components/TidySquares.astro';
 import app from '../assets/app.png';
 import appOnPhone from '../assets/app-phone.png';
+import releases from '../data/changelog.json';
+import { plugin } from '../lib/structured-data';
 import { site } from '../site';
 
 // A phone gets a picture of the app on a phone: the wide one would be too small to read.
@@ -18,7 +20,7 @@ const points = [
 ];
 ---
 
-<Base>
+<Base data={ [ plugin( Astro.site, releases[ 0 ].version ) ] }>
 	<div class="navy">
 		<section class="wrap hero">
 			<div class="text">

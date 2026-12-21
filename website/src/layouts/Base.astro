@@ -5,13 +5,24 @@ import '../styles/global.css';
 import outfit from '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import { address, shareImagePath } from '../lib/address';
+import { organization, toJson, website } from '../lib/structured-data';
 import { site } from '../site';
 
-interface Props { title?: string; description?: string }
-const { title, description = site.tagline } = Astro.props;
+interface Props {
+	title?: string;
+	description?: string;
+	/** Leave this page out of search engines. */
+	hidden?: boolean;
+	/** What this page is about, for search engines. */
+	data?: Array<Record<string, unknown>>;
+}
+const { title, description = site.tagline, hidden = false, data = [] } = Astro.props;
 const fullTitle = title ? `${ title } – ${ site.name }` : `${ site.name } – ${ site.tagline.replace( /\.$/, '' ) }`;
-const canonical = Astro.site && new URL( Astro.url.pathname, Astro.site );
-const card = new URL( '/brand/collections-social-card.jpg', Astro.site ?? Astro.url );
+const canonical = Astro.site && ! hidden && address( Astro.url.pathname, Astro.site );
+const ownImage = title && ! hidden;
+const image = address( ownImage ? shareImagePath( Astro.url.pathname ) : '/brand/collections-social-card.jpg', Astro.site );
+const imageText = ownImage ? `${ title }. ${ description }` : 'Collections. WordPress runs your website. You just see your content.';
 ---
 
 <!doctype html>
@@ -26,13 +37,22 @@ const card = new URL( '/brand/collections-social-card.jpg', Astro.site ?? Astro.
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 		{ canonical && <link rel="canonical" href={ canonical }> }
+		<meta name="robots" content={ hidden ? 'noindex' : 'index, follow, max-image-preview:large' }>
+		{ Astro.site && <link rel="sitemap" href="/sitemap-index.xml"> }
+		<link rel="alternate" type="text/markdown" href="/llms.txt" title="This website as Markdown">
 		<meta property="og:type" content="website">
 		<meta property="og:site_name" content={ site.name }>
 		<meta property="og:title" content={ title ?? site.name }>
 		<meta property="og:description" content={ description }>
-		{ Astro.site && <meta property="og:image" content={ card }> }
+		<meta property="og:locale" content="en_US">
+		<meta property="og:image" content={ image }>
+		<meta property="og:image:type" content="image/jpeg">
+		<meta property="og:image:width" content="1200">
+		<meta property="og:image:height" content="630">
+		<meta property="og:image:alt" content={ imageText }>
 		{ canonical && <meta property="og:url" content={ canonical }> }
 		<meta name="twitter:card" content="summary_large_image">
+		{ ! hidden && <script is:inline type="application/ld+json" set:html={ toJson( [ organization( Astro.site ), website( Astro.site ), ...data ] ) } /> }
 	</head>
 	<body>
 		<a class="button skip" href="#main">Skip to the content</a>

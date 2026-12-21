@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { llms, llmsFull, toPlain } from '../src/lib/llms.ts';
+import { toJson } from '../src/lib/structured-data.ts';
 import { ARRANGEMENTS, COLUMNS, HOME, ROWS, squares } from '../src/tidy.ts';
 import { changelog, convert, DOCS } from './docs.mjs';
 
@@ -37,4 +39,23 @@ test( 'documentation becomes website pages', () => {
 test( 'the changelog is read from readme.txt', () => {
 	assert.deepEqual( changelog( 'a\n== Changelog ==\n\n= 0.2.0 =\n* One\n* Two\n\n= 0.1.0 =\n* Old\n' ), [ { version: '0.2.0', changes: [ 'One', 'Two' ] }, { version: '0.1.0', changes: [ 'Old' ] } ] );
 	assert.throws( () => changelog( 'nothing' ) );
+} );
+
+test( 'llms.txt lists the documentation, llms-full.txt contains it', () => {
+	const base = new URL( 'https://example.com' );
+	const docs = [ { path: '/docs/x/', title: 'X', description: 'About X.', group: 'Start', text: 'Text of X.' } ];
+	assert.match( llms( docs, base ), /^# Collections Dashboard\n\n> / );
+	assert.match( llms( docs, base ), /## Start\n\n- \[X\]\(https:\/\/example\.com\/docs\/x\/\): About X\./ );
+	const full = llmsFull( docs, [ { version: '0.1.0', changes: [ 'First' ] } ], base );
+	assert.match( full, /## X\n\nhttps:\/\/example\.com\/docs\/x\/\n\nAbout X\.\n\nText of X\./ );
+	assert.match( full, /### 0\.1\.0\n\n- First/ );
+} );
+
+test( 'plain Markdown has full addresses, and leaves code alone', () => {
+	const text = toPlain( '## Part\n\n[a](/docs/y/#z) ![A form](../../assets/a.png)\n\n```sh\n## not a heading\n```\n', new URL( 'https://example.com' ) );
+	assert.equal( text, '### Part\n\n[a](https://example.com/docs/y/#z) Screenshot: A form\n\n```sh\n## not a heading\n```' );
+} );
+
+test( 'structured data cannot close its script tag', () => {
+	assert.doesNotMatch( toJson( [ { name: '</script>' } ] ), /</ );
 } );
