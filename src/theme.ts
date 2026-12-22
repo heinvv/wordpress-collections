@@ -34,6 +34,8 @@ const palette = (values: Record<ColorToken, string>) => ({
   primary: { main: values.primary, dark: values.primaryHover, contrastText: values.primaryText },
   secondary: { main: values.textSecondary },
   error: { main: values.error },
+  // The Save button while something is not saved (src/admin/AdminLayout.tsx): the amber of waiting changes, dark enough for text on it.
+  warning: { main: values.waitingText, contrastText: values.background },
   text: { primary: values.ink, secondary: values.textSecondary },
   divider: values.line,
   background: { default: values.background, paper: values.background },

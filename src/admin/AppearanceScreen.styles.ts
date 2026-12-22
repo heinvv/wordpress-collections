@@ -13,11 +13,12 @@ export const Columns = styled('div')(({ theme }) => ({
 
 export const Preview = styled('div')(({ theme }) => ({
   position: 'sticky',
-  top: 56,
+  // Under wp-admin's toolbar and the screen's sticky header (AdminLayout).
+  top: 150,
   '& iframe': {
     display: 'block',
     width: '100%',
-    height: 'calc(100vh - 120px)',
+    height: 'calc(100vh - 180px)',
     minHeight: 520,
     border: `1px solid ${color.line}`,
     borderRadius: radius.panel,
@@ -157,20 +158,4 @@ export const Variables = styled('ul')(({ theme }) => ({
   listStyle: 'none',
   columns: 2,
   '& li': { fontFamily: font.code, fontSize: 12, lineHeight: 1.7 },
-}));
-
-/** Save stays in view at the bottom of the choices, and says when something is not saved yet. */
-export const SaveBar = styled('div', { shouldForwardProp: (prop) => prop !== 'isDirty' })<{ isDirty: boolean }>(({ theme, isDirty }) => ({
-  position: 'sticky',
-  bottom: 0,
-  zIndex: 1,
-  display: 'flex',
-  flexWrap: 'wrap',
-  alignItems: 'center',
-  gap: theme.spacing(1),
-  padding: theme.spacing(1.5, 2),
-  border: `1px solid ${isDirty ? theme.vars.palette.waiting.main : color.line}`,
-  borderRadius: radius.panel,
-  backgroundColor: isDirty ? theme.vars.palette.waiting.background : color.background,
-  '& > :first-of-type': { flex: 1 },
 }));

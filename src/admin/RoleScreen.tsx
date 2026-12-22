@@ -12,6 +12,7 @@ import { Loading, Problem } from '../components/Notices';
 import { adminConfig, adminRequest, useAdminChange, useRole, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Actions } from './AdminLayout.styles';
+import { useHeaderSave } from './headerSave';
 import { Capability, Group } from './RoleScreen.styles';
 
 /** What one role may do: its content permissions in WordPress. */
@@ -23,6 +24,18 @@ export const RoleScreen = ({ name }: { name: string }) => {
   const [isRemoving, setIsRemoving] = useState(false);
   const save = useAdminChange(() => adminRequest<Told>('PUT', `/admin/roles/${name}`, { capabilities: [...granted] }));
   const remove = useAdminChange(() => adminRequest<Told>('DELETE', `/admin/roles/${name}`));
+
+  const discard = () => {
+    if (role.data) {
+      setGranted(new Set(role.data.groups.flatMap((group) => group.capabilities.filter((capability) => capability.granted).map((capability) => capability.name))));
+    }
+    setIsDirty(false);
+  };
+  useHeaderSave(
+    role.data
+      ? { changes: isDirty, isSaving: save.isPending, save: () => save.mutate(undefined, { onSuccess: (answer) => (setIsDirty(false), tell(answer.message)), onError: tellProblem }), discard, label: __('Save permissions', 'collections-dashboard') }
+      : null,
+  );
 
   useEffect(() => {
     if (role.data) {
@@ -82,11 +95,6 @@ export const RoleScreen = ({ name }: { name: string }) => {
             </FormGroup>
           </Group>
         ))}
-        <Actions>
-          <Button variant="contained" disabled={!isDirty || save.isPending} onClick={() => save.mutate(undefined, { onSuccess: (answer) => tell(answer.message), onError: tellProblem })}>
-            {__('Save', 'collections-dashboard')}
-          </Button>
-        </Actions>
       </AdminSection>
       {role.data.custom && (
         <AdminSection title={__('Remove this role', 'collections-dashboard')} labelId="wpc-remove" text={__('Possible once nobody has it.', 'collections-dashboard')}>

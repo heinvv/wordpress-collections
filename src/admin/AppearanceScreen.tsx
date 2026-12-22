@@ -7,7 +7,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/DeleteOutlined';
 import DownloadIcon from '@mui/icons-material/FileDownloadOutlined';
-import { __, _n, _x, sprintf } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
@@ -19,10 +19,11 @@ import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row } from './AdminLayout.styles';
 import { BrandPicker } from './appearance/BrandPicker';
 import { Options } from './appearance/Options';
+import { useHeaderSave } from './headerSave';
 import { SignInEditor } from './appearance/SignInEditor';
 import { ColorEditor } from './appearance/ColorEditor';
 import { TemplateGallery, ThemeSwatch } from './appearance/TemplateGallery';
-import { Choices, Columns, CssEditor, FontName, Preview, SaveBar, SavedItem, SavedList, Variables } from './AppearanceScreen.styles';
+import { Choices, Columns, CssEditor, FontName, Preview, SavedItem, SavedList, Variables } from './AppearanceScreen.styles';
 import { downloadTemplate, readTemplateFile } from './templateFile';
 
 /** Where developers and designers read how to change the app's look, in the plugin's repository. */
@@ -96,8 +97,15 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
     }
   };
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+  const discard = () => {
+    setTheme(saved);
+    setCss(state.css);
+    setBrand(state.brand);
+    setImages(state.brandImages);
+    setLogin(state.login);
+    setLoginImage(state.loginImage);
+  };
+  const store = () =>
     save.mutate(undefined, {
       onSuccess: (answer) => {
         tell(answer.message);
@@ -106,6 +114,13 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
       },
       onError: tellProblem,
     });
+  useHeaderSave({ changes, isSaving: save.isPending, save: store, discard, label: __('Save appearance', 'collections-dashboard') });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (changes > 0) {
+      store();
+    }
   };
 
   const importFile = async (chosen: File | undefined) => {
@@ -125,7 +140,16 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
   return (
     <Columns>
       <form onSubmit={submit}>
-        <AdminSection title={__('Template', 'collections-dashboard')} labelId="wpc-theme" text={__('Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay.', 'collections-dashboard')}>
+        <AdminSection
+          title={__('Template', 'collections-dashboard')}
+          labelId="wpc-theme"
+          text={__('Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay.', 'collections-dashboard')}
+          aside={
+            <Button size="small" variant="text" onClick={() => setTheme(startingTheme(undefined))}>
+              {__('Default look', 'collections-dashboard')}
+            </Button>
+          }
+        >
           <TemplateGallery presets={state.presets} theme={theme} onChoose={setTheme} />
         </AdminSection>
 
@@ -253,17 +277,6 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
           </details>
         </AdminSection>
 
-        <SaveBar isDirty={changes > 0}>
-          <Typography variant="body2" component="span" role="status">
-            {changes > 0
-              ? sprintf(/* translators: %d: number of changed parts: theme, CSS, logo and name */ _n('%d change not saved', '%d changes not saved', changes, 'collections-dashboard'), changes)
-              : __('Everything is saved.', 'collections-dashboard')}
-          </Typography>
-          <Button onClick={() => setTheme(startingTheme(undefined))}>{__('Default look', 'collections-dashboard')}</Button>
-          <Button type="submit" variant="contained" disabled={changes === 0 || save.isPending}>
-            {__('Save appearance', 'collections-dashboard')}
-          </Button>
-        </SaveBar>
       </form>
       <Preview>
         <iframe

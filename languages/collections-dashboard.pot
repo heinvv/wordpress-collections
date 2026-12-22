@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T21:59:23+00:00\n"
+"POT-Creation-Date: 2026-12-22T22:04:42+00:00\n"
 "Project-Id-Version: Collections Dashboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/heinvv/wordpress-collections/issues\n"
 "X-Domain: collections-dashboard\n"
@@ -167,6 +167,7 @@ msgstr ""
 #: includes/AdminMenu.php:34
 #: includes/AdminMenu.php:42
 #: includes/AdminMenu.php:65
+#: src/admin/AdminLayout.tsx
 #: src/admin/RoleScreen.tsx
 #: src/admin/SetupScreen.tsx
 #: src/layout/SidebarContent.tsx
@@ -263,6 +264,7 @@ msgstr ""
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:30
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:123
 #: includes/SetupAdmin.php:29
+#: src/admin/AdminLayout.tsx
 #: src/admin/PermissionsScreen.tsx
 #: src/admin/SetupScreen.tsx
 #: src/layout/SidebarContent.tsx
@@ -483,7 +485,6 @@ msgid "These are the WordPress permissions of the role, so they count in WordPre
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:404
-#: src/admin/RoleScreen.tsx
 #: src/pages/ItemEditor.tsx
 #: src/pages/MediaDetails.tsx
 msgid "Save"
@@ -581,6 +582,7 @@ msgstr ""
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:33
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:113
 #: includes/AppearanceAdmin.php:30
+#: src/admin/AdminLayout.tsx
 #: src/admin/AppearanceScreen.tsx
 #: src/layout/ColorModeMenu.tsx
 #: src/layout/SidebarContent.tsx
@@ -1683,6 +1685,36 @@ msgstr ""
 msgid "Sign in"
 msgstr ""
 
+#. translators: %d: number of unsaved parts
+#: src/admin/AdminLayout.tsx
+#, js-format
+msgid "%d change not saved"
+msgid_plural "%d changes not saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/admin/AdminLayout.tsx
+msgid "Changes not saved"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+msgid "All changes saved"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+#: src/pages/ItemEditor.tsx
+#: src/pages/ReviewPage.tsx
+msgid "Discard"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+msgid "Save changes"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+msgid "Collections settings"
+msgstr ""
+
 #: src/admin/appearance/BrandPicker.tsx
 msgid "Use this image"
 msgstr ""
@@ -1989,6 +2021,10 @@ msgid "Sets the colours, font and shape together. Change any of them below; the 
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
+msgid "Default look"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
 msgid "Your templates"
 msgstr ""
 
@@ -2108,22 +2144,6 @@ msgstr ""
 msgid "The variables"
 msgstr ""
 
-#. translators: %d: number of changed parts: theme, CSS, logo and name
-#: src/admin/AppearanceScreen.tsx
-#, js-format
-msgid "%d change not saved"
-msgid_plural "%d changes not saved"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Everything is saved."
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Default look"
-msgstr ""
-
 #: src/admin/AppearanceScreen.tsx
 msgid "Preview of the sign-in page"
 msgstr ""
@@ -2177,11 +2197,6 @@ msgid "Open"
 msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
-#: src/admin/SetupScreen.tsx
-msgid "Undo changes"
-msgstr ""
-
-#: src/admin/PermissionsScreen.tsx
 msgid "Only people who may change roles in WordPress can change these."
 msgstr ""
 
@@ -2215,6 +2230,10 @@ msgstr ""
 #. translators: followed by a link to the Setup page
 #: src/admin/PermissionsScreen.tsx
 msgid "Which collections and fields they see, and the address, are set up under"
+msgstr ""
+
+#: src/admin/RoleScreen.tsx
+msgid "Save permissions"
 msgstr ""
 
 #. translators: %s: a role
@@ -2890,11 +2909,6 @@ msgstr ""
 
 #: src/pages/ItemEditor.tsx
 msgid "View page"
-msgstr ""
-
-#: src/pages/ItemEditor.tsx
-#: src/pages/ReviewPage.tsx
-msgid "Discard"
 msgstr ""
 
 #: src/pages/ItemEditor.tsx
