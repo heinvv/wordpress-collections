@@ -29,7 +29,7 @@ Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css
 
 All colours and corner radii are CSS custom properties on `:root`, so custom CSS can change them:
 
-- Colours: `--wpc-ink`, `--wpc-ink-hover`, `--wpc-ink-soft`, `--wpc-muted`, `--wpc-text-secondary`, `--wpc-dot`, `--wpc-dashed`, `--wpc-line-hover`, `--wpc-line-strong`, `--wpc-line-frame`, `--wpc-line`, `--wpc-line-soft`, `--wpc-hover`, `--wpc-selected`, `--wpc-sidebar`, `--wpc-subtle`, `--wpc-background`, `--wpc-error`, `--wpc-waiting`, `--wpc-waiting-text`, `--wpc-waiting-background`, `--wpc-primary`, `--wpc-primary-hover`, `--wpc-primary-text`.
+- Colours: `--wpc-ink`, `--wpc-ink-hover`, `--wpc-ink-soft`, `--wpc-text-secondary`, `--wpc-dot`, `--wpc-dashed`, `--wpc-line-hover`, `--wpc-line-strong`, `--wpc-line`, `--wpc-hover`, `--wpc-selected`, `--wpc-sidebar`, `--wpc-subtle`, `--wpc-background`, `--wpc-error`, `--wpc-waiting`, `--wpc-waiting-text`, `--wpc-waiting-background`, `--wpc-primary`, `--wpc-primary-hover`, `--wpc-primary-text`.
 - Corners: `--wpc-radius-tag`, `--wpc-radius-item`, `--wpc-radius-control`, `--wpc-radius-panel`, `--wpc-radius-dialog`.
 
 MUI's own palette variables (`--mui-palette-primary-main` and so on) point at these, so changing a `--wpc-*` colour also changes the MUI components that use it.
