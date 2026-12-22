@@ -3,6 +3,7 @@ import { expect } from 'storybook/test';
 import { SearchPreview } from './SearchPreview';
 
 const data = {
+  descriptionField: 'yoast:metadesc',
   titleTemplate: '%%title%% %%page%% %%sep%% %%sitename%%',
   descriptionTemplate: '',
   words: { sep: '-', sitename: 'Studio Example', sitedesc: '' },
@@ -26,6 +27,15 @@ export const FromTheTemplate: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('About us - Studio Example')).toBeInTheDocument();
     await expect(canvas.getByText('studio.example › about')).toBeInTheDocument();
+  },
+};
+
+export const FromRankMath: Story = {
+  args: { data: { ...data, wordFormat: '%word%', titleTemplate: '%title% %sep% %sitename%', descriptionTemplate: '%excerpt%' }, excerpt: 'Who we are.' },
+  parameters: { docs: { description: { story: 'Rank Math writes the words of its templates with one % on each side.' } } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('About us - Studio Example')).toBeInTheDocument();
+    await expect(canvas.getByText('Who we are.')).toBeInTheDocument();
   },
 };
 

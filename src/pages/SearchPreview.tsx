@@ -18,7 +18,7 @@ const Count = ({ label, length, limit }: { label: string; length: number; limit:
   return <span>{length > limit ? <TooLong>{text}</TooLong> : text}</span>;
 };
 
-/** A search result as Google shows it, made from the SEO fields while someone types, or from Yoast's templates. */
+/** A search result as Google shows it, made from the SEO fields while someone types, or from the SEO plugin's templates. */
 export const SearchPreview = ({ data, ...values }: Props) => {
   const result = searchResult(data, values);
   return (

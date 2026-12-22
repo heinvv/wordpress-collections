@@ -12,6 +12,8 @@ use CollectionsDashboard\Sources\TaxonomySource;
 use CollectionsDashboard\Sources\WooCommerceSource;
 use CollectionsDashboard\Sources\WordPressSource;
 use CollectionsDashboard\Sources\YoastSource;
+use CollectionsDashboard\Sources\RankMathSource;
+use CollectionsDashboard\Sources\AioseoSource;
 
 /**
  * Finds out what content a site has: its post types and options pages, and for each
@@ -57,7 +59,7 @@ final class FieldDetector {
 	);
 
 	/** The built-in sources, in the order their fields appear. Add-on sources follow. */
-	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaBoxSource::NAME, PodsSource::NAME, MetaSource::NAME, YoastSource::NAME );
+	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaBoxSource::NAME, PodsSource::NAME, MetaSource::NAME, YoastSource::NAME, RankMathSource::NAME, AioseoSource::NAME );
 
 	/** Sources whose fields are not stored as post meta of their own name. */
 	private const NOT_META = array( WordPressSource::NAME, TaxonomySource::NAME, MetaSource::NAME );
@@ -65,7 +67,7 @@ final class FieldDetector {
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaBoxSource(), new PodsSource(), new MetaSource(), new YoastSource( $settings ) );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaBoxSource(), new PodsSource(), new MetaSource(), new YoastSource( $settings ), new RankMathSource( $settings ), new AioseoSource( $settings ) );
 	}
 
 	public function register(): void {

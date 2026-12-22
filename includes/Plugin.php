@@ -15,7 +15,9 @@ final class Plugin {
 			new Sources\MetaBoxSource( $field_types ),
 			new Sources\PodsSource( $field_types ),
 			new Sources\MetaSource(),
-			new Sources\YoastSource( $settings )
+			new Sources\YoastSource( $settings ),
+			new Sources\RankMathSource( $settings ),
+			new Sources\AioseoSource( $settings )
 		);
 		$field_detector = new FieldDetector( $settings, $field_sources );
 		$field_detector->register();
