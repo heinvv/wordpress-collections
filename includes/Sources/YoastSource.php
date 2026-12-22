@@ -14,15 +14,18 @@ use CollectionsDashboard\Settings;
  * the new title right after publishing. Its scores (the traffic lights) are left out: Yoast
  * calculates them in its own editor only.
  *
- * The fields are on a tab of their own, as soon as Yoast is active. An admin can turn the tab
- * off in Setup, or single fields. The fields that can take a page out of search engines
- * (whether to show and follow it, and the canonical URL) are off until an admin turns them on.
+ * The fields are on a tab of their own, as soon as Yoast is active; it goes first of the SEO
+ * plugins (see SeoPlugins). An admin can turn the tab off in Setup, or single fields. The fields
+ * that can take a page out of search engines (whether to show and follow it, and the canonical
+ * URL) are off until an admin turns them on.
  */
 final class YoastSource implements FieldSource {
 
 	public const NAME = 'yoast';
 
 	public const TAB = 'seo';
+
+	public const LABEL = 'Yoast SEO';
 
 	private const PREFIX = '_yoast_wpseo_';
 
@@ -40,7 +43,7 @@ final class YoastSource implements FieldSource {
 	}
 
 	public function label(): string {
-		return 'Yoast SEO';
+		return self::LABEL;
 	}
 
 	public static function is_active(): bool {
@@ -53,7 +56,7 @@ final class YoastSource implements FieldSource {
 	}
 
 	public function fields( string $post_type, int $post_id = 0 ): array {
-		if ( ! self::is_available( $post_type ) || ! ( $this->settings ?? new Settings() )->has_seo_tab( $post_type ) ) {
+		if ( SeoPlugins::chosen() !== self::class || ! self::is_available( $post_type ) || ! ( $this->settings ?? new Settings() )->has_seo_tab( $post_type ) ) {
 			return array();
 		}
 		$is_indexed = ! \WPSEO_Options::get( 'noindex-' . $post_type, false );
@@ -185,6 +188,8 @@ final class YoastSource implements FieldSource {
 	private function preview( string $post_type, int $post_id ): array {
 		$post = $post_id ? get_post( $post_id ) : null;
 		return array(
+			'descriptionField'    => 'yoast:metadesc',
+			'wordFormat'          => '%%word%%',
 			'titleTemplate'       => (string) \WPSEO_Options::get( 'title-' . $post_type, '%%title%% %%page%% %%sep%% %%sitename%%' ),
 			'descriptionTemplate' => (string) \WPSEO_Options::get( 'metadesc-' . $post_type, '' ),
 			'words'               => array(

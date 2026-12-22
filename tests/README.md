@@ -14,6 +14,17 @@ composer test:integration       # integration tests; the Docker site must be run
 composer test                   # both
 ```
 
+### SEO plugins
+
+Yoast SEO, Rank Math and All in One SEO are optional: `npm run env:start` installs them without turning them on, and the tests load them themselves. Only one SEO plugin fills the SEO tab (Yoast SEO, then Rank Math, then AIOSEO), so a run loads the ones named in `WPC_SEO_PLUGINS`, Yoast SEO by default, and the tests of the others are skipped. Run each once when changing the SEO tab:
+
+```sh
+composer test:integration                              # Yoast SEO
+WPC_SEO_PLUGINS=rankmath composer test:integration     # Rank Math
+WPC_SEO_PLUGINS=aioseo composer test:integration       # All in One SEO
+WPC_SEO_PLUGINS=all composer test:integration          # all three: Yoast SEO fills the tab
+```
+
 The integration tests install WordPress into their own database, `wordpress_test` (created by `composer test:integration`), and empty it on every run. The site at localhost:8891 is not touched. Settings are in `tests/Integration/wp-tests-config.php`.
 
 ## Writing tests

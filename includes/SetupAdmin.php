@@ -2,7 +2,7 @@
 
 namespace CollectionsDashboard;
 
-use CollectionsDashboard\Sources\YoastSource;
+use CollectionsDashboard\Sources\SeoPlugins;
 
 /**
  * Collections → Setup in wp-admin: the address of the app, which collections and single
@@ -52,9 +52,9 @@ final class SetupAdmin {
 		return $items;
 	}
 
-	/** Whether the SEO tab can be turned on for a collection: Yoast SEO is active and has its box for it. */
+	/** Whether the SEO tab can be turned on for a collection: an SEO plugin is active and has its box for it. */
 	public function offers_seo_tab( string $name ): bool {
-		return ! str_starts_with( $name, 'options:' ) && YoastSource::is_available( $name );
+		return ! str_starts_with( $name, 'options:' ) && SeoPlugins::is_available( $name );
 	}
 
 	public function fields_of( string $name ): array {

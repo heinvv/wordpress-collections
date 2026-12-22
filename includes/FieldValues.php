@@ -12,6 +12,8 @@ use CollectionsDashboard\Sources\TaxonomySource;
 use CollectionsDashboard\Sources\WooCommerceSource;
 use CollectionsDashboard\Sources\WordPressSource;
 use CollectionsDashboard\Sources\YoastSource;
+use CollectionsDashboard\Sources\RankMathSource;
+use CollectionsDashboard\Sources\AioseoSource;
 
 /**
  * Reads, cleans, checks and writes the value of one field, whatever its source is.
@@ -26,7 +28,7 @@ final class FieldValues {
 
 	public function __construct( ?FieldSources $sources = null, ?FieldTypes $types = null ) {
 		$this->types   = $types ?? FieldTypes::built_in();
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource( $this->types ), new MetaBoxSource( $this->types ), new PodsSource( $this->types ), new MetaSource(), new YoastSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource( $this->types ), new MetaBoxSource( $this->types ), new PodsSource( $this->types ), new MetaSource(), new YoastSource(), new RankMathSource(), new AioseoSource() );
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {
