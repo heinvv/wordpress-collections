@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T09:54:58+00:00\n"
+"POT-Creation-Date: 2026-12-22T10:02:10+00:00\n"
 "Project-Id-Version: Collections Dashboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/heinvv/wordpress-collections/issues\n"
 "X-Domain: collections-dashboard\n"
@@ -196,7 +196,7 @@ msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:94
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:84
-#: includes/SetupAdmin.php:71
+#: includes/SetupAdmin.php:78
 msgid "Nothing was changed."
 msgstr ""
 
@@ -262,7 +262,7 @@ msgstr ""
 #: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:170
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:30
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:123
-#: includes/SetupAdmin.php:27
+#: includes/SetupAdmin.php:29
 #: src/admin/PermissionsScreen.tsx
 #: src/admin/SetupScreen.tsx
 #: src/layout/SidebarContent.tsx
@@ -807,21 +807,21 @@ msgstr ""
 
 #. translators: %s: field label
 #: dist/plugin-check/collections-dashboard/includes/FieldValues.php:64
-#: includes/FieldValues.php:64
+#: includes/FieldValues.php:65
 #, php-format
 msgid "%s is not valid."
 msgstr ""
 
 #. translators: %s: field label
 #: dist/plugin-check/collections-dashboard/includes/FieldValues.php:73
-#: includes/FieldValues.php:73
+#: includes/FieldValues.php:74
 #, php-format
 msgid "%s is required."
 msgstr ""
 
 #. translators: 1: field label, 2: largest number of items
 #: dist/plugin-check/collections-dashboard/includes/FieldValues.php:98
-#: includes/FieldValues.php:98
+#: includes/FieldValues.php:99
 #, php-format
 msgid "%1$s takes at most %2$d item."
 msgid_plural "%1$s takes at most %2$d items."
@@ -830,19 +830,23 @@ msgstr[1] ""
 
 #. translators: %d: entry number
 #: dist/plugin-check/collections-dashboard/includes/FieldValues.php:221
-#: includes/FieldValues.php:231
+#: includes/FieldValues.php:232
 #, php-format
 msgid "Untitled (%d)"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Http/CollectionRoutes.php:51
 #: includes/Http/CollectionRoutes.php:55
+#: includes/Sources/YoastSource.php:85
+#: includes/Sources/YoastSource.php:103
 #: src/format.ts
 msgid "Yes"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Http/CollectionRoutes.php:55
 #: includes/Http/CollectionRoutes.php:59
+#: includes/Sources/YoastSource.php:89
+#: includes/Sources/YoastSource.php:107
 #: src/format.ts
 msgid "No"
 msgstr ""
@@ -1146,40 +1150,40 @@ msgid "You have no access here"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Settings.php:54
-#: includes/Settings.php:69
+#: includes/Settings.php:74
 msgid "Enter an address."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Settings.php:58
-#: includes/Settings.php:73
+#: includes/Settings.php:78
 msgid "WordPress uses this address itself. Choose another one."
 msgstr ""
 
 #. translators: %s: page title
 #: dist/plugin-check/collections-dashboard/includes/Settings.php:72
-#: includes/Settings.php:86
+#: includes/Settings.php:91
 #, php-format
 msgid "The page \"%s\" already uses this address."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Settings.php:78
-#: includes/Settings.php:92
+#: includes/Settings.php:97
 msgid "An archive page already uses this address."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:62
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:114
-#: includes/SetupAdmin.php:101
+#: includes/SetupAdmin.php:112
 msgid "You cannot change the setup of Collections."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:81
-#: includes/SetupAdmin.php:68
+#: includes/SetupAdmin.php:75
 msgid "Address changed."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:95
-#: includes/SetupAdmin.php:90
+#: includes/SetupAdmin.php:101
 msgid "Setup saved."
 msgstr ""
 
@@ -1403,12 +1407,14 @@ msgstr ""
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:27
 #: includes/Sources/WordPressSource.php:40
 #: src/pages/MediaDetails.tsx
+#: src/pages/SearchPreview.tsx
 msgid "Title"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:30
 #: includes/Sources/WordPressSource.php:43
 #: src/layout/SidebarContent.tsx
+#: src/pages/ItemEditor.tsx
 msgid "Content"
 msgstr ""
 
@@ -1444,6 +1450,7 @@ msgstr ""
 #: dist/plugin-check/collections-dashboard/includes/WooCommerce.php:53
 #: includes/WooCommerce.php:53
 #: src/pages/MediaDetails.tsx
+#: src/pages/SearchPreview.tsx
 msgid "Description"
 msgstr ""
 
@@ -1494,7 +1501,7 @@ msgstr ""
 msgid "This page is designed in Elementor. Anything without a field here can only be changed there."
 msgstr ""
 
-#: includes/Http/AdminRoutes.php:270
+#: includes/Http/AdminRoutes.php:276
 msgid "You cannot add people to this site."
 msgstr ""
 
@@ -1549,6 +1556,82 @@ msgstr ""
 
 #: includes/Sources/WordPressSource.php:172
 msgid "Default template"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:63
+msgid "SEO title"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:65
+msgid "The title in search results. Empty means Yoast’s template for this collection."
+msgstr ""
+
+#: includes/Sources/YoastSource.php:69
+msgid "Meta description"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:69
+msgid "The text under the title in search results."
+msgstr ""
+
+#: includes/Sources/YoastSource.php:70
+msgid "Focus keyphrase"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:70
+msgid "The search words this page should be found for. Yoast uses it in its analysis in WordPress."
+msgstr ""
+
+#: includes/Sources/YoastSource.php:74
+msgid "Show in search results"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:80
+msgid "As the collection: yes"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:81
+msgid "As the collection: no"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:98
+msgid "Search engines follow its links"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:113
+msgid "Canonical URL"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:113
+msgid "Only when this page copies another one: the address of the original."
+msgstr ""
+
+#: includes/Sources/YoastSource.php:114
+msgid "Cornerstone content"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:114
+msgid "One of the most important pages of the website."
+msgstr ""
+
+#: includes/Sources/YoastSource.php:117
+msgid "Social media"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:120
+msgid "Social title"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:121
+msgid "Social description"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:125
+msgid "Social image"
+msgstr ""
+
+#: includes/Sources/YoastSource.php:128
+msgid "Shown when the page is shared. Empty means the featured image."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1698,6 +1781,10 @@ msgstr ""
 
 #: src/admin/SetupScreen.tsx
 msgid "Drag the fields into the order of the form, or use the arrows. Drag a field to the side column to show it beside the form. A label replaces the field’s name for data managers."
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
+msgid "SEO tab with the fields of Yoast SEO"
 msgstr ""
 
 #: src/admin/SetupScreen.tsx
@@ -2336,6 +2423,10 @@ msgid "Keep editing"
 msgstr ""
 
 #: src/pages/ItemEditor.tsx
+msgid "SEO"
+msgstr ""
+
+#: src/pages/ItemEditor.tsx
 msgid "Breadcrumb"
 msgstr ""
 
@@ -2355,6 +2446,16 @@ msgstr ""
 
 #: src/pages/ItemEditor.tsx
 msgid "Send for review"
+msgstr ""
+
+#: src/pages/ItemEditor.tsx
+msgid "Parts of the form"
+msgstr ""
+
+#. translators: %s: a tab of the form, such as SEO
+#: src/pages/ItemEditor.tsx
+#, js-format
+msgid "%s (needs attention)"
 msgstr ""
 
 #: src/pages/ItemEditor.tsx
@@ -2610,6 +2711,19 @@ msgstr ""
 
 #: src/pages/ReviewPage.tsx
 msgid "Publish anyway"
+msgstr ""
+
+#: src/pages/SearchPreview.tsx
+#, js-format
+msgid "%1$s: %2$d of about %3$d characters"
+msgstr ""
+
+#: src/pages/SearchPreview.tsx
+msgid "In search results"
+msgstr ""
+
+#: src/pages/SearchPreview.tsx
+msgid "Without a meta description, search engines show a piece of the page."
 msgstr ""
 
 #. translators: %s: a field

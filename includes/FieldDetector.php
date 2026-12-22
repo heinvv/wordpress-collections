@@ -11,6 +11,7 @@ use CollectionsDashboard\Sources\MetaSource;
 use CollectionsDashboard\Sources\TaxonomySource;
 use CollectionsDashboard\Sources\WooCommerceSource;
 use CollectionsDashboard\Sources\WordPressSource;
+use CollectionsDashboard\Sources\YoastSource;
 
 /**
  * Finds out what content a site has: its post types and options pages, and for each
@@ -56,7 +57,7 @@ final class FieldDetector {
 	);
 
 	/** The built-in sources, in the order their fields appear. Add-on sources follow. */
-	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaBoxSource::NAME, PodsSource::NAME, MetaSource::NAME );
+	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaBoxSource::NAME, PodsSource::NAME, MetaSource::NAME, YoastSource::NAME );
 
 	/** Sources whose fields are not stored as post meta of their own name. */
 	private const NOT_META = array( WordPressSource::NAME, TaxonomySource::NAME, MetaSource::NAME );
@@ -64,13 +65,14 @@ final class FieldDetector {
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaBoxSource(), new PodsSource(), new MetaSource() );
+		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaBoxSource(), new PodsSource(), new MetaSource(), new YoastSource( $settings ) );
 	}
 
 	public function register(): void {
 		// The caches last one request, but a request can add meta keys after reading fields:
 		// a REST batch, an ability that creates an entry, or a test.
-		foreach ( array( 'added_post_meta', 'deleted_post_meta' ) as $hook ) {
+		// Saving Setup can change the fields too, such as the SEO tab.
+		foreach ( array( 'added_post_meta', 'deleted_post_meta', 'update_option_wpcollections_settings', 'add_option_wpcollections_settings' ) as $hook ) {
 			add_action( $hook, array( $this, 'forget' ) );
 		}
 	}

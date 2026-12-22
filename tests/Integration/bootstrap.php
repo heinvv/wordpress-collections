@@ -27,6 +27,10 @@ tests_add_filter(
 		if ( is_readable( WP_PLUGIN_DIR . '/elementor/elementor.php' ) ) {
 			require WP_PLUGIN_DIR . '/elementor/elementor.php';
 		}
+		// Yoast SEO is optional as well: its tests are skipped when it is not installed.
+		if ( is_readable( WP_PLUGIN_DIR . '/wordpress-seo/wp-seo.php' ) ) {
+			require WP_PLUGIN_DIR . '/wordpress-seo/wp-seo.php';
+		}
 		require $plugin_dir . '/collections-dashboard.php';
 	}
 );

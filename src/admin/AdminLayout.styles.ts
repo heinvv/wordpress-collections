@@ -66,6 +66,9 @@ export const Actions = styled('div')(({ theme }) => ({
   gap: theme.spacing(1),
 }));
 
+/** Switches beside a section's title, one under the other. */
+export const Switches = styled('div')({ display: 'flex', flexDirection: 'column' });
+
 /** A table inside a section, edge to edge. */
 export const TableFrame = styled('div')(({ theme }) => ({
   margin: theme.spacing(0, -3),

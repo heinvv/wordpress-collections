@@ -112,6 +112,9 @@ final class AdminRoutes extends Routes {
 		}
 		$fields = array();
 		foreach ( $this->setup->fields_of( $name ) as $field ) {
+			if ( isset( $field['tab'] ) ) {
+				continue; // Fields on a tab of their own, such as SEO, come with that tab's switch.
+			}
 			$own      = $field['defaultLabel'] ?? $field['label'];
 			$fields[] = array(
 				'id'       => $field['id'],
@@ -133,11 +136,13 @@ final class AdminRoutes extends Routes {
 			'label'   => $items[ $name ]['label'],
 			'enabled' => $items[ $name ]['enabled'],
 			'single'  => str_starts_with( $name, 'options:' ),
+			// Null when the SEO tab cannot be offered: Yoast SEO is not active, or has no box for this collection.
+			'seo'     => $this->setup->offers_seo_tab( $name ) ? $this->settings->has_seo_tab( $name ) : null,
 			'fields'  => $fields,
 		);
 	}
 
-	/** Expects enabled, and fields in the order of the form, each with id, form, list, label and place. */
+	/** Expects enabled, optionally seo, and fields in the order of the form, each with id, form, list, label and place. */
 	public function save_setup_collection( WP_REST_Request $request ): array|WP_Error {
 		$fields = array();
 		foreach ( (array) ( $request['fields'] ?? array() ) as $field ) {
@@ -155,6 +160,7 @@ final class AdminRoutes extends Routes {
 				'do'         => 'collection',
 				'collection' => (string) $request['name'],
 				'enabled'    => ! empty( $request['enabled'] ),
+				'seo'        => isset( $request['seo'] ) ? ! empty( $request['seo'] ) : null,
 				'order'      => array_keys( $fields ),
 				'fields'     => $fields,
 			)
