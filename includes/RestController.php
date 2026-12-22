@@ -2,6 +2,7 @@
 
 namespace CollectionsDashboard;
 
+use CollectionsDashboard\Http\AdminRoutes;
 use CollectionsDashboard\Http\ChangeRoutes;
 use CollectionsDashboard\Http\ChoiceRoutes;
 use CollectionsDashboard\Http\CollectionRoutes;
@@ -18,7 +19,7 @@ final class RestController {
 	/** @var Routes[] */
 	private array $areas;
 
-	public function __construct( Settings $settings, FieldDetector $detector, Entries $entries, Permissions $permissions, Media $media ) {
+	public function __construct( Settings $settings, FieldDetector $detector, Entries $entries, Permissions $permissions, Media $media, ?AdminRoutes $admin = null ) {
 		$this->areas = array(
 			new StartRoutes( $settings, $detector, $entries, $permissions ),
 			new CollectionRoutes( $detector, $entries ),
@@ -27,6 +28,9 @@ final class RestController {
 			new ChoiceRoutes( $detector, $entries ),
 			new MediaRoutes( $entries, $permissions, $media ),
 		);
+		if ( $admin ) {
+			$this->areas[] = $admin;
+		}
 	}
 
 	public function register(): void {

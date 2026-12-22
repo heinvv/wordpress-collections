@@ -1,0 +1,87 @@
+/*
+ * The wp-admin pages of Collections (includes/AdminScreen.php). WordPress keeps its menu and
+ * toolbar; the content area is the screen's own, in the app's colours (src/admin).
+ */
+
+.wpcollections-admin-page #wpcontent {
+	padding-left: 0;
+	background: var(--wpc-background, #fff);
+}
+
+.wpcollections-admin-page #wpbody-content {
+	padding-bottom: 0;
+}
+
+/* Notices of other plugins still show, in line with the screen. */
+.wpcollections-admin-page #wpbody-content > .notice,
+.wpcollections-admin-page #wpbody-content > .error,
+.wpcollections-admin-page #wpbody-content > .updated {
+	margin: 16px 32px 0;
+}
+
+.wpcollections-admin-page #wpfooter {
+	display: none;
+}
+
+.wpcollections-admin {
+	min-height: calc(100vh - 32px);
+	background: var(--wpc-background, #fff);
+	color: var(--wpc-ink, #1d2327);
+	-webkit-font-smoothing: antialiased;
+}
+
+/* wp-admin gives headings a colour of their own, which would stay dark in dark mode. */
+.wpcollections-admin h1,
+.wpcollections-admin h2,
+.wpcollections-admin h3,
+.wpcollections-admin h4,
+.wpcollections-admin legend {
+	color: inherit;
+}
+
+/* Until the screen runs, and for the links in its text. */
+.wpcollections-admin a {
+	color: inherit;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 2px;
+}
+
+.wpcollections-admin a:focus {
+	box-shadow: none;
+}
+
+@media (max-width: 782px) {
+	.wpcollections-admin {
+		min-height: calc(100vh - 46px);
+	}
+}
+
+/*
+ * The screens' own styles come first (src/admin/scopedStyles.ts), except where wp-admin styles
+ * an input in a state, such as input[type="text"]:focus. These put the screens' look back.
+ */
+.wpcollections-admin-page input.MuiInputBase-input,
+.wpcollections-admin-page textarea.MuiInputBase-input,
+.wpcollections-admin-page input.MuiInputBase-input:focus,
+.wpcollections-admin-page textarea.MuiInputBase-input:focus,
+.wpcollections-admin-page input.MuiInputBase-input:disabled {
+	min-height: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	outline: 0;
+	background: transparent;
+	color: inherit;
+}
+
+.wpcollections-admin-page input.PrivateSwitchBase-input,
+.wpcollections-admin-page input.PrivateSwitchBase-input:focus,
+.wpcollections-admin-page input.PrivateSwitchBase-input:disabled,
+.wpcollections-admin-page input.PrivateSwitchBase-input:checked {
+	opacity: 0;
+	box-shadow: none;
+}
+
+.wpcollections-admin-page input.PrivateSwitchBase-input::before {
+	content: none;
+}

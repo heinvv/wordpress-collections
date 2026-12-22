@@ -1,0 +1,313 @@
+<?php
+
+namespace CollectionsDashboard\Http;
+
+use WP_Error;
+use WP_REST_Request;
+use CollectionsDashboard\AdminMenu;
+use CollectionsDashboard\Appearance;
+use CollectionsDashboard\AppearanceAdmin;
+use CollectionsDashboard\FieldDetector;
+use CollectionsDashboard\People;
+use CollectionsDashboard\RestController;
+use CollectionsDashboard\Role;
+use CollectionsDashboard\Roles;
+use CollectionsDashboard\Settings;
+use CollectionsDashboard\SetupAdmin;
+
+/**
+ * The settings screens in wp-admin: Setup, Permissions and Appearance. Only administrators
+ * of Collections get here. The rules live in SetupAdmin, Roles, People and Appearance.
+ */
+final class AdminRoutes extends Routes {
+
+	private const ROLE = '(?P<role>[a-z0-9_-]+)';
+
+	public function __construct(
+		private Settings $settings,
+		private FieldDetector $detector,
+		private SetupAdmin $setup,
+		private People $people,
+		private Roles $roles,
+		private AppearanceAdmin $appearance
+	) {}
+
+	public function register(): void {
+		$this->admin_route( 'GET', '/admin/setup', array( $this, 'setup' ) );
+		$this->admin_route( 'PUT', '/admin/setup/address', array( $this, 'save_address' ) );
+		$this->admin_route( 'GET', '/admin/setup/(?P<name>[\w:-]+)', array( $this, 'setup_collection' ) );
+		$this->admin_route( 'PUT', '/admin/setup/(?P<name>[\w:-]+)', array( $this, 'save_setup_collection' ) );
+
+		$this->admin_route( 'GET', '/admin/permissions', array( $this, 'permissions' ) );
+		$this->admin_route( 'PUT', '/admin/roles', array( $this, 'save_roles' ), true );
+		$this->admin_route( 'POST', '/admin/roles', array( $this, 'add_role' ), true );
+		$this->admin_route( 'GET', '/admin/roles/' . self::ROLE, array( $this, 'role' ) );
+		$this->admin_route( 'PUT', '/admin/roles/' . self::ROLE, array( $this, 'save_role' ), true );
+		$this->admin_route( 'DELETE', '/admin/roles/' . self::ROLE, array( $this, 'delete_role' ), true );
+		$this->admin_route( 'POST', '/admin/people', array( $this, 'connect' ) );
+		$this->admin_route( 'POST', '/admin/invitations', array( $this, 'invite' ) );
+		$this->admin_route( 'DELETE', '/admin/people/(?P<user>\d+)', array( $this, 'disconnect' ) );
+
+		$this->admin_route( 'GET', '/admin/appearance', array( $this, 'appearance' ) );
+		$this->admin_route( 'PUT', '/admin/appearance', array( $this, 'save_appearance' ) );
+	}
+
+	/** Like route(), for administrators of Collections; changing roles also needs WordPress's promote_users. */
+	private function admin_route( string $method, string $path, callable $callback, bool $changes_roles = false ): void {
+		register_rest_route(
+			RestController::NAMESPACE,
+			$path,
+			array(
+				'methods'             => $method,
+				'callback'            => $callback,
+				'permission_callback' => static fn() => current_user_can( Role::ADMINISTER ) && ( ! $changes_roles || current_user_can( 'promote_users' ) ),
+			)
+		);
+	}
+
+	/** The answer to a change: what to tell the person, or the problem. */
+	private static function told( array $notice, array $more = array() ): array|WP_Error {
+		if ( 'error' === $notice[0] ) {
+			return new WP_Error( 'wpcollections_admin', $notice[1], array( 'status' => 422 ) );
+		}
+		return array(
+			'message' => $notice[1],
+			'kind'    => $notice[0],
+		) + $more;
+	}
+
+	public function setup(): array {
+		$items = array();
+		foreach ( $this->setup->items() as $name => $item ) {
+			$items[] = array(
+				'name'    => $name,
+				'label'   => $item['label'],
+				'enabled' => $item['enabled'],
+				'single'  => str_starts_with( $name, 'options:' ),
+			);
+		}
+		return array(
+			'path'  => $this->settings->path(),
+			'url'   => $this->settings->url(),
+			'home'  => preg_replace( '#^https?://#', '', home_url( '/' ) ),
+			'items' => $items,
+		);
+	}
+
+	public function save_address( WP_REST_Request $request ): array|WP_Error {
+		$notice = $this->setup->save(
+			array(
+				'do'   => 'address',
+				'path' => (string) $request['path'],
+			)
+		);
+		return self::told( $notice, array( 'path' => $this->settings->path(), 'url' => $this->settings->url() ) );
+	}
+
+	public function setup_collection( WP_REST_Request $request ): array|WP_Error {
+		$name  = (string) $request['name'];
+		$items = $this->setup->items();
+		if ( ! isset( $items[ $name ] ) ) {
+			return self::not_found();
+		}
+		$fields = array();
+		foreach ( $this->setup->fields_of( $name ) as $field ) {
+			$own      = $field['defaultLabel'] ?? $field['label'];
+			$fields[] = array(
+				'id'       => $field['id'],
+				'label'    => $own,
+				'custom'   => $field['label'] === $own ? '' : $field['label'],
+				'name'     => $field['name'],
+				'source'   => $this->detector->source_label( $field['source'] ),
+				'type'     => str_replace( '_', ' ', $field['type'] ),
+				'readOnly' => ! $field['supported'],
+				'inForm'   => $field['inForm'],
+				'inList'   => $field['inList'],
+				'listable' => $field['listable'],
+				'place'    => FieldDetector::is_aside( $field ) ? 'aside' : 'main',
+				'fixed'    => 'core:post_title' === $field['id'],
+			);
+		}
+		return array(
+			'name'    => $name,
+			'label'   => $items[ $name ]['label'],
+			'enabled' => $items[ $name ]['enabled'],
+			'single'  => str_starts_with( $name, 'options:' ),
+			'fields'  => $fields,
+		);
+	}
+
+	/** Expects enabled, and fields in the order of the form, each with id, form, list, label and place. */
+	public function save_setup_collection( WP_REST_Request $request ): array|WP_Error {
+		$fields = array();
+		foreach ( (array) ( $request['fields'] ?? array() ) as $field ) {
+			if ( is_array( $field ) && is_string( $field['id'] ?? null ) ) {
+				$fields[ $field['id'] ] = array(
+					'form'  => ! empty( $field['form'] ),
+					'list'  => ! empty( $field['list'] ),
+					'label' => (string) ( $field['label'] ?? '' ),
+					'place' => (string) ( $field['place'] ?? '' ),
+				);
+			}
+		}
+		$notice = $this->setup->save(
+			array(
+				'do'         => 'collection',
+				'collection' => (string) $request['name'],
+				'enabled'    => ! empty( $request['enabled'] ),
+				'order'      => array_keys( $fields ),
+				'fields'     => $fields,
+			)
+		);
+		return self::told( $notice );
+	}
+
+	public function permissions(): array {
+		$roles = array_values(
+			array_map(
+				static fn( array $role ) => array(
+					'name'      => $role['name'],
+					'label'     => $role['label'],
+					'people'    => $role['people'],
+					'access'    => $role['access'],
+					'dashboard' => $role['dashboard'],
+					'fixed'     => $role['fixed'],
+					'custom'    => $role['custom'],
+				),
+				$this->roles->all()
+			)
+		);
+		$candidates = array_map(
+			static fn( \WP_User $user ) => array(
+				'id'    => $user->ID,
+				'name'  => $user->display_name,
+				'login' => $user->user_login,
+			),
+			get_users(
+				array(
+					'role__not_in' => array( Role::NAME, 'administrator' ),
+					'orderby'      => 'display_name',
+					'number'       => 500,
+				)
+			)
+		);
+		return array(
+			'url'            => $this->settings->url(),
+			'address'        => preg_replace( '#^https?://#', '', $this->settings->url() ),
+			'roles'          => $roles,
+			'people'         => array_values(
+				array_map(
+					static fn( array $person ) => $person + array( 'editUrl' => get_edit_user_link( $person['id'] ) ),
+					$this->people->all()
+				)
+			),
+			'candidates'     => $candidates,
+			'canChangeRoles' => current_user_can( 'promote_users' ),
+			'canCreateUsers' => current_user_can( 'create_users' ),
+		);
+	}
+
+	/** Expects roles: the names of the roles that use Collections, and open: those that keep the WordPress dashboard. */
+	public function save_roles( WP_REST_Request $request ): array|WP_Error {
+		$result = $this->roles->set_access(
+			array_map( 'sanitize_key', (array) ( $request['access'] ?? array() ) ),
+			array_map( 'sanitize_key', (array) ( $request['open'] ?? array() ) )
+		);
+		return self::told( AdminMenu::notice( 'roles', $result ) );
+	}
+
+	public function add_role( WP_REST_Request $request ): array|WP_Error {
+		$result = $this->roles->create( sanitize_text_field( (string) $request['label'] ), sanitize_key( (string) $request['basedOn'] ) );
+		return self::told( AdminMenu::notice( 'add_role', $result ), is_string( $result ) ? array( 'role' => $result ) : array() );
+	}
+
+	public function role( WP_REST_Request $request ): array|WP_Error {
+		$name = (string) $request['role'];
+		$role = $this->roles->all()[ $name ] ?? null;
+		if ( ! $role || $role['fixed'] ) {
+			return self::not_found();
+		}
+		$object = get_role( $name );
+		$groups = array();
+		foreach ( Roles::capability_groups() as $group => $capabilities ) {
+			$groups[] = array(
+				'label'        => $group,
+				'capabilities' => array_map(
+					static fn( string $capability, string $label ) => array(
+						'name'    => $capability,
+						'label'   => $label,
+						'granted' => (bool) $object?->has_cap( $capability ),
+					),
+					array_keys( $capabilities ),
+					$capabilities
+				),
+			);
+		}
+		return array(
+			'name'   => $name,
+			'label'  => $role['label'],
+			'custom' => $role['custom'],
+			'people' => $role['people'],
+			'groups' => $groups,
+		);
+	}
+
+	public function save_role( WP_REST_Request $request ): array|WP_Error {
+		$result = $this->roles->set_capabilities( (string) $request['role'], array_map( 'sanitize_key', (array) ( $request['capabilities'] ?? array() ) ) );
+		return self::told( AdminMenu::notice( 'role_caps', $result ) );
+	}
+
+	public function delete_role( WP_REST_Request $request ): array|WP_Error {
+		return self::told( AdminMenu::notice( 'delete_role', $this->roles->delete( (string) $request['role'] ) ) );
+	}
+
+	public function connect( WP_REST_Request $request ): array|WP_Error {
+		return self::told( AdminMenu::notice( 'connect', $this->people->connect( absint( $request['user'] ) ) ) );
+	}
+
+	public function invite( WP_REST_Request $request ): array|WP_Error {
+		if ( ! current_user_can( 'create_users' ) ) {
+			return new WP_Error( 'wpcollections_admin', __( 'You cannot add people to this site.', 'collections-dashboard' ), array( 'status' => 403 ) );
+		}
+		$result = $this->people->invite( sanitize_text_field( (string) $request['name'] ), sanitize_email( (string) $request['email'] ) );
+		return self::told( AdminMenu::notice( 'invite', $result ) );
+	}
+
+	public function disconnect( WP_REST_Request $request ): array|WP_Error {
+		return self::told( AdminMenu::notice( 'disconnect', $this->people->disconnect( absint( $request['user'] ) ) ) );
+	}
+
+	public function appearance(): array {
+		$stored  = Appearance::stored();
+		$presets = array();
+		foreach ( Appearance::preset_details() as $name => [ $label, $description, $corners, $density ] ) {
+			$presets[] = compact( 'name', 'label', 'description', 'corners', 'density' );
+		}
+		return array(
+			'theme'         => $stored['theme'],
+			'css'           => $stored['css'],
+			'canEditCss'    => Appearance::can_edit_css(),
+			'changedByCode' => Appearance::theme() !== $stored['theme'],
+			'defaults'      => Appearance::defaults(),
+			'presets'       => $presets,
+			'previewUrl'    => add_query_arg( AppearanceAdmin::PREVIEW, '1', $this->settings->url() ),
+		);
+	}
+
+	/** Expects theme (preset, corners, density, font, accent: '' for none) and, from people who may edit CSS, css. */
+	public function save_appearance( WP_REST_Request $request ): array|WP_Error {
+		$theme = (array) ( $request['theme'] ?? array() );
+		$sent  = array(
+			'preset'     => (string) ( $theme['preset'] ?? '' ),
+			'corners'    => (string) ( $theme['corners'] ?? '' ),
+			'density'    => (string) ( $theme['density'] ?? '' ),
+			'font'       => (string) ( $theme['font'] ?? '' ),
+			'use_accent' => '' !== (string) ( $theme['accent'] ?? '' ),
+			'accent'     => (string) ( $theme['accent'] ?? '' ),
+		);
+		if ( is_string( $request['css'] ) ) {
+			$sent['css'] = $request['css'];
+		}
+		return self::told( $this->appearance->save( $sent ) );
+	}
+}

@@ -27,10 +27,14 @@ final class Plugin {
 
 		( new Access( $settings ) )->register();
 		( new Screen( $settings ) )->register();
-		( new AdminMenu( $settings, $people, new Roles() ) )->register();
-		( new SetupAdmin( $settings, $field_detector ) )->register();
-		( new AppearanceAdmin( $settings ) )->register();
-		( new RestController( $settings, $field_detector, $entries, $permissions, new Media( $permissions ) ) )->register();
+		$setup      = new SetupAdmin( $settings, $field_detector );
+		$appearance = new AppearanceAdmin( $settings );
+		( new AdminMenu( $settings ) )->register();
+		$setup->register();
+		$appearance->register();
+		( new AdminScreen( $settings ) )->register();
+		$admin_routes = new Http\AdminRoutes( $settings, $field_detector, $setup, $people, new Roles(), $appearance );
+		( new RestController( $settings, $field_detector, $entries, $permissions, new Media( $permissions ), $admin_routes ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
 		( new WooCommerce() )->register();

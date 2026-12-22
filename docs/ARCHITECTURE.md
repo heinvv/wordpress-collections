@@ -50,7 +50,7 @@ Collections edits two kinds of items: posts ("entry") and ACF options pages ("si
 | change who may do something | `Permissions`; the app gets the answers in `can` |
 | add a route | The area in `Http/` |
 | change the form | `src/pages/useEntryForm.ts` for what it knows, `useEntryActions.ts` for what it does, `ItemEditor.tsx` for how it looks |
-| change a wp-admin page | `SetupAdmin`, `AppearanceAdmin` or `AdminMenu` |
+| change a wp-admin page | The screen in `src/admin/` for what it shows; `Http/AdminRoutes` for what it reads and saves; `SetupAdmin`, `AppearanceAdmin`, `AdminMenu`, `Roles` or `People` for the rules |
 
 ## Choices, and why
 

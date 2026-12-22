@@ -25,7 +25,7 @@ final class AppearanceTest extends RestTestCase {
 	public function test_only_administrators_change_it(): void {
 		$this->person( Role::NAME );
 		$this->assertFalse( current_user_can( Role::ADMINISTER ), 'The page and its form need this capability.' );
-		$this->assertSame( 404, $this->call( 'GET', '/appearance' )->get_status(), 'Appearance has no REST route any more.' );
+		$this->assertSame( 404, $this->call( 'GET', '/appearance' )->get_status(), 'Appearance is only under /admin, for administrators.' );
 
 		$this->person( 'administrator' );
 		$this->assertSame( Appearance::defaults(), Appearance::stored()['theme'] );

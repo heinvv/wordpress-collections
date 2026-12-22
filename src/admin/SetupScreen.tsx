@@ -1,0 +1,193 @@
+import Button from '@mui/material/Button';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import InputAdornment from '@mui/material/InputAdornment';
+import Switch from '@mui/material/Switch';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
+import TextField from '@mui/material/TextField';
+import Typography from '@mui/material/Typography';
+import { useEffect, useState, type FormEvent } from 'react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { useMessages } from '../components/Messages';
+import { Loading, Problem } from '../components/Notices';
+import { adminConfig, adminRequest, useAdminChange, useSetup, useSetupCollection, type SetupField, type SetupOverview, type Told } from './adminApi';
+import { AdminScreen, AdminSection } from './AdminLayout';
+import { Actions, Row } from './AdminLayout.styles';
+import { FieldTable } from './FieldTable';
+import { arrange } from './fieldOrder';
+
+const collectionInUrl = () => new URLSearchParams(window.location.search).get('collection') ?? '';
+
+/** Keeps the chosen collection in the address, so a reload or a link opens it again. */
+const showInUrl = (name: string) => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('collection', name);
+  window.history.replaceState(null, '', url);
+};
+
+const AddressSection = ({ overview }: { overview: SetupOverview }) => {
+  const { tell, tellProblem } = useMessages();
+  const [path, setPath] = useState(overview.path);
+  const save = useAdminChange((next: string) => adminRequest<Told & { path: string }>('PUT', '/admin/setup/address', { path: next }));
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate(path, { onSuccess: (answer) => (setPath(answer.path), tell(answer.message)), onError: tellProblem });
+  };
+  return (
+    <AdminSection
+      title="Address"
+      labelId="wpc-address"
+      text={
+        <>
+          Now at <a href={overview.url}>{overview.url.replace(/^https?:\/\//, '')}</a>. Links people saved to the old address stop working.
+        </>
+      }
+    >
+      <Row as="form" onSubmit={submit}>
+        <TextField
+          label="Address of Collections"
+          value={path}
+          onChange={(event) => setPath(event.target.value)}
+          required
+          slotProps={{ input: { startAdornment: <InputAdornment position="start">{overview.home}</InputAdornment> } }}
+        />
+        <Button type="submit" disabled={save.isPending || path === overview.path}>
+          Change address
+        </Button>
+      </Row>
+    </AdminSection>
+  );
+};
+
+const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: boolean) => void }) => {
+  const { tell, tellProblem } = useMessages();
+  const collection = useSetupCollection(name);
+  const [fields, setFields] = useState<SetupField[]>([]);
+  const [isEnabled, setIsEnabled] = useState(true);
+  const [isDirty, setIsDirty] = useState(false);
+  const save = useAdminChange(() =>
+    adminRequest<Told>('PUT', `/admin/setup/${encodeURIComponent(name)}`, {
+      enabled: isEnabled,
+      fields: arrange(fields).map((field) => ({ id: field.id, form: field.inForm, list: field.inList, label: field.custom, place: field.place })),
+    }),
+  );
+
+  useEffect(() => {
+    if (collection.data) {
+      setFields(arrange(collection.data.fields));
+      setIsEnabled(collection.data.enabled);
+      setIsDirty(false);
+    }
+  }, [collection.data]);
+  useEffect(() => onDirty(isDirty), [isDirty, onDirty]);
+
+  if (collection.isError) {
+    return <Problem error={collection.error} onRetry={() => void collection.refetch()} />;
+  }
+  if (!collection.data) {
+    return <Loading />;
+  }
+  const change = (next: SetupField[]) => {
+    setFields(next);
+    setIsDirty(true);
+  };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save.mutate(undefined, { onSuccess: (answer) => (setIsDirty(false), tell(answer.message)), onError: tellProblem });
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <AdminSection
+        title={collection.data.label}
+        labelId="wpc-collection"
+        text={
+          collection.data.single
+            ? 'Drag the fields into the order of the form, or use the arrows. A label replaces the field’s name for data managers.'
+            : 'Drag the fields into the order of the form, or use the arrows. Drag a field to the side column to show it beside the form. A label replaces the field’s name for data managers.'
+        }
+        aside={
+          <FormControlLabel
+            control={<Switch checked={isEnabled} onChange={(event) => (setIsEnabled(event.target.checked), setIsDirty(true))} />}
+            label={`Show ${collection.data.label} in Collections`}
+          />
+        }
+      >
+        <FieldTable fields={fields} hasAside={!collection.data.single} onChange={change} />
+        <Actions>
+          <Button type="submit" variant="contained" disabled={save.isPending || !isDirty}>
+            Save setup
+          </Button>
+          {isDirty && (
+            <Button variant="text" onClick={() => (setFields(arrange(collection.data.fields)), setIsEnabled(collection.data.enabled), setIsDirty(false))}>
+              Undo changes
+            </Button>
+          )}
+        </Actions>
+      </AdminSection>
+    </form>
+  );
+};
+
+export const SetupScreen = () => {
+  const setup = useSetup();
+  const [chosen, setChosen] = useState(collectionInUrl);
+  const [isDirty, setIsDirty] = useState(false);
+  const [waiting, setWaiting] = useState<string | null>(null);
+
+  if (setup.isError) {
+    return <Problem error={setup.error} onRetry={() => void setup.refetch()} />;
+  }
+  if (!setup.data) {
+    return <Loading />;
+  }
+  const { items } = setup.data;
+  const name = items.some((item) => item.name === chosen) ? chosen : (items[0]?.name ?? '');
+  const open = (next: string) => {
+    setChosen(next);
+    setIsDirty(false);
+    showInUrl(next);
+  };
+
+  return (
+    <AdminScreen
+      title="Setup"
+      intro={
+        <>
+          What people see in Collections, and where. Who can use Collections is set in <a href={adminConfig.urls?.permissions}>Permissions</a>.
+        </>
+      }
+    >
+      <AddressSection overview={setup.data} />
+      <div>
+        <Typography variant="h2" component="h2" sx={{ mb: 0.5 }}>
+          What data managers see
+        </Typography>
+        <Typography variant="body2" color="textSecondary">
+          New fields appear by themselves as soon as they exist in ACF or on an entry.
+        </Typography>
+      </div>
+      {items.length === 0 ? (
+        <Typography>There is no content to set up yet.</Typography>
+      ) : (
+        <>
+          <Tabs value={name} onChange={(_event, next: string) => (isDirty ? setWaiting(next) : open(next))} variant="scrollable" aria-label="Collections to set up">
+            {items.map((item) => (
+              <Tab key={item.name} value={item.name} label={item.enabled ? item.label : `${item.label} (off)`} />
+            ))}
+          </Tabs>
+          <CollectionSetup key={name} name={name} onDirty={setIsDirty} />
+        </>
+      )}
+      <ConfirmDialog
+        isOpen={waiting !== null}
+        title="Leave without saving?"
+        text="The changes to this collection are not saved yet."
+        confirmLabel="Leave"
+        cancelLabel="Stay"
+        onConfirm={() => (waiting && open(waiting), setWaiting(null))}
+        onCancel={() => setWaiting(null)}
+      />
+    </AdminScreen>
+  );
+};
