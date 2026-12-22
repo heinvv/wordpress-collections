@@ -9,6 +9,7 @@ import TuneIcon from '@mui/icons-material/TuneOutlined';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
+import { __ } from '@wordpress/i18n';
 import type { ReactNode } from 'react';
 import { ColorModeMenu } from './ColorModeMenu';
 import { config } from '../api';
@@ -37,8 +38,8 @@ const Item = ({ to, icon, label, count }: ItemProps) => (
 );
 
 export const SidebarContent = ({ start }: { start: StartData }) => (
-  <Sidebar aria-label="Content">
-    <Tooltip title="Open the website">
+  <Sidebar aria-label={__('Content', 'collections-dashboard')}>
+    <Tooltip title={__('Open the website', 'collections-dashboard')}>
       <SiteLink href={start.siteUrl} target="_blank" rel="noreferrer">
         <SiteMark aria-hidden>{start.icon ? <img src={start.icon} alt="" /> : start.siteName.charAt(0).toUpperCase()}</SiteMark>
         <Stacked>
@@ -55,7 +56,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
     <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />
 
     <NavGroup>
-      <NavLabel>Collections</NavLabel>
+      <NavLabel>{__('Collections', 'collections-dashboard')}</NavLabel>
       {start.collections.map((collection) => (
         <Item key={collection.name} to={`/content/${collection.name}`} icon={<FolderIcon />} label={collection.label} count={collection.count} />
       ))}
@@ -63,7 +64,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
 
     {start.singles.length > 0 && (
       <NavGroup>
-        <NavLabel>Single entries</NavLabel>
+        <NavLabel>{__('Single entries', 'collections-dashboard')}</NavLabel>
         {start.singles.map((single) => (
           <Item key={single.name} to={`/single/${single.name}`} icon={<ArticleIcon />} label={single.label} />
         ))}
@@ -71,26 +72,26 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
     )}
 
     <NavGroup>
-      <NavLabel>Files</NavLabel>
-      <Item to="/media" icon={<ImageIcon />} label="Media" count={start.mediaCount} />
+      <NavLabel>{__('Files', 'collections-dashboard')}</NavLabel>
+      <Item to="/media" icon={<ImageIcon />} label={__('Media', 'collections-dashboard')} count={start.mediaCount} />
     </NavGroup>
 
     {start.canAdminister && (
       <NavGroup>
-        <NavLabel>Administrator</NavLabel>
+        <NavLabel>{__('Administrator', 'collections-dashboard')}</NavLabel>
         <NavExternal href={start.permissionsUrl}>
           <PeopleIcon />
-          <NavName>Permissions</NavName>
+          <NavName>{__('Permissions', 'collections-dashboard')}</NavName>
           <OpenIcon fontSize="inherit" />
         </NavExternal>
         <NavExternal href={start.setupUrl}>
           <TuneIcon />
-          <NavName>Setup</NavName>
+          <NavName>{__('Setup', 'collections-dashboard')}</NavName>
           <OpenIcon fontSize="inherit" />
         </NavExternal>
         <NavExternal href={start.appearanceUrl}>
           <PaletteIcon />
-          <NavName>Appearance</NavName>
+          <NavName>{__('Appearance', 'collections-dashboard')}</NavName>
           <OpenIcon fontSize="inherit" />
         </NavExternal>
       </NavGroup>
@@ -101,12 +102,12 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
       <Stacked>
         <Typography variant="subtitle2">{start.person.name}</Typography>
         <Typography variant="caption" color="textSecondary">
-          {start.person.role || (start.canAdminister ? 'Administrator' : 'Data manager')}
+          {start.person.role || (start.canAdminister ? __('Administrator', 'collections-dashboard') : __('Data manager', 'collections-dashboard'))}
         </Typography>
       </Stacked>
       <ColorModeMenu />
-      <Tooltip title="Sign out">
-        <IconButton href={config.signOutUrl} aria-label="Sign out">
+      <Tooltip title={__('Sign out', 'collections-dashboard')}>
+        <IconButton href={config.signOutUrl} aria-label={__('Sign out', 'collections-dashboard')}>
           <LogoutIcon fontSize="small" />
         </IconButton>
       </Tooltip>

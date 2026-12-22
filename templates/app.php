@@ -23,6 +23,8 @@ wp_register_style( 'collections-dashboard', $wpcollections_build_url . 'app.css'
 wp_enqueue_script_module( 'collections-dashboard', $wpcollections_build_url . 'app.js', array(), $wpcollections_version( 'app.js' ) );
 // React comes first, so that add-on scripts can use it as soon as they run.
 wp_enqueue_script( 'collections-dashboard-react', $wpcollections_build_url . 'react.js', array(), $wpcollections_version( 'react.js' ), true );
+// The app's texts in the site's language, on wp.i18n.
+CollectionsDashboard\Translations::attach( 'collections-dashboard-react' );
 wp_enqueue_editor();
 
 /**

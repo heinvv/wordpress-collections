@@ -1,3 +1,4 @@
+import { __, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
 import { useMessages } from '../components/Messages';
 import type { Field, ItemDetail } from '../types';
@@ -35,7 +36,7 @@ export const useChanges = (detail: ItemDetail, form: EntryForm, fields: Field[])
     form.replace(field.id, website[field.id]);
     // The button that was clicked goes away with the bar, so the field itself takes the focus.
     window.requestAnimationFrame(() => boxOf(field.id)?.focus({ preventScroll: true }));
-    tell(`${field.label} is as on the website again. Save to keep it that way.`);
+    tell(sprintf(/* translators: %s: a field */ __('%s is as on the website again. Save to keep it that way.', 'collections-dashboard'), field.label));
   };
 
   return {

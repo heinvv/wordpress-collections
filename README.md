@@ -36,6 +36,7 @@ npm install
 npm run dev     # rebuild on every change
 npm run build
 npm run zip     # dist/collections-dashboard-<version>.zip, ready to install on a site
+npm run pot     # languages/collections-dashboard.pot, every text to translate
 ```
 
 The built app (`build/`) is not kept in git, so pull requests never conflict over it. Build it before using the plugin from a clone; `npm run env:start` does that for the local site. Install on a real site from the zip. Releasing to WordPress.org and GitHub: [docs/RELEASING.md](docs/RELEASING.md).
@@ -96,6 +97,7 @@ Hooks and APIs for sites, agencies and other plugins:
 - [docs/FIELD-UI.md](docs/FIELD-UI.md): change the label, width, place and control of chosen fields.
 - [docs/SLOTS.md](docs/SLOTS.md): your own content in the sidebar, header and footer.
 - [docs/ABILITIES.md](docs/ABILITIES.md): the WordPress abilities for AI assistants and automations.
+- [docs/TRANSLATING.md](docs/TRANSLATING.md): translating the plugin, and texts in the app's code.
 
 ## Design system
 

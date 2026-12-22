@@ -1,3 +1,5 @@
+import { __ } from '@wordpress/i18n';
+
 interface AppConfig {
   root: string;
   api: string;
@@ -58,7 +60,7 @@ export const request = async <Result>(method: string, path: string, body?: unkno
       body: isUpload ? body : body ? JSON.stringify(body) : undefined,
     });
   } catch {
-    throw new ApiError('No connection to the website. Check your internet and try again.', 'offline');
+    throw new ApiError(__('No connection to the website. Check your internet and try again.', 'collections-dashboard'), 'offline');
   }
   const answer = await response.json().catch(() => null);
   if (response.ok && answer !== null) {
@@ -68,7 +70,7 @@ export const request = async <Result>(method: string, path: string, body?: unkno
     return request<Result>(method, path, body, true);
   }
   if (response.status === 401 || answer?.code === 'rest_cookie_invalid_nonce') {
-    throw new ApiError('You are signed out. Open a new tab, sign in there, and come back to save.', 'signed-out');
+    throw new ApiError(__('You are signed out. Open a new tab, sign in there, and come back to save.', 'collections-dashboard'), 'signed-out');
   }
-  throw new ApiError(answer?.message ?? 'The website gave no usable answer. Try again.', answer?.code ?? 'unknown', answer?.data?.fields ?? {});
+  throw new ApiError(answer?.message ?? __('The website gave no usable answer. Try again.', 'collections-dashboard'), answer?.code ?? 'unknown', answer?.data?.fields ?? {});
 };

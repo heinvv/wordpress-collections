@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { darkColor, font, lightColor, radiusDefaults, type ColorToken, type RadiusToken } from './tokens';
 
 /**
@@ -39,15 +40,15 @@ export interface Preset {
 
 export const presets = {
   repository: {
-    label: 'Repository',
-    description: 'Neutral greys and quiet lines. The default.',
+    label: __('Repository', 'collections-dashboard'),
+    description: __('Neutral greys and quiet lines. The default.', 'collections-dashboard'),
     light: {},
     dark: {},
     suggests: { corners: 'default', density: 'comfortable' },
   },
   paper: {
-    label: 'Paper',
-    description: 'Warm, paper-like greys and rounder corners.',
+    label: __('Paper', 'collections-dashboard'),
+    description: __('Warm, paper-like greys and rounder corners.', 'collections-dashboard'),
     light: {
       ink: '#1c1917', inkHover: '#34302c', inkSoft: '#44403c', textSecondary: '#5f5a55', dot: '#a8a29e', dashed: '#928b85',
       lineHover: '#78736e', lineStrong: '#8f8a84', hover: '#f0ece7',
@@ -61,8 +62,8 @@ export const presets = {
     suggests: { corners: 'round', density: 'comfortable' },
   },
   slate: {
-    label: 'Slate',
-    description: 'Cool blue-greys, a little more technical.',
+    label: __('Slate', 'collections-dashboard'),
+    description: __('Cool blue-greys, a little more technical.', 'collections-dashboard'),
     light: {
       ink: '#0f172a', inkHover: '#1e293b', inkSoft: '#334155', textSecondary: '#526075', dot: '#94a3b8', dashed: '#8492a6',
       lineHover: '#6d7584', lineStrong: '#848d9b', hover: '#eef2f7',
@@ -76,8 +77,8 @@ export const presets = {
     suggests: { corners: 'default', density: 'comfortable' },
   },
   contrast: {
-    label: 'Contrast',
-    description: 'Darker text and lines that stand out, and square corners.',
+    label: __('Contrast', 'collections-dashboard'),
+    description: __('Darker text and lines that stand out, and square corners.', 'collections-dashboard'),
     light: {
       inkSoft: '#27272a', textSecondary: '#3f3f46', dot: '#71717a', dashed: '#71717a',
       lineHover: '#52525b', lineStrong: '#71717a', line: 'rgba(0, 0, 0, 0.24)',
@@ -89,8 +90,8 @@ export const presets = {
     suggests: { corners: 'square', density: 'comfortable' },
   },
   compact: {
-    label: 'Compact',
-    description: 'The default colours with smaller controls, so more rows fit.',
+    label: __('Compact', 'collections-dashboard'),
+    description: __('The default colours with smaller controls, so more rows fit.', 'collections-dashboard'),
     light: {},
     dark: {},
     suggests: { corners: 'default', density: 'compact' },

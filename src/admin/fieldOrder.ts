@@ -1,3 +1,4 @@
+import { __, sprintf } from '@wordpress/i18n';
 import type { Place, SetupField } from './adminApi';
 
 /** The fields as the screen shows them: the form's first, then the side column's, each in order. */
@@ -58,5 +59,6 @@ export const positionOf = (fields: SetupField[], id: string, names: Record<Place
     return '';
   }
   const column = fields.filter((each) => each.place === field.place);
-  return `${field.label}: ${names[field.place]}, ${column.indexOf(field) + 1} of ${column.length}`;
+  /* translators: Where a field is after a move. 1: the field, 2: Form or Side column, 3: its position, 4: the number of fields there. */
+  return sprintf(__('%1$s: %2$s, %3$d of %4$d', 'collections-dashboard'), field.label, names[field.place], column.indexOf(field) + 1, column.length);
 };

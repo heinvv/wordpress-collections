@@ -4,6 +4,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
+import { __ } from '@wordpress/i18n';
 
 interface ConfirmDialogProps {
   isOpen: boolean;
@@ -16,7 +17,7 @@ interface ConfirmDialogProps {
   onCancel: () => void;
 }
 
-export const ConfirmDialog = ({ isOpen, title, text, confirmLabel, cancelLabel = 'Cancel', isRisky = false, onConfirm, onCancel }: ConfirmDialogProps) => (
+export const ConfirmDialog = ({ isOpen, title, text, confirmLabel, cancelLabel = __('Cancel', 'collections-dashboard'), isRisky = false, onConfirm, onCancel }: ConfirmDialogProps) => (
   <Dialog open={isOpen} onClose={onCancel} maxWidth="xs" fullWidth>
     <DialogTitle>{title}</DialogTitle>
     <DialogContent>

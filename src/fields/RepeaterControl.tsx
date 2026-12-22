@@ -1,5 +1,6 @@
 import AddIcon from '@mui/icons-material/AddOutlined';
 import Button from '@mui/material/Button';
+import { __, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
 import { BlockRowControl } from './BlockRowControl';
 import { type ControlProps, isSmallField } from './controlTypes';
@@ -22,7 +23,7 @@ export const RepeaterControl = ({ field, value, onChange, controlId }: ControlPr
       {rows.map(({ row, key }, index) => {
         const toolbar = (
           <RowToolbar
-            name={`row ${index + 1}`}
+            name={sprintf(/* translators: %d: the number of the row, used in "Move row 2 up" */ __('row %d', 'collections-dashboard'), index + 1)}
             isFirst={index === 0}
             isLast={index === rows.length - 1}
             canRemove={rows.length > minimum}
@@ -71,7 +72,7 @@ export const RepeaterControl = ({ field, value, onChange, controlId }: ControlPr
             setOpenKeys((current) => [...current, key]);
           }}
         >
-          {field.buttonLabel || 'Add row'}
+          {field.buttonLabel || __('Add row', 'collections-dashboard')}
         </Button>
       </AddRow>
     </Rows>

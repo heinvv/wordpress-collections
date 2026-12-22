@@ -1,9 +1,10 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { sharedReact } from './scripts/shared-react.ts';
+import { wpI18n } from './scripts/wp-i18n.ts';
 
 export default defineConfig({
-  plugins: [react(), sharedReact()],
+  plugins: [react(), sharedReact(), wpI18n()],
   base: './',
   publicDir: 'public',
   build: {

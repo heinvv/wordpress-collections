@@ -9,14 +9,15 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import { useColorScheme } from '@mui/material/styles';
 import Tooltip from '@mui/material/Tooltip';
+import { __, sprintf } from '@wordpress/i18n';
 import { useId, useState } from 'react';
 
 type Mode = 'system' | 'light' | 'dark';
 
 const modes: { mode: Mode; label: string; icon: typeof LightIcon }[] = [
-  { mode: 'system', label: 'Same as device', icon: DeviceIcon },
-  { mode: 'light', label: 'Light', icon: LightIcon },
-  { mode: 'dark', label: 'Dark', icon: DarkIcon },
+  { mode: 'system', label: __('Same as device', 'collections-dashboard'), icon: DeviceIcon },
+  { mode: 'light', label: __('Light', 'collections-dashboard'), icon: LightIcon },
+  { mode: 'dark', label: __('Dark', 'collections-dashboard'), icon: DarkIcon },
 ];
 
 /** Lets a person choose light, dark, or the mode of their device. The choice is kept in this browser. */
@@ -29,9 +30,9 @@ export const ColorModeMenu = () => {
 
   return (
     <>
-      <Tooltip title={`Appearance: ${current.label.toLowerCase()}`}>
+      <Tooltip title={sprintf(/* translators: %s: the colour mode, such as light or dark */ __('Appearance: %s', 'collections-dashboard'), current.label)}>
         <IconButton
-          aria-label="Appearance"
+          aria-label={__('Appearance', 'collections-dashboard')}
           aria-haspopup="menu"
           aria-controls={anchor ? menuId : undefined}
           aria-expanded={anchor ? 'true' : undefined}

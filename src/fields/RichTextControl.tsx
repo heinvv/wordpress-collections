@@ -3,6 +3,7 @@ import Button from '@mui/material/Button';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import Stack from '@mui/material/Stack';
 import { useColorScheme } from '@mui/material/styles';
+import { __ } from '@wordpress/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { config } from '../api';
 import { MediaPicker } from '../components/MediaPicker';
@@ -69,7 +70,7 @@ export const RichTextControl = ({ value, onChange, controlId, hasProblem }: Cont
         statusbar: true,
         toolbar1: 'formatselect,bold,italic,bullist,numlist,blockquote,link,alignleft,aligncenter,undo,redo,removeformat',
         toolbar2: '',
-        block_formats: 'Paragraph=p;Heading 2=h2;Heading 3=h3;Heading 4=h4',
+        block_formats: `${__('Paragraph', 'collections-dashboard')}=p;${__('Heading 2', 'collections-dashboard')}=h2;${__('Heading 3', 'collections-dashboard')}=h3;${__('Heading 4', 'collections-dashboard')}=h4`,
         content_css: config.editorCss,
         body_class: document.documentElement.getAttribute('data-color-scheme') === 'dark' ? darkClass : '',
         min_height: 180,
@@ -110,7 +111,7 @@ export const RichTextControl = ({ value, onChange, controlId, hasProblem }: Cont
       </EditorFrame>
       <div>
         <Button size="small" startIcon={<ImageIcon />} onClick={() => setIsPicking(true)}>
-          Add image
+          {__('Add image', 'collections-dashboard')}
         </Button>
       </div>
       <MediaPicker isOpen={isPicking} kind="image" onClose={() => setIsPicking(false)} onPick={insertImages} />

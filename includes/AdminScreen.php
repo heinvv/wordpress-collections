@@ -66,6 +66,7 @@ final class AdminScreen {
 		wp_enqueue_style( 'collections-dashboard-admin', $build . 'admin.css', array(), $version( 'admin.css' ) );
 		wp_enqueue_script( 'collections-dashboard-react', $build . 'react.js', array(), $version( 'react.js' ), true );
 		wp_add_inline_script( 'collections-dashboard-react', $this->config( $screen ), 'before' );
+		Translations::attach( 'collections-dashboard-react' );
 		wp_enqueue_script_module( 'collections-dashboard-admin', $build . 'admin.js', array(), $version( 'admin.js' ) );
 	}
 

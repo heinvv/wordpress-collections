@@ -6,6 +6,7 @@ import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Typography from '@mui/material/Typography';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { Link } from 'react-router';
 import { StateTag } from '../components/StateTag';
 import { EntryContext } from '../fields/EntryContext';
@@ -56,7 +57,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   return (
     <FieldContext.Provider value={form.fieldContext}>
       <ItemHeader>
-        <Crumbs aria-label="Breadcrumb">
+        <Crumbs aria-label={__('Breadcrumb', 'collections-dashboard')}>
           {collection && (
             <>
               <Link to={`/content/${collection.name}`}>{collection.label}</Link>
@@ -72,21 +73,21 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
           {changes.count > 0 && <ChangeStepper count={changes.count} position={changes.position} label={changes.current?.label} onStep={changes.step} />}
           {detail.link && (
             <Button startIcon={<OpenIcon />} href={detail.link} target="_blank" rel="noreferrer">
-              View page
+              {__('View page', 'collections-dashboard')}
             </Button>
           )}
           {!isReadOnly && (
             <>
               {!isNew && isWaiting && (
                 <Button disabled={actions.isBusy} onClick={() => actions.ask('discard')}>
-                  Discard
+                  {__('Discard', 'collections-dashboard')}
                 </Button>
               )}
               <Button disabled={actions.isBusy || !canSave} loading={actions.isSaving} onClick={() => void actions.save()}>
-                Save
+                {__('Save', 'collections-dashboard')}
               </Button>
               <Button variant="contained" disabled={actions.isBusy || !(isNew || isWaiting)} loading={actions.isPublishing} onClick={() => void actions.publish()}>
-                {can.publish ? 'Publish' : 'Send for review'}
+                {can.publish ? __('Publish', 'collections-dashboard') : __('Send for review', 'collections-dashboard')}
               </Button>
             </>
           )}
@@ -120,14 +121,18 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               {(changes.count > 0 || changes.isFiltered) && (
                 <FormControlLabel
                   control={<Checkbox checked={changes.isFiltered} onChange={(event) => changes.setFiltered(event.target.checked)} />}
-                  label={changes.count === 1 ? 'Show only the changed field' : `Show only the ${changes.count || ''} changed fields`.replace('  ', ' ')}
+                  label={
+                    changes.count === 0
+                      ? __('Show only the changed fields', 'collections-dashboard')
+                      : sprintf(/* translators: %d: number of changed fields */ _n('Show only the changed field', 'Show only the %d changed fields', changes.count, 'collections-dashboard'), changes.count)
+                  }
                 />
               )}
               <button type="submit" hidden />
             </Form>
           </FormColumn>
           {detail.kind === 'entry' || detail.history.length > 0 ? (
-            <Aside aria-label="About this entry">
+            <Aside aria-label={__('About this entry', 'collections-dashboard')}>
               {shownAsideFields.length > 0 && (
                 <ReadOnlyFields disabled={isReadOnly}>
                   <FieldGrid>{shownAsideFields.map(renderField)}</FieldGrid>
@@ -136,7 +141,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               {detail.link && (
                 <AsideSection>
                   <Typography variant="h3" component="h2">
-                    Web address
+                    {__('Web address', 'collections-dashboard')}
                   </Typography>
                   <BreakableCode>{detail.link.replace(siteUrl, '/')}</BreakableCode>
                 </AsideSection>
@@ -145,7 +150,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               {!isNew && detail.kind === 'entry' && detail.state !== 'new' && can.remove && (
                 <div>
                   <Button color="error" variant="text" startIcon={<DeleteIcon />} onClick={() => actions.ask('trash')}>
-                    Remove entry
+                    {__('Remove entry', 'collections-dashboard')}
                   </Button>
                 </div>
               )}

@@ -1,5 +1,6 @@
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
+import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
 import { MediaGrid } from '../components/MediaGrid';
 import { Empty, Loading, Problem } from '../components/Notices';
@@ -20,10 +21,10 @@ export const MediaPage = () => {
     <PageBody>
       <PageTop>
         <Grow>
-          <Typography variant="h1">Media</Typography>
+          <Typography variant="h1">{__('Media', 'collections-dashboard')}</Typography>
         </Grow>
         <SearchInput
-          label="Search files"
+          label={__('Search files', 'collections-dashboard')}
           value={search}
           onSearch={(text) => {
             setSearch(text);
@@ -37,17 +38,17 @@ export const MediaPage = () => {
       ) : media.isPending ? (
         <Loading />
       ) : media.data.files.length === 0 ? (
-        <Empty title={search ? 'Nothing found' : 'No files yet'} />
+        <Empty title={search ? __('Nothing found', 'collections-dashboard') : __('No files yet', 'collections-dashboard')} />
       ) : (
         <MediaGrid files={media.data.files} onChoose={setOpened} />
       )}
       {media.data && media.data.pages > 1 && (
         <PageTop>
           <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
-            Previous
+            {__('Previous', 'collections-dashboard')}
           </Button>
           <Button disabled={page >= media.data.pages} onClick={() => setPage(page + 1)}>
-            Next
+            {__('Next', 'collections-dashboard')}
           </Button>
         </PageTop>
       )}

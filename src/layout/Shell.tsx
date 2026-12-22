@@ -1,6 +1,7 @@
 import MenuIcon from '@mui/icons-material/MenuOutlined';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import { __ } from '@wordpress/i18n';
 import { useEffect, useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Loading, Problem } from '../components/Notices';
@@ -37,7 +38,7 @@ export const Shell = () => {
       </PhoneSidebar>
       <Main>
         <PhoneBar>
-          <IconButton aria-label="Show menu" onClick={() => setIsMenuOpen(true)}>
+          <IconButton aria-label={__('Show menu', 'collections-dashboard')} onClick={() => setIsMenuOpen(true)}>
             <MenuIcon />
           </IconButton>
           <Typography variant="h3" component="span">

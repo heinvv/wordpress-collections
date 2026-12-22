@@ -6,6 +6,7 @@ import SwapIcon from '@mui/icons-material/SwapHorizOutlined';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import { __, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
 import { MediaPicker } from '../components/MediaPicker';
 import type { MediaFile } from '../types';
@@ -37,10 +38,10 @@ export const ImageControl = ({ field, value, onChange }: ControlProps) => {
           <Photo>
             <PhotoImage file={picking.files[id]} />
             <PhotoTools>
-              <IconButton size="small" aria-label="Choose another image" onClick={picking.open}>
+              <IconButton size="small" aria-label={__('Choose another image', 'collections-dashboard')} onClick={picking.open}>
                 <SwapIcon fontSize="small" />
               </IconButton>
-              <IconButton size="small" aria-label="Remove image" onClick={() => onChange(null)}>
+              <IconButton size="small" aria-label={__('Remove image', 'collections-dashboard')} onClick={() => onChange(null)}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             </PhotoTools>
@@ -48,7 +49,7 @@ export const ImageControl = ({ field, value, onChange }: ControlProps) => {
         ) : (
           <AddPhoto type="button" onClick={picking.open}>
             <AddIcon fontSize="small" />
-            Add image
+            {__('Add image', 'collections-dashboard')}
           </AddPhoto>
         )}
       </SingleImage>
@@ -85,13 +86,13 @@ export const GalleryControl = ({ field, value, onChange }: ControlProps) => {
           <Photo key={id}>
             <PhotoImage file={picking.files[id]} />
             <PhotoTools>
-              <IconButton size="small" aria-label={`Move photo ${index + 1} forward`} disabled={index === 0} onClick={() => move(index, -1)}>
+              <IconButton size="small" aria-label={sprintf(/* translators: %d: the number of the photo */ __('Move photo %d forward', 'collections-dashboard'), index + 1)} disabled={index === 0} onClick={() => move(index, -1)}>
                 <ArrowLeftIcon fontSize="small" />
               </IconButton>
-              <IconButton size="small" aria-label={`Move photo ${index + 1} back`} disabled={index === ids.length - 1} onClick={() => move(index, 1)}>
+              <IconButton size="small" aria-label={sprintf(/* translators: %d: the number of the photo */ __('Move photo %d back', 'collections-dashboard'), index + 1)} disabled={index === ids.length - 1} onClick={() => move(index, 1)}>
                 <ArrowRightIcon fontSize="small" />
               </IconButton>
-              <IconButton size="small" aria-label={`Remove photo ${index + 1}`} onClick={() => apply(ids.filter((item) => item !== id))}>
+              <IconButton size="small" aria-label={sprintf(/* translators: %d: the number of the photo */ __('Remove photo %d', 'collections-dashboard'), index + 1)} onClick={() => apply(ids.filter((item) => item !== id))}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             </PhotoTools>
@@ -100,13 +101,13 @@ export const GalleryControl = ({ field, value, onChange }: ControlProps) => {
         {!isFull && (
           <AddPhoto type="button" onClick={picking.open}>
             <AddIcon fontSize="small" />
-            Add photos
+            {__('Add photos', 'collections-dashboard')}
           </AddPhoto>
         )}
       </PhotoGrid>
       {maximum !== Infinity && (
         <Typography variant="caption" color="textSecondary">
-          {ids.length} of at most {maximum}
+          {sprintf(/* translators: 1: the number of photos, 2: the most photos allowed */ __('%1$d of at most %2$d', 'collections-dashboard'), ids.length, maximum)}
         </Typography>
       )}
       <MediaPicker
@@ -136,17 +137,17 @@ export const FileControl = ({ field, value, onChange }: ControlProps) => {
           <a href={file?.url} target="_blank" rel="noreferrer">
             {file?.fileName ?? `#${id}`}
           </a>
-          <IconButton size="small" aria-label="Choose another file" onClick={picking.open}>
+          <IconButton size="small" aria-label={__('Choose another file', 'collections-dashboard')} onClick={picking.open}>
             <SwapIcon fontSize="small" />
           </IconButton>
-          <IconButton size="small" aria-label="Remove file" onClick={() => onChange(null)}>
+          <IconButton size="small" aria-label={__('Remove file', 'collections-dashboard')} onClick={() => onChange(null)}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </FileRow>
       ) : (
         <div>
           <Button startIcon={<AddIcon />} onClick={picking.open}>
-            Choose file
+            {__('Choose file', 'collections-dashboard')}
           </Button>
         </div>
       )}

@@ -1,6 +1,7 @@
 import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -20,7 +21,7 @@ const describeChange = (field: Field, item: WaitingItem): { before: string; afte
   if (item.state === 'new') {
     return { before: '', after };
   }
-  return before === after ? { before: '', after: after ? `${after} (details changed)` : 'Changed' } : { before, after: after || 'Empty' };
+  return before === after ? { before: '', after: after ? sprintf(/* translators: %s: the new value */ __('%s (details changed)', 'collections-dashboard'), after) : __('Changed', 'collections-dashboard') } : { before, after: after || __('Empty', 'collections-dashboard') };
 };
 
 export const ReviewPage = () => {
@@ -51,17 +52,26 @@ export const ReviewPage = () => {
       if (conflicting.length > 0) {
         setConflicts({
           items: conflicting.map(({ kind, id }) => ({ kind, id })),
-          text: conflicting.map((result) => `${items.find((item) => item.id === result.id && item.kind === result.kind)?.title}: ${result.message}`).join(' '),
+          text: conflicting
+            .map((result) =>
+              sprintf(
+                /* translators: 1: title of the entry, 2: what happened to it */
+                __('%1$s: %2$s', 'collections-dashboard'),
+                items.find((item) => item.id === result.id && item.kind === result.kind)?.title ?? '',
+                result.message ?? '',
+              ),
+            )
+            .join(' '),
         });
       } else if (failed) {
         tellProblem(failed.message);
       } else {
         tell(
           publishedCount === 0 && sentCount > 0
-            ? 'Sent for review. An editor can now publish it.'
+            ? __('Sent for review. An editor can now publish it.', 'collections-dashboard')
             : publishedCount === 1
-              ? 'On the website now.'
-              : `${publishedCount} changes are on the website now.`,
+              ? __('On the website now.', 'collections-dashboard')
+              : sprintf(/* translators: %d: number of changes */ _n('%d change is on the website now.', '%d changes are on the website now.', publishedCount, 'collections-dashboard'), publishedCount),
         );
       }
     } catch (problem) {
@@ -73,17 +83,17 @@ export const ReviewPage = () => {
     <PageBody>
       <PageTop>
         <Grow>
-          <Typography variant="h1">Changes to publish</Typography>
+          <Typography variant="h1">{__('Changes to publish', 'collections-dashboard')}</Typography>
         </Grow>
         {items.length > 1 && (
           <Button variant="contained" loading={publish.isPending} onClick={() => void publishItems(items)}>
-            Publish {items.length} changes
+            {sprintf(/* translators: %d: number of changes */ _n('Publish %d change', 'Publish %d changes', items.length, 'collections-dashboard'), items.length)}
           </Button>
         )}
       </PageTop>
 
       {items.length === 0 ? (
-        <Empty title="Everything is on the website" text="Changes you save will wait here until you publish them." />
+        <Empty title={__('Everything is on the website', 'collections-dashboard')} text={__('Changes you save will wait here until you publish them.', 'collections-dashboard')} />
       ) : (
         <div>
           {items.map((item) => (
@@ -101,10 +111,10 @@ export const ReviewPage = () => {
                   </Typography>
                 </ChangeNames>
                 <Button size="small" variant="text" disabled={publish.isPending} onClick={() => setDiscarding(item)}>
-                  {item.state === 'new' ? 'Remove' : 'Discard'}
+                  {item.state === 'new' ? __('Remove', 'collections-dashboard') : __('Discard', 'collections-dashboard')}
                 </Button>
                 <Button size="small" variant={items.length === 1 ? 'contained' : 'outlined'} disabled={publish.isPending} onClick={() => void publishItems([item])}>
-                  Publish
+                  {__('Publish', 'collections-dashboard')}
                 </Button>
               </ChangeTop>
               <Differences>
@@ -117,7 +127,7 @@ export const ReviewPage = () => {
                         <Typography variant="subtitle2" component="dt">
                           {field.label}
                         </Typography>
-                        {item.state !== 'new' && <OldValue aria-label="Before">{before}</OldValue>}
+                        {item.state !== 'new' && <OldValue aria-label={__('Before', 'collections-dashboard')}>{before}</OldValue>}
                         <dd>{after}</dd>
                       </Difference>
                     );
@@ -130,9 +140,13 @@ export const ReviewPage = () => {
 
       <ConfirmDialog
         isOpen={discarding !== null}
-        title={discarding?.state === 'new' ? `Remove ${discarding.title}?` : `Discard the changes to ${discarding?.title}?`}
-        text={discarding?.state === 'new' ? 'It was never on the website. Everything filled in is removed.' : 'The entry goes back to what is on the website now.'}
-        confirmLabel={discarding?.state === 'new' ? 'Remove entry' : 'Discard changes'}
+        title={
+          discarding?.state === 'new'
+            ? sprintf(/* translators: %s: title of the entry */ __('Remove %s?', 'collections-dashboard'), discarding.title)
+            : sprintf(/* translators: %s: title of the entry */ __('Discard the changes to %s?', 'collections-dashboard'), discarding?.title ?? '')
+        }
+        text={discarding?.state === 'new' ? __('It was never on the website. Everything filled in is removed.', 'collections-dashboard') : __('The entry goes back to what is on the website now.', 'collections-dashboard')}
+        confirmLabel={discarding?.state === 'new' ? __('Remove entry', 'collections-dashboard') : __('Discard changes', 'collections-dashboard')}
         isRisky
         onCancel={() => setDiscarding(null)}
         onConfirm={() => {
@@ -144,9 +158,9 @@ export const ReviewPage = () => {
       />
       <ConfirmDialog
         isOpen={conflicts !== null}
-        title="Someone changed this in WordPress"
-        text={`${conflicts?.text ?? ''} Publishing replaces that with the version from here.`}
-        confirmLabel="Publish anyway"
+        title={__('Someone changed this in WordPress', 'collections-dashboard')}
+        text={sprintf(/* translators: %s: sentences that say who changed the entries */ __('%s Publishing replaces that with the version from here.', 'collections-dashboard'), conflicts?.text ?? '')}
+        confirmLabel={__('Publish anyway', 'collections-dashboard')}
         onCancel={() => setConflicts(null)}
         onConfirm={() => conflicts && void publishItems(conflicts.items, true)}
       />

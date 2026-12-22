@@ -1,5 +1,6 @@
 import UndoIcon from '@mui/icons-material/UndoOutlined';
 import Button from '@mui/material/Button';
+import { __, sprintf } from '@wordpress/i18n';
 import { formatDetailed } from '../format';
 import type { Field, MediaFile, SubField } from '../types';
 import { useFieldContext } from './FieldContext';
@@ -32,7 +33,7 @@ export const WebsiteValue = ({ field, value, current, onUse }: WebsiteValueProps
       : [];
 
   return (
-    <WebsiteBar role="note" aria-label={`${field.label} on the website`}>
+    <WebsiteBar role="note" aria-label={sprintf(/* translators: %s: a field */ __('%s on the website', 'collections-dashboard'), field.label)}>
       {images.length > 0 && (
         <WebsiteImages>
           {images.map((file) => (
@@ -41,12 +42,12 @@ export const WebsiteValue = ({ field, value, current, onUse }: WebsiteValueProps
         </WebsiteImages>
       )}
       <p>
-        <strong>On the website{images.length > 0 ? '' : ':'}</strong> {images.length > 0 ? null : text || 'Empty'}
-        {looksTheSame && images.length === 0 && ' (other details)'}
+        <strong>{images.length > 0 ? __('On the website', 'collections-dashboard') : __('On the website:', 'collections-dashboard')}</strong> {images.length > 0 ? null : text || __('Empty', 'collections-dashboard')}
+        {looksTheSame && images.length === 0 && ` ${__('(other details)', 'collections-dashboard')}`}
       </p>
       {onUse && (
-        <Button size="small" startIcon={<UndoIcon />} aria-label={`Use this for ${field.label}`} onClick={onUse}>
-          Use this
+        <Button size="small" startIcon={<UndoIcon />} aria-label={sprintf(/* translators: %s: a field */ __('Use this for %s', 'collections-dashboard'), field.label)} onClick={onUse}>
+          {__('Use this', 'collections-dashboard')}
         </Button>
       )}
     </WebsiteBar>

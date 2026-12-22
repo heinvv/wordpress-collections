@@ -6,6 +6,7 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
@@ -35,24 +36,25 @@ const AddressSection = ({ overview }: { overview: SetupOverview }) => {
   };
   return (
     <AdminSection
-      title="Address"
+      title={__('Address', 'collections-dashboard')}
       labelId="wpc-address"
       text={
         <>
-          Now at <a href={overview.url}>{overview.url.replace(/^https?:\/\//, '')}</a>. Links people saved to the old address stop working.
+          {/* translators: followed by the current address */ __('Now at', 'collections-dashboard')} <a href={overview.url}>{overview.url.replace(/^https?:\/\//, '')}</a>.{' '}
+          {__('Links people saved to the old address stop working.', 'collections-dashboard')}
         </>
       }
     >
       <Row as="form" onSubmit={submit}>
         <TextField
-          label="Address of Collections"
+          label={__('Address of Collections', 'collections-dashboard')}
           value={path}
           onChange={(event) => setPath(event.target.value)}
           required
           slotProps={{ input: { startAdornment: <InputAdornment position="start">{overview.home}</InputAdornment> } }}
         />
         <Button type="submit" disabled={save.isPending || path === overview.path}>
-          Change address
+          {__('Change address', 'collections-dashboard')}
         </Button>
       </Row>
     </AdminSection>
@@ -103,24 +105,24 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
         labelId="wpc-collection"
         text={
           collection.data.single
-            ? 'Drag the fields into the order of the form, or use the arrows. A label replaces the field’s name for data managers.'
-            : 'Drag the fields into the order of the form, or use the arrows. Drag a field to the side column to show it beside the form. A label replaces the field’s name for data managers.'
+            ? __('Drag the fields into the order of the form, or use the arrows. A label replaces the field’s name for data managers.', 'collections-dashboard')
+            : __('Drag the fields into the order of the form, or use the arrows. Drag a field to the side column to show it beside the form. A label replaces the field’s name for data managers.', 'collections-dashboard')
         }
         aside={
           <FormControlLabel
             control={<Switch checked={isEnabled} onChange={(event) => (setIsEnabled(event.target.checked), setIsDirty(true))} />}
-            label={`Show ${collection.data.label} in Collections`}
+            label={sprintf(/* translators: %s: a collection */ __('Show %s in Collections', 'collections-dashboard'), collection.data.label)}
           />
         }
       >
         <FieldTable fields={fields} hasAside={!collection.data.single} onChange={change} />
         <Actions>
           <Button type="submit" variant="contained" disabled={save.isPending || !isDirty}>
-            Save setup
+            {__('Save setup', 'collections-dashboard')}
           </Button>
           {isDirty && (
             <Button variant="text" onClick={() => (setFields(arrange(collection.data.fields)), setIsEnabled(collection.data.enabled), setIsDirty(false))}>
-              Undo changes
+              {__('Undo changes', 'collections-dashboard')}
             </Button>
           )}
         </Actions>
@@ -151,29 +153,31 @@ export const SetupScreen = () => {
 
   return (
     <AdminScreen
-      title="Setup"
+      title={__('Setup', 'collections-dashboard')}
       intro={
         <>
-          What people see in Collections, and where. Who can use Collections is set in <a href={adminConfig.urls?.permissions}>Permissions</a>.
+          {__('What people see in Collections, and where.', 'collections-dashboard')}{' '}
+          {/* translators: followed by a link to the Permissions page */ __('Who can use Collections is set in', 'collections-dashboard')}{' '}
+          <a href={adminConfig.urls?.permissions}>{__('Permissions', 'collections-dashboard')}</a>.
         </>
       }
     >
       <AddressSection overview={setup.data} />
       <div>
         <Typography variant="h2" component="h2" sx={{ mb: 0.5 }}>
-          What data managers see
+          {__('What data managers see', 'collections-dashboard')}
         </Typography>
         <Typography variant="body2" color="textSecondary">
-          New fields appear by themselves as soon as they exist in ACF or on an entry.
+          {__('New fields appear by themselves as soon as they exist in ACF or on an entry.', 'collections-dashboard')}
         </Typography>
       </div>
       {items.length === 0 ? (
-        <Typography>There is no content to set up yet.</Typography>
+        <Typography>{__('There is no content to set up yet.', 'collections-dashboard')}</Typography>
       ) : (
         <>
-          <Tabs value={name} onChange={(_event, next: string) => (isDirty ? setWaiting(next) : open(next))} variant="scrollable" aria-label="Collections to set up">
+          <Tabs value={name} onChange={(_event, next: string) => (isDirty ? setWaiting(next) : open(next))} variant="scrollable" aria-label={__('Collections to set up', 'collections-dashboard')}>
             {items.map((item) => (
-              <Tab key={item.name} value={item.name} label={item.enabled ? item.label : `${item.label} (off)`} />
+              <Tab key={item.name} value={item.name} label={item.enabled ? item.label : sprintf(/* translators: %s: a collection that is switched off */ __('%s (off)', 'collections-dashboard'), item.label)} />
             ))}
           </Tabs>
           <CollectionSetup key={name} name={name} onDirty={setIsDirty} />
@@ -181,10 +185,10 @@ export const SetupScreen = () => {
       )}
       <ConfirmDialog
         isOpen={waiting !== null}
-        title="Leave without saving?"
-        text="The changes to this collection are not saved yet."
-        confirmLabel="Leave"
-        cancelLabel="Stay"
+        title={__('Leave without saving?', 'collections-dashboard')}
+        text={__('The changes to this collection are not saved yet.', 'collections-dashboard')}
+        confirmLabel={__('Leave', 'collections-dashboard')}
+        cancelLabel={__('Stay', 'collections-dashboard')}
         onConfirm={() => (waiting && open(waiting), setWaiting(null))}
         onCancel={() => setWaiting(null)}
       />

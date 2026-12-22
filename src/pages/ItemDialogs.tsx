@@ -1,3 +1,4 @@
+import { __, sprintf } from '@wordpress/i18n';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { EntryActions } from './useEntryActions';
 
@@ -6,36 +7,36 @@ export const ItemDialogs = ({ actions, title, isNewEntry }: { actions: EntryActi
   <>
     <ConfirmDialog
       isOpen={actions.question === 'discard'}
-      title={isNewEntry ? 'Remove this new entry?' : 'Discard your changes?'}
-      text={isNewEntry ? 'It was never on the website. Everything you filled in here is removed.' : 'The entry goes back to what is on the website now.'}
-      confirmLabel={isNewEntry ? 'Remove entry' : 'Discard changes'}
+      title={isNewEntry ? __('Remove this new entry?', 'collections-dashboard') : __('Discard your changes?', 'collections-dashboard')}
+      text={isNewEntry ? __('It was never on the website. Everything you filled in here is removed.', 'collections-dashboard') : __('The entry goes back to what is on the website now.', 'collections-dashboard')}
+      confirmLabel={isNewEntry ? __('Remove entry', 'collections-dashboard') : __('Discard changes', 'collections-dashboard')}
       isRisky
       onConfirm={() => void actions.discard()}
       onCancel={actions.closeQuestion}
     />
     <ConfirmDialog
       isOpen={actions.question === 'trash'}
-      title={`Remove ${title}?`}
-      text="It disappears from the website right away. An administrator can bring it back from the WordPress trash."
-      confirmLabel="Remove entry"
+      title={sprintf(/* translators: %s: title of the entry */ __('Remove %s?', 'collections-dashboard'), title)}
+      text={__('It disappears from the website right away. An administrator can bring it back from the WordPress trash.', 'collections-dashboard')}
+      confirmLabel={__('Remove entry', 'collections-dashboard')}
       isRisky
       onConfirm={() => void actions.trash()}
       onCancel={actions.closeQuestion}
     />
     <ConfirmDialog
       isOpen={actions.question === 'conflict'}
-      title="Someone changed this in WordPress"
-      text={`${actions.conflictText} Publishing replaces that with your version.`}
-      confirmLabel="Publish my version"
+      title={__('Someone changed this in WordPress', 'collections-dashboard')}
+      text={sprintf(/* translators: %s: sentence that says who changed the entry and when */ __('%s Publishing replaces that with your version.', 'collections-dashboard'), actions.conflictText)}
+      confirmLabel={__('Publish my version', 'collections-dashboard')}
       onConfirm={() => void actions.publish(true)}
       onCancel={actions.closeQuestion}
     />
     <ConfirmDialog
       isOpen={actions.blocker.state === 'blocked'}
-      title="Leave without saving?"
-      text="Your last changes are not saved yet."
-      confirmLabel="Leave"
-      cancelLabel="Keep editing"
+      title={__('Leave without saving?', 'collections-dashboard')}
+      text={__('Your last changes are not saved yet.', 'collections-dashboard')}
+      confirmLabel={__('Leave', 'collections-dashboard')}
+      cancelLabel={__('Keep editing', 'collections-dashboard')}
       isRisky
       onConfirm={() => actions.blocker.proceed?.()}
       onCancel={() => actions.blocker.reset?.()}

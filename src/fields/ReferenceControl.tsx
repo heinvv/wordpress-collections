@@ -2,6 +2,7 @@ import Autocomplete from '@mui/material/Autocomplete';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
 import { useChoices } from '../queries';
 import type { ReferenceChoice, References } from '../types';
@@ -41,7 +42,7 @@ export const ReferenceControl = ({ field, value, onChange, controlId, hasProblem
     getOptionKey: (option: ReferenceChoice) => option.id,
     isOptionEqualToValue: (option: ReferenceChoice, current: ReferenceChoice) => option.id === current.id,
     onInputChange: (_event: unknown, text: string, reason: string) => setSearch(reason === 'input' ? text : ''),
-    noOptionsText: 'Nothing found',
+    noOptionsText: __('Nothing found', 'collections-dashboard'),
     renderOption: ({ key, ...attributes }: React.HTMLAttributes<HTMLLIElement> & { key: React.Key }, option: ReferenceChoice) => (
       <li key={key} {...attributes}>
         <Stack>
@@ -71,7 +72,7 @@ export const ReferenceControl = ({ field, value, onChange, controlId, hasProblem
           remember(choices);
           onChange(choices.length > 0 ? choices.map((choice) => choice.id) : null);
         }}
-        renderInput={(parameters) => <TextField {...parameters} error={hasProblem} placeholder={selected.length === 0 ? 'Search' : undefined} />}
+        renderInput={(parameters) => <TextField {...parameters} error={hasProblem} placeholder={selected.length === 0 ? __('Search', 'collections-dashboard') : undefined} />}
       />
     );
   }
@@ -85,7 +86,7 @@ export const ReferenceControl = ({ field, value, onChange, controlId, hasProblem
         }
         onChange(choice?.id ?? null);
       }}
-      renderInput={(parameters) => <TextField {...parameters} error={hasProblem} placeholder="Search" />}
+      renderInput={(parameters) => <TextField {...parameters} error={hasProblem} placeholder={__('Search', 'collections-dashboard')} />}
     />
   );
 };
