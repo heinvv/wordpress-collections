@@ -8,351 +8,381 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T10:52:21+00:00\n"
 "Project-Id-Version: Collections Dashboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/heinvv/wordpress-collections/issues\n"
 "X-Domain: collections-dashboard\n"
 "X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: collections-dashboard.php:3
+#: collections-dashboard.php
 msgid "Collections Dashboard"
 msgstr ""
 
 #. Description of the plugin
-#: collections-dashboard.php:4
+#: collections-dashboard.php
 msgid "A clean, light way to manage your website content. Finds your post types, ACF fields and meta fields by itself."
 msgstr ""
 
-#: includes/Abilities.php:34
-#: includes/AdminMenu.php:35
-#: includes/AdminMenu.php:55
+#: includes/Abilities.php
+#: includes/AdminMenu.php
 #: src/layout/SidebarContent.tsx
 msgid "Collections"
 msgstr ""
 
-#: includes/Abilities.php:35
+#: includes/Abilities.php
 msgid "Read and change the content of the site's collections, and publish the changes."
 msgstr ""
 
-#: includes/Abilities.php:46
+#: includes/Abilities.php
 msgid "\"entry\" for an entry of a collection, \"single\" for an options page."
 msgstr ""
 
-#: includes/Abilities.php:50
+#: includes/Abilities.php
 msgid "The entry id (a number), or the name of the options page."
 msgstr ""
 
-#: includes/Abilities.php:55
+#: includes/Abilities.php
 msgid "New values by field id, as get-fields lists them. Fields left out keep their value."
 msgstr ""
 
-#: includes/Abilities.php:61
+#: includes/Abilities.php
 msgid "List collections"
 msgstr ""
 
-#: includes/Abilities.php:62
+#: includes/Abilities.php
 msgid "Lists the collections (post types) and options pages that can be managed, with the number of entries, and how many saved changes wait to be published."
 msgstr ""
 
-#: includes/Abilities.php:69
+#: includes/Abilities.php
 msgid "Get the fields of a collection"
 msgstr ""
 
-#: includes/Abilities.php:70
+#: includes/Abilities.php
 msgid "Describes the fields of a collection: id, label, type, whether it is required, its choices and whether it can be changed here. Use the field ids as keys when saving."
 msgstr ""
 
-#: includes/Abilities.php:77
+#: includes/Abilities.php
 msgid "List entries"
 msgstr ""
 
-#: includes/Abilities.php:78
+#: includes/Abilities.php
 msgid "Lists the entries of a collection, 25 per page, newest change first. Can search, and filter on a state."
 msgstr ""
 
-#: includes/Abilities.php:86
+#: includes/Abilities.php
 msgid "visible: on the website; hidden: drafts; changed: with saved changes that are not published."
 msgstr ""
 
-#: includes/Abilities.php:101
+#: includes/Abilities.php
 msgid "Get an entry"
 msgstr ""
 
-#: includes/Abilities.php:102
+#: includes/Abilities.php
 msgid "Reads one entry or options page: its fields and their values, including saved changes that are not published yet, and the names of linked images, entries, terms and people."
 msgstr ""
 
-#: includes/Abilities.php:109
+#: includes/Abilities.php
 msgid "Save changes to an entry"
 msgstr ""
 
-#: includes/Abilities.php:110
+#: includes/Abilities.php
 msgid "Saves new values for an entry or options page. The change is kept aside and is not on the website until it is published. Values are checked the same way as in the app; problems are returned per field."
 msgstr ""
 
-#: includes/Abilities.php:119
+#: includes/Abilities.php
 msgid "Create an entry"
 msgstr ""
 
-#: includes/Abilities.php:120
+#: includes/Abilities.php
 msgid "Creates a new entry in a collection. It stays off the website until it is published."
 msgstr ""
 
-#: includes/Abilities.php:135
+#: includes/Abilities.php
 msgid "List changes waiting to be published"
 msgstr ""
 
-#: includes/Abilities.php:136
+#: includes/Abilities.php
 msgid "Lists every saved change that is not on the website yet, with the old and the new value of each field."
 msgstr ""
 
-#: includes/Abilities.php:143
+#: includes/Abilities.php
 msgid "Publish changes"
 msgstr ""
 
-#: includes/Abilities.php:144
+#: includes/Abilities.php
 msgid "Puts saved changes on the website. When a field was changed in WordPress in the meantime, nothing is published for that item and a conflict is returned, unless overwrite is true."
 msgstr ""
 
-#: includes/Abilities.php:165
+#: includes/Abilities.php
 #: src/pages/ItemDialogs.tsx
 #: src/pages/ReviewPage.tsx
 msgid "Discard changes"
 msgstr ""
 
-#: includes/Abilities.php:166
+#: includes/Abilities.php
 msgid "Throws away the saved changes of an entry or options page. A new entry that was never published is removed."
 msgstr ""
 
-#: includes/Abilities.php:215
-#: includes/Http/Routes.php:32
-#: includes/Media.php:229
+#: includes/Abilities.php
+#: includes/Http/Routes.php
+#: includes/Media.php
 msgid "This no longer exists, or you have no access to it."
 msgstr ""
 
-#: includes/AdminMenu.php:34
-#: includes/AdminMenu.php:42
-#: includes/AdminMenu.php:65
+#: includes/AdminMenu.php
 #: src/admin/RoleScreen.tsx
 #: src/admin/SetupScreen.tsx
 #: src/layout/SidebarContent.tsx
 msgid "Permissions"
 msgstr ""
 
-#: includes/AdminMenu.php:46
+#: includes/AdminMenu.php
 msgid "Open Collections"
 msgstr ""
 
-#: includes/AdminMenu.php:63
-#: includes/AdminMenu.php:134
+#: includes/AdminMenu.php
 msgid "Open"
 msgstr ""
 
-#: includes/AdminMenu.php:79
+#: includes/AdminMenu.php
 msgid "Saved. The change counts from the next thing people do."
 msgstr ""
 
-#: includes/AdminMenu.php:82
+#: includes/AdminMenu.php
 msgid "Role added. Choose what it may do, then give it to people under Users."
 msgstr ""
 
-#: includes/AdminMenu.php:85
+#: includes/AdminMenu.php
 msgid "Role removed."
 msgstr ""
 
-#: includes/AdminMenu.php:88
+#: includes/AdminMenu.php
 msgid "Access taken away. They are signed out, and keep any other role they had, or are a subscriber now."
 msgstr ""
 
 #. translators: %s: email address
-#: includes/AdminMenu.php:92
+#: includes/AdminMenu.php
 #, php-format
 msgid "%s was added, but the email could not be sent. Ask them to use \"Lost your password?\" on the login page."
 msgstr ""
 
 #. translators: %s: email address
-#: includes/AdminMenu.php:96
+#: includes/AdminMenu.php
 #, php-format
 msgid "Invitation sent to %s."
 msgstr ""
 
 #. translators: %s: name
-#: includes/AdminMenu.php:99
+#: includes/AdminMenu.php
 #, php-format
 msgid "%s is a data manager now, next to their own role."
 msgstr ""
 
-#: includes/AdminMenu.php:121
+#: includes/AdminMenu.php
 msgid "closed"
 msgstr ""
 
-#: includes/AdminMenu.php:121
+#: includes/AdminMenu.php
 msgid "open"
 msgstr ""
 
-#: includes/AdminMenu.php:124
+#: includes/AdminMenu.php
 #: src/admin/PermissionsScreen.tsx
 msgid "WordPress dashboard"
 msgstr ""
 
 #. translators: %s: open or closed
-#: includes/AdminMenu.php:130
+#: includes/AdminMenu.php
 #, php-format
 msgid "Like their role (%s)"
 msgstr ""
 
-#: includes/AdminMenu.php:133
+#: includes/AdminMenu.php
 #: src/admin/PermissionsScreen.tsx
 msgid "Closed: Collections only"
 msgstr ""
 
-#: includes/AdminScreen.php:49
+#: includes/AdminScreen.php
 msgid "Turn on JavaScript to change the settings of Collections."
 msgstr ""
 
-#: includes/Appearance.php:23
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "Repository"
 msgstr ""
 
-#: includes/Appearance.php:23
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "Neutral greys and quiet lines. The default."
 msgstr ""
 
-#: includes/Appearance.php:24
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "Paper"
 msgstr ""
 
-#: includes/Appearance.php:24
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "Warm, paper-like greys and rounder corners."
 msgstr ""
 
-#: includes/Appearance.php:25
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "Slate"
 msgstr ""
 
-#: includes/Appearance.php:25
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "Cool blue-greys, a little more technical."
 msgstr ""
 
-#: includes/Appearance.php:26
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "Contrast"
 msgstr ""
 
-#: includes/Appearance.php:26
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "Darker text and lines that stand out, and square corners."
 msgstr ""
 
-#: includes/Appearance.php:27
+#: includes/Appearance.php
 #: src/admin/AppearanceScreen.tsx
 #: src/design/themes.ts
 msgid "Compact"
 msgstr ""
 
-#: includes/Appearance.php:27
+#: includes/Appearance.php
 #: src/design/themes.ts
 msgid "The default colours with smaller controls, so more rows fit."
 msgstr ""
 
-#: includes/Appearance.php:103
-msgid "You may not change the custom CSS of this site."
+#: includes/Appearance.php
+#: src/design/themes.ts
+msgid "Ocean"
 msgstr ""
 
-#: includes/Appearance.php:106
+#: includes/Appearance.php
+#: src/design/themes.ts
+msgid "Blue from top to bottom: sky-blue surfaces, deep blue buttons."
+msgstr ""
+
+#: includes/Appearance.php
+#: src/admin/AppearanceScreen.tsx
+#: src/design/themes.ts
+msgid "Typewriter"
+msgstr ""
+
+#: includes/Appearance.php
+#: src/design/themes.ts
+msgid "Courier on cream paper, ink-black lines and square corners."
+msgstr ""
+
+#: includes/Appearance.php
+#: src/design/themes.ts
+msgid "Material"
+msgstr ""
+
+#: includes/Appearance.php
+#: src/design/themes.ts
+msgid "The MUI look: Roboto, blue, raised cards and buttons in capitals."
+msgstr ""
+
+#: includes/Appearance.php
+msgid "Give the template a name."
+msgstr ""
+
+#: includes/Appearance.php
 msgid "Custom CSS cannot contain HTML tags."
 msgstr ""
 
-#: includes/AppearanceAdmin.php:29
+#: includes/Appearance.php
+msgid "You may not change the custom CSS of this site."
+msgstr ""
+
+#: includes/AppearanceAdmin.php
 #: src/admin/AppearanceScreen.tsx
 #: src/layout/ColorModeMenu.tsx
 #: src/layout/SidebarContent.tsx
 msgid "Appearance"
 msgstr ""
 
-#: includes/AppearanceAdmin.php:55
+#: includes/AppearanceAdmin.php
 msgid "Appearance saved. Everyone sees it from the next page they open."
 msgstr ""
 
-#: includes/AppearanceAdmin.php:61
+#: includes/AppearanceAdmin.php
 msgid "You cannot change how Collections looks."
 msgstr ""
 
-#: includes/Entries/EntryForm.php:19
-#: includes/Sources/MetaBoxSource.php:108
-#: includes/Sources/PodsSource.php:93
+#: includes/Entries/EntryForm.php
+#: includes/Sources/MetaBoxSource.php
+#: includes/Sources/PodsSource.php
 msgid "This kind of field can only be changed in WordPress."
 msgstr ""
 
-#: includes/Entries/EntryForm.php:52
+#: includes/Entries/EntryForm.php
 msgid "This page is designed in Elementor. Anything without a field here can only be changed there."
 msgstr ""
 
-#: includes/Entries/EntryForm.php:55
+#: includes/Entries/EntryForm.php
 msgid "This content is made with blocks. It can only be changed in WordPress."
 msgstr ""
 
-#: includes/Entries/EntryForm.php:59
+#: includes/Entries/EntryForm.php
 msgid "Some sections here are switched off or renamed. They can only be changed in WordPress."
 msgstr ""
 
-#: includes/Entries/EntryForm.php:64
+#: includes/Entries/EntryForm.php
 msgid "This text contains embedded code, such as a video or a form. An administrator can change it."
 msgstr ""
 
 #. translators: %s: field names
-#: includes/Entries/PublishChanges.php:47
+#: includes/Entries/PublishChanges.php
 #, php-format
 msgid "Changed in WordPress in the meantime: %s."
 msgstr ""
 
-#: includes/Entries/ReviewChanges.php:39
-#: includes/StagedChanges.php:112
+#: includes/Entries/ReviewChanges.php
+#: includes/StagedChanges.php
 msgid "Someone"
 msgstr ""
 
-#: includes/Entries/SaveEntry.php:34
+#: includes/Entries/SaveEntry.php
 msgid "Untitled"
 msgstr ""
 
-#: includes/Entries/SaveEntry.php:101
+#: includes/Entries/SaveEntry.php
 msgid "Some fields need your attention."
 msgstr ""
 
 #. translators: %d: pixels
-#: includes/FieldTypes/MediaType.php:66
+#: includes/FieldTypes/MediaType.php
 #, php-format
 msgid "At least %d pixels wide"
 msgstr ""
 
 #. translators: %d: pixels
-#: includes/FieldTypes/MediaType.php:68
+#: includes/FieldTypes/MediaType.php
 #, php-format
 msgid "At least %d pixels high"
 msgstr ""
 
 #. translators: %d: pixels
-#: includes/FieldTypes/MediaType.php:70
+#: includes/FieldTypes/MediaType.php
 #, php-format
 msgid "At most %d pixels wide"
 msgstr ""
 
 #. translators: %d: pixels
-#: includes/FieldTypes/MediaType.php:72
+#: includes/FieldTypes/MediaType.php
 #, php-format
 msgid "At most %d pixels high"
 msgstr ""
 
 #. translators: %s: size such as 2 MB
 #. translators: %s: a file size, such as 2 MB
-#: includes/FieldTypes/MediaType.php:74
+#: includes/FieldTypes/MediaType.php
 #: src/components/mediaFit.ts
 #, js-format,php-format
 msgid "At least %s"
@@ -360,26 +390,26 @@ msgstr ""
 
 #. translators: %s: size such as 2 MB
 #. translators: %s: a file size, such as 2 MB
-#: includes/FieldTypes/MediaType.php:76
+#: includes/FieldTypes/MediaType.php
 #: src/components/mediaFit.ts
 #, js-format,php-format
 msgid "At most %s"
 msgstr ""
 
 #. translators: %s: field label
-#: includes/FieldValues.php:67
+#: includes/FieldValues.php
 #, php-format
 msgid "%s is not valid."
 msgstr ""
 
 #. translators: %s: field label
-#: includes/FieldValues.php:76
+#: includes/FieldValues.php
 #, php-format
 msgid "%s is required."
 msgstr ""
 
 #. translators: 1: field label, 2: largest number of items
-#: includes/FieldValues.php:101
+#: includes/FieldValues.php
 #, php-format
 msgid "%1$s takes at most %2$d item."
 msgid_plural "%1$s takes at most %2$d items."
@@ -387,104 +417,113 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: entry number
-#: includes/FieldValues.php:234
+#: includes/FieldValues.php
 #, php-format
 msgid "Untitled (%d)"
 msgstr ""
 
-#: includes/Http/AdminRoutes.php:277
+#: includes/Http/AdminRoutes.php
 msgid "You cannot add people to this site."
 msgstr ""
 
-#: includes/Http/CollectionRoutes.php:55
-#: includes/Sources/AioseoSource.php:169
-#: includes/Sources/RankMathSource.php:172
-#: includes/Sources/YoastSource.php:99
-#: includes/Sources/YoastSource.php:118
+#: includes/Http/AdminRoutes.php
+msgid "Template saved."
+msgstr ""
+
+#: includes/Http/AdminRoutes.php
+msgid "Template deleted."
+msgstr ""
+
+#: includes/Http/AdminRoutes.php
+msgid "There is no such template."
+msgstr ""
+
+#: includes/Http/CollectionRoutes.php
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 #: src/format.ts
 msgid "Yes"
 msgstr ""
 
-#: includes/Http/CollectionRoutes.php:59
-#: includes/Sources/AioseoSource.php:173
-#: includes/Sources/RankMathSource.php:176
-#: includes/Sources/YoastSource.php:103
-#: includes/Sources/YoastSource.php:122
+#: includes/Http/CollectionRoutes.php
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 #: src/format.ts
 msgid "No"
 msgstr ""
 
-#: includes/Http/MediaRoutes.php:58
-#: includes/Http/MediaRoutes.php:102
+#: includes/Http/MediaRoutes.php
 msgid "No file arrived. It may be too large for this site."
 msgstr ""
 
 #. translators: %s: size such as 2 MB
-#: includes/Http/MediaRoutes.php:64
+#: includes/Http/MediaRoutes.php
 #, php-format
 msgid "This file is too large. The most this site accepts is %s."
 msgstr ""
 
-#: includes/Media.php:119
+#: includes/Media.php
 msgid "Site settings"
 msgstr ""
 
-#: includes/Media.php:162
+#: includes/Media.php
 msgid "This file is still used. Remove it from those places first."
 msgstr ""
 
-#: includes/Media.php:164
+#: includes/Media.php
 msgid "The file could not be removed."
 msgstr ""
 
-#: includes/Media.php:187
+#: includes/Media.php
 msgid "This kind of file is not allowed on this site."
 msgstr ""
 
-#: includes/Media.php:192
+#: includes/Media.php
 msgid "Replace an image with another image."
 msgstr ""
 
-#: includes/Media.php:192
+#: includes/Media.php
 msgid "Replace this file with a file that is not an image."
 msgstr ""
 
-#: includes/People.php:18
+#: includes/People.php
 msgid "Choose a person first."
 msgstr ""
 
-#: includes/People.php:22
+#: includes/People.php
 msgid "This person no longer exists."
 msgstr ""
 
-#: includes/People.php:25
+#: includes/People.php
 msgid "Administrators already have access and keep their own role."
 msgstr ""
 
-#: includes/People.php:34
+#: includes/People.php
 msgid "You cannot add new people on this site."
 msgstr ""
 
-#: includes/People.php:39
+#: includes/People.php
 msgid "Enter a valid email address."
 msgstr ""
 
-#: includes/People.php:42
+#: includes/People.php
 msgid "This person already has an account. Find them under \"Existing user\"."
 msgstr ""
 
-#: includes/People.php:67
+#: includes/People.php
 msgid "This person is not a data manager."
 msgstr ""
 
 #. translators: %s: site name
-#: includes/People.php:88
+#: includes/People.php
 #, php-format
 msgid "You can now manage the content of %s"
 msgstr ""
 
 #. translators: 1: name, 2: site name, 3: link to choose a password, 4: address of the app
-#: includes/People.php:91
+#: includes/People.php
 #, php-format
 msgid ""
 "Hello %1$s,\n"
@@ -498,541 +537,715 @@ msgid ""
 "%4$s"
 msgstr ""
 
-#: includes/Permissions.php:111
+#: includes/Permissions.php
 msgid "You can view this page. An editor can change it."
 msgstr ""
 
-#: includes/Permissions.php:116
+#: includes/Permissions.php
 msgid "This entry is on the website or waiting for review. An editor can change it now."
 msgstr ""
 
 #. translators: %s: name of the person who wrote the entry
-#: includes/Permissions.php:120
+#: includes/Permissions.php
 #, php-format
 msgid "You can view this entry. %s and editors can change it."
 msgstr ""
 
-#: includes/Permissions.php:122
+#: includes/Permissions.php
 msgid "You can view this entry. An editor can change it."
 msgstr ""
 
-#: includes/Permissions.php:126
+#: includes/Permissions.php
 msgid "You cannot change this. Ask an editor."
 msgstr ""
 
-#: includes/Role.php:23
+#: includes/Role.php
 #: src/layout/SidebarContent.tsx
 msgid "Data manager"
 msgstr ""
 
-#: includes/Roles.php:22
+#: includes/Roles.php
 msgid "Posts and other collections"
 msgstr ""
 
-#: includes/Roles.php:23
+#: includes/Roles.php
 msgid "Write their own entries"
 msgstr ""
 
-#: includes/Roles.php:24
-#: includes/Roles.php:36
+#: includes/Roles.php
 msgid "Publish them"
 msgstr ""
 
-#: includes/Roles.php:25
+#: includes/Roles.php
 msgid "Change their own entries after publishing"
 msgstr ""
 
-#: includes/Roles.php:26
-#: includes/Roles.php:38
+#: includes/Roles.php
 msgid "Remove their own drafts"
 msgstr ""
 
-#: includes/Roles.php:27
+#: includes/Roles.php
 msgid "Remove their own published entries"
 msgstr ""
 
-#: includes/Roles.php:28
+#: includes/Roles.php
 msgid "Change everyone's entries"
 msgstr ""
 
-#: includes/Roles.php:29
+#: includes/Roles.php
 msgid "Remove everyone's entries"
 msgstr ""
 
-#: includes/Roles.php:30
+#: includes/Roles.php
 msgid "See private entries"
 msgstr ""
 
-#: includes/Roles.php:31
+#: includes/Roles.php
 msgid "Change private entries"
 msgstr ""
 
-#: includes/Roles.php:32
+#: includes/Roles.php
 msgid "Remove private entries"
 msgstr ""
 
-#: includes/Roles.php:34
+#: includes/Roles.php
 msgid "Pages"
 msgstr ""
 
-#: includes/Roles.php:35
+#: includes/Roles.php
 msgid "Write their own pages"
 msgstr ""
 
-#: includes/Roles.php:37
+#: includes/Roles.php
 msgid "Change their own pages after publishing"
 msgstr ""
 
-#: includes/Roles.php:39
+#: includes/Roles.php
 msgid "Remove their own published pages"
 msgstr ""
 
-#: includes/Roles.php:40
+#: includes/Roles.php
 msgid "Change everyone's pages"
 msgstr ""
 
-#: includes/Roles.php:41
+#: includes/Roles.php
 msgid "Remove everyone's pages"
 msgstr ""
 
-#: includes/Roles.php:42
+#: includes/Roles.php
 msgid "See private pages"
 msgstr ""
 
-#: includes/Roles.php:43
+#: includes/Roles.php
 msgid "Change private pages"
 msgstr ""
 
-#: includes/Roles.php:44
+#: includes/Roles.php
 msgid "Remove private pages"
 msgstr ""
 
-#: includes/Roles.php:46
-#: src/fields/ChoiceControl.tsx
+#: includes/Roles.php
 #: src/fields/ChoiceControl.tsx
 msgid "Other"
 msgstr ""
 
-#: includes/Roles.php:47
+#: includes/Roles.php
 msgid "Upload files"
 msgstr ""
 
-#: includes/Roles.php:48
+#: includes/Roles.php
 msgid "Manage categories and tags"
 msgstr ""
 
-#: includes/Roles.php:124
+#: includes/Roles.php
 msgid "This role cannot be changed here."
 msgstr ""
 
-#: includes/Roles.php:141
+#: includes/Roles.php
 msgid "Give the role a name."
 msgstr ""
 
-#: includes/Roles.php:144
+#: includes/Roles.php
 msgid "A role with this name already exists."
 msgstr ""
 
-#: includes/Roles.php:164
+#: includes/Roles.php
 msgid "Only roles added here can be removed here."
 msgstr ""
 
-#: includes/Roles.php:167
+#: includes/Roles.php
 msgid "Some people still have this role. Give them another role first."
 msgstr ""
 
 #. translators: %s: name
-#: includes/Screen.php:75
+#: includes/Screen.php
 #, php-format
 msgid "You are signed in as %s. Ask the administrator of this site for access."
 msgstr ""
 
-#: includes/Screen.php:80
+#: includes/Screen.php
 msgid "Sign in as someone else"
 msgstr ""
 
-#: includes/Screen.php:82
+#: includes/Screen.php
 msgid "You have no access here"
 msgstr ""
 
-#: includes/Settings.php:74
+#: includes/Settings.php
 msgid "Enter an address."
 msgstr ""
 
-#: includes/Settings.php:78
+#: includes/Settings.php
 msgid "WordPress uses this address itself. Choose another one."
 msgstr ""
 
 #. translators: %s: page title
-#: includes/Settings.php:91
+#: includes/Settings.php
 #, php-format
 msgid "The page \"%s\" already uses this address."
 msgstr ""
 
-#: includes/Settings.php:97
+#: includes/Settings.php
 msgid "An archive page already uses this address."
 msgstr ""
 
-#: includes/SetupAdmin.php:29
+#: includes/SetupAdmin.php
 #: src/admin/PermissionsScreen.tsx
 #: src/admin/SetupScreen.tsx
 #: src/layout/SidebarContent.tsx
 msgid "Setup"
 msgstr ""
 
-#: includes/SetupAdmin.php:75
+#: includes/SetupAdmin.php
 msgid "Address changed."
 msgstr ""
 
-#: includes/SetupAdmin.php:78
+#: includes/SetupAdmin.php
 msgid "Nothing was changed."
 msgstr ""
 
-#: includes/SetupAdmin.php:98
+#: includes/SetupAdmin.php
 msgid "Setup saved."
 msgstr ""
 
-#: includes/SetupAdmin.php:109
+#: includes/SetupAdmin.php
 msgid "You cannot change the setup of Collections."
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:72
-#: includes/Sources/RankMathSource.php:73
-#: includes/Sources/YoastSource.php:67
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "SEO title"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:75
+#: includes/Sources/AioseoSource.php
 msgid "The title in search results. Empty means AIOSEO’s template for this collection."
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:79
-#: includes/Sources/RankMathSource.php:80
-#: includes/Sources/YoastSource.php:74
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Meta description"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:79
-#: includes/Sources/RankMathSource.php:80
-#: includes/Sources/YoastSource.php:74
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "The text under the title in search results."
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:83
-#: includes/Sources/YoastSource.php:78
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/YoastSource.php
 msgid "Focus keyphrase"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:86
+#: includes/Sources/AioseoSource.php
 msgid "The search words this page should be found for. AIOSEO uses it in its analysis in WordPress."
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:89
-#: includes/Sources/RankMathSource.php:92
-#: includes/Sources/YoastSource.php:87
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Show in search results"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:90
-#: includes/Sources/RankMathSource.php:98
-#: includes/Sources/YoastSource.php:112
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Search engines follow its links"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:94
-#: includes/Sources/RankMathSource.php:105
-#: includes/Sources/YoastSource.php:131
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Canonical URL"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:98
-#: includes/Sources/RankMathSource.php:109
-#: includes/Sources/YoastSource.php:135
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Only when this page copies another one: the address of the original."
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:101
-#: includes/Sources/YoastSource.php:138
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/YoastSource.php
 msgid "Cornerstone content"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:101
-#: includes/Sources/RankMathSource.php:112
-#: includes/Sources/YoastSource.php:138
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "One of the most important pages of the website."
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:104
-#: includes/Sources/RankMathSource.php:68
-#: includes/Sources/YoastSource.php:141
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Social media"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:110
-#: includes/Sources/RankMathSource.php:116
-#: includes/Sources/YoastSource.php:147
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Social title"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:116
-#: includes/Sources/RankMathSource.php:122
-#: includes/Sources/YoastSource.php:153
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Social description"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:120
-#: includes/Sources/RankMathSource.php:126
-#: includes/Sources/YoastSource.php:157
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Social image"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:123
+#: includes/Sources/AioseoSource.php
 msgid "Shown when the page is shared. Empty means AIOSEO’s choice for this collection."
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:164
-#: includes/Sources/RankMathSource.php:167
-#: includes/Sources/YoastSource.php:95
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "As the collection: no"
 msgstr ""
 
-#: includes/Sources/AioseoSource.php:165
-#: includes/Sources/RankMathSource.php:168
-#: includes/Sources/YoastSource.php:94
+#: includes/Sources/AioseoSource.php
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "As the collection: yes"
 msgstr ""
 
-#: includes/Sources/MetaBoxSource.php:153
+#: includes/Sources/MetaBoxSource.php
 msgid "A field that can be repeated (cloned) can only be changed in WordPress."
 msgstr ""
 
-#: includes/Sources/MetaBoxSource.php:156
+#: includes/Sources/MetaBoxSource.php
 msgid "This date is stored in a format that can only be changed in WordPress."
 msgstr ""
 
-#: includes/Sources/MetaBoxSource.php:159
-#: includes/Sources/PodsSource.php:172
+#: includes/Sources/MetaBoxSource.php
+#: includes/Sources/PodsSource.php
 msgid "A field with several files can only be changed in WordPress."
 msgstr ""
 
-#: includes/Sources/MetaSource.php:23
+#: includes/Sources/MetaSource.php
 msgid "Meta field"
 msgstr ""
 
-#: includes/Sources/PodsSource.php:163
+#: includes/Sources/PodsSource.php
 msgid "A field that can be repeated can only be changed in WordPress."
 msgstr ""
 
-#: includes/Sources/PodsSource.php:166
+#: includes/Sources/PodsSource.php
 msgid "This field is read-only in Pods."
 msgstr ""
 
-#: includes/Sources/PodsSource.php:169
+#: includes/Sources/PodsSource.php
 msgid "Pods only lets certain people change this field."
 msgstr ""
 
-#: includes/Sources/RankMathSource.php:76
+#: includes/Sources/RankMathSource.php
 msgid "The title in search results. Empty means Rank Math’s template for this collection."
 msgstr ""
 
-#: includes/Sources/RankMathSource.php:84
+#: includes/Sources/RankMathSource.php
 msgid "Focus keywords"
 msgstr ""
 
-#: includes/Sources/RankMathSource.php:87
+#: includes/Sources/RankMathSource.php
 msgid "The search words this page should be found for, separated by commas; the first is the main one. Rank Math uses them in its analysis in WordPress."
 msgstr ""
 
-#: includes/Sources/RankMathSource.php:112
+#: includes/Sources/RankMathSource.php
 msgid "Pillar content"
 msgstr ""
 
-#: includes/Sources/RankMathSource.php:129
-#: includes/Sources/YoastSource.php:160
+#: includes/Sources/RankMathSource.php
+#: includes/Sources/YoastSource.php
 msgid "Shown when the page is shared. Empty means the featured image."
 msgstr ""
 
-#: includes/Sources/TaxonomySource.php:15
+#: includes/Sources/TaxonomySource.php
 msgid "Taxonomy"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:47
+#: includes/Sources/WooCommerceSource.php
 msgid "Regular price"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:48
+#: includes/Sources/WooCommerceSource.php
 msgid "Sale price"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:48
+#: includes/Sources/WooCommerceSource.php
 msgid "Leave empty when the product is not on sale."
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:49
+#: includes/Sources/WooCommerceSource.php
 msgid "SKU"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:49
+#: includes/Sources/WooCommerceSource.php
 msgid "Stock keeping unit: a code that is unique to this product."
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:53
+#: includes/Sources/WooCommerceSource.php
 msgid "Stock"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:57
+#: includes/Sources/WooCommerceSource.php
 msgid "Set the status by hand"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:58
+#: includes/Sources/WooCommerceSource.php
 msgid "Count the quantity"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:64
+#: includes/Sources/WooCommerceSource.php
 msgid "Quantity in stock"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:65
+#: includes/Sources/WooCommerceSource.php
 msgid "Stock status"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:66
+#: includes/Sources/WooCommerceSource.php
 msgid "Product gallery"
 msgstr ""
 
-#: includes/Sources/WooCommerceSource.php:79
+#: includes/Sources/WooCommerceSource.php
 msgid "Product data"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:40
+#: includes/Sources/WordPressSource.php
 #: src/pages/MediaDetails.tsx
 #: src/pages/SearchPreview.tsx
 msgid "Title"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:43
+#: includes/Sources/WordPressSource.php
 #: src/layout/SidebarContent.tsx
 #: src/pages/ItemEditor.tsx
 msgid "Content"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:46
+#: includes/Sources/WordPressSource.php
 msgid "Excerpt"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:49
+#: includes/Sources/WordPressSource.php
 msgid "Featured image"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:56
+#: includes/Sources/WordPressSource.php
 msgid "Publish date"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:60
+#: includes/Sources/WordPressSource.php
 msgid "Empty means the moment it goes on the website. A date in the future schedules it."
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:69
+#: includes/Sources/WordPressSource.php
 msgid "Slug"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:74
+#: includes/Sources/WordPressSource.php
 msgid "The last part of the web address. Empty means it is made from the title."
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:83
+#: includes/Sources/WordPressSource.php
 msgid "Allow comments"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:96
+#: includes/Sources/WordPressSource.php
 msgid "Sticky"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:101
+#: includes/Sources/WordPressSource.php
 msgid "Keeps it at the top of the blog."
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:113
+#: includes/Sources/WordPressSource.php
 #: src/pages/CollectionFilters.tsx
 msgid "Visible"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:117
+#: includes/Sources/WordPressSource.php
 #: src/pages/CollectionFilters.tsx
 msgid "Hidden"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:123
+#: includes/Sources/WordPressSource.php
 msgid "Private: only for people who can edit it"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:126
+#: includes/Sources/WordPressSource.php
 #: src/fields/WebsiteValue.tsx
 #: src/pages/CollectionFilters.tsx
 msgid "On the website"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:137
+#: includes/Sources/WordPressSource.php
 msgid "Parent"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:153
+#: includes/Sources/WordPressSource.php
 #: src/admin/FieldTable.tsx
 msgid "Order"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:158
+#: includes/Sources/WordPressSource.php
 msgid "Lower numbers come first where the website sorts by order."
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:168
+#: includes/Sources/WordPressSource.php
+#: src/admin/AppearanceScreen.tsx
 msgid "Template"
 msgstr ""
 
-#: includes/Sources/WordPressSource.php:172
+#: includes/Sources/WordPressSource.php
 msgid "Default template"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:70
+#: includes/Sources/YoastSource.php
 msgid "The title in search results. Empty means Yoast’s template for this collection."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:81
+#: includes/Sources/YoastSource.php
 msgid "The search words this page should be found for. Yoast uses it in its analysis in WordPress."
 msgstr ""
 
-#: includes/WooCommerce.php:53
+#: includes/WooCommerce.php
 #: src/pages/MediaDetails.tsx
 #: src/pages/SearchPreview.tsx
 msgid "Description"
 msgstr ""
 
-#: includes/WooCommerce.php:55
+#: includes/WooCommerce.php
 msgid "Short description"
 msgstr ""
 
-#: includes/WooCommerce.php:57
+#: includes/WooCommerce.php
 msgid "Product image"
 msgstr ""
 
-#: includes/WooCommerce.php:76
+#: includes/WooCommerce.php
 msgid "This product has its prices on its variations or grouped products. They can only be changed in WooCommerce."
 msgstr ""
 
-#: includes/WooCommerce.php:95
+#: includes/WooCommerce.php
 msgid "A price cannot be below zero."
 msgstr ""
 
-#: includes/WooCommerce.php:101
+#: includes/WooCommerce.php
 msgid "The sale price must be lower than the regular price."
 msgstr ""
 
-#: includes/WooCommerce.php:106
+#: includes/WooCommerce.php
 msgid "Another product already has this SKU."
 msgstr ""
 
-#: templates/app.php:58
+#: templates/app.php
 msgid "Turn on JavaScript to manage your content."
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Use this image"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Change"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+#: src/components/MediaPickerDialog.tsx
+msgid "Choose an image"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+#: src/pages/MediaDetails.tsx
+#: src/pages/ReviewPage.tsx
+msgid "Remove"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+#: src/admin/PermissionsScreen.tsx
+#: src/pages/CollectionPage.tsx
+msgid "Name"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Empty: the site title."
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Logo"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Logo in dark mode"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "A square image works best; it is shown at 30 pixels. Without a logo the sidebar shows the site icon. The preview shows the name and logo once you save."
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Background"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Sidebar"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+#: src/fields/LinkControl.tsx
+msgid "Text"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Secondary text"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Lines"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Accent: the main button and selected choices"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Accent under the pointer"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Text on the accent"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Text under the pointer"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Softer text"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Dots and placeholders"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Dashed lines"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Lines under the pointer"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Field borders"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Rows under the pointer"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Selected rows"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Table headers and quiet panels"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Problems"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Changes not on the website yet"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Text of changes not on the website yet"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Background of changes not on the website yet"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Mode"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Light mode"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Dark mode"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Text may be hard to read: 4.5:1 is the least for text."
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Contrast of the text with this colour."
+msgstr ""
+
+#. translators: %s: a contrast ratio such as 7.2
+#: src/admin/appearance/ColorEditor.tsx
+#, js-format
+msgid "%s:1"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Template’s"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "All 21 colours"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Make dark mode from light"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Template’s light colours"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Template’s dark colours"
+msgstr ""
+
+#: src/admin/appearance/TemplateGallery.tsx
+msgid "changed"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1053,15 +1266,130 @@ msgid "Comfortable"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "System font"
+msgctxt "headings"
+msgid "Regular"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Theme"
+msgid "Bold"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Details"
+msgid "Flat, with lines"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Material, raised"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "System"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Humanist"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Serif"
+msgstr ""
+
+#. translators: %d: a number of pixels
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "%d px"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "This file is not a Collections template."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Template loaded. Check the preview, then save."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Your templates"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Keep the look you made under a name, or bring one from another site as a file."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Use"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Download as a file"
+msgstr ""
+
+#. translators: %s: template name
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "Download %s"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Delete"
+msgstr ""
+
+#. translators: %s: template name
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "Delete %s"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Template name"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Save as template"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Collections template"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Download this look as a file"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Load a template file"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Colours"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Six colours set the look; the shades in between follow them. Light and dark mode each have their own."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Type and shape"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Font"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "None of these is downloaded: Geist comes with Collections, the others are on people’s computers, or one like it is."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Text size"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Headings"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1073,19 +1401,15 @@ msgid "Density"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Font"
+msgid "Style"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Use an accent colour"
+msgid "Logo and name"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Accent colour"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "For the main button and selected choices. Amber stays for changes that are not on the website yet, and red for problems."
+msgid "At the top of the sidebar, linking to the website."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1093,22 +1417,7 @@ msgid "Custom CSS"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Added after the app’s own styles."
-msgstr ""
-
-#. translators: followed by a list of CSS variable names
-#: src/admin/AppearanceScreen.tsx
-msgid "Colours and corners are CSS variables, such as"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgctxt "between the last two CSS variables in a list"
-msgid "and"
-msgstr ""
-
-#. translators: followed by a CSS selector for dark mode
-#: src/admin/AppearanceScreen.tsx
-msgid "set them under"
+msgid "Added after the app’s own styles. Every colour and corner is a CSS variable; set them under"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1116,19 +1425,35 @@ msgid "for dark mode."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
+msgid "How to change the look, with examples"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
 msgid "Only people who may edit CSS on this site can change it."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
+msgid "The variables"
+msgstr ""
+
+#. translators: %d: number of changed parts: theme, CSS, logo and name
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "%d change not saved"
+msgid_plural "%d changes not saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Everything is saved."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Default look"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
 msgid "Save appearance"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Back to the default theme"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Back to the default theme changes the choices above and keeps the custom CSS. Save to apply it."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1293,13 +1618,6 @@ msgid "A new role uses Collections. It can only get content permissions, never s
 msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
-#: src/admin/PermissionsScreen.tsx
-#: src/admin/PermissionsScreen.tsx
-#: src/pages/CollectionPage.tsx
-msgid "Name"
-msgstr ""
-
-#: src/admin/PermissionsScreen.tsx
 msgid "Starts with what this role may do"
 msgstr ""
 
@@ -1316,7 +1634,6 @@ msgid "Data managers may change every entry in Collections, whatever their own r
 msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
-#: src/admin/PermissionsScreen.tsx
 msgid "Email"
 msgstr ""
 
@@ -1324,7 +1641,6 @@ msgstr ""
 msgid "No data managers yet. Give access to someone below."
 msgstr ""
 
-#: src/admin/PermissionsScreen.tsx
 #: src/admin/PermissionsScreen.tsx
 msgid "Take away access"
 msgstr ""
@@ -1418,7 +1734,6 @@ msgstr ""
 msgid "Possible once nobody has it."
 msgstr ""
 
-#: src/admin/RoleScreen.tsx
 #: src/admin/RoleScreen.tsx
 msgid "Remove role"
 msgstr ""
@@ -1605,10 +1920,6 @@ msgid "Choose photos"
 msgstr ""
 
 #: src/components/MediaPickerDialog.tsx
-msgid "Choose an image"
-msgstr ""
-
-#: src/components/MediaPickerDialog.tsx
 msgid "Choose a file"
 msgstr ""
 
@@ -1734,10 +2045,6 @@ msgid "Add section"
 msgstr ""
 
 #: src/fields/LinkControl.tsx
-msgid "Text"
-msgstr ""
-
-#: src/fields/LinkControl.tsx
 msgid "Link text"
 msgstr ""
 
@@ -1810,7 +2117,6 @@ msgstr ""
 msgid "Nothing found"
 msgstr ""
 
-#: src/fields/ReferenceControl.tsx
 #: src/fields/ReferenceControl.tsx
 msgid "Search"
 msgstr ""
@@ -1956,11 +2262,9 @@ msgid "Media"
 msgstr ""
 
 #: src/layout/SidebarContent.tsx
-#: src/layout/SidebarContent.tsx
 msgid "Administrator"
 msgstr ""
 
-#: src/layout/SidebarContent.tsx
 #: src/layout/SidebarContent.tsx
 msgid "Sign out"
 msgstr ""
@@ -2026,7 +2330,6 @@ msgstr ""
 msgid "Filter (%d)"
 msgstr ""
 
-#: src/pages/CollectionFilters.tsx
 #: src/pages/CollectionFilters.tsx
 msgid "Filter"
 msgstr ""
@@ -2100,7 +2403,6 @@ msgstr ""
 msgid "The entry goes back to what is on the website now."
 msgstr ""
 
-#: src/pages/ItemDialogs.tsx
 #: src/pages/ItemDialogs.tsx
 #: src/pages/ItemEditor.tsx
 #: src/pages/ReviewPage.tsx
@@ -2296,11 +2598,6 @@ msgid "Shown under the image where the website shows captions"
 msgstr ""
 
 #: src/pages/MediaDetails.tsx
-#: src/pages/ReviewPage.tsx
-msgid "Remove"
-msgstr ""
-
-#: src/pages/MediaDetails.tsx
 msgid "File replaced. Everywhere it is used now shows the new file."
 msgstr ""
 
@@ -2322,7 +2619,6 @@ msgstr ""
 msgid "It is used in %s. Remove it from there first, or put a new file in its place: everywhere it is used then shows the new file."
 msgstr ""
 
-#: src/pages/MediaDetails.tsx
 #: src/pages/MediaDetails.tsx
 msgid "Close"
 msgstr ""

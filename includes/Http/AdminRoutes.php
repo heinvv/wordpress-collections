@@ -51,6 +51,8 @@ final class AdminRoutes extends Routes {
 
 		$this->admin_route( 'GET', '/admin/appearance', array( $this, 'appearance' ) );
 		$this->admin_route( 'PUT', '/admin/appearance', array( $this, 'save_appearance' ) );
+		$this->admin_route( 'POST', '/admin/appearance/templates', array( $this, 'save_template' ) );
+		$this->admin_route( 'DELETE', '/admin/appearance/templates/(?P<id>[a-z0-9-]+)', array( $this, 'delete_template' ) );
 	}
 
 	/** Like route(), for administrators of Collections; changing roles also needs WordPress's promote_users. */
@@ -287,34 +289,52 @@ final class AdminRoutes extends Routes {
 	public function appearance(): array {
 		$stored  = Appearance::stored();
 		$presets = array();
-		foreach ( Appearance::preset_details() as $name => [ $label, $description, $corners, $density ] ) {
-			$presets[] = compact( 'name', 'label', 'description', 'corners', 'density' );
+		foreach ( Appearance::preset_details() as $name => [ $label, $description, $corners, $density, $font, $style, $headings ] ) {
+			$presets[] = compact( 'name', 'label', 'description', 'corners', 'density', 'font', 'style', 'headings' );
 		}
+		$image = static fn( int $id ): ?string => $id ? ( wp_get_attachment_image_url( $id, 'thumbnail' ) ?: null ) : null;
 		return array(
 			'theme'         => $stored['theme'],
 			'css'           => $stored['css'],
+			'brand'         => $stored['brand'],
+			'brandImages'   => array(
+				'logo'     => $image( $stored['brand']['logo'] ),
+				'logoDark' => $image( $stored['brand']['logoDark'] ),
+			),
+			'site'          => array(
+				'name' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+				'icon' => get_site_icon_url( 96 ) ?: null,
+			),
+			'templates'     => $stored['templates'],
 			'canEditCss'    => Appearance::can_edit_css(),
-			'changedByCode' => Appearance::theme() !== $stored['theme'],
+			'changedByCode' => wp_json_encode( Appearance::theme() ) !== wp_json_encode( $stored['theme'] ),
 			'defaults'      => Appearance::defaults(),
 			'presets'       => $presets,
 			'previewUrl'    => add_query_arg( AppearanceAdmin::PREVIEW, '1', $this->settings->url() ),
 		);
 	}
 
-	/** Expects theme (preset, corners, density, font, accent: '' for none) and, from people who may edit CSS, css. */
+	/** Expects theme (see Appearance::clean_theme), brand (logo, logoDark, name) and, from people who may edit CSS, css. */
 	public function save_appearance( WP_REST_Request $request ): array|WP_Error {
-		$theme = (array) ( $request['theme'] ?? array() );
-		$sent  = array(
-			'preset'     => (string) ( $theme['preset'] ?? '' ),
-			'corners'    => (string) ( $theme['corners'] ?? '' ),
-			'density'    => (string) ( $theme['density'] ?? '' ),
-			'font'       => (string) ( $theme['font'] ?? '' ),
-			'use_accent' => '' !== (string) ( $theme['accent'] ?? '' ),
-			'accent'     => (string) ( $theme['accent'] ?? '' ),
-		);
+		$sent = array( 'theme' => (array) ( $request['theme'] ?? array() ) );
+		if ( is_array( $request['brand'] ) ) {
+			$sent['brand'] = $request['brand'];
+		}
 		if ( is_string( $request['css'] ) ) {
 			$sent['css'] = $request['css'];
 		}
 		return self::told( $this->appearance->save( $sent ) );
+	}
+
+	/** Saves the theme and CSS sent as a template with this name, replacing one with the same name. */
+	public function save_template( WP_REST_Request $request ): array|WP_Error {
+		$result = Appearance::save_template( (string) $request['name'], (array) ( $request['theme'] ?? array() ), is_string( $request['css'] ) ? $request['css'] : '' );
+		return self::told( is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Template saved.', 'collections-dashboard' ) ) );
+	}
+
+	public function delete_template( WP_REST_Request $request ): array|WP_Error {
+		return Appearance::delete_template( (string) $request['id'] )
+			? self::told( array( 'success', __( 'Template deleted.', 'collections-dashboard' ) ) )
+			: new WP_Error( 'wpcollections_admin', __( 'There is no such template.', 'collections-dashboard' ), array( 'status' => 404 ) );
 	}
 }

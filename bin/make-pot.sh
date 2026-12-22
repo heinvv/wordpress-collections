@@ -27,14 +27,27 @@ docker compose run --rm --no-deps --workdir /var/www/html/wp-content/plugins/col
   wp i18n make-pot . languages/collections-dashboard.pot \
     --domain=collections-dashboard \
     --include="collections-dashboard.php,uninstall.php,includes,templates,$STAGE" \
+    --exclude="dist,build" \
     --headers='{"Report-Msgid-Bugs-To":"https://github.com/heinvv/wordpress-collections/issues"}' \
     --skip-audit
+# --exclude: "includes" matches every folder of that name, so a built copy of the plugin
+# (dist/plugin-check/…/includes, build/…) would otherwise land in the list too. The stage stays in.
 
-# The texts point at the TypeScript, not the copy that WP-CLI read. Without line numbers: the copy has other lines.
+# The file changes only when a text changes, so branches that each touch it merge cleanly:
+# - the texts point at the TypeScript, not the copy that WP-CLI read;
+# - no line numbers, for PHP too: they move with every edit to a file and make merge conflicts;
+# - no POT-Creation-Date: it changes on every run and makes merge conflicts.
 node -e '
 const fs = require("fs");
 const [pot, stage] = process.argv.slice(1);
-const text = fs.readFileSync(pot, "utf8").replace(new RegExp(stage + "/(src/[^:\\s]+)\\.js(:\\d+)?", "g"), (whole, path) => (fs.existsSync(path + ".tsx") ? path + ".tsx" : path + ".ts"));
+const text = fs
+  .readFileSync(pot, "utf8")
+  .replace(new RegExp(stage + "/(src/[^:\\s]+)\\.js", "g"), (whole, path) => (fs.existsSync(path + ".tsx") ? path + ".tsx" : path + ".ts"))
+  .replace(/^"POT-Creation-Date: .*\n/m, "")
+  .replace(/^(#: .*\n)+/gm, (refs) => {
+    const files = new Set(refs.trim().split("\n").flatMap((line) => line.slice(3).split(" ")).map((ref) => ref.replace(/:\d+$/, "")));
+    return [...files].map((file) => `#: ${file}\n`).join("");
+  });
 fs.writeFileSync(pot, text);
 ' languages/collections-dashboard.pot "$STAGE"
 rm -rf "$STAGE"

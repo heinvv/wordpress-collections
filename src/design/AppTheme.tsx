@@ -21,7 +21,7 @@ const isPreviewFrame = typeof window !== 'undefined' && window.parent !== window
 
 /**
  * Collections → Appearance in wp-admin shows the app in a frame, opened with
- * ?wpcollections_preview, and sends it the theme and CSS being chosen. Only that page, on the
+ * ?wpcollections_preview, and sends it the theme and CSS being chosen, and the mode whose colours are being changed. Only that page, on the
  * same site, can do so; it changes nothing but what this one frame shows.
  */
 const usePreviewFromAppearancePage = (setPreview: (settings: ThemeSettings | null) => void) => {
@@ -30,13 +30,17 @@ const usePreviewFromAppearancePage = (setPreview: (settings: ThemeSettings | nul
       return undefined;
     }
     const listen = (event: MessageEvent) => {
-      const data = event.data as { type?: string; theme?: unknown; css?: unknown } | null;
+      const data = event.data as { type?: string; theme?: unknown; css?: unknown; mode?: unknown } | null;
       if (event.origin !== window.location.origin || event.source !== window.parent || data?.type !== 'wpcollections-preview') {
         return;
       }
       setPreview(cleanThemeSettings(data.theme));
       if (typeof data.css === 'string') {
         showCss(data.css);
+      }
+      // Only on the page, not saved: the frame shares the app's stored mode.
+      if (data.mode === 'light' || data.mode === 'dark') {
+        document.documentElement.setAttribute('data-color-scheme', data.mode);
       }
     };
     window.addEventListener('message', listen);

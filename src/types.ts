@@ -225,6 +225,8 @@ export interface StartData {
   siteName: string;
   siteUrl: string;
   icon: string | null;
+  /** The logo for dark mode; the same as icon when there is no other. */
+  iconDark?: string | null;
   address: string;
   /** role: the name of the person's WordPress role, such as Editor. */
   person: { name: string; email: string; role?: string };

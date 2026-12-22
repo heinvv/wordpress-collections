@@ -41,7 +41,16 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
   <Sidebar aria-label={__('Content', 'collections-dashboard')}>
     <Tooltip title={__('Open the website', 'collections-dashboard')}>
       <SiteLink href={start.siteUrl} target="_blank" rel="noreferrer">
-        <SiteMark aria-hidden>{start.icon ? <img src={start.icon} alt="" /> : start.siteName.charAt(0).toUpperCase()}</SiteMark>
+        <SiteMark aria-hidden>
+          {start.icon ? (
+            <>
+              <img src={start.icon} alt="" data-mode="light" />
+              <img src={start.iconDark ?? start.icon} alt="" data-mode="dark" />
+            </>
+          ) : (
+            start.siteName.charAt(0).toUpperCase()
+          )}
+        </SiteMark>
         <Stacked>
           <Typography variant="h3" component="span">
             {start.siteName}

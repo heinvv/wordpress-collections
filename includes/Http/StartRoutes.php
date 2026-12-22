@@ -3,6 +3,7 @@
 namespace CollectionsDashboard\Http;
 
 use CollectionsDashboard\AdminMenu;
+use CollectionsDashboard\Appearance;
 use CollectionsDashboard\AppearanceAdmin;
 use CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldDetector;
@@ -26,11 +27,13 @@ final class StartRoutes extends Routes {
 	}
 
 	public function start(): array {
-		$user = wp_get_current_user();
+		$user  = wp_get_current_user();
+		$brand = Appearance::brand();
 		return array(
-			'siteName'       => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+			'siteName'       => $brand['name'],
 			'siteUrl'        => home_url( '/' ),
-			'icon'           => get_site_icon_url( 96 ) ?: null,
+			'icon'           => $brand['icon'],
+			'iconDark'       => $brand['iconDark'],
 			'address'        => preg_replace( '#^https?://#', '', $this->settings->url() ),
 			'person'         => array(
 				'name'  => $user->display_name,

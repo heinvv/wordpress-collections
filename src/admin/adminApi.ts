@@ -108,11 +108,33 @@ export interface Preset {
   description: string;
   corners: ThemeSettings['corners'];
   density: ThemeSettings['density'];
+  font: ThemeSettings['font'];
+  style: ThemeSettings['style'];
+  headings: ThemeSettings['headings'];
+}
+
+/** The logo and name at the top of the app's sidebar; logos are attachment ids, 0 for none. */
+export interface Brand {
+  logo: number;
+  logoDark: number;
+  name: string;
+}
+
+export interface SavedTemplate {
+  id: string;
+  name: string;
+  theme: ThemeSettings;
+  css: string;
 }
 
 export interface AppearanceState {
   theme: ThemeSettings;
   css: string;
+  brand: Brand;
+  brandImages: { logo: string | null; logoDark: string | null };
+  /** What the sidebar shows without a brand. */
+  site: { name: string; icon: string | null };
+  templates: SavedTemplate[];
   canEditCss: boolean;
   changedByCode: boolean;
   defaults: ThemeSettings;
