@@ -297,8 +297,10 @@ final class FieldDetector {
 			$field['inForm'] = $visibility['form'] || 'core:post_title' === $field['id'];
 			$field['inList'] = $can_be_listed && $visibility['list'];
 			$field['listable']   = $can_be_listed;
-			$field['sortable']   = in_array( $field['type'], self::SORTABLE_TYPES, true ) && ! $field['multiple'];
-			$field['filterable'] = in_array( $field['type'], self::FILTERABLE_TYPES, true ) && ( 'terms' === $field['type'] || ! $field['multiple'] );
+			// WordPress's own fields are columns of the post, not meta: only some of them can be sorted by, and none filtered.
+			$is_column           = WordPressSource::NAME === $field['source'];
+			$field['sortable']   = $is_column ? isset( WordPressSource::SORT_COLUMNS[ $field['name'] ] ) : in_array( $field['type'], self::SORTABLE_TYPES, true ) && ! $field['multiple'];
+			$field['filterable'] = ! $is_column && in_array( $field['type'], self::FILTERABLE_TYPES, true ) && ( 'terms' === $field['type'] || ! $field['multiple'] );
 			unset( $field['shownByDefault'], $field['listPreference'] );
 		}
 		return $fields;

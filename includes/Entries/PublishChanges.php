@@ -5,6 +5,7 @@ namespace CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\FieldValues;
 use CollectionsDashboard\Permissions;
+use CollectionsDashboard\Sources\WordPressSource;
 use CollectionsDashboard\StagedChanges;
 
 /**
@@ -99,13 +100,13 @@ final class PublishChanges {
 		$own_values = array();
 		foreach ( $fields as $field_id => $field ) {
 			$value = $change->values[ $field_id ];
-			if ( 'wordpress' === $field['source'] && '_thumbnail_id' !== $field['name'] ) {
-				$own_values[ $field['name'] ] = $value ?? '';
+			if ( WordPressSource::is_column( $field ) ) {
+				$own_values[ $field['name'] ] = $value;
 			} else {
 				$this->values->write( $field, $item->object_id(), $value );
 			}
 		}
-		return $item->update( $own_values );
+		return $item->update( WordPressSource::post_values( $own_values ) );
 	}
 
 	private static function failed( \WP_Error $error ): array {

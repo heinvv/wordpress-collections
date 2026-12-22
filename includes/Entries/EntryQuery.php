@@ -4,6 +4,7 @@ namespace CollectionsDashboard\Entries;
 
 use CollectionsDashboard\Entries;
 use CollectionsDashboard\Permissions;
+use CollectionsDashboard\Sources\WordPressSource;
 use CollectionsDashboard\StagedChanges;
 
 /** One page of a collection from the database: searched, filtered, sorted, and only what the person may see. */
@@ -105,7 +106,17 @@ final class EntryQuery {
 
 	/** @return array{meta_query: array, orderby: array} */
 	private static function sorting( string $sort, ?array $field, string $direction ): array {
-		if ( $field && $field['sortable'] && $field['inList'] ) {
+		$column = $field && WordPressSource::NAME === $field['source'] ? WordPressSource::SORT_COLUMNS[ $field['name'] ] ?? null : null;
+		if ( $column && $field['inList'] ) {
+			return array(
+				'meta_query' => array(), // phpcs:ignore WordPress.DB.SlowDBQuery
+				'orderby'    => array(
+					$column => $direction,
+					'title' => 'ASC',
+				),
+			);
+		}
+		if ( $field && $field['sortable'] && $field['inList'] && WordPressSource::NAME !== $field['source'] ) {
 			return array(
 				'meta_query' => array( // phpcs:ignore WordPress.DB.SlowDBQuery
 					array(

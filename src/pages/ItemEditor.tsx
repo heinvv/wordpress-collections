@@ -67,7 +67,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
           <Typography variant="subtitle2" noWrap>
             {title}
           </Typography>
-          {!isNew && <StateTag state={form.isDirty && detail.state === 'unchanged' ? 'edited' : detail.state} visible={detail.visible} />}
+          {!isNew && <StateTag state={form.isDirty && detail.state === 'unchanged' ? 'edited' : detail.state} visible={detail.visible} status={detail.status} />}
         </Crumbs>
         <Actions>
           {changes.count > 0 && <ChangeStepper count={changes.count} position={changes.position} label={changes.current?.label} onStep={changes.step} />}

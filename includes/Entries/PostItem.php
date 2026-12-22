@@ -52,6 +52,7 @@ final class PostItem implements Item {
 			'title'      => '' !== $title ? $title : FieldValues::post_label( $post->ID ),
 			'slug'       => urldecode( $post->post_name ),
 			'visible'    => in_array( $post->post_status, array( 'publish', 'private', 'future' ), true ),
+			'status'     => $post->post_status,
 			'state'      => $this->state( $change ),
 			'modified'   => gmdate( 'c', max( $change->time, $modified ) ),
 			'link'       => 'publish' === $post->post_status && is_post_type_viewable( $post->post_type ) ? get_permalink( $post ) : null,

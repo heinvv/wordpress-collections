@@ -46,6 +46,8 @@ export interface SubField {
   subFields?: SubField[];
   layouts?: Layout[];
   buttonLabel?: string;
+  /** Entry fields: entries that cannot be chosen, such as the entry itself as its own parent. */
+  excluded?: number[];
 }
 
 export interface Layout {
@@ -116,6 +118,8 @@ export interface EntrySummary {
   title: string;
   slug: string;
   visible: boolean;
+  /** The WordPress status, such as publish, future or private. */
+  status?: string;
   state: EntryState;
   modified: string;
   link: string | null;
@@ -155,6 +159,8 @@ export interface ItemDetail {
   title: string;
   slug: string;
   visible: boolean;
+  /** The WordPress status, such as publish, future or private. */
+  status?: string;
   state: EntryState;
   modified: string | null;
   link: string | null;

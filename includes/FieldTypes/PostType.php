@@ -15,7 +15,8 @@ final class PostType extends BasicType {
 	}
 
 	public function clean( array $field, mixed $value, mixed $current ): mixed {
-		return self::one_or_many( $field, self::clean_ids( $value, static fn( int $id ) => in_array( get_post_type( $id ), $field['postTypes'], true ) || in_array( $id, (array) $current, true ) ) );
+		$fits = static fn( int $id ) => in_array( get_post_type( $id ), $field['postTypes'], true ) && ! in_array( $id, $field['excluded'] ?? array(), true );
+		return self::one_or_many( $field, self::clean_ids( $value, static fn( int $id ) => $fits( $id ) || in_array( $id, (array) $current, true ) ) );
 	}
 
 	public function references(): ?string {
