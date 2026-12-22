@@ -52,6 +52,8 @@ export interface SetupField {
 }
 
 export interface SetupCollection extends SetupItem {
+  /** Whether entries have an SEO tab; null when it cannot be offered, as without Yoast SEO. */
+  seo: boolean | null;
   fields: SetupField[];
 }
 

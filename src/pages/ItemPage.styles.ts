@@ -56,6 +56,9 @@ export const ReadOnlyFields = styled('fieldset')(({ theme }) => ({
 
 export const Form = styled('form')(({ theme }) => ({ width: '100%', maxWidth: 720, display: 'flex', flexDirection: 'column', gap: theme.spacing(4) }));
 
+/** One tab of the form. Several are on the page at once, so a hidden one must stay hidden. */
+export const TabPanel = styled('div')(({ theme }) => ({ display: 'flex', flexDirection: 'column', gap: theme.spacing(4), '&[hidden]': { display: 'none' } }));
+
 export const FormSection = styled('section')(({ theme }) => ({ display: 'flex', flexDirection: 'column', gap: theme.spacing(2), '& + &': { paddingTop: theme.spacing(4), borderTop: `1px solid ${theme.vars.palette.divider}` } }));
 
 export const Aside = styled('aside')(({ theme }) => ({

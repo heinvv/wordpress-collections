@@ -68,6 +68,24 @@ Not supported yet: variations, product type, sale dates, shipping (weight, size,
 
 The plugin declares itself compatible with WooCommerce's order tables (HPOS): it never reads or writes orders.
 
+## SEO (Yoast SEO)
+
+With Yoast SEO active, Setup offers a switch per collection: **SEO tab with the fields of Yoast SEO**. It is off by default, and only shows for collections where Yoast has its box in the editor. Turned on, the entry editor gets two tabs, Content and SEO.
+
+The SEO tab starts with a preview of the search result, as Google shows it: the SEO title and meta description while someone types, else what Yoast's template for the collection makes of the entry, with the number of characters against about 60 and 155. Then the fields:
+
+| Field | Yoast meta (`_yoast_wpseo_…`) |
+| --- | --- |
+| SEO title, Meta description, Focus keyphrase | `title`, `metadesc`, `focuskw` |
+| Show in search results: as the collection / yes / no | `meta-robots-noindex` (0 / 2 / 1) |
+| Search engines follow its links | `meta-robots-nofollow` |
+| Canonical URL, Cornerstone content | `canonical`, `is_cornerstone` |
+| Social title, description and image, when Yoast's social settings are on | `opengraph-title`, `opengraph-description`, `opengraph-image` and `opengraph-image-id` |
+
+They are saved and published like every other field. Yoast cleans the meta with its own rules and rebuilds its data for the entry, so the website shows the new title right after publishing. Values that mean "as the collection" are removed, as Yoast does itself.
+
+Left out: Yoast's SEO and readability scores, which Yoast calculates in its own editor only; Premium features such as several keyphrases and redirects; and the SEO of categories and tags. The tab is turned on as a whole, so its fields are not in Setup's field table.
+
 ## Field sources
 
 Fields come from sources: WordPress itself, taxonomies, ACF, Meta Box, Pods, loose meta and WooCommerce. Each source finds the fields of a collection, reads their values and writes them when a change is published. An add-on can bring its own source by implementing `CollectionsDashboard\Sources\FieldSource`:

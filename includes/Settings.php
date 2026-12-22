@@ -28,6 +28,11 @@ final class Settings {
 		return (bool) ( $this->all()['collections'][ $collection ]['enabled'] ?? $by_default );
 	}
 
+	/** Whether the entries of a collection have an SEO tab. Off until an admin turns it on in Setup. */
+	public function has_seo_tab( string $collection ): bool {
+		return (bool) ( $this->all()['collections'][ $collection ]['seo'] ?? false );
+	}
+
 	/** @return array{form: bool, list: bool} */
 	public function field_visibility( string $collection, string $field_id, bool $default_form, bool $default_list ): array {
 		$saved = $this->all()['collections'][ $collection ]['fields'][ $field_id ] ?? array();
@@ -98,11 +103,14 @@ final class Settings {
 	/**
 	 * @param array<string, array{form: bool, list: bool, label?: string, place?: string}> $fields By field id.
 	 * @param string[]                                                                     $order  Field ids, in the order of the form.
+	 * @param bool|null                                                                    $seo    Whether entries get an SEO tab; null keeps what it was.
 	 */
-	public function save_collection( string $collection, bool $enabled, array $fields, array $order = array() ): void {
+	public function save_collection( string $collection, bool $enabled, array $fields, array $order = array(), ?bool $seo = null ): void {
 		$settings                               = $this->all();
 		$settings['collections'][ $collection ] = array(
 			'enabled' => $enabled,
+			// Left out, the SEO tab stays as it was.
+			'seo'     => $seo ?? $this->has_seo_tab( $collection ),
 			'order'   => array_values( array_unique( array_filter( $order, 'is_string' ) ) ),
 			'fields'  => array_map(
 				static fn( $choice ) => array(

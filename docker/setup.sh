@@ -15,6 +15,8 @@ wp plugin is-installed woocommerce || wp plugin install woocommerce
 wp plugin is-installed meta-box || wp plugin install meta-box
 wp plugin is-installed pods || wp plugin install pods
 wp plugin is-installed elementor || wp plugin install elementor
+# Installed but not active: turn it on to try the SEO tab. The integration tests load it themselves.
+wp plugin is-installed wordpress-seo || wp plugin install wordpress-seo
 # ACF Pro cannot be downloaded without a license. Drop its zip in docker/plugins/ to use it.
 for zip in /var/www/html/wp-content/plugins/collections-dashboard/docker/plugins/*.zip; do
 	[ -e "$zip" ] && wp plugin install "$zip" --force

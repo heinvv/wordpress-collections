@@ -2,6 +2,8 @@
 
 namespace CollectionsDashboard;
 
+use CollectionsDashboard\Sources\YoastSource;
+
 /**
  * Collections → Setup in wp-admin: the address of the app, which collections and single
  * entries it shows, and which fields are in their form and list.
@@ -50,6 +52,11 @@ final class SetupAdmin {
 		return $items;
 	}
 
+	/** Whether the SEO tab can be turned on for a collection: Yoast SEO is active and has its box for it. */
+	public function offers_seo_tab( string $name ): bool {
+		return ! str_starts_with( $name, 'options:' ) && YoastSource::is_available( $name );
+	}
+
 	public function fields_of( string $name ): array {
 		return str_starts_with( $name, 'options:' ) ? $this->detector->single_fields( substr( $name, 8 ) ) : $this->detector->fields( $name );
 	}
@@ -76,6 +83,9 @@ final class SetupAdmin {
 		$order  = array_values( array_intersect( array_map( 'strval', (array) ( $sent['order'] ?? array() ) ), $ids ) );
 		$choice = array();
 		foreach ( $fields as $field ) {
+			if ( isset( $field['tab'] ) ) {
+				continue; // A tab of its own, such as SEO, is turned on or off as a whole.
+			}
 			$sent_field = (array) ( $chosen[ $field['id'] ] ?? array() );
 			$label      = mb_substr( sanitize_text_field( (string) ( $sent_field['label'] ?? '' ) ), 0, 100 );
 			$choice[ $field['id'] ] = array(
@@ -86,7 +96,8 @@ final class SetupAdmin {
 				'place' => sanitize_key( (string) ( $sent_field['place'] ?? '' ) ),
 			);
 		}
-		$this->settings->save_collection( $name, ! empty( $sent['enabled'] ), $choice, $order );
+		$seo = isset( $sent['seo'] ) && $this->offers_seo_tab( $name ) ? (bool) $sent['seo'] : null;
+		$this->settings->save_collection( $name, ! empty( $sent['enabled'] ), $choice, $order, $seo );
 		return array( 'success', __( 'Setup saved.', 'collections-dashboard' ) );
 	}
 

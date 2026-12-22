@@ -13,7 +13,7 @@ import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { adminConfig, adminRequest, useAdminChange, useSetup, useSetupCollection, type SetupField, type SetupOverview, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
-import { Actions, Row } from './AdminLayout.styles';
+import { Actions, Row, Switches } from './AdminLayout.styles';
 import { FieldTable } from './FieldTable';
 import { arrange } from './fieldOrder';
 
@@ -66,10 +66,12 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
   const collection = useSetupCollection(name);
   const [fields, setFields] = useState<SetupField[]>([]);
   const [isEnabled, setIsEnabled] = useState(true);
+  const [hasSeoTab, setHasSeoTab] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const save = useAdminChange(() =>
     adminRequest<Told>('PUT', `/admin/setup/${encodeURIComponent(name)}`, {
       enabled: isEnabled,
+      ...(collection.data?.seo !== null && { seo: hasSeoTab }),
       fields: arrange(fields).map((field) => ({ id: field.id, form: field.inForm, list: field.inList, label: field.custom, place: field.place })),
     }),
   );
@@ -78,6 +80,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
     if (collection.data) {
       setFields(arrange(collection.data.fields));
       setIsEnabled(collection.data.enabled);
+      setHasSeoTab(collection.data.seo === true);
       setIsDirty(false);
     }
   }, [collection.data]);
@@ -109,10 +112,18 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
             : __('Drag the fields into the order of the form, or use the arrows. Drag a field to the side column to show it beside the form. A label replaces the field’s name for data managers.', 'collections-dashboard')
         }
         aside={
-          <FormControlLabel
-            control={<Switch checked={isEnabled} onChange={(event) => (setIsEnabled(event.target.checked), setIsDirty(true))} />}
-            label={sprintf(/* translators: %s: a collection */ __('Show %s in Collections', 'collections-dashboard'), collection.data.label)}
-          />
+          <Switches>
+            <FormControlLabel
+              control={<Switch checked={isEnabled} onChange={(event) => (setIsEnabled(event.target.checked), setIsDirty(true))} />}
+              label={sprintf(/* translators: %s: a collection */ __('Show %s in Collections', 'collections-dashboard'), collection.data.label)}
+            />
+            {collection.data.seo !== null && (
+              <FormControlLabel
+                control={<Switch checked={hasSeoTab} onChange={(event) => (setHasSeoTab(event.target.checked), setIsDirty(true))} />}
+                label={__('SEO tab with the fields of Yoast SEO', 'collections-dashboard')}
+              />
+            )}
+          </Switches>
         }
       >
         <FieldTable fields={fields} hasAside={!collection.data.single} onChange={change} />
@@ -121,7 +132,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
             {__('Save setup', 'collections-dashboard')}
           </Button>
           {isDirty && (
-            <Button variant="text" onClick={() => (setFields(arrange(collection.data.fields)), setIsEnabled(collection.data.enabled), setIsDirty(false))}>
+            <Button variant="text" onClick={() => (setFields(arrange(collection.data.fields)), setIsEnabled(collection.data.enabled), setHasSeoTab(collection.data.seo === true), setIsDirty(false))}>
               {__('Undo changes', 'collections-dashboard')}
             </Button>
           )}

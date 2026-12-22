@@ -5,8 +5,11 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import Typography from '@mui/material/Typography';
 import { __, _n, sprintf } from '@wordpress/i18n';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { StateTag } from '../components/StateTag';
 import { EntryContext } from '../fields/EntryContext';
@@ -19,10 +22,18 @@ import { ChangeStepper } from './ChangeStepper';
 import { ItemDialogs } from './ItemDialogs';
 import { groupIntoSections, isAsideField } from './itemFields';
 import { ItemHistory } from './ItemHistory';
-import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, FormColumn, FormSection, ItemHeader, ReadOnlyFields } from './ItemPage.styles';
+import { SearchPreview } from './SearchPreview';
+import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, FormColumn, FormSection, ItemHeader, ReadOnlyFields, TabPanel } from './ItemPage.styles';
 import { useChanges } from './useChanges';
 import { useEntryActions } from './useEntryActions';
 import { useEntryForm } from './useEntryForm';
+
+const CONTENT_TAB = 'content';
+
+const tabOf = (field: Field): string => field.tab ?? CONTENT_TAB;
+
+const tabLabel = (name: string): string =>
+  name === CONTENT_TAB ? __('Content', 'collections-dashboard') : name === 'seo' ? __('SEO', 'collections-dashboard') : name.charAt(0).toUpperCase() + name.slice(1);
 
 /** The form of one entry or options page. What it knows is in useEntryForm, what it does in useEntryActions. */
 export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
@@ -37,11 +48,38 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const canSave = isNew || form.isDirty;
   const isWaiting = form.isDirty || detail.state !== 'unchanged';
   const title = String(form.values['core:post_title'] ?? '') || detail.title;
-  const mainFields = form.visibleFields.filter((field) => !isAsideField(field));
-  const asideFields = form.visibleFields.filter(isAsideField);
-  const changes = useChanges(detail, form, [...groupIntoSections(mainFields).flatMap((section) => section.fields), ...asideFields]);
+  const tabbedFields = form.visibleFields.filter((field) => field.tab);
+  const mainFields = form.visibleFields.filter((field) => !field.tab && !isAsideField(field));
+  const asideFields = form.visibleFields.filter((field) => !field.tab && isAsideField(field));
+  const tabs = [CONTENT_TAB, ...new Set(tabbedFields.map(tabOf))];
+  const [chosenTab, setTab] = useState(CONTENT_TAB);
+  const tab = tabs.includes(chosenTab) ? chosenTab : CONTENT_TAB;
+  const changes = useChanges(detail, form, [
+    ...groupIntoSections(mainFields).flatMap((section) => section.fields),
+    ...tabbedFields,
+    ...asideFields,
+  ]);
   const shownAsideFields = asideFields.filter(changes.isShown);
-  const sections = groupIntoSections(mainFields.filter(changes.isShown));
+  const sectionsOf = (name: string) => groupIntoSections((name === CONTENT_TAB ? mainFields : tabbedFields.filter((field) => tabOf(field) === name)).filter(changes.isShown));
+  const preview = tabbedFields.find((field) => field.preview)?.preview;
+
+  // Stepping to a change, or a problem after saving, on another tab opens that tab.
+  const currentChange = changes.current;
+  useEffect(() => {
+    if (currentChange && tabOf(currentChange) !== tab) {
+      setTab(tabOf(currentChange));
+      window.requestAnimationFrame(() => document.querySelector(`[data-field-id="${CSS.escape(currentChange.id)}"]`)?.scrollIntoView({ block: 'center' }));
+    }
+    // Only when the person steps to another change, not when they open a tab themselves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentChange]);
+  const problemTabs = new Set(form.visibleFields.filter((field) => field.id in form.problems).map(tabOf));
+  useEffect(() => {
+    if (problemTabs.size > 0 && !problemTabs.has(tab)) {
+      setTab([...problemTabs][0]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.problems]);
 
   const renderField = (field: Field) => (
     <FieldFrame
@@ -108,16 +146,42 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
             >
               <Typography variant="h1">{title}</Typography>
               {detail.readOnly && <Alert severity="info">{detail.readOnly}</Alert>}
-              <ReadOnlyFields disabled={isReadOnly}>
-                {sections.map((section) => (
-                  <FormSection key={section.title || 'main'}>
-                    {section.title && <Typography variant="h2">{section.title}</Typography>}
-                    <FormGrid>
-                      <div>{section.fields.map(renderField)}</div>
-                    </FormGrid>
-                  </FormSection>
-                ))}
-              </ReadOnlyFields>
+              {tabs.length > 1 && (
+                <Tabs value={tab} onChange={(_event, next: string) => setTab(next)} aria-label={__('Parts of the form', 'collections-dashboard')}>
+                  {tabs.map((name) => (
+                    <Tab
+                      key={name}
+                      value={name}
+                      id={`wpc-tab-${name}`}
+                      aria-controls={`wpc-panel-${name}`}
+                      label={problemTabs.has(name) && name !== tab ? sprintf(/* translators: %s: a tab of the form, such as SEO */ __('%s (needs attention)', 'collections-dashboard'), tabLabel(name)) : tabLabel(name)}
+                    />
+                  ))}
+                </Tabs>
+              )}
+              {tabs.map((name) => (
+                <TabPanel key={name} role={tabs.length > 1 ? 'tabpanel' : undefined} id={`wpc-panel-${name}`} aria-labelledby={tabs.length > 1 ? `wpc-tab-${name}` : undefined} hidden={name !== tab}>
+                  {name === 'seo' && preview && (
+                    <SearchPreview
+                      data={preview}
+                      title={String(form.values['yoast:title'] ?? '')}
+                      description={String(form.values['yoast:metadesc'] ?? '')}
+                      entryTitle={title}
+                      excerpt={String(form.values['core:post_excerpt'] ?? '')}
+                    />
+                  )}
+                  <ReadOnlyFields disabled={isReadOnly}>
+                    {sectionsOf(name).map((section) => (
+                      <FormSection key={section.title || 'main'}>
+                        {section.title && <Typography variant="h2">{section.title}</Typography>}
+                        <FormGrid>
+                          <div>{section.fields.map(renderField)}</div>
+                        </FormGrid>
+                      </FormSection>
+                    ))}
+                  </ReadOnlyFields>
+                </TabPanel>
+              ))}
               {(changes.count > 0 || changes.isFiltered) && (
                 <FormControlLabel
                   control={<Checkbox checked={changes.isFiltered} onChange={(event) => changes.setFiltered(event.target.checked)} />}

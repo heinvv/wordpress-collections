@@ -50,6 +50,15 @@ export interface SubField {
   excluded?: number[];
 }
 
+export interface SearchPreviewData {
+  /** Yoast's templates for the collection, with words such as %%title%% and %%sep%%. */
+  titleTemplate: string;
+  descriptionTemplate: string;
+  /** What the words of a template stand for, apart from those of the entry itself. */
+  words: Record<string, string>;
+  url: string;
+}
+
 export interface Layout {
   name: string;
   label: string;
@@ -65,6 +74,10 @@ export interface Field extends SubField {
   inList: boolean;
   /** Set with wpcollections_customize_field(): the form itself, or the column beside it. */
   placement?: 'main' | 'aside';
+  /** A tab of the form of its own, such as seo. Fields without one are on the first tab. */
+  tab?: string;
+  /** The SEO title: what a search result is made of when fields are empty. */
+  preview?: SearchPreviewData;
   listable: boolean;
   sortable: boolean;
   notice?: string;
