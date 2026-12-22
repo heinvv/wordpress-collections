@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T10:53:33+00:00\n"
+"POT-Creation-Date: 2026-12-22T21:59:23+00:00\n"
 "Project-Id-Version: Collections Dashboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/heinvv/wordpress-collections/issues\n"
 "X-Domain: collections-dashboard\n"
@@ -568,13 +568,13 @@ msgid "The default colours with smaller controls, so more rows fit."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:103
-#: includes/Appearance.php:237
+#: includes/Appearance.php:290
 msgid "You may not change the custom CSS of this site."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:106
-#: includes/Appearance.php:177
-#: includes/Appearance.php:240
+#: includes/Appearance.php:232
+#: includes/Appearance.php:293
 msgid "Custom CSS cannot contain HTML tags."
 msgstr ""
 
@@ -646,6 +646,7 @@ msgid "Comfortable"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:157
+#: src/admin/appearance/SignInEditor.tsx
 #: src/admin/AppearanceScreen.tsx
 msgid "Font"
 msgstr ""
@@ -1128,18 +1129,18 @@ msgstr ""
 
 #. translators: %s: name
 #: dist/plugin-check/collections-dashboard/includes/Screen.php:75
-#: includes/Screen.php:75
+#: includes/Screen.php:84
 #, php-format
 msgid "You are signed in as %s. Ask the administrator of this site for access."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Screen.php:80
-#: includes/Screen.php:80
+#: includes/Screen.php:89
 msgid "Sign in as someone else"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Screen.php:82
-#: includes/Screen.php:82
+#: includes/Screen.php:91
 msgid "You have no access here"
 msgstr ""
 
@@ -1522,7 +1523,7 @@ msgstr ""
 msgid "The MUI look: Roboto, blue, raised cards and buttons in capitals."
 msgstr ""
 
-#: includes/Appearance.php:171
+#: includes/Appearance.php:226
 msgid "Give the template a name."
 msgstr ""
 
@@ -1534,15 +1535,15 @@ msgstr ""
 msgid "You cannot add people to this site."
 msgstr ""
 
-#: includes/Http/AdminRoutes.php:331
+#: includes/Http/AdminRoutes.php:336
 msgid "Template saved."
 msgstr ""
 
-#: includes/Http/AdminRoutes.php:336
+#: includes/Http/AdminRoutes.php:341
 msgid "Template deleted."
 msgstr ""
 
-#: includes/Http/AdminRoutes.php:337
+#: includes/Http/AdminRoutes.php:342
 msgid "There is no such template."
 msgstr ""
 
@@ -1676,11 +1677,18 @@ msgstr ""
 msgid "Shown when the page is shared. Empty means the featured image."
 msgstr ""
 
+#: templates/sign-in.php:37
+#: templates/sign-in.php:46
+#: src/sign-in/SignInPage.tsx
+msgid "Sign in"
+msgstr ""
+
 #: src/admin/appearance/BrandPicker.tsx
 msgid "Use this image"
 msgstr ""
 
 #: src/admin/appearance/BrandPicker.tsx
+#: src/admin/appearance/SignInEditor.tsx
 msgid "Change"
 msgstr ""
 
@@ -1713,6 +1721,7 @@ msgid "A square image works best; it is shown at 30 pixels. Without a logo the s
 msgstr ""
 
 #: src/admin/appearance/ColorEditor.tsx
+#: src/admin/appearance/SignInEditor.tsx
 msgid "Background"
 msgstr ""
 
@@ -1843,6 +1852,92 @@ msgstr ""
 msgid "Template’s dark colours"
 msgstr ""
 
+#. translators: %d: a number of pixels
+#: src/admin/appearance/SignInEditor.tsx
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "%d px"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Use the sign-in page of Collections"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Off: people sign in on the WordPress login screen, and come back to Collections after."
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Layout"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Centred"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Split, with a picture"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Sidebar colour"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Another colour"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "A picture"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Background colour"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Background picture"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Choose a picture"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Heading"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+#: src/sign-in/SignInPage.tsx
+msgid "Welcome back"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Line under it"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+#: src/sign-in/SignInPage.tsx
+msgid "Sign in to edit the website’s content."
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "Heading size"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgctxt "font"
+msgid "Template’s"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "CSS for the sign-in page"
+msgstr ""
+
+#: src/admin/appearance/SignInEditor.tsx
+msgid "The form still signs people in through WordPress, so two-factor and security plugins keep working. Forgotten passwords use WordPress’s own screens."
+msgstr ""
+
 #: src/admin/appearance/TemplateGallery.tsx
 msgid "changed"
 msgstr ""
@@ -1879,12 +1974,6 @@ msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
 msgid "Serif"
-msgstr ""
-
-#. translators: %d: a number of pixels
-#: src/admin/AppearanceScreen.tsx
-#, js-format
-msgid "%d px"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1988,6 +2077,22 @@ msgid "At the top of the sidebar, linking to the website."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
+msgid "Sign-in page"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Where people sign in to Collections, in the template’s colours, font and logo."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Show it in the preview"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Show the app in the preview"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
 msgid "Added after the app’s own styles. Every colour and corner is a CSS variable; set them under"
 msgstr ""
 
@@ -2017,6 +2122,10 @@ msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
 msgid "Default look"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Preview of the sign-in page"
 msgstr ""
 
 #: src/admin/fieldOrder.ts
@@ -3094,4 +3203,24 @@ msgstr ""
 
 #: src/pages/useEntryActions.ts
 msgid "Entry removed. An administrator can bring it back from the WordPress trash."
+msgstr ""
+
+#: src/sign-in/SignInPage.tsx
+msgid "That username or password is not right. Try again, or ask for a new password."
+msgstr ""
+
+#: src/sign-in/SignInPage.tsx
+msgid "Email or username"
+msgstr ""
+
+#: src/sign-in/SignInPage.tsx
+msgid "Password"
+msgstr ""
+
+#: src/sign-in/SignInPage.tsx
+msgid "Keep me signed in"
+msgstr ""
+
+#: src/sign-in/SignInPage.tsx
+msgid "Forgot your password?"
 msgstr ""

@@ -300,6 +300,9 @@ final class AdminRoutes extends Routes {
 				'logo'     => $image( $stored['brand']['logo'] ),
 				'logoDark' => $image( $stored['brand']['logoDark'] ),
 			),
+			'login'         => $stored['login'],
+			'loginImage'    => $stored['login']['image'] ? ( wp_get_attachment_image_url( $stored['login']['image'], 'large' ) ?: null ) : null,
+			'signInPreviewUrl' => add_query_arg( AppearanceAdmin::PREVIEW, '1', $this->settings->url( 'sign-in' ) ),
 			'site'          => array(
 				'name' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 				'icon' => get_site_icon_url( 96 ) ?: null,
@@ -313,11 +316,13 @@ final class AdminRoutes extends Routes {
 		);
 	}
 
-	/** Expects theme (see Appearance::clean_theme), brand (logo, logoDark, name) and, from people who may edit CSS, css. */
+	/** Expects theme (see Appearance::clean_theme), brand (logo, logoDark, name), login (the sign-in page) and, from people who may edit CSS, css. */
 	public function save_appearance( WP_REST_Request $request ): array|WP_Error {
 		$sent = array( 'theme' => (array) ( $request['theme'] ?? array() ) );
-		if ( is_array( $request['brand'] ) ) {
-			$sent['brand'] = $request['brand'];
+		foreach ( array( 'brand', 'login' ) as $key ) {
+			if ( is_array( $request[ $key ] ) ) {
+				$sent[ $key ] = $request[ $key ];
+			}
 		}
 		if ( is_string( $request['css'] ) ) {
 			$sent['css'] = $request['css'];

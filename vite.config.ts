@@ -13,8 +13,8 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
-      // The app, and the settings screens in wp-admin (src/admin), which share its theme and parts.
-      input: { app: 'src/main.tsx', admin: 'src/admin/main.tsx' },
+      // The app, the settings screens in wp-admin (src/admin) and the sign-in page (src/sign-in), which share its theme and parts.
+      input: { app: 'src/main.tsx', admin: 'src/admin/main.tsx', 'sign-in': 'src/sign-in/main.tsx' },
       output: {
         entryFileNames: '[name].js',
         // app.js and admin.js get ?ver= from PHP. Chunks are loaded by them, so the hash in the name keeps them fresh.

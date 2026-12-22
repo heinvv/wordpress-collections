@@ -41,11 +41,11 @@ final class AppearanceAdmin {
 	 * Saves the theme, the sidebar's brand and custom CSS, and returns the notice to show: its
 	 * kind and text. The Appearance screen sends it through AdminRoutes.
 	 *
-	 * @param array $sent theme (see Appearance::clean_theme), and brand and css when they were sent.
+	 * @param array $sent theme (see Appearance::clean_theme), and brand, login and css when they were sent.
 	 */
 	public function save( array $sent ): array {
 		$css    = isset( $sent['css'] ) && is_string( $sent['css'] ) ? $sent['css'] : null;
-		$result = Appearance::save( $sent['theme'] ?? array(), $css, $sent['brand'] ?? null );
+		$result = Appearance::save( $sent['theme'] ?? array(), $css, $sent['brand'] ?? null, $sent['login'] ?? null );
 		return is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Appearance saved. Everyone sees it from the next page they open.', 'collections-dashboard' ) );
 	}
 

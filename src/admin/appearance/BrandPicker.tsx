@@ -9,7 +9,7 @@ import { Choice, Logo } from '../AppearanceScreen.styles';
 interface MediaFrame {
   on: (event: 'select', callback: () => void) => void;
   open: () => void;
-  state: () => { get: (name: 'selection') => { first: () => { toJSON: () => { id: number; url: string; sizes?: { thumbnail?: { url: string } } } } } };
+  state: () => { get: (name: 'selection') => { first: () => { toJSON: () => { id: number; url: string; sizes?: Partial<Record<'thumbnail' | 'large', { url: string }>> } } } };
 }
 
 declare global {
@@ -19,15 +19,15 @@ declare global {
   }
 }
 
-/** Opens the media library to pick an image, and gives its id and a small version's address. */
-const chooseImage = (title: string, onChoose: (id: number, url: string) => void) => {
+/** Opens the media library to pick an image, and gives its id and the address of a version in this size. */
+export const chooseImage = (title: string, onChoose: (id: number, url: string) => void, size: 'thumbnail' | 'large' = 'thumbnail') => {
   const frame = window.wp?.media?.({ title, button: { text: __('Use this image', 'collections-dashboard') }, library: { type: 'image' }, multiple: false });
   if (!frame) {
     return;
   }
   frame.on('select', () => {
     const image = frame.state().get('selection').first().toJSON();
-    onChoose(image.id, image.sizes?.thumbnail?.url ?? image.url);
+    onChoose(image.id, image.sizes?.[size]?.url ?? image.url);
   });
   frame.open();
 };

@@ -27,6 +27,24 @@ Eight templates, the six colours that set the look in light and dark mode, six f
 
 Changes preview live in the app beside the options and only apply to everyone after **Save appearance**; the bar with that button says how many parts are not saved yet. While the colour tabs are open, the preview shows the mode being edited. The preview is the real app in a frame, opened with `?wpcollections_preview`; the page sends it each change, and it only shows them, in that frame. The logo and name show in the preview after saving. **Default look** puts the theme back to the default in the preview and keeps the logo and custom CSS.
 
+### Sign-in page
+
+People sign in on `{app}/sign-in` (by default `/data/sign-in`), drawn in the theme: its colours, font, logo and name. Under **Sign-in page** an administrator chooses:
+
+| Setting | Values |
+| --- | --- |
+| Use the sign-in page of Collections | On (default) or off. Off: people sign in on wp-login.php. Code can decide with the `wpcollections_sign_in_page` filter. |
+| Layout | Centred, or split with a picture on the left (the picture hides on small screens) |
+| Background | The theme's sidebar colour, another colour, or a picture from the media library |
+| Heading and the line under it | Empty for "Welcome back" and "Sign in to edit the website's content." |
+| Heading size | 22, 28 (default), 36 or 44 px |
+| Font | The template's, or one of the six fonts |
+| CSS for the sign-in page | Printed after the app's custom CSS, which the page also gets, so `--wpc-*` variables set there apply. Needs `edit_css`. |
+
+**Show it in the preview** switches the preview to the sign-in page, which follows every change too.
+
+The form posts to wp-login.php with `log`, `pwd`, `rememberme` and `redirect_to`, so WordPress signs people in as always and two-factor and security plugins keep working; they may show their own step on wp-login.php. A failed attempt comes back to the page with a message (the `wp_login_failed` action). Forgotten and new passwords use WordPress's own screens. Someone who opens an address in the app while signed out comes back to it after signing in.
+
 ### Your templates
 
 **Save as template** keeps the current theme and custom CSS under a name, to switch between looks later; saving under a name that exists replaces it. **Download** saves a template, or the look on the page, as a JSON file, and **Load a template file** reads one into the page, to bring a look to another site. Loading only changes the page: save to apply it. The file looks like this, and is cleaned like a saved theme when it is read:
@@ -43,7 +61,7 @@ Changes preview live in the app beside the options and only apply to everyone af
 
 ### Storage
 
-Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css, brand, templates }`. The Appearance screen (`src/admin/AppearanceScreen.tsx`) reads and saves it through `GET` and `PUT /admin/appearance`, and saves and deletes templates through `POST /admin/appearance/templates` and `DELETE /admin/appearance/templates/{id}`. All need the administrator permission.
+Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css, brand, login, templates }`. The Appearance screen (`src/admin/AppearanceScreen.tsx`) reads and saves it through `GET` and `PUT /admin/appearance`, and saves and deletes templates through `POST /admin/appearance/templates` and `DELETE /admin/appearance/templates/{id}`. All need the administrator permission.
 
 A theme is `preset`, `corners`, `density`, `font`, `textSize`, `headings`, `style`, `accent` (an older setting: one accent colour for both modes, turned into colours when the page is opened) and `colors`, `{ light: {…}, dark: {…} }` with colour names as below, without `--wpc-`, in camel case: `{ "textSecondary": "#55524c" }`.
 

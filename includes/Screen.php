@@ -7,10 +7,15 @@ namespace CollectionsDashboard;
  */
 final class Screen {
 
-	public function __construct( private Settings $settings ) {}
+	private SignInPage $sign_in;
+
+	public function __construct( private Settings $settings ) {
+		$this->sign_in = new SignInPage( $settings );
+	}
 
 	public function register(): void {
 		add_action( 'parse_request', array( $this, 'maybe_show' ), 0 );
+		$this->sign_in->register();
 	}
 
 	public static function requested_path(): string {
@@ -23,12 +28,12 @@ final class Screen {
 	}
 
 	/**
-	 * Sign-in used to live on the app's own address. Links in older emails and
-	 * bookmarks go to the WordPress login screen instead.
+	 * Forgotten passwords used to live on the app's own address. Links in older emails and
+	 * bookmarks go to WordPress's screens for them instead.
 	 */
 	private function send_old_addresses_to_wordpress( string $view ): void {
 		$target = match ( $view ) {
-			'sign-in', 'sign-out' => wp_login_url( $this->settings->url() ),
+			'sign-out'            => wp_login_url( $this->settings->url() ),
 			'forgot-password'     => wp_lostpassword_url( $this->settings->url() ),
 			'choose-password'     => add_query_arg(
 				array(
@@ -59,10 +64,14 @@ final class Screen {
 		header( 'X-Robots-Tag: noindex, nofollow' );
 		header( 'Referrer-Policy: same-origin' );
 
-		$this->send_old_addresses_to_wordpress( trim( substr( $here, strlen( $path ) ), '/' ) );
+		$view = trim( substr( $here, strlen( $path ) ), '/' );
+		if ( 'sign-in' === $view ) {
+			$this->sign_in->show();
+		}
+		$this->send_old_addresses_to_wordpress( $view );
 
 		if ( ! is_user_logged_in() ) {
-			wp_safe_redirect( wp_login_url( home_url( '/' . $here ) ) );
+			wp_safe_redirect( $this->sign_in->url_for( home_url( '/' . $here ) ) );
 			exit;
 		}
 		if ( ! current_user_can( Role::ACCESS ) ) {

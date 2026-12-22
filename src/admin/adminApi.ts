@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { request } from '../api';
 import type { ThemeSettings } from '../design/themes';
+import type { SignInSettings } from '../sign-in/signInConfig';
 
 /** What the wp-admin pages give the screens, next to the app's own settings (src/api.ts). */
 interface AdminConfig {
@@ -132,6 +133,9 @@ export interface AppearanceState {
   /** What the sidebar shows without a brand. */
   site: { name: string; icon: string | null };
   templates: SavedTemplate[];
+  login: SignInSettings;
+  loginImage: string | null;
+  signInPreviewUrl: string;
   canEditCss: boolean;
   changedByCode: boolean;
   defaults: ThemeSettings;
