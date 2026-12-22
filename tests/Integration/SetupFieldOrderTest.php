@@ -108,18 +108,38 @@ final class SetupFieldOrderTest extends RestTestCase {
 		$this->assertSame( 'aside', $fields['core:post_status']['placement'] ?? 'aside', 'Fields left where they were stay there.' );
 	}
 
-	public function test_setup_shows_the_form_and_the_side_column_in_their_order(): void {
-		$this->save( array( 'meta:price', 'core:post_title' ), array( 'meta:origin' => array( 'place' => 'aside' ) ) );
-		$_GET['collection'] = 'post';
-		ob_start();
-		( new SetupAdmin( new Settings(), $this->detector() ) )->render();
-		$html = (string) ob_get_clean();
-		unset( $_GET['collection'] );
+	public function test_the_setup_screen_gets_the_form_and_the_side_column_in_their_order(): void {
+		$this->save( array( 'meta:price', 'core:post_title' ), array( 'meta:origin' => array( 'place' => 'aside', 'label' => 'Made in' ) ) );
 
-		$aside = substr( $html, (int) strpos( $html, 'data-place="aside"' ) );
-		$this->assertLessThan( strpos( $html, 'value="core:post_title"' ), strpos( $html, 'value="meta:price"' ) );
-		$this->assertStringContainsString( 'name="order[]" value="meta:origin"', $aside );
-		$this->assertStringNotContainsString( 'name="order[]" value="meta:price"', $aside );
-		$this->assertStringContainsString( 'Move Origin up', $html );
+		$fields = $this->call( 'GET', '/admin/setup/post' )->get_data()['fields'];
+		$ids    = array_column( $fields, 'id' );
+		$by_id  = array_column( $fields, null, 'id' );
+		$this->assertLessThan( array_search( 'core:post_title', $ids, true ), array_search( 'meta:price', $ids, true ) );
+		$this->assertSame( 'aside', $by_id['meta:origin']['place'] );
+		$this->assertSame( 'main', $by_id['meta:price']['place'] );
+		$this->assertSame( array( 'Origin', 'Made in' ), array( $by_id['meta:origin']['label'], $by_id['meta:origin']['custom'] ) );
+		$this->assertTrue( $by_id['core:post_title']['fixed'] );
+	}
+
+	public function test_the_setup_screen_saves_order_labels_and_columns(): void {
+		$this->person( 'administrator' );
+		$saved = $this->call(
+			'PUT',
+			'/admin/setup/post',
+			array(
+				'enabled' => true,
+				'fields'  => array(
+					array( 'id' => 'meta:origin', 'form' => true, 'label' => 'Made in', 'place' => 'main' ),
+					array( 'id' => 'core:post_title', 'form' => true, 'label' => '', 'place' => 'main' ),
+					array( 'id' => 'meta:price', 'form' => true, 'list' => true, 'label' => '', 'place' => 'aside' ),
+				),
+			)
+		);
+		$this->assertSame( 200, $saved->get_status(), wp_json_encode( $saved->get_data() ) );
+
+		$fields = array_column( $this->form(), null, 'id' );
+		$this->assertSame( array( 'meta:origin', 'core:post_title' ), array_slice( array_keys( $fields ), 0, 2 ) );
+		$this->assertSame( 'Made in', $fields['meta:origin']['label'] );
+		$this->assertSame( 'aside', $fields['meta:price']['placement'] );
 	}
 }

@@ -44,6 +44,14 @@ const palette = (values: Record<ColorToken, string>) => ({
 /** Where the chosen mode is kept in the browser. The script in templates/app.php reads it before the app loads. */
 export const modeStorageKey = 'collections-dashboard-mode';
 
+/** The app's colour and corner variables, for light and dark. The wp-admin screens print them without the rest of the baseline. */
+export const themeVariables = (resolved: ResolvedTheme) => ({
+  ':root': { ...colorVariables(resolved.light), ...radiusVariables(resolved.radius) },
+  '[data-color-scheme="dark"]': colorVariables(resolved.dark),
+  // Doubled selectors: MUI prints its own palette variables after these styles.
+  ':root:root, [data-color-scheme][data-color-scheme]': muiColorAliases,
+});
+
 /** The MUI theme for one resolved app theme (src/design/themes.ts). */
 export const makeTheme = (resolved: ResolvedTheme) => {
   const compact = resolved.density === 'compact';
@@ -70,10 +78,7 @@ export const makeTheme = (resolved: ResolvedTheme) => {
   components: {
     MuiCssBaseline: {
       styleOverrides: {
-        ':root': { ...colorVariables(resolved.light), ...radiusVariables(resolved.radius) },
-        '[data-color-scheme="dark"]': colorVariables(resolved.dark),
-        // Doubled selectors: MUI prints its own palette variables after these styles.
-        ':root:root, [data-color-scheme][data-color-scheme]': muiColorAliases,
+        ...themeVariables(resolved),
         ':focus-visible': { outline: `2px solid ${color.ink}`, outlineOffset: 1 },
         a: { color: 'inherit' },
       },

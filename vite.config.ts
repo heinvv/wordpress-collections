@@ -12,10 +12,11 @@ export default defineConfig({
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
-      input: 'src/main.tsx',
+      // The app, and the settings screens in wp-admin (src/admin), which share its theme and parts.
+      input: { app: 'src/main.tsx', admin: 'src/admin/main.tsx' },
       output: {
-        entryFileNames: 'app.js',
-        // app.js gets ?ver= from templates/app.php. Chunks are loaded by app.js itself, so the hash in the name keeps them fresh.
+        entryFileNames: '[name].js',
+        // app.js and admin.js get ?ver= from PHP. Chunks are loaded by them, so the hash in the name keeps them fresh.
         chunkFileNames: 'chunks/[name]-[hash].js',
         assetFileNames: (asset) => (asset.names.some((name) => name.endsWith('.css')) ? 'app.css' : 'fonts/[name][extname]'),
         /*
@@ -26,6 +27,8 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 2 },
+            // MUI's icons: with two entries (app and admin), an icon that the shell and one page share would otherwise land in app.js.
+            { name: 'shared', test: /node_modules[\\/]@mui[\\/]icons-material[\\/]/, priority: 1 },
             { name: 'shared', minShareCount: 2, priority: 1 },
           ],
         },

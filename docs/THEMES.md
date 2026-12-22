@@ -23,7 +23,7 @@ Five themes, corners, density, font and an accent colour, tried live on the page
 
 Changes preview live in the app beside the options and only apply to everyone after **Save appearance**. The preview is the real app in a frame, opened with `?wpcollections_preview`; the page sends it each change, and it only shows them, in that frame. **Back to the default theme** puts every setting back to the default in the preview and keeps the custom CSS. It also needs a save.
 
-Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css }`. The page saves through `admin-post.php` and needs the administrator permission. There is no REST route for it any more.
+Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css }`. The Appearance screen (`src/admin/AppearanceScreen.tsx`) reads and saves it through `GET` and `PUT /admin/appearance`, which need the administrator permission.
 
 ## CSS variables
 

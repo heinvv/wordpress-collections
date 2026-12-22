@@ -1,0 +1,124 @@
+<?php
+
+namespace CollectionsDashboard\Tests\Integration;
+
+use CollectionsDashboard\AdminScreen;
+use CollectionsDashboard\Appearance;
+use CollectionsDashboard\Role;
+use CollectionsDashboard\Roles;
+
+/**
+ * The settings screens in wp-admin (src/admin) read and save through these routes.
+ * Only administrators of Collections get to them; data managers do not.
+ */
+final class AdminRoutesTest extends RestTestCase {
+
+	public function tear_down(): void {
+		foreach ( ( new Roles() )->custom() as $name ) {
+			remove_role( $name );
+		}
+		delete_option( 'wpcollections_custom_roles' );
+		delete_option( 'wpcollections_appearance' );
+		get_role( 'editor' )->remove_cap( Role::ACCESS );
+		parent::tear_down();
+	}
+
+	/** @return string[][] */
+	public static function routes(): array {
+		return array(
+			array( 'GET', '/admin/setup' ),
+			array( 'GET', '/admin/setup/post' ),
+			array( 'PUT', '/admin/setup/address' ),
+			array( 'GET', '/admin/permissions' ),
+			array( 'PUT', '/admin/roles' ),
+			array( 'POST', '/admin/people' ),
+			array( 'POST', '/admin/invitations' ),
+			array( 'GET', '/admin/appearance' ),
+			array( 'PUT', '/admin/appearance' ),
+		);
+	}
+
+	#[\PHPUnit\Framework\Attributes\DataProvider( 'routes' )]
+	public function test_data_managers_cannot_use_them( string $method, string $route ): void {
+		$this->person( Role::NAME );
+
+		$this->assertSame( 403, $this->call( $method, $route, array() )->get_status() );
+	}
+
+	public function test_the_pages_in_wp_admin_get_their_screen(): void {
+		$this->assertSame( 'setup', AdminScreen::screen_of( 'collections_page_collections-dashboard-setup' ) );
+		$this->assertSame( 'permissions', AdminScreen::screen_of( 'toplevel_page_collections-dashboard' ) );
+		$this->assertSame( 'appearance', AdminScreen::screen_of( 'collections_page_collections-dashboard-appearance' ) );
+		$this->assertNull( AdminScreen::screen_of( 'edit.php' ) );
+	}
+
+	public function test_setup_lists_the_collections_and_changes_the_address(): void {
+		$this->person( 'administrator' );
+		$names = array_column( $this->call( 'GET', '/admin/setup' )->get_data()['items'], 'name' );
+		$this->assertContains( 'post', $names );
+
+		$this->assertSame( 422, $this->call( 'PUT', '/admin/setup/address', array( 'path' => 'wp-admin' ) )->get_status() );
+		$answer = $this->call( 'PUT', '/admin/setup/address', array( 'path' => 'Content Desk' ) )->get_data();
+		$this->assertSame( 'content-desk', $answer['path'] );
+		$this->assertSame( 404, $this->call( 'GET', '/admin/setup/not_a_type' )->get_status() );
+		delete_option( 'wpcollections_settings' );
+	}
+
+	public function test_roles_change_only_for_people_who_may_change_roles(): void {
+		$this->person( 'administrator' );
+		$this->assertSame( 200, $this->call( 'PUT', '/admin/roles', array( 'access' => array( 'editor' ), 'open' => array() ) )->get_status() );
+		$this->assertTrue( get_role( 'editor' )->has_cap( Role::ACCESS ) );
+
+		$no_promote = static fn( array $caps, string $cap ) => 'promote_users' === $cap ? array( 'do_not_allow' ) : $caps;
+		add_filter( 'map_meta_cap', $no_promote, 10, 2 );
+		$this->assertSame( 403, $this->call( 'PUT', '/admin/roles', array( 'access' => array() ) )->get_status() );
+		$this->assertFalse( $this->call( 'GET', '/admin/permissions' )->get_data()['canChangeRoles'] );
+		remove_filter( 'map_meta_cap', $no_promote, 10 );
+		$this->assertTrue( get_role( 'editor' )->has_cap( Role::ACCESS ), 'Nothing changed.' );
+	}
+
+	public function test_a_role_is_added_changed_and_removed(): void {
+		$this->person( 'administrator' );
+		$name = $this->call( 'POST', '/admin/roles', array( 'label' => 'Shop staff', 'basedOn' => 'author' ) )->get_data()['role'];
+
+		$role = $this->call( 'GET', '/admin/roles/' . $name )->get_data();
+		$this->assertSame( 'Shop staff', $role['label'] );
+		$this->assertTrue( $role['custom'] );
+		$this->assertSame( 200, $this->call( 'PUT', '/admin/roles/' . $name, array( 'capabilities' => array( 'edit_posts', 'upload_files' ) ) )->get_status() );
+		$this->assertFalse( get_role( $name )->has_cap( 'publish_posts' ) );
+		$this->assertSame( 200, $this->call( 'DELETE', '/admin/roles/' . $name )->get_status() );
+		$this->assertNull( get_role( $name ) );
+		$this->assertSame( 404, $this->call( 'GET', '/admin/roles/administrator' )->get_status(), 'The administrator role is not changed here.' );
+	}
+
+	public function test_someone_becomes_a_data_manager_and_loses_it_again(): void {
+		$this->person( 'administrator' );
+		$author = self::factory()->user->create( array( 'role' => 'author' ) );
+		$this->assertContains( $author, array_column( $this->call( 'GET', '/admin/permissions' )->get_data()['candidates'], 'id' ) );
+
+		$answer = $this->call( 'POST', '/admin/people', array( 'user' => $author ) );
+		$this->assertSame( 200, $answer->get_status() );
+		$this->assertContains( $author, array_column( $this->call( 'GET', '/admin/permissions' )->get_data()['people'], 'id' ) );
+		$this->assertSame( 200, $this->call( 'DELETE', '/admin/people/' . $author )->get_status() );
+		$this->assertNotContains( Role::NAME, get_userdata( $author )->roles );
+	}
+
+	public function test_appearance_is_saved_and_custom_css_needs_its_capability(): void {
+		$this->person( 'administrator' );
+		$theme = array_merge( Appearance::defaults(), array( 'preset' => 'paper', 'accent' => '#0E7490' ) );
+
+		$this->assertSame( 200, $this->call( 'PUT', '/admin/appearance', array( 'theme' => $theme, 'css' => ':root { --wpc-ink: #111; }' ) )->get_status() );
+		$state = $this->call( 'GET', '/admin/appearance' )->get_data();
+		$this->assertSame( 'paper', $state['theme']['preset'] );
+		$this->assertSame( '#0e7490', $state['theme']['accent'] );
+		$this->assertSame( ':root { --wpc-ink: #111; }', $state['css'] );
+
+		$no_css = static fn( array $caps, string $cap ) => 'edit_css' === $cap ? array( 'do_not_allow' ) : $caps;
+		add_filter( 'map_meta_cap', $no_css, 10, 2 );
+		$this->assertSame( 422, $this->call( 'PUT', '/admin/appearance', array( 'theme' => $theme, 'css' => 'body {}' ) )->get_status() );
+		$this->assertSame( 200, $this->call( 'PUT', '/admin/appearance', array( 'theme' => array_merge( $theme, array( 'accent' => '' ) ) ) )->get_status(), 'Without CSS, the theme still saves.' );
+		remove_filter( 'map_meta_cap', $no_css, 10 );
+		$this->assertSame( ':root { --wpc-ink: #111; }', Appearance::custom_css(), 'The CSS stays as it was.' );
+		$this->assertSame( '', Appearance::theme()['accent'] );
+	}
+}
