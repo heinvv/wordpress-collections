@@ -10,13 +10,14 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { __, sprintf } from '@wordpress/i18n';
 import { useRef, useState, type DragEvent } from 'react';
 import type { Place, SetupField } from './adminApi';
 import { TableFrame } from './AdminLayout.styles';
 import { dropField, moveField, positionOf } from './fieldOrder';
 import { Handle, Key, LiveRegion, MoveCell, SectionRow, FieldRow } from './FieldTable.styles';
 
-const columnNames: Record<Place, string> = { main: 'Form', aside: 'Side column' };
+const columnNames: Record<Place, string> = { main: __('Form', 'collections-dashboard'), aside: __('Side column', 'collections-dashboard') };
 
 interface FieldTableProps {
   fields: SetupField[];
@@ -65,21 +66,21 @@ export const FieldTable = ({ fields, hasAside, onChange }: FieldTableProps) => {
   return (
     <TableFrame>
       {/* A row moved to the other column is a new element, so its dragend may never come: the drop finishes the drag. */}
-      <Table size="small" aria-label="Fields" onDrop={(event) => (event.preventDefault(), dragEnd())}>
+      <Table size="small" aria-label={__('Fields', 'collections-dashboard')} onDrop={(event) => (event.preventDefault(), dragEnd())}>
         <TableHead>
           <TableRow>
             <TableCell>
               <Typography component="span" sx={visuallyHidden}>
-                Order
+                {__('Order', 'collections-dashboard')}
               </Typography>
             </TableCell>
-            <TableCell>Field</TableCell>
-            <TableCell>Label for data managers</TableCell>
-            <TableCell>Key</TableCell>
-            <TableCell>Source</TableCell>
-            <TableCell>Type</TableCell>
-            <TableCell align="center">In form</TableCell>
-            {hasAside && <TableCell align="center">In list</TableCell>}
+            <TableCell>{__('Field', 'collections-dashboard')}</TableCell>
+            <TableCell>{__('Label for data managers', 'collections-dashboard')}</TableCell>
+            <TableCell>{__('Key', 'collections-dashboard')}</TableCell>
+            <TableCell>{__('Source', 'collections-dashboard')}</TableCell>
+            <TableCell>{__('Type', 'collections-dashboard')}</TableCell>
+            <TableCell align="center">{__('In form', 'collections-dashboard')}</TableCell>
+            {hasAside && <TableCell align="center">{__('In list', 'collections-dashboard')}</TableCell>}
           </TableRow>
         </TableHead>
         {places.map((place) => (
@@ -110,10 +111,10 @@ export const FieldTable = ({ fields, hasAside, onChange }: FieldTableProps) => {
                     <Handle onPointerDown={() => setHandleHeld(field.id)} onPointerUp={() => setHandleHeld(null)} aria-hidden>
                       <DragIcon fontSize="small" />
                     </Handle>
-                    <IconButton size="small" aria-label={`Move ${field.label} up`} onClick={() => move(field.id, 'up')}>
+                    <IconButton size="small" aria-label={sprintf(/* translators: %s: a field */ __('Move %s up', 'collections-dashboard'), field.label)} onClick={() => move(field.id, 'up')}>
                       <UpIcon fontSize="small" />
                     </IconButton>
-                    <IconButton size="small" aria-label={`Move ${field.label} down`} onClick={() => move(field.id, 'down')}>
+                    <IconButton size="small" aria-label={sprintf(/* translators: %s: a field */ __('Move %s down', 'collections-dashboard'), field.label)} onClick={() => move(field.id, 'down')}>
                       <DownIcon fontSize="small" />
                     </IconButton>
                   </MoveCell>
@@ -121,7 +122,7 @@ export const FieldTable = ({ fields, hasAside, onChange }: FieldTableProps) => {
                     <Typography variant="subtitle2">{field.label}</Typography>
                     {field.readOnly && (
                       <Typography variant="caption" color="textSecondary">
-                        Read-only here
+                        {__('Read-only here', 'collections-dashboard')}
                       </Typography>
                     )}
                   </TableCell>
@@ -130,7 +131,7 @@ export const FieldTable = ({ fields, hasAside, onChange }: FieldTableProps) => {
                       value={field.custom}
                       placeholder={field.label}
                       onChange={(event) => update(field.id, { custom: event.target.value })}
-                      slotProps={{ htmlInput: { maxLength: 100, 'aria-label': `Label of ${field.label} for data managers` } }}
+                      slotProps={{ htmlInput: { maxLength: 100, 'aria-label': sprintf(/* translators: %s: a field */ __('Label of %s for data managers', 'collections-dashboard'), field.label) } }}
                       fullWidth
                     />
                   </TableCell>
@@ -144,7 +145,7 @@ export const FieldTable = ({ fields, hasAside, onChange }: FieldTableProps) => {
                       checked={field.inForm || field.fixed}
                       disabled={field.fixed}
                       onChange={(event) => update(field.id, { inForm: event.target.checked })}
-                      slotProps={{ input: { 'aria-label': `Show ${field.label} in the form` } }}
+                      slotProps={{ input: { 'aria-label': sprintf(/* translators: %s: a field */ __('Show %s in the form', 'collections-dashboard'), field.label) } }}
                     />
                   </TableCell>
                   {hasAside && (
@@ -153,7 +154,7 @@ export const FieldTable = ({ fields, hasAside, onChange }: FieldTableProps) => {
                         <Checkbox
                           checked={field.inList}
                           onChange={(event) => update(field.id, { inList: event.target.checked })}
-                          slotProps={{ input: { 'aria-label': `Show ${field.label} in the list` } }}
+                          slotProps={{ input: { 'aria-label': sprintf(/* translators: %s: a field */ __('Show %s in the list', 'collections-dashboard'), field.label) } }}
                         />
                       )}
                     </TableCell>

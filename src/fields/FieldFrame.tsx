@@ -1,5 +1,6 @@
 import FormHelperText from '@mui/material/FormHelperText';
 import Typography from '@mui/material/Typography';
+import { __ } from '@wordpress/i18n';
 import { useId } from 'react';
 import type { Field, SubField } from '../types';
 import { hasOwnInput, isSmallField } from './controlTypes';
@@ -48,7 +49,7 @@ export const FieldFrame = ({ field, value, onChange, problem, website, isCurrent
         {website ? (
           <MarkedLabel>
             {labelText}
-            <ChangedMark role="img" aria-label="Changed" />
+            <ChangedMark role="img" aria-label={__('Changed', 'collections-dashboard')} />
           </MarkedLabel>
         ) : (
           labelText

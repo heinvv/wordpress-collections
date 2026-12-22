@@ -1,3 +1,4 @@
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { registeredFieldType } from './extensions';
 import type { Field, References, SubField } from './types';
 
@@ -18,14 +19,14 @@ export const formatMoment = (value: string): string => {
   const date = new Date(value);
   const minutes = Math.round((Date.now() - date.getTime()) / 60000);
   if (minutes < 1) {
-    return 'Just now';
+    return __('Just now', 'collections-dashboard');
   }
   if (minutes < 60) {
-    return `${minutes} min ago`;
+    return sprintf(/* translators: %d: a number of minutes */ _n('%d min ago', '%d min ago', minutes, 'collections-dashboard'), minutes);
   }
   const time = date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
   if (date.toDateString() === new Date().toDateString()) {
-    return `Today, ${time}`;
+    return sprintf(/* translators: %s: a time of day */ __('Today, %s', 'collections-dashboard'), time);
   }
   const isThisYear = date.getFullYear() === new Date().getFullYear();
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(isThisYear ? {} : { year: 'numeric' }) });
@@ -70,7 +71,7 @@ export const formatDetailed = (field: Field | SubField, value: unknown, referenc
 
 export const formatValue = (field: Field | SubField, value: unknown, references: References): string => {
   if (field.type === 'true_false') {
-    return value ? 'Yes' : 'No';
+    return value ? __('Yes', 'collections-dashboard') : __('No', 'collections-dashboard');
   }
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) {
     return '';
@@ -119,10 +120,10 @@ export const formatValue = (field: Field | SubField, value: unknown, references:
     case 'file':
       return references.media[String(value)]?.fileName ?? `#${value}`;
     case 'gallery':
-      return `${asList(value).length} ${asList(value).length === 1 ? 'photo' : 'photos'}`;
+      return sprintf(/* translators: %d: a number of photos */ _n('%d photo', '%d photos', asList(value).length, 'collections-dashboard'), asList(value).length);
     case 'repeater':
     case 'flexible_content':
-      return `${asList(value).length} ${asList(value).length === 1 ? 'row' : 'rows'}`;
+      return sprintf(/* translators: %d: a number of rows */ _n('%d row', '%d rows', asList(value).length, 'collections-dashboard'), asList(value).length);
     case 'link':
       return (value as { title: string; url: string }).title || (value as { url: string }).url;
     case 'group':

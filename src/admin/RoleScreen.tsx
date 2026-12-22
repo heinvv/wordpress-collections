@@ -4,6 +4,7 @@ import Checkbox from '@mui/material/Checkbox';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
 import Typography from '@mui/material/Typography';
+import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
@@ -32,7 +33,7 @@ export const RoleScreen = ({ name }: { name: string }) => {
 
   const back = (
     <Button variant="text" startIcon={<BackIcon />} href={adminConfig.urls?.permissions} sx={{ alignSelf: 'flex-start', ml: -1 }}>
-      Permissions & Login
+      {__('Permissions & Login', 'collections-dashboard')}
     </Button>
   );
   if (role.isError) {
@@ -56,11 +57,11 @@ export const RoleScreen = ({ name }: { name: string }) => {
 
   return (
     <AdminScreen
-      title={`${role.data.label}: what this role may do`}
+      title={sprintf(/* translators: %s: a role */ __('%s: what this role may do', 'collections-dashboard'), role.data.label)}
       before={back}
-      intro="These are the WordPress permissions of the role, so they count in WordPress itself too. Other permissions of the role stay as they are."
+      intro={__('These are the WordPress permissions of the role, so they count in WordPress itself too. Other permissions of the role stay as they are.', 'collections-dashboard')}
     >
-      <AdminSection title="Permissions" labelId="wpc-capabilities">
+      <AdminSection title={__('Permissions', 'collections-dashboard')} labelId="wpc-capabilities">
         {role.data.groups.map((group) => (
           <Group key={group.label}>
             <Typography component="legend" variant="h3" sx={{ mb: 0.5 }}>
@@ -83,24 +84,24 @@ export const RoleScreen = ({ name }: { name: string }) => {
         ))}
         <Actions>
           <Button variant="contained" disabled={!isDirty || save.isPending} onClick={() => save.mutate(undefined, { onSuccess: (answer) => tell(answer.message), onError: tellProblem })}>
-            Save
+            {__('Save', 'collections-dashboard')}
           </Button>
         </Actions>
       </AdminSection>
       {role.data.custom && (
-        <AdminSection title="Remove this role" labelId="wpc-remove" text="Possible once nobody has it.">
+        <AdminSection title={__('Remove this role', 'collections-dashboard')} labelId="wpc-remove" text={__('Possible once nobody has it.', 'collections-dashboard')}>
           <Actions>
             <Button color="error" disabled={role.data.people > 0 || remove.isPending} onClick={() => setIsRemoving(true)}>
-              Remove role
+              {__('Remove role', 'collections-dashboard')}
             </Button>
           </Actions>
         </AdminSection>
       )}
       <ConfirmDialog
         isOpen={isRemoving}
-        title={`Remove ${role.data.label}?`}
-        text="The role is gone for good. You can add it again later."
-        confirmLabel="Remove role"
+        title={sprintf(/* translators: %s: a role */ __('Remove %s?', 'collections-dashboard'), role.data.label)}
+        text={__('The role is gone for good. You can add it again later.', 'collections-dashboard')}
+        confirmLabel={__('Remove role', 'collections-dashboard')}
         isRisky
         onConfirm={() => {
           setIsRemoving(false);

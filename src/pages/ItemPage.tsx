@@ -1,3 +1,4 @@
+import { __, sprintf } from '@wordpress/i18n';
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import { Loading, Problem } from '../components/Notices';
@@ -10,7 +11,7 @@ import { ItemEditor } from './ItemEditor';
 const NewEntry = ({ collection }: { collection: string }) => {
   const schema = useCollection(collection);
   const { collections } = useStartData();
-  const singular = collections.find((candidate) => candidate.name === collection)?.singular ?? 'Entry';
+  const singular = collections.find((candidate) => candidate.name === collection)?.singular ?? __('Entry', 'collections-dashboard');
   const detail = useMemo<ItemDetail | null>(() => {
     if (!schema.data) {
       return null;
@@ -20,7 +21,7 @@ const NewEntry = ({ collection }: { collection: string }) => {
       kind: 'entry',
       id: 'new',
       collection,
-      title: `New ${singular.toLowerCase()}`,
+      title: sprintf(/* translators: %s: singular name of the collection, in lower case */ __('New %s', 'collections-dashboard'), singular.toLowerCase()),
       slug: '',
       visible: false,
       state: 'new',

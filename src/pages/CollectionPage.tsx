@@ -9,6 +9,7 @@ import TableSortLabel from '@mui/material/TableSortLabel';
 import Typography from '@mui/material/Typography';
 import { useTheme } from '@mui/material/styles';
 import useMediaQuery from '@mui/material/useMediaQuery';
+import { __, sprintf } from '@wordpress/i18n';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Empty, Loading, Problem } from '../components/Notices';
 import { Grow, PageBody, PageTop } from '../components/Page.styles';
@@ -70,7 +71,7 @@ export const CollectionPage = () => {
   const addButton =
     summary.canCreate === false ? null : (
       <Button startIcon={<AddIcon />} component={Link} to={`/content/${name}/new`}>
-        Add {summary.singular.toLowerCase()}
+        {sprintf(/* translators: %s: singular name of the collection, in lower case */ __('Add %s', 'collections-dashboard'), summary.singular.toLowerCase())}
       </Button>
     );
 
@@ -80,7 +81,7 @@ export const CollectionPage = () => {
         <Grow>
           <Typography variant="h1">{summary.label}</Typography>
         </Grow>
-        <SearchInput label={`Search ${summary.label.toLowerCase()}`} value={parameters.get('search') ?? ''} onSearch={(search) => change({ search })} />
+        <SearchInput label={sprintf(/* translators: %s: name of the collection, in lower case */ __('Search %s', 'collections-dashboard'), summary.label.toLowerCase())} value={parameters.get('search') ?? ''} onSearch={(search) => change({ search })} />
         <CollectionFilters
           schema={schema.data}
           parameters={parameters}
@@ -92,9 +93,9 @@ export const CollectionPage = () => {
 
       {entries.data.entries.length === 0 ? (
         <Empty
-          title={isFiltered ? 'Nothing found' : `No ${summary.label.toLowerCase()} yet`}
-          text={isFiltered ? 'Try another search, or clear the filters.' : undefined}
-          action={isFiltered ? <Button onClick={() => setParameters({})}>Show everything</Button> : addButton}
+          title={isFiltered ? __('Nothing found', 'collections-dashboard') : sprintf(/* translators: %s: name of the collection, in lower case */ __('No %s yet', 'collections-dashboard'), summary.label.toLowerCase())}
+          text={isFiltered ? __('Try another search, or clear the filters.', 'collections-dashboard') : undefined}
+          action={isFiltered ? <Button onClick={() => setParameters({})}>{__('Show everything', 'collections-dashboard')}</Button> : addButton}
         />
       ) : isPhone ? (
         <PhoneList>
@@ -124,13 +125,13 @@ export const CollectionPage = () => {
           <Table>
             <TableHead>
               <TableRow>
-                <TableCell sortDirection={sort === 'title' ? direction : false}>{sortHeader('title', 'Name', 'asc')}</TableCell>
+                <TableCell sortDirection={sort === 'title' ? direction : false}>{sortHeader('title', __('Name', 'collections-dashboard'), 'asc')}</TableCell>
                 {columns.map((field) => (
                   <TableCell key={field.id} align={isNumeric(field) ? 'right' : 'left'} sortDirection={sort === field.id ? direction : false}>
                     {field.sortable ? sortHeader(field.id, field.label, 'asc') : field.label}
                   </TableCell>
                 ))}
-                <TableCell sortDirection={sort === 'modified' ? direction : false}>{sortHeader('modified', 'Last edited', 'desc')}</TableCell>
+                <TableCell sortDirection={sort === 'modified' ? direction : false}>{sortHeader('modified', __('Last edited', 'collections-dashboard'), 'desc')}</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
@@ -180,15 +181,15 @@ export const CollectionPage = () => {
       {total > 0 && (
         <Footer>
           <Typography variant="body2" color="textSecondary">
-            {(page - 1) * perPage + 1}–{Math.min(page * perPage, total)} of {total}
+            {sprintf(/* translators: 1: number of the first entry shown, 2: number of the last entry shown, 3: number of entries */ __('%1$d–%2$d of %3$d', 'collections-dashboard'), (page - 1) * perPage + 1, Math.min(page * perPage, total), total)}
           </Typography>
           {pages > 1 && (
             <PageTop>
               <Button disabled={page <= 1} onClick={() => change({ page: String(page - 1) })}>
-                Previous
+                {__('Previous', 'collections-dashboard')}
               </Button>
               <Button disabled={page >= pages} onClick={() => change({ page: String(page + 1) })}>
-                Next
+                {__('Next', 'collections-dashboard')}
               </Button>
             </PageTop>
           )}

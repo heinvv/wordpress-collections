@@ -6,6 +6,7 @@ import DialogTitle from '@mui/material/DialogTitle';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { __, sprintf } from '@wordpress/i18n';
 import { type ChangeEvent, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -42,7 +43,7 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
   const { tell, tellProblem } = useMessages();
   const { canUpload } = useStartData();
   const usedIn = usage.data?.usedIn ?? [];
-  const facts = [file.width ? `${file.width} × ${file.height}` : '', file.size, file.date ? `uploaded ${formatMoment(file.date)}` : ''].filter(Boolean).join(', ');
+  const facts = [file.width ? sprintf(/* translators: 1: width in pixels, 2: height in pixels */ __('%1$d × %2$d', 'collections-dashboard'), file.width, file.height) : '', file.size, file.date ? sprintf(/* translators: %s: when the file was uploaded */ __('uploaded %s', 'collections-dashboard'), formatMoment(file.date)) : ''].filter(Boolean).join(', ');
   const field = (key: keyof typeof details) => ({
     value: details[key],
     onChange: (event: ChangeEvent<HTMLInputElement>) => setDetails((current) => ({ ...current, [key]: event.target.value })),
@@ -54,7 +55,7 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
       { id: file.id, ...details },
       {
         onSuccess: () => {
-          tell('Details saved');
+          tell(__('Details saved', 'collections-dashboard'));
           onClose();
         },
         onError: tellProblem,
@@ -64,7 +65,7 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
   const removeFile = () =>
     remove.mutate(file.id, {
       onSuccess: () => {
-        tell('File removed');
+        tell(__('File removed', 'collections-dashboard'));
         onClose();
       },
       onError: (problem) => {
@@ -86,12 +87,12 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
               </Typography>
               {file.uploadedTo && (
                 <Typography variant="body2" color="textSecondary">
-                  Uploaded to <UseLink use={{ kind: 'entry', ...file.uploadedTo }} />
+                  {__('Uploaded to', 'collections-dashboard')} <UseLink use={{ kind: 'entry', ...file.uploadedTo }} />
                 </Typography>
               )}
               {usedIn.length > 0 && (
                 <Typography variant="body2" color="textSecondary">
-                  Used in{' '}
+                  {__('Used in', 'collections-dashboard')}{' '}
                   {usedIn.map((use, index) => (
                     <span key={`${use.kind}-${use.id}`}>
                       {index > 0 && ', '}
@@ -101,15 +102,15 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
                 </Typography>
               )}
             </Stack>
-            <TextField label="Title" {...field('title')} />
-            {file.isImage && <TextField label="Description for people who cannot see the image" helperText="Alt text" {...field('alt')} />}
-            <TextField label="Caption" helperText="Shown under the image where the website shows captions" multiline minRows={2} {...field('caption')} />
-            <TextField label="Description" multiline minRows={2} {...field('description')} />
+            <TextField label={__('Title', 'collections-dashboard')} {...field('title')} />
+            {file.isImage && <TextField label={__('Description for people who cannot see the image', 'collections-dashboard')} helperText={__('Alt text', 'collections-dashboard')} {...field('alt')} />}
+            <TextField label={__('Caption', 'collections-dashboard')} helperText={__('Shown under the image where the website shows captions', 'collections-dashboard')} multiline minRows={2} {...field('caption')} />
+            <TextField label={__('Description', 'collections-dashboard')} multiline minRows={2} {...field('description')} />
           </Stack>
         </DialogContent>
         <DialogActions>
           <Button color="error" disabled={usage.isPending || remove.isPending} onClick={() => setIsRemoving(true)}>
-            Remove
+            {__('Remove', 'collections-dashboard')}
           </Button>
           <input
             ref={replaceInput}
@@ -124,7 +125,7 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
                   { id: file.id, file: replacement },
                   {
                     onSuccess: () => {
-                      tell('File replaced. Everywhere it is used now shows the new file.');
+                      tell(__('File replaced. Everywhere it is used now shows the new file.', 'collections-dashboard'));
                       onClose();
                     },
                     onError: tellProblem,
@@ -135,24 +136,28 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
           />
           {canUpload !== false && (
             <Button loading={replace.isPending} onClick={() => replaceInput.current?.click()}>
-              Replace file
+              {__('Replace file', 'collections-dashboard')}
             </Button>
           )}
           <Grow />
           <Button href={file.url} target="_blank" rel="noreferrer">
-            Open file
+            {__('Open file', 'collections-dashboard')}
           </Button>
           <Button variant="contained" loading={describe.isPending} onClick={save}>
-            Save
+            {__('Save', 'collections-dashboard')}
           </Button>
         </DialogActions>
       </Dialog>
       <ConfirmDialog
         isOpen={isRemoving && usedIn.length > 0}
-        title="This file is still used"
-        text={`It is used in ${usedIn.map((use) => use.title).join(', ')}. Remove it from there first, or put a new file in its place: everywhere it is used then shows the new file.`}
-        confirmLabel={canUpload === false ? 'Close' : 'Replace file instead'}
-        cancelLabel={canUpload === false ? 'Cancel' : 'Close'}
+        title={__('This file is still used', 'collections-dashboard')}
+        text={sprintf(
+          /* translators: %s: list of the entries that use the file */
+          __('It is used in %s. Remove it from there first, or put a new file in its place: everywhere it is used then shows the new file.', 'collections-dashboard'),
+          usedIn.map((use) => use.title).join(', '),
+        )}
+        confirmLabel={canUpload === false ? __('Close', 'collections-dashboard') : __('Replace file instead', 'collections-dashboard')}
+        cancelLabel={canUpload === false ? __('Cancel', 'collections-dashboard') : __('Close', 'collections-dashboard')}
         onConfirm={() => {
           setIsRemoving(false);
           if (canUpload !== false) {
@@ -163,9 +168,9 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
       />
       <ConfirmDialog
         isOpen={isRemoving && usedIn.length === 0}
-        title={`Remove ${file.fileName}?`}
-        text="Nothing on the website uses it. It is removed for good, with all its sizes."
-        confirmLabel="Remove file"
+        title={sprintf(/* translators: %s: file name */ __('Remove %s?', 'collections-dashboard'), file.fileName)}
+        text={__('Nothing on the website uses it. It is removed for good, with all its sizes.', 'collections-dashboard')}
+        confirmLabel={__('Remove file', 'collections-dashboard')}
         isRisky
         onConfirm={removeFile}
         onCancel={() => setIsRemoving(false)}

@@ -2,6 +2,7 @@ import AddIcon from '@mui/icons-material/AddOutlined';
 import Button from '@mui/material/Button';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
+import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
 import type { Layout } from '../types';
 import { BlockRowControl } from './BlockRowControl';
@@ -52,7 +53,7 @@ export const LayoutsControl = ({ field, value, onChange }: ControlProps) => {
       })}
       <AddRow>
         <Button variant="text" fullWidth startIcon={<AddIcon />} disabled={rows.length >= (Number(field.max) || Infinity)} onClick={(event) => setAnchor(event.currentTarget)} aria-haspopup="menu">
-          {field.buttonLabel || 'Add section'}
+          {field.buttonLabel || __('Add section', 'collections-dashboard')}
         </Button>
         <Menu open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)}>
           {layouts.map((layout) => (

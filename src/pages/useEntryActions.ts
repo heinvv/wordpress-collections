@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../api';
@@ -66,7 +67,7 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
   const save = async () => {
     const savedId = await store();
     if (savedId) {
-      tell('Saved. It is not on the website yet.');
+      tell(__('Saved. It is not on the website yet.', 'collections-dashboard'));
       openSaved(savedId);
     }
   };
@@ -89,9 +90,9 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
       }
       closeQuestion();
       if (result?.status === 'sent') {
-        tell('Sent for review. An editor can now publish it.');
+        tell(__('Sent for review. An editor can now publish it.', 'collections-dashboard'));
       } else {
-        tell(form.values['core:post_status'] === 'draft' ? 'Published. This entry is hidden on the website.' : 'On the website now.');
+        tell(form.values['core:post_status'] === 'draft' ? __('Published. This entry is hidden on the website.', 'collections-dashboard') : __('On the website now.', 'collections-dashboard'));
       }
       openSaved(savedId);
     } catch (problem) {
@@ -108,7 +109,7 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
     try {
       await discardItem.mutateAsync({ kind: detail.kind, id });
       guard.allow();
-      tell(detail.state === 'new' ? 'Entry removed.' : 'Changes discarded.');
+      tell(detail.state === 'new' ? __('Entry removed.', 'collections-dashboard') : __('Changes discarded.', 'collections-dashboard'));
       void navigate(detail.kind === 'single' ? '/' : collectionPath);
     } catch (problem) {
       tellProblem(problem);
@@ -120,7 +121,7 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
     try {
       await trashEntry.mutateAsync(id);
       guard.allow();
-      tell('Entry removed. An administrator can bring it back from the WordPress trash.');
+      tell(__('Entry removed. An administrator can bring it back from the WordPress trash.', 'collections-dashboard'));
       void navigate(collectionPath);
     } catch (problem) {
       tellProblem(problem);

@@ -9,6 +9,7 @@ import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
+import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
 import type { Choice } from '../types';
 import type { ControlProps } from './controlTypes';
@@ -20,8 +21,8 @@ const OwnChoice = ({ id, value, onChange, onEnter }: { id: string; value: string
     <TextField
       id={id}
       size="small"
-      placeholder="Other"
-      slotProps={{ htmlInput: { 'aria-label': 'Other' } }}
+      placeholder={__('Other', 'collections-dashboard')}
+      slotProps={{ htmlInput: { 'aria-label': __('Other', 'collections-dashboard') } }}
       value={onChange ? value : draft}
       onChange={(event) => (onChange ? onChange(event.target.value) : setDraft(event.target.value))}
       onKeyDown={(event) => {
@@ -33,7 +34,7 @@ const OwnChoice = ({ id, value, onChange, onEnter }: { id: string; value: string
           }
         }
       }}
-      helperText={onEnter ? 'Press Enter to add' : undefined}
+      helperText={onEnter ? __('Press Enter to add', 'collections-dashboard') : undefined}
     />
   );
 };
@@ -122,11 +123,11 @@ export const ChoiceControl = ({ field, value, onChange, controlId, hasProblem }:
       value={selected[0] ?? ''}
       labelId={`${controlId}-label`}
       onChange={(event) => onChange(event.target.value || null)}
-      renderValue={(item) => (item ? labelOf(item) : 'Choose')}
+      renderValue={(item) => (item ? labelOf(item) : __('Choose', 'collections-dashboard'))}
     >
       {(field.allowNothing || selected.length === 0) && (
         <MenuItem value="">
-          <em>Nothing</em>
+          <em>{__('Nothing', 'collections-dashboard')}</em>
         </MenuItem>
       )}
       {choices.map((choice) => (

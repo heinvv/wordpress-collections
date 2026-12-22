@@ -1,6 +1,7 @@
 import InputAdornment from '@mui/material/InputAdornment';
 import OutlinedInput from '@mui/material/OutlinedInput';
 import Switch from '@mui/material/Switch';
+import { __, sprintf } from '@wordpress/i18n';
 import { fromInputDate, toInputDate } from '../format';
 import type { ControlProps } from './controlTypes';
 import { ColorRow } from './fields.styles';
@@ -88,7 +89,7 @@ export const ColorControl = ({ field, value, onChange, controlId, hasProblem }: 
     <ColorRow>
       <input
         type="color"
-        aria-label={`Pick ${field.label}`}
+        aria-label={sprintf(/* translators: %s: a field */ __('Pick %s', 'collections-dashboard'), field.label)}
         value={/^#[0-9a-f]{6}$/i.test(color) ? color : '#ffffff'}
         onChange={(event) => onChange(event.target.value)}
       />

@@ -4,6 +4,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import Stack from '@mui/material/Stack';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useEffect, useState } from 'react';
 import { useMedia } from '../queries';
 import type { MediaFile, MediaLimits } from '../types';
@@ -53,13 +54,13 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
 
   return (
     <Dialog open={isOpen} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>{kind === 'image' ? (isMultiple ? 'Choose photos' : 'Choose an image') : 'Choose a file'}</DialogTitle>
+      <DialogTitle>{kind === 'image' ? (isMultiple ? __('Choose photos', 'collections-dashboard') : __('Choose an image', 'collections-dashboard')) : __('Choose a file', 'collections-dashboard')}</DialogTitle>
       <DialogContent>
         <Stack spacing={2}>
           <PageTop>
             <Grow>
               <SearchInput
-                label="Search files"
+                label={__('Search files', 'collections-dashboard')}
                 value={search}
                 onSearch={(text) => {
                   setSearch(text);
@@ -74,7 +75,14 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
                 const fitting = files.filter((file) => reasonNotToChoose(file) === null);
                 const misfitting = files.find((file) => reasonNotToChoose(file) !== null);
                 if (misfitting) {
-                  tellProblem(`${misfitting.fileName} is uploaded, but it does not fit here: ${reasonNotToChoose(misfitting)?.toLowerCase()}.`);
+                  tellProblem(
+                    sprintf(
+                      /* translators: 1: a file name, 2: why it does not fit, such as a size limit */
+                      __('%1$s is uploaded, but it does not fit here: %2$s.', 'collections-dashboard'),
+                      misfitting.fileName,
+                      reasonNotToChoose(misfitting) ?? '',
+                    ),
+                  );
                 }
                 setPicked((current) => (isMultiple ? [...current, ...fitting] : fitting.slice(0, 1)));
               }}
@@ -85,24 +93,24 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
           ) : media.isPending ? (
             <Loading />
           ) : media.data.files.length === 0 ? (
-            <Empty title="No files found" text="Upload a file, or try another search." />
+            <Empty title={__('No files found', 'collections-dashboard')} text={__('Upload a file, or try another search.', 'collections-dashboard')} />
           ) : (
             <MediaGrid files={media.data.files} pickedIds={picked.map((file) => file.id)} onChoose={choose} reasonNotToChoose={reasonNotToChoose} />
           )}
           {media.data && media.data.pages > 1 && (
             <PageTop>
               <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
-                Previous
+                {__('Previous', 'collections-dashboard')}
               </Button>
               <Button disabled={page >= media.data.pages} onClick={() => setPage(page + 1)}>
-                Next
+                {__('Next', 'collections-dashboard')}
               </Button>
             </PageTop>
           )}
         </Stack>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Cancel</Button>
+        <Button onClick={onClose}>{__('Cancel', 'collections-dashboard')}</Button>
         <Button
           variant="contained"
           disabled={picked.length === 0}
@@ -111,7 +119,7 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
             onClose();
           }}
         >
-          {picked.length > 1 ? `Use ${picked.length} files` : 'Use this file'}
+          {picked.length > 1 ? sprintf(/* translators: %d: the number of files */ _n('Use %d file', 'Use %d files', picked.length, 'collections-dashboard'), picked.length) : __('Use this file', 'collections-dashboard')}
         </Button>
       </DialogActions>
     </Dialog>

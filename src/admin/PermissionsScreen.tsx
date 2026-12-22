@@ -10,6 +10,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import { __, _x, sprintf } from '@wordpress/i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
@@ -45,18 +46,18 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
 
   return (
     <AdminSection
-      title="Roles"
+      title={__('Roles', 'collections-dashboard')}
       labelId="wpc-roles"
-      text="The dashboard setting counts for roles that use Collections. With it closed, people work in Collections only: no dashboard, no toolbar, no application passwords. Change it for one person on their profile. Administrators always keep the dashboard."
+      text={__('The dashboard setting counts for roles that use Collections. With it closed, people work in Collections only: no dashboard, no toolbar, no application passwords. Change it for one person on their profile. Administrators always keep the dashboard.', 'collections-dashboard')}
     >
       <TableFrame>
         <Table size="small" aria-labelledby="wpc-roles">
           <TableHead>
             <TableRow>
-              <TableCell>Role</TableCell>
-              <TableCell>People</TableCell>
-              <TableCell align="center">Uses Collections</TableCell>
-              <TableCell>WordPress dashboard</TableCell>
+              <TableCell>{__('Role', 'collections-dashboard')}</TableCell>
+              <TableCell>{__('People', 'collections-dashboard')}</TableCell>
+              <TableCell align="center">{__('Uses Collections', 'collections-dashboard')}</TableCell>
+              <TableCell>{__('WordPress dashboard', 'collections-dashboard')}</TableCell>
               <TableCell />
             </TableRow>
           </TableHead>
@@ -74,7 +75,7 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
                     checked={role.access}
                     disabled={role.fixed || !canChange}
                     onChange={(event) => change(role.name, { access: event.target.checked })}
-                    slotProps={{ input: { 'aria-label': `${role.label} uses Collections` } }}
+                    slotProps={{ input: { 'aria-label': sprintf(/* translators: %s: a role */ __('%s uses Collections', 'collections-dashboard'), role.label) } }}
                   />
                 </TableCell>
                 <TableCell>
@@ -82,13 +83,13 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
                     value={role.dashboard}
                     disabled={role.fixed || !canChange}
                     onChange={(event) => change(role.name, { dashboard: event.target.value as AdminRole['dashboard'] })}
-                    inputProps={{ 'aria-label': `WordPress dashboard for ${role.label}` }}
+                    inputProps={{ 'aria-label': sprintf(/* translators: %s: a role */ __('WordPress dashboard for %s', 'collections-dashboard'), role.label) }}
                   >
-                    <MenuItem value="closed">Closed: Collections only</MenuItem>
-                    <MenuItem value="open">Open</MenuItem>
+                    <MenuItem value="closed">{__('Closed: Collections only', 'collections-dashboard')}</MenuItem>
+                    <MenuItem value="open">{_x('Open', 'the WordPress dashboard', 'collections-dashboard')}</MenuItem>
                   </Select>
                 </TableCell>
-                <TableCell align="right">{!role.fixed && canChange && <a href={roleUrl(role.name)}>What it may do</a>}</TableCell>
+                <TableCell align="right">{!role.fixed && canChange && <a href={roleUrl(role.name)}>{__('What it may do', 'collections-dashboard')}</a>}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -97,17 +98,17 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
       {canChange ? (
         <Actions>
           <Button variant="contained" disabled={!isDirty || save.isPending} onClick={() => save.mutate(undefined, told)}>
-            Save roles
+            {__('Save roles', 'collections-dashboard')}
           </Button>
           {isDirty && (
             <Button variant="text" onClick={() => (setRoles(overview.roles), setIsDirty(false))}>
-              Undo changes
+              {__('Undo changes', 'collections-dashboard')}
             </Button>
           )}
         </Actions>
       ) : (
         <Typography variant="body2" color="textSecondary">
-          Only people who may change roles in WordPress can change these.
+          {__('Only people who may change roles in WordPress can change these.', 'collections-dashboard')}
         </Typography>
       )}
       {canChange && <AddRole roles={overview.roles} />}
@@ -135,14 +136,14 @@ const AddRole = ({ roles }: { roles: AdminRole[] }) => {
   return (
     <form onSubmit={submit}>
       <Typography variant="h3" component="h3" sx={{ mb: 0.5 }}>
-        Add a role
+        {__('Add a role', 'collections-dashboard')}
       </Typography>
       <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
-        A new role uses Collections. It can only get content permissions, never settings, plugins or users.
+        {__('A new role uses Collections. It can only get content permissions, never settings, plugins or users.', 'collections-dashboard')}
       </Typography>
       <Row>
-        <TextField label="Name" value={label} onChange={(event) => setLabel(event.target.value)} required autoComplete="off" />
-        <TextField select label="Starts with what this role may do" value={basedOn} onChange={(event) => setBasedOn(event.target.value)} sx={{ minWidth: 260 }}>
+        <TextField label={__('Name', 'collections-dashboard')} value={label} onChange={(event) => setLabel(event.target.value)} required autoComplete="off" />
+        <TextField select label={__('Starts with what this role may do', 'collections-dashboard')} value={basedOn} onChange={(event) => setBasedOn(event.target.value)} sx={{ minWidth: 260 }}>
           {roles.map((role) => (
             <MenuItem key={role.name} value={role.name}>
               {role.label}
@@ -150,7 +151,7 @@ const AddRole = ({ roles }: { roles: AdminRole[] }) => {
           ))}
         </TextField>
         <Button type="submit" disabled={add.isPending || label.trim() === ''}>
-          Add role
+          {__('Add role', 'collections-dashboard')}
         </Button>
       </Row>
     </form>
@@ -163,16 +164,16 @@ const PeopleSection = ({ people }: { people: Person[] }) => {
   const disconnect = useAdminChange((person: Person) => adminRequest<Told>('DELETE', `/admin/people/${person.id}`));
   return (
     <AdminSection
-      title="Data managers"
+      title={__('Data managers', 'collections-dashboard')}
       labelId="wpc-people"
-      text="Data managers may change every entry in Collections, whatever their own role. The WordPress dashboard is closed for them."
+      text={__('Data managers may change every entry in Collections, whatever their own role. The WordPress dashboard is closed for them.', 'collections-dashboard')}
     >
       <TableFrame>
         <Table size="small" aria-labelledby="wpc-people">
           <TableHead>
             <TableRow>
-              <TableCell>Name</TableCell>
-              <TableCell>Email</TableCell>
+              <TableCell>{__('Name', 'collections-dashboard')}</TableCell>
+              <TableCell>{__('Email', 'collections-dashboard')}</TableCell>
               <TableCell />
             </TableRow>
           </TableHead>
@@ -180,7 +181,7 @@ const PeopleSection = ({ people }: { people: Person[] }) => {
             {people.length === 0 && (
               <TableRow>
                 <TableCell colSpan={3}>
-                  <Typography color="textSecondary">No data managers yet. Give access to someone below.</Typography>
+                  <Typography color="textSecondary">{__('No data managers yet. Give access to someone below.', 'collections-dashboard')}</Typography>
                 </TableCell>
               </TableRow>
             )}
@@ -192,7 +193,7 @@ const PeopleSection = ({ people }: { people: Person[] }) => {
                 <TableCell>{person.email}</TableCell>
                 <TableCell align="right">
                   <Button color="error" variant="text" onClick={() => setLeaving(person)}>
-                    Take away access
+                    {__('Take away access', 'collections-dashboard')}
                   </Button>
                 </TableCell>
               </TableRow>
@@ -202,9 +203,9 @@ const PeopleSection = ({ people }: { people: Person[] }) => {
       </TableFrame>
       <ConfirmDialog
         isOpen={leaving !== null}
-        title={`Take away access for ${leaving?.name ?? ''}?`}
-        text="They are signed out and keep any other role they have, or become a subscriber. Their account and everything they published stay."
-        confirmLabel="Take away access"
+        title={sprintf(/* translators: %s: a person */ __('Take away access for %s?', 'collections-dashboard'), leaving?.name ?? '')}
+        text={__('They are signed out and keep any other role they have, or become a subscriber. Their account and everything they published stay.', 'collections-dashboard')}
+        confirmLabel={__('Take away access', 'collections-dashboard')}
         isRisky
         onConfirm={() => (leaving && disconnect.mutate(leaving, told), setLeaving(null))}
         onCancel={() => setLeaving(null)}
@@ -221,7 +222,7 @@ const GiveAccessSection = ({ overview }: { overview: PermissionsOverview }) => {
   const connect = useAdminChange((user: number) => adminRequest<Told>('POST', '/admin/people', { user }));
   const invite = useAdminChange(() => adminRequest<Told>('POST', '/admin/invitations', { name, email }));
   return (
-    <AdminSection title="Give access" labelId="wpc-access" text="Data manager is added next to someone’s own role. They lose the dashboard, not their role.">
+    <AdminSection title={__('Give access', 'collections-dashboard')} labelId="wpc-access" text={__('Data manager is added next to someone’s own role. They lose the dashboard, not their role.', 'collections-dashboard')}>
       <Row
         as="form"
         onSubmit={(event: FormEvent) => {
@@ -237,11 +238,11 @@ const GiveAccessSection = ({ overview }: { overview: PermissionsOverview }) => {
           onChange={(_event, next) => setPerson(next)}
           getOptionLabel={(option) => `${option.name} (${option.login})`}
           isOptionEqualToValue={(option, value) => option.id === value.id}
-          renderInput={(params) => <TextField {...params} label="Someone with an account" />}
+          renderInput={(params) => <TextField {...params} label={__('Someone with an account', 'collections-dashboard')} />}
           sx={{ minWidth: 320 }}
         />
         <Button type="submit" disabled={!person || connect.isPending}>
-          Make data manager
+          {__('Make data manager', 'collections-dashboard')}
         </Button>
       </Row>
       {overview.canCreateUsers && (
@@ -252,16 +253,16 @@ const GiveAccessSection = ({ overview }: { overview: PermissionsOverview }) => {
           }}
         >
           <Typography variant="h3" component="h3" sx={{ mb: 0.5 }}>
-            Someone new
+            {__('Someone new', 'collections-dashboard')}
           </Typography>
           <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
-            They get an email with a link to choose a password.
+            {__('They get an email with a link to choose a password.', 'collections-dashboard')}
           </Typography>
           <Row>
-            <TextField label="Name" value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" />
-            <TextField label="Email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="off" />
+            <TextField label={__('Name', 'collections-dashboard')} value={name} onChange={(event) => setName(event.target.value)} autoComplete="off" />
+            <TextField label={__('Email', 'collections-dashboard')} type="email" value={email} onChange={(event) => setEmail(event.target.value)} required autoComplete="off" />
             <Button type="submit" variant="contained" disabled={invite.isPending || email === ''}>
-              Send invitation
+              {__('Send invitation', 'collections-dashboard')}
             </Button>
           </Row>
         </form>
@@ -281,11 +282,13 @@ export const PermissionsScreen = () => {
   const overview = permissions.data;
   return (
     <AdminScreen
-      title="Permissions & Login"
+      title={__('Permissions & Login', 'collections-dashboard')}
       intro={
         <>
-          Everyone in a role that uses Collections works at <a href={overview.url}>{overview.address}</a>. What they may change follows their role. Administrators always have
-          access. Which collections and fields they see, and the address, are set up under <a href={adminConfig.urls?.setup}>Setup</a>.
+          {/* translators: followed by the address of Collections */ __('Everyone in a role that uses Collections works at', 'collections-dashboard')} <a href={overview.url}>{overview.address}</a>.{' '}
+          {__('What they may change follows their role. Administrators always have access.', 'collections-dashboard')}{' '}
+          {/* translators: followed by a link to the Setup page */ __('Which collections and fields they see, and the address, are set up under', 'collections-dashboard')}{' '}
+          <a href={adminConfig.urls?.setup}>{__('Setup', 'collections-dashboard')}</a>.
         </>
       }
     >
@@ -293,9 +296,9 @@ export const PermissionsScreen = () => {
       <PeopleSection people={overview.people} />
       <GiveAccessSection overview={overview} />
       <AdminSection
-        title="Login"
+        title={__('Login', 'collections-dashboard')}
         labelId="wpc-login"
-        text="Everyone signs in on the normal WordPress login page. Data managers are sent to Collections afterwards, never to the dashboard."
+        text={__('Everyone signs in on the normal WordPress login page. Data managers are sent to Collections afterwards, never to the dashboard.', 'collections-dashboard')}
       />
     </AdminScreen>
   );

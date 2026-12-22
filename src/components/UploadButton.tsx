@@ -1,5 +1,6 @@
 import UploadIcon from '@mui/icons-material/FileUploadOutlined';
 import Button from '@mui/material/Button';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useRef } from 'react';
 import { useEntryContext } from '../fields/EntryContext';
 import { useStartData } from '../layout/useStartData';
@@ -37,7 +38,7 @@ export const UploadButton = ({ kind, isMultiple, onUploaded }: UploadButtonProps
           if (files.length > 0) {
             upload.mutate({ files, post }, {
               onSuccess: (uploaded) => {
-                tell(uploaded.length === 1 ? 'File uploaded' : `${uploaded.length} files uploaded`);
+                tell(uploaded.length === 1 ? __('File uploaded', 'collections-dashboard') : sprintf(/* translators: %d: the number of files */ _n('%d file uploaded', '%d files uploaded', uploaded.length, 'collections-dashboard'), uploaded.length));
                 onUploaded?.(uploaded);
               },
               onError: tellProblem,
@@ -46,7 +47,7 @@ export const UploadButton = ({ kind, isMultiple, onUploaded }: UploadButtonProps
         }}
       />
       <Button startIcon={<UploadIcon />} loading={upload.isPending} loadingPosition="start" onClick={() => input.current?.click()}>
-        Upload
+        {__('Upload', 'collections-dashboard')}
       </Button>
     </>
   );

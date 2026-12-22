@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import type { ComponentType } from 'react';
 import { findControl, useRegisteredControls, useRegisteredFieldTypes } from '../extensions';
 import { ChoiceControl } from './ChoiceControl';
@@ -69,7 +70,7 @@ export const FieldControl = (props: ControlProps) => {
   const { collection, values } = useEntryContext();
   const lookControl = useTypeControl(field.control, true);
   if (!field.supported) {
-    return <ReadOnly>{('notice' in field && field.notice) || 'This field can only be changed in WordPress.'}</ReadOnly>;
+    return <ReadOnly>{('notice' in field && field.notice) || __('This field can only be changed in WordPress.', 'collections-dashboard')}</ReadOnly>;
   }
   const custom = findControl(registered, field, collection);
   if (custom) {

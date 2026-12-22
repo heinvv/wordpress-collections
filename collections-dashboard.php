@@ -7,6 +7,7 @@
  * Requires PHP:      8.0
  * License:           GPL-2.0-or-later
  * Text Domain:       collections-dashboard
+ * Domain Path:       /languages
  */
 
 defined( 'ABSPATH' ) || exit;

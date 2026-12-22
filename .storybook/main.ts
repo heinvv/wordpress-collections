@@ -6,10 +6,11 @@ const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   staticDirs: [{ from: '../public', to: '/' }],
   core: { disableTelemetry: true },
-  // Storybook has a React of its own; only the app shares React with add-ons.
+  // Storybook has a React of its own; only the app shares React with add-ons. It has no WordPress either,
+  // so texts come from @wordpress/i18n itself, untranslated.
   viteFinal: async (viteConfig) => ({
     ...viteConfig,
-    plugins: (await Promise.all((viteConfig.plugins ?? []).flat())).filter((plugin) => !(plugin && 'name' in plugin && plugin.name === 'shared-react')),
+    plugins: (await Promise.all((viteConfig.plugins ?? []).flat())).filter((plugin) => !(plugin && 'name' in plugin && ['shared-react', 'wp-i18n'].includes(plugin.name))),
   }),
 };
 

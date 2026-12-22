@@ -1,3 +1,4 @@
+import { __ } from '@wordpress/i18n';
 import type { Field } from '../types';
 
 export interface FieldSection {
@@ -14,7 +15,7 @@ export const groupIntoSections = (fields: Field[]): FieldSection[] => {
   const sections: FieldSection[] = [];
   const hasSeveralGroups = new Set(fields.filter((field) => field.source === 'acf').map((field) => field.group)).size > 1;
   fields.forEach((field) => {
-    const title = field.section || (field.source === 'acf' && hasSeveralGroups ? field.group : field.source === 'meta' ? 'Other fields' : '');
+    const title = field.section || (field.source === 'acf' && hasSeveralGroups ? field.group : field.source === 'meta' ? __('Other fields', 'collections-dashboard') : '');
     const last = sections.find((section) => section.title === title);
     if (last) {
       last.fields.push(field);
