@@ -120,7 +120,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
             {collection.data.seo !== null && (
               <FormControlLabel
                 control={<Switch checked={hasSeoTab} onChange={(event) => (setHasSeoTab(event.target.checked), setIsDirty(true))} />}
-                label={__('SEO tab with the fields of Yoast SEO', 'collections-dashboard')}
+                label={sprintf(/* translators: %s: an SEO plugin, such as Yoast SEO */ __('SEO tab with the fields of %s', 'collections-dashboard'), collection.data.seoPlugin ?? 'SEO')}
               />
             )}
           </Switches>

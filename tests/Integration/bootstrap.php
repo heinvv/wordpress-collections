@@ -11,6 +11,21 @@ require_once $plugin_dir . '/vendor/autoload.php';
 putenv( 'WP_PHPUNIT__TESTS_CONFIG=' . __DIR__ . '/wp-tests-config.php' );
 define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', $plugin_dir . '/vendor/yoast/phpunit-polyfills' );
 
+/**
+ * The main files of the SEO plugins to load, from WPC_SEO_PLUGINS: a comma-separated list of
+ * yoast, rankmath and aioseo, or all.
+ */
+function wpc_test_seo_plugins(): array {
+	$files  = array(
+		'yoast'    => 'wordpress-seo/wp-seo.php',
+		'rankmath' => 'seo-by-rank-math/rank-math.php',
+		'aioseo'   => 'all-in-one-seo-pack/all_in_one_seo_pack.php',
+	);
+	$chosen = getenv( 'WPC_SEO_PLUGINS' );
+	$chosen = false === $chosen || '' === $chosen ? 'yoast' : $chosen;
+	return 'all' === $chosen ? array_values( $files ) : array_values( array_intersect_key( $files, array_flip( array_map( 'trim', explode( ',', $chosen ) ) ) ) );
+}
+
 $tests_dir = getenv( 'WP_PHPUNIT__DIR' );
 require_once $tests_dir . '/includes/functions.php';
 
@@ -27,9 +42,12 @@ tests_add_filter(
 		if ( is_readable( WP_PLUGIN_DIR . '/elementor/elementor.php' ) ) {
 			require WP_PLUGIN_DIR . '/elementor/elementor.php';
 		}
-		// Yoast SEO is optional as well: its tests are skipped when it is not installed.
-		if ( is_readable( WP_PLUGIN_DIR . '/wordpress-seo/wp-seo.php' ) ) {
-			require WP_PLUGIN_DIR . '/wordpress-seo/wp-seo.php';
+		// SEO plugins are optional as well, and only one fills the SEO tab, so a run loads the ones in
+		// WPC_SEO_PLUGINS (Yoast SEO by default). Their tests are skipped when theirs is not loaded.
+		foreach ( wpc_test_seo_plugins() as $file ) {
+			if ( is_readable( WP_PLUGIN_DIR . '/' . $file ) ) {
+				require WP_PLUGIN_DIR . '/' . $file;
+			}
 		}
 		require $plugin_dir . '/collections-dashboard.php';
 	}

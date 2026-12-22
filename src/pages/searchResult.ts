@@ -1,17 +1,24 @@
-import type { SearchPreviewData } from '../types';
+import type { SearchPreviewData, WordFormat } from '../types';
 
 /** Roughly where Google cuts a title and a description off, as Yoast counts it. */
 export const TITLE_LENGTH = 60;
 export const DESCRIPTION_LENGTH = 155;
 
+/** The words of a template, by the way the SEO plugin writes them. Rank Math's can take arguments: %customfield(name)%. */
+const WORDS: Record<WordFormat, RegExp> = {
+  '%%word%%': /%%(\w+)%%/g,
+  '%word%': /%(\w+)(?:\([^)%]*\))?%/g,
+  '#word': /#(\w+)/g,
+};
+
 /**
- * Fills in the words of a Yoast template, such as %%title%% and %%sep%%. Words the app does
- * not know, such as %%primary_category%%, are left out, so the preview can be a little shorter
- * than the real result.
+ * Fills in the words of an SEO plugin's template, such as %%title%% and %%sep%% for Yoast.
+ * Words the app does not know, such as %%primary_category%%, are left out, so the preview can be
+ * a little shorter than the real result. AIOSEO's #words stay when unknown: a title can say "#1".
  */
-export const fillTemplate = (template: string, words: Record<string, string>): string =>
+export const fillTemplate = (template: string, words: Record<string, string>, format: WordFormat = '%%word%%'): string =>
   template
-    .replace(/%%(\w+)%%/g, (_match, word: string) => words[word] ?? '')
+    .replace(WORDS[format], (match, word: string) => words[word] ?? (format === '#word' ? match : ''))
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -21,12 +28,13 @@ export interface SearchResult {
   url: string;
 }
 
-/** What a search result shows: the field's own text, else what Yoast's template makes of the entry. */
+/** What a search result shows: the field's own text, else what the SEO plugin's template makes of the entry. */
 export const searchResult = (data: SearchPreviewData, values: { title: string; description: string; entryTitle: string; excerpt: string }): SearchResult => {
-  const words = { ...data.words, title: values.entryTitle, excerpt: values.excerpt };
+  // AIOSEO calls them #post_title and #post_excerpt.
+  const words = { ...data.words, title: values.entryTitle, excerpt: values.excerpt, post_title: values.entryTitle, post_excerpt: values.excerpt };
   return {
-    title: fillTemplate(values.title || data.titleTemplate, words),
-    description: fillTemplate(values.description || data.descriptionTemplate, words),
+    title: fillTemplate(values.title || data.titleTemplate, words, data.wordFormat),
+    description: fillTemplate(values.description || data.descriptionTemplate, words, data.wordFormat),
     url: data.url.replace(/^https?:\/\//, '').replace(/\/$/, '').replaceAll('/', ' › '),
   };
 };

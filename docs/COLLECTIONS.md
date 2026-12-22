@@ -68,11 +68,19 @@ Not supported yet: variations, product type, sale dates, shipping (weight, size,
 
 The plugin declares itself compatible with WooCommerce's order tables (HPOS): it never reads or writes orders.
 
-## SEO (Yoast SEO)
+## SEO (Yoast SEO, Rank Math, All in One SEO)
 
-With Yoast SEO active, entries get two tabs, Content and SEO, wherever Yoast has its box in the editor. Nothing needs setting up: the SEO fields belong to the entry, as ACF fields do. In Setup, each collection has a switch **SEO tab with the fields of Yoast SEO** to turn the tab off, and the field table lists the SEO fields in a group of their own, **SEO tab**, where they can be hidden, relabelled and put in order. They stay on their tab.
+With an SEO plugin active, entries get two tabs, Content and SEO, wherever that plugin has its box in the editor. Nothing needs setting up: the SEO fields belong to the entry, as ACF fields do. In Setup, each collection has a switch **SEO tab with the fields of …**, naming the plugin, to turn the tab off, and the field table lists the SEO fields in a group of their own, **SEO tab**, where they can be hidden, relabelled and put in order. They stay on their tab.
 
-The SEO tab starts with a preview of the search result, as Google shows it: the SEO title and meta description while someone types, else what Yoast's template for the collection makes of the entry, with the number of characters against about 60 and 155. Then the fields:
+**One SEO plugin at a time.** With several SEO plugins active, as while moving from one to another, the tab has the fields of the first one in this order: Yoast SEO, Rank Math, All in One SEO. Two SEO titles for one page would leave people guessing which one the website shows.
+
+The SEO tab starts with a preview of the search result, as Google shows it: the SEO title and meta description while someone types, else what the plugin's template for the collection makes of the entry, with the number of characters against about 60 and 155. The preview knows the words of each plugin's templates: Yoast's `%%title%%`, Rank Math's `%title%` and AIOSEO's `#post_title`, with the separator, site title and tagline. Words it does not know are left out (AIOSEO's stay as they are), so the preview can be a little shorter than the real result.
+
+**Why three fields are off by default.** "Show in search results: No", "Follow links: No" and a wrong canonical URL can each take a page out of Google with one click. An admin turns them on in Setup where data managers should look after that.
+
+Left out with every plugin: SEO and readability scores, which the plugins calculate in their own editors; schema; premium features; and the SEO of categories and tags. The plugins' own permissions for their SEO settings (such as Rank Math's and AIOSEO's capabilities) are not checked: who sees which SEO fields is set up in Collections.
+
+### Yoast SEO
 
 | Field | Yoast meta (`_yoast_wpseo_…`) |
 | --- | --- |
@@ -84,9 +92,34 @@ The SEO tab starts with a preview of the search result, as Google shows it: the 
 
 They are saved and published like every other field. Yoast cleans the meta with its own rules and rebuilds its data for the entry, so the website shows the new title right after publishing. Values that mean "as the collection" are removed, as Yoast does itself.
 
-Left out: Yoast's SEO and readability scores, which Yoast calculates in its own editor only; Premium features such as several keyphrases and redirects; and the SEO of categories and tags.
+### Rank Math
 
-**Why three fields are off by default.** "Show in search results: No", "Follow links: No" and a wrong canonical URL can each take a page out of Google with one click. An admin turns them on in Setup where data managers should look after that.
+| Field | Rank Math meta (`rank_math_…`) |
+| --- | --- |
+| SEO title, Meta description | `title`, `description` |
+| Focus keywords, separated by commas; the first is the main one | `focus_keyword` |
+| Show in search results: as the collection / yes / no (off by default) | `robots`: `index` or `noindex` in the list |
+| Search engines follow its links: as the collection / yes / no (off by default) | `robots`: `nofollow` in the list |
+| Canonical URL (off by default), Pillar content | `canonical_url`, `pillar_content` (`on`) |
+| Social title, description and image (Rank Math's Facebook ones, which other networks use too) | `facebook_title`, `facebook_description`, `facebook_image` and `facebook_image_id` |
+
+Values are cleaned with Rank Math's own sanitizer and empty ones are removed, as Rank Math's editor does. Rank Math fills in its variables when the page is shown, so the website has the new title right after publishing. The tab is where Rank Math has its box: not for post types where its Titles & Meta settings turn the box off.
+
+Rank Math keeps the robots as one list, such as `['noindex', 'nofollow']`; an empty list means "as the collection", and a list replaces the collection's robots as a whole. So the two robots fields write the list together: a change to one starts from the collection's robots and keeps the other, as well as robots such as `noarchive`; when both are back to "as the collection", the list is removed. After choosing "as the collection" for one field while the other has a choice of its own, both read as a choice of their own.
+
+### All in One SEO
+
+AIOSEO (4.9.8 or newer) keeps its SEO data in a table of its own, `aioseo_posts`, not in post meta. The fields are read and written only through AIOSEO's own Post model (`AIOSEO\Plugin\Common\Models\Post::getPost()` and `savePost()`), as AIOSEO's quick edit does: it cleans the values, changes only the fields it is given, refreshes its cache and social image data, copies the texts to `_aioseo_…` meta for translation plugins and tells its add-ons. Older versions of AIOSEO reset the fields they are not given, so there the SEO tab is not offered.
+
+| Field | AIOSEO column |
+| --- | --- |
+| SEO title, Meta description | `title`, `description` |
+| Focus keyphrase | `focus_keyword`, and the focus in `keyphrases`, keeping the additional keyphrases |
+| Show in search results / Search engines follow its links: as the collection / yes / no (off by default) | `robots_default`, `robots_noindex`, `robots_nofollow` |
+| Canonical URL (off by default), Cornerstone content | `canonical_url`, `pillar_content` |
+| Social title, description and image, when AIOSEO's Facebook settings are on | `og_title`, `og_description`, `og_image_type` `custom_image` with `og_image_custom_url` |
+
+AIOSEO's robots are all or nothing too: "use the default settings", or the post's own set. The two robots fields work as with Rank Math: a change starts from the collection's robots, and the post goes back to the defaults when both fields are back to "as the collection". The social image field shows an image chosen for the entry only; AIOSEO's other choices, such as the featured image, count as "empty". Left out as well: additional keyphrases, the Twitter fields, sitemap priority and AIOSEO Pro.
 
 ## Field sources
 
