@@ -32,6 +32,18 @@ export const Hidden: Story = {
   play: async ({ canvas }) => expect(canvas.getByText('Hidden')).toBeInTheDocument(),
 };
 
+export const Scheduled: Story = {
+  args: { state: 'unchanged', visible: true, status: 'future' },
+  parameters: { docs: { description: { story: 'Visible from its publish date, which is in the future.' } } },
+  play: async ({ canvas }) => expect(canvas.getByText('Scheduled')).toBeInTheDocument(),
+};
+
+export const Private: Story = {
+  args: { state: 'unchanged', visible: true, status: 'private' },
+  parameters: { docs: { description: { story: 'Only people who can edit it see it on the website.' } } },
+  play: async ({ canvas }) => expect(canvas.getByText('Private')).toBeInTheDocument(),
+};
+
 export const OnTheWebsite: Story = {
   args: { state: 'unchanged', visible: true },
   parameters: { docs: { description: { story: 'An unchanged, visible entry shows no tag at all.' } } },

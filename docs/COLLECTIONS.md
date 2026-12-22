@@ -28,7 +28,22 @@ The form follows what a post type supports: title, editor (content), excerpt and
 
 ACF field groups follow their location rules, as in the WordPress editor. A group that only applies to some categories or terms shows as soon as someone picks one in the form, before saving and on a new entry too; an entry without a category counts as Uncategorized, as in ACF. When the taxonomy is not in the form, the saved terms decide. ACF decides the other rules, such as the template, for each entry.
 
-Not supported yet: the parent and order of hierarchical post types (`page-attributes`), and comments.
+The column beside the form has the settings of WordPress's own side panel, where the post type has them:
+
+| Field | When | Shown by default |
+| --- | --- | --- |
+| On the website: Visible / Hidden | Always. Private only shows on an entry that is private already, so nobody makes one public by accident | Yes |
+| Publish date | Always. Empty means the moment it goes live; a date in the future schedules it, as in WordPress. The list tags it Scheduled | Yes |
+| Parent | Hierarchical post types, such as pages. The entry itself and its children cannot be chosen | Yes |
+| Template | The theme has templates for the post type | Yes |
+| Order (`menu_order`) | `page-attributes` | No |
+| Slug | Post types with website pages | No |
+| Allow comments | `comments` | No |
+| Sticky | Posts | No |
+
+An admin turns the others on in Setup. Lists can be sorted by publish date, slug and order.
+
+Not supported yet: the author, a password, post formats and pingbacks.
 
 ## WooCommerce
 

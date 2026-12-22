@@ -106,7 +106,7 @@ export const CollectionPage = () => {
                 <NameText>
                   <TitleLine>
                     <Typography variant="subtitle2">{entry.title}</Typography>
-                    <StateTag state={entry.state} visible={entry.visible} />
+                    <StateTag state={entry.state} visible={entry.visible} status={entry.status} />
                   </TitleLine>
                   <Typography variant="body2" color="textSecondary">
                     {columns
@@ -150,7 +150,7 @@ export const CollectionPage = () => {
                       <NameText>
                         <TitleLine>
                           <EntryLink to={path(entry)}>{entry.title}</EntryLink>
-                          <StateTag state={entry.state} visible={entry.visible} />
+                          <StateTag state={entry.state} visible={entry.visible} status={entry.status} />
                         </TitleLine>
                         <Typography variant="code" color="textSecondary">
                           {entry.slug}

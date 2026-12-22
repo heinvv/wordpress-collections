@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T07:23:48+00:00\n"
+"POT-Creation-Date: 2026-12-22T09:54:58+00:00\n"
 "Project-Id-Version: Collections Dashboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/heinvv/wordpress-collections/issues\n"
 "X-Domain: collections-dashboard\n"
@@ -737,7 +737,7 @@ msgstr ""
 
 #. translators: %s: field names
 #: dist/plugin-check/collections-dashboard/includes/Entries/PublishChanges.php:46
-#: includes/Entries/PublishChanges.php:46
+#: includes/Entries/PublishChanges.php:47
 #, php-format
 msgid "Changed in WordPress in the meantime: %s."
 msgstr ""
@@ -1401,42 +1401,42 @@ msgid "Product data"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:27
-#: includes/Sources/WordPressSource.php:27
+#: includes/Sources/WordPressSource.php:40
 #: src/pages/MediaDetails.tsx
 msgid "Title"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:30
-#: includes/Sources/WordPressSource.php:30
+#: includes/Sources/WordPressSource.php:43
 #: src/layout/SidebarContent.tsx
 msgid "Content"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:33
-#: includes/Sources/WordPressSource.php:33
+#: includes/Sources/WordPressSource.php:46
 msgid "Excerpt"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:36
-#: includes/Sources/WordPressSource.php:36
+#: includes/Sources/WordPressSource.php:49
 msgid "Featured image"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:42
-#: includes/Sources/WordPressSource.php:42
+#: includes/Sources/WordPressSource.php:126
 #: src/fields/WebsiteValue.tsx
 #: src/pages/CollectionFilters.tsx
 msgid "On the website"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:48
-#: includes/Sources/WordPressSource.php:48
+#: includes/Sources/WordPressSource.php:113
 #: src/pages/CollectionFilters.tsx
 msgid "Visible"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:52
-#: includes/Sources/WordPressSource.php:52
+#: includes/Sources/WordPressSource.php:117
 #: src/pages/CollectionFilters.tsx
 msgid "Hidden"
 msgstr ""
@@ -1498,6 +1498,59 @@ msgstr ""
 msgid "You cannot add people to this site."
 msgstr ""
 
+#: includes/Sources/WordPressSource.php:56
+msgid "Publish date"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:60
+msgid "Empty means the moment it goes on the website. A date in the future schedules it."
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:69
+msgid "Slug"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:74
+msgid "The last part of the web address. Empty means it is made from the title."
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:83
+msgid "Allow comments"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:96
+msgid "Sticky"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:101
+msgid "Keeps it at the top of the blog."
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:123
+msgid "Private: only for people who can edit it"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:137
+msgid "Parent"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:153
+#: src/admin/FieldTable.tsx
+msgid "Order"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:158
+msgid "Lower numbers come first where the website sorts by order."
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:168
+msgid "Template"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:172
+msgid "Default template"
+msgstr ""
+
 #: src/admin/AppearanceScreen.tsx
 msgctxt "corners"
 msgid "Default"
@@ -1541,10 +1594,6 @@ msgstr ""
 
 #: src/admin/FieldTable.tsx
 msgid "Fields"
-msgstr ""
-
-#: src/admin/FieldTable.tsx
-msgid "Order"
 msgstr ""
 
 #: src/admin/FieldTable.tsx
@@ -1827,6 +1876,16 @@ msgstr ""
 #: src/components/StateTag.tsx
 msgctxt "state of an entry"
 msgid "Edited"
+msgstr ""
+
+#: src/components/StateTag.tsx
+msgctxt "state of an entry"
+msgid "Scheduled"
+msgstr ""
+
+#: src/components/StateTag.tsx
+msgctxt "state of an entry"
+msgid "Private"
 msgstr ""
 
 #: src/components/StateTag.tsx

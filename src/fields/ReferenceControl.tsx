@@ -35,7 +35,7 @@ export const ReferenceControl = ({ field, value, onChange, controlId, hasProblem
       setIsOpen(false);
       setSearch('');
     },
-    options: found.data ?? [],
+    options: (found.data ?? []).filter((choice) => !field.excluded?.includes(choice.id)),
     loading: found.isFetching,
     filterOptions: (options: ReferenceChoice[]) => options,
     getOptionLabel: (option: ReferenceChoice) => option.label,
