@@ -17,7 +17,8 @@ import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { adminConfig, adminRequest, useAdminChange, usePermissions, type AdminRole, type Candidate, type PermissionsOverview, type Person, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
-import { Actions, Row, TableFrame } from './AdminLayout.styles';
+import { Row, TableFrame } from './AdminLayout.styles';
+import { useHeaderSave } from './headerSave';
 
 const roleUrl = (name: string) => `${adminConfig.urls?.permissions ?? ''}&role=${encodeURIComponent(name)}`;
 
@@ -43,6 +44,11 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
     setIsDirty(true);
   };
   const canChange = overview.canChangeRoles;
+  useHeaderSave(
+    canChange
+      ? { changes: isDirty, isSaving: save.isPending, save: () => save.mutate(undefined, { ...told, onSuccess: (answer) => (setIsDirty(false), told.onSuccess(answer)) }), discard: () => (setRoles(overview.roles), setIsDirty(false)), label: __('Save roles', 'collections-dashboard') }
+      : null,
+  );
 
   return (
     <AdminSection
@@ -95,18 +101,7 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
           </TableBody>
         </Table>
       </TableFrame>
-      {canChange ? (
-        <Actions>
-          <Button variant="contained" disabled={!isDirty || save.isPending} onClick={() => save.mutate(undefined, told)}>
-            {__('Save roles', 'collections-dashboard')}
-          </Button>
-          {isDirty && (
-            <Button variant="text" onClick={() => (setRoles(overview.roles), setIsDirty(false))}>
-              {__('Undo changes', 'collections-dashboard')}
-            </Button>
-          )}
-        </Actions>
-      ) : (
+      {!canChange && (
         <Typography variant="body2" color="textSecondary">
           {__('Only people who may change roles in WordPress can change these.', 'collections-dashboard')}
         </Typography>

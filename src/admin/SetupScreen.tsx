@@ -13,7 +13,8 @@ import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { adminConfig, adminRequest, useAdminChange, useSetup, useSetupCollection, type SetupField, type SetupOverview, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
-import { Actions, Row, Switches } from './AdminLayout.styles';
+import { Row, Switches } from './AdminLayout.styles';
+import { useHeaderSave } from './headerSave';
 import { FieldTable } from './FieldTable';
 import { arrange } from './fieldOrder';
 
@@ -85,6 +86,16 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
     }
   }, [collection.data]);
   useEffect(() => onDirty(isDirty), [isDirty, onDirty]);
+  const store = () => save.mutate(undefined, { onSuccess: (answer) => (setIsDirty(false), tell(answer.message)), onError: tellProblem });
+  const discard = () => {
+    if (collection.data) {
+      setFields(arrange(collection.data.fields));
+      setIsEnabled(collection.data.enabled);
+      setHasSeoTab(collection.data.seo === true);
+    }
+    setIsDirty(false);
+  };
+  useHeaderSave(collection.data ? { changes: isDirty, isSaving: save.isPending, save: store, discard, label: __('Save setup', 'collections-dashboard') } : null);
 
   if (collection.isError) {
     return <Problem error={collection.error} onRetry={() => void collection.refetch()} />;
@@ -98,7 +109,9 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    save.mutate(undefined, { onSuccess: (answer) => (setIsDirty(false), tell(answer.message)), onError: tellProblem });
+    if (isDirty) {
+      store();
+    }
   };
 
   return (
@@ -127,16 +140,6 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
         }
       >
         <FieldTable fields={fields} hasAside={!collection.data.single} showsTabs={hasSeoTab} onChange={change} />
-        <Actions>
-          <Button type="submit" variant="contained" disabled={save.isPending || !isDirty}>
-            {__('Save setup', 'collections-dashboard')}
-          </Button>
-          {isDirty && (
-            <Button variant="text" onClick={() => (setFields(arrange(collection.data.fields)), setIsEnabled(collection.data.enabled), setHasSeoTab(collection.data.seo === true), setIsDirty(false))}>
-              {__('Undo changes', 'collections-dashboard')}
-            </Button>
-          )}
-        </Actions>
       </AdminSection>
     </form>
   );
