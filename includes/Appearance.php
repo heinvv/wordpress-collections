@@ -135,7 +135,61 @@ final class Appearance {
 		);
 	}
 
-	/** @return array{theme: array, css: string, brand: array, templates: array} */
+	/**
+	 * The sign-in page of Collections (SignInPage): on or off, and how it looks on top of the
+	 * theme. An empty font is the theme's; an image is an attachment id, 0 for none.
+	 */
+	public static function login_defaults(): array {
+		return array(
+			'enabled'         => true,
+			'layout'          => 'centred',
+			'background'      => 'theme',
+			'backgroundColor' => '',
+			'image'           => 0,
+			'heading'         => '',
+			'text'            => '',
+			'headingSize'     => 28,
+			'font'            => '',
+			'css'             => '',
+		);
+	}
+
+	public const LOGIN_LAYOUTS       = array( 'centred', 'split' );
+	public const LOGIN_BACKGROUNDS   = array( 'theme', 'color', 'image' );
+	public const LOGIN_HEADING_SIZES = array( 22, 28, 36, 44 );
+
+	/** Keeps only known values of the sign-in page's settings; CSS is kept as it is, see save(). */
+	public static function clean_login( mixed $login ): array {
+		$login    = is_array( $login ) ? $login : array();
+		$defaults = self::login_defaults();
+		$size     = (int) ( $login['headingSize'] ?? 0 );
+		$image    = $login['image'] ?? 0;
+		$text     = static fn( string $key, int $max ): string => is_string( $login[ $key ] ?? null ) ? mb_substr( sanitize_text_field( $login[ $key ] ), 0, $max ) : '';
+		return array(
+			'enabled'         => (bool) ( $login['enabled'] ?? $defaults['enabled'] ),
+			'layout'          => in_array( $login['layout'] ?? null, self::LOGIN_LAYOUTS, true ) ? $login['layout'] : $defaults['layout'],
+			'background'      => in_array( $login['background'] ?? null, self::LOGIN_BACKGROUNDS, true ) ? $login['background'] : $defaults['background'],
+			'backgroundColor' => self::hex( $login['backgroundColor'] ?? null ),
+			'image'           => is_numeric( $image ) && wp_attachment_is_image( (int) $image ) ? (int) $image : 0,
+			'heading'         => $text( 'heading', 80 ),
+			'text'            => $text( 'text', 200 ),
+			'headingSize'     => in_array( $size, self::LOGIN_HEADING_SIZES, true ) ? $size : $defaults['headingSize'],
+			'font'            => in_array( $login['font'] ?? null, self::FONTS, true ) ? $login['font'] : '',
+			'css'             => is_string( $login['css'] ?? null ) ? $login['css'] : '',
+		);
+	}
+
+	/** Whether people sign in on the page of Collections rather than wp-login.php. */
+	public static function has_sign_in_page(): bool {
+		/**
+		 * Turns the sign-in page of Collections on or off, whatever is saved.
+		 *
+		 * @param bool $enabled What administrators chose on the Appearance page.
+		 */
+		return (bool) apply_filters( 'wpcollections_sign_in_page', self::stored()['login']['enabled'] );
+	}
+
+	/** @return array{theme: array, css: string, brand: array, login: array, templates: array} */
 	public static function stored(): array {
 		$saved = get_option( self::OPTION, array() );
 		$saved = is_array( $saved ) ? $saved : array();
@@ -143,6 +197,7 @@ final class Appearance {
 			'theme'     => self::clean_theme( $saved['theme'] ?? array() ),
 			'css'       => is_string( $saved['css'] ?? null ) ? $saved['css'] : '',
 			'brand'     => self::clean_brand( $saved['brand'] ?? array() ),
+			'login'     => self::clean_login( $saved['login'] ?? array() ),
 			'templates' => array_values( array_filter( array_map( array( self::class, 'clean_template' ), is_array( $saved['templates'] ?? null ) ? $saved['templates'] : array() ) ) ),
 		);
 	}
@@ -226,20 +281,40 @@ final class Appearance {
 		return current_user_can( 'edit_css' );
 	}
 
+	/** Why this CSS may not replace the saved CSS: only people who may edit CSS change it, and never with HTML. */
+	private static function css_problem( ?string $css, string $saved ): ?\WP_Error {
+		if ( null === $css || $css === $saved ) {
+			return null;
+		}
+		if ( ! self::can_edit_css() ) {
+			return new \WP_Error( 'wpcollections_css', __( 'You may not change the custom CSS of this site.', 'collections-dashboard' ) );
+		}
+		if ( str_contains( $css, '</' ) ) {
+			return new \WP_Error( 'wpcollections_css', __( 'Custom CSS cannot contain HTML tags.', 'collections-dashboard' ) );
+		}
+		return null;
+	}
+
 	/**
-	 * Saves the theme and brand, and the custom CSS when it was sent and changed.
+	 * Saves the theme, brand and sign-in page, and the custom CSS when it was sent and changed.
 	 * CSS needs the same capability as Additional CSS in the Customizer.
 	 */
-	public static function save( mixed $theme, ?string $css, mixed $brand = null ): bool|\WP_Error {
-		$stored = self::stored();
-		if ( null !== $css && $css !== $stored['css'] ) {
-			if ( ! self::can_edit_css() ) {
-				return new \WP_Error( 'wpcollections_css', __( 'You may not change the custom CSS of this site.', 'collections-dashboard' ) );
-			}
-			if ( str_contains( $css, '</' ) ) {
-				return new \WP_Error( 'wpcollections_css', __( 'Custom CSS cannot contain HTML tags.', 'collections-dashboard' ) );
-			}
+	public static function save( mixed $theme, ?string $css, mixed $brand = null, mixed $login = null ): bool|\WP_Error {
+		$stored  = self::stored();
+		$problem = self::css_problem( $css, $stored['css'] );
+		if ( $problem ) {
+			return $problem;
+		}
+		if ( null !== $css ) {
 			$stored['css'] = $css;
+		}
+		if ( null !== $login ) {
+			$login   = self::clean_login( $login );
+			$problem = self::css_problem( $login['css'], $stored['login']['css'] );
+			if ( $problem ) {
+				return $problem;
+			}
+			$stored['login'] = $login;
 		}
 		$stored['theme'] = self::clean_theme( $theme );
 		if ( null !== $brand ) {

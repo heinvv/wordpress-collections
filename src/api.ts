@@ -31,7 +31,8 @@ export class ApiError extends Error {
   }
 }
 
-let nonce = config.nonce;
+// Pages without the app, such as the sign-in page, load this module in a shared chunk but have no config.
+let nonce = config?.nonce ?? '';
 
 const refreshNonce = async (): Promise<boolean> => {
   const response = await fetch(config.nonceUrl, { credentials: 'same-origin' });
