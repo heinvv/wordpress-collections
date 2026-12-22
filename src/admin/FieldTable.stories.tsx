@@ -28,9 +28,16 @@ const fields = [
   field('core:post_status', 'On the website', 'select', 'aside', { listable: false }),
 ];
 
+const seoFields = [
+  field('yoast:title', 'SEO title', 'text', 'seo', { source: 'Yoast SEO' }),
+  field('yoast:metadesc', 'Meta description', 'textarea', 'seo', { source: 'Yoast SEO' }),
+  field('yoast:canonical', 'Canonical URL', 'url', 'seo', { source: 'Yoast SEO', inForm: false }),
+];
+
 /** The table keeps its own fields here, as the Setup screen does. */
-const Stateful = ({ hasAside }: { hasAside: boolean }) => {
-  const [shown, setShown] = useState(hasAside ? fields : fields.map((each) => ({ ...each, place: 'main' as const })));
+const Stateful = ({ hasAside, hasSeoTab = false }: { hasAside: boolean; hasSeoTab?: boolean }) => {
+  const start = hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
+  const [shown, setShown] = useState(start);
   return <FieldTable fields={shown} hasAside={hasAside} onChange={setShown} />;
 };
 
@@ -54,6 +61,18 @@ type Story = StoryObj<typeof meta>;
 export const WithSideColumn: Story = {};
 
 export const SingleEntry: Story = { args: { hasAside: false } };
+
+export const WithSeoTab: Story = {
+  args: { hasSeoTab: true },
+  parameters: { docs: { description: { story: 'With an SEO plugin, its fields are a group of their own. They move among each other, but stay on their tab.' } } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('rowheader', { name: 'SEO tab' })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Move SEO title up' }));
+    await expect(canvas.getAllByRole('rowgroup')[3]).toHaveTextContent('SEO title'); // Still on its tab, not in the side column.
+    await userEvent.click(canvas.getByRole('button', { name: 'Move Meta description down' }));
+    await expect(canvas.getByText('Meta description: SEO tab, 3 of 3')).toBeInTheDocument();
+  },
+};
 
 export const MovesIntoTheSideColumn: Story = {
   play: async ({ canvas }) => {

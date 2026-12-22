@@ -83,9 +83,6 @@ final class SetupAdmin {
 		$order  = array_values( array_intersect( array_map( 'strval', (array) ( $sent['order'] ?? array() ) ), $ids ) );
 		$choice = array();
 		foreach ( $fields as $field ) {
-			if ( isset( $field['tab'] ) ) {
-				continue; // A tab of its own, such as SEO, is turned on or off as a whole.
-			}
 			$sent_field = (array) ( $chosen[ $field['id'] ] ?? array() );
 			$label      = mb_substr( sanitize_text_field( (string) ( $sent_field['label'] ?? '' ) ), 0, 100 );
 			$choice[ $field['id'] ] = array(

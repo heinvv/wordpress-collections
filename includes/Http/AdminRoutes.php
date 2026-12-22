@@ -112,9 +112,6 @@ final class AdminRoutes extends Routes {
 		}
 		$fields = array();
 		foreach ( $this->setup->fields_of( $name ) as $field ) {
-			if ( isset( $field['tab'] ) ) {
-				continue; // Fields on a tab of their own, such as SEO, come with that tab's switch.
-			}
 			$own      = $field['defaultLabel'] ?? $field['label'];
 			$fields[] = array(
 				'id'       => $field['id'],
@@ -127,7 +124,8 @@ final class AdminRoutes extends Routes {
 				'inForm'   => $field['inForm'],
 				'inList'   => $field['inList'],
 				'listable' => $field['listable'],
-				'place'    => FieldDetector::is_aside( $field ) ? 'aside' : 'main',
+				// A field on a tab of its own, such as SEO, stays on that tab.
+				'place'    => isset( $field['tab'] ) ? (string) $field['tab'] : ( FieldDetector::is_aside( $field ) ? 'aside' : 'main' ),
 				'fixed'    => 'core:post_title' === $field['id'],
 			);
 		}

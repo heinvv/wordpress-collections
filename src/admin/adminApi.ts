@@ -32,7 +32,8 @@ export interface SetupOverview {
   items: SetupItem[];
 }
 
-export type Place = 'main' | 'aside';
+/** The form, the side column, or a tab of its own such as SEO, whose fields stay there. */
+export type Place = 'main' | 'aside' | 'seo';
 
 export interface SetupField {
   id: string;

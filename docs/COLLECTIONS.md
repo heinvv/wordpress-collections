@@ -70,21 +70,23 @@ The plugin declares itself compatible with WooCommerce's order tables (HPOS): it
 
 ## SEO (Yoast SEO)
 
-With Yoast SEO active, Setup offers a switch per collection: **SEO tab with the fields of Yoast SEO**. It is off by default, and only shows for collections where Yoast has its box in the editor. Turned on, the entry editor gets two tabs, Content and SEO.
+With Yoast SEO active, entries get two tabs, Content and SEO, wherever Yoast has its box in the editor. Nothing needs setting up: the SEO fields belong to the entry, as ACF fields do. In Setup, each collection has a switch **SEO tab with the fields of Yoast SEO** to turn the tab off, and the field table lists the SEO fields in a group of their own, **SEO tab**, where they can be hidden, relabelled and put in order. They stay on their tab.
 
 The SEO tab starts with a preview of the search result, as Google shows it: the SEO title and meta description while someone types, else what Yoast's template for the collection makes of the entry, with the number of characters against about 60 and 155. Then the fields:
 
 | Field | Yoast meta (`_yoast_wpseo_…`) |
 | --- | --- |
 | SEO title, Meta description, Focus keyphrase | `title`, `metadesc`, `focuskw` |
-| Show in search results: as the collection / yes / no | `meta-robots-noindex` (0 / 2 / 1) |
-| Search engines follow its links | `meta-robots-nofollow` |
-| Canonical URL, Cornerstone content | `canonical`, `is_cornerstone` |
+| Show in search results: as the collection / yes / no (off by default) | `meta-robots-noindex` (0 / 2 / 1) |
+| Search engines follow its links (off by default) | `meta-robots-nofollow` |
+| Canonical URL (off by default), Cornerstone content | `canonical`, `is_cornerstone` |
 | Social title, description and image, when Yoast's social settings are on | `opengraph-title`, `opengraph-description`, `opengraph-image` and `opengraph-image-id` |
 
 They are saved and published like every other field. Yoast cleans the meta with its own rules and rebuilds its data for the entry, so the website shows the new title right after publishing. Values that mean "as the collection" are removed, as Yoast does itself.
 
-Left out: Yoast's SEO and readability scores, which Yoast calculates in its own editor only; Premium features such as several keyphrases and redirects; and the SEO of categories and tags. The tab is turned on as a whole, so its fields are not in Setup's field table.
+Left out: Yoast's SEO and readability scores, which Yoast calculates in its own editor only; Premium features such as several keyphrases and redirects; and the SEO of categories and tags.
+
+**Why three fields are off by default.** "Show in search results: No", "Follow links: No" and a wrong canonical URL can each take a page out of Google with one click. An admin turns them on in Setup where data managers should look after that.
 
 ## Field sources
 
