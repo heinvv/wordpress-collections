@@ -1,8 +1,13 @@
 import { __, sprintf } from '@wordpress/i18n';
 import type { Place, SetupField } from './adminApi';
 
-/** The fields as the screen shows them: the form's first, then the side column's, each in order. */
-export const arrange = (fields: SetupField[]): SetupField[] => [...fields.filter((field) => field.place === 'main'), ...fields.filter((field) => field.place === 'aside')];
+const PLACES: Place[] = ['main', 'aside', 'seo'];
+
+/** Whether a field may go from one place to the other: between the form and the side column, not onto or off a tab. */
+const canCross = (from: Place, to: Place) => from === to || (from !== 'seo' && to !== 'seo');
+
+/** The fields as the screen shows them: the form's first, then the side column's, then those of tabs, each in order. */
+export const arrange = (fields: SetupField[]): SetupField[] => PLACES.flatMap((place) => fields.filter((field) => field.place === place));
 
 /**
  * One step up or down. A step past the end of the form goes into the side column, and back:
@@ -16,6 +21,9 @@ export const moveField = (fields: SetupField[], id: string, direction: 'up' | 'd
     return list;
   }
   const neighbour = list[direction === 'up' ? at - 1 : at + 1];
+  if (field.place === 'seo' && neighbour?.place !== 'seo') {
+    return list;
+  }
   if (hasAside && (!neighbour || neighbour.place !== field.place)) {
     const crossesOver = direction === 'up' ? field.place === 'aside' : field.place === 'main';
     return crossesOver ? arrange(list.map((each) => (each.id === id ? { ...each, place: direction === 'up' ? 'main' : 'aside' } : each))) : list;
@@ -34,6 +42,10 @@ export const dropField = (fields: SetupField[], id: string, target: { id: string
   const list = arrange(fields);
   const field = list.find((each) => each.id === id);
   if (!field || ('id' in target && target.id === id)) {
+    return list;
+  }
+  const targetPlace = 'place' in target ? target.place : list.find((each) => each.id === target.id)?.place;
+  if (!targetPlace || !canCross(field.place, targetPlace)) {
     return list;
   }
   const rest = list.filter((each) => each.id !== id);

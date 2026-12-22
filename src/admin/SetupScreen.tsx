@@ -126,7 +126,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
           </Switches>
         }
       >
-        <FieldTable fields={fields} hasAside={!collection.data.single} onChange={change} />
+        <FieldTable fields={fields} hasAside={!collection.data.single} showsTabs={hasSeoTab} onChange={change} />
         <Actions>
           <Button type="submit" variant="contained" disabled={save.isPending || !isDirty}>
             {__('Save setup', 'collections-dashboard')}

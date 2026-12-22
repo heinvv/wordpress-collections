@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T10:02:10+00:00\n"
+"POT-Creation-Date: 2026-12-22T10:13:44+00:00\n"
 "Project-Id-Version: Collections Dashboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/heinvv/wordpress-collections/issues\n"
 "X-Domain: collections-dashboard\n"
@@ -837,16 +837,16 @@ msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Http/CollectionRoutes.php:51
 #: includes/Http/CollectionRoutes.php:55
-#: includes/Sources/YoastSource.php:85
-#: includes/Sources/YoastSource.php:103
+#: includes/Sources/YoastSource.php:96
+#: includes/Sources/YoastSource.php:115
 #: src/format.ts
 msgid "Yes"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Http/CollectionRoutes.php:55
 #: includes/Http/CollectionRoutes.php:59
-#: includes/Sources/YoastSource.php:89
-#: includes/Sources/YoastSource.php:107
+#: includes/Sources/YoastSource.php:100
+#: includes/Sources/YoastSource.php:119
 #: src/format.ts
 msgid "No"
 msgstr ""
@@ -1173,7 +1173,7 @@ msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:62
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:114
-#: includes/SetupAdmin.php:112
+#: includes/SetupAdmin.php:109
 msgid "You cannot change the setup of Collections."
 msgstr ""
 
@@ -1183,7 +1183,7 @@ msgid "Address changed."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:95
-#: includes/SetupAdmin.php:101
+#: includes/SetupAdmin.php:98
 msgid "Setup saved."
 msgstr ""
 
@@ -1501,7 +1501,7 @@ msgstr ""
 msgid "This page is designed in Elementor. Anything without a field here can only be changed there."
 msgstr ""
 
-#: includes/Http/AdminRoutes.php:276
+#: includes/Http/AdminRoutes.php:274
 msgid "You cannot add people to this site."
 msgstr ""
 
@@ -1558,79 +1558,79 @@ msgstr ""
 msgid "Default template"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:63
+#: includes/Sources/YoastSource.php:64
 msgid "SEO title"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:65
+#: includes/Sources/YoastSource.php:67
 msgid "The title in search results. Empty means Yoast’s template for this collection."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:69
+#: includes/Sources/YoastSource.php:71
 msgid "Meta description"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:69
+#: includes/Sources/YoastSource.php:71
 msgid "The text under the title in search results."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:70
+#: includes/Sources/YoastSource.php:75
 msgid "Focus keyphrase"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:70
+#: includes/Sources/YoastSource.php:78
 msgid "The search words this page should be found for. Yoast uses it in its analysis in WordPress."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:74
+#: includes/Sources/YoastSource.php:84
 msgid "Show in search results"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:80
+#: includes/Sources/YoastSource.php:91
 msgid "As the collection: yes"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:81
+#: includes/Sources/YoastSource.php:92
 msgid "As the collection: no"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:98
+#: includes/Sources/YoastSource.php:109
 msgid "Search engines follow its links"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:113
+#: includes/Sources/YoastSource.php:128
 msgid "Canonical URL"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:113
+#: includes/Sources/YoastSource.php:132
 msgid "Only when this page copies another one: the address of the original."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:114
+#: includes/Sources/YoastSource.php:135
 msgid "Cornerstone content"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:114
+#: includes/Sources/YoastSource.php:135
 msgid "One of the most important pages of the website."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:117
+#: includes/Sources/YoastSource.php:138
 msgid "Social media"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:120
+#: includes/Sources/YoastSource.php:144
 msgid "Social title"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:121
+#: includes/Sources/YoastSource.php:150
 msgid "Social description"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:125
+#: includes/Sources/YoastSource.php:154
 msgid "Social image"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:128
+#: includes/Sources/YoastSource.php:157
 msgid "Shown when the page is shared. Empty means the featured image."
 msgstr ""
 
@@ -1673,6 +1673,10 @@ msgstr ""
 
 #: src/admin/FieldTable.tsx
 msgid "Side column"
+msgstr ""
+
+#: src/admin/FieldTable.tsx
+msgid "SEO tab"
 msgstr ""
 
 #: src/admin/FieldTable.tsx

@@ -55,5 +55,21 @@ describe('dropField', () => {
 });
 
 it('says where a field is', () => {
-  expect(positionOf(fields, 'status', { main: 'Form', aside: 'Side column' })).toBe('status: Side column, 2 of 2');
+  expect(positionOf(fields, 'status', { main: 'Form', aside: 'Side column', seo: 'SEO tab' })).toBe('status: Side column, 2 of 2');
+});
+
+describe('fields of a tab', () => {
+  const withTab = [...fields, field('seo-title', 'seo'), field('seo-description', 'seo')];
+  const places = (list: SetupField[]) => list.map((each) => `${each.id}:${each.place}`);
+
+  it('move among each other, but not off the tab', () => {
+    expect(places(moveField(withTab, 'seo-description', 'up', true)).slice(-2)).toEqual(['seo-description:seo', 'seo-title:seo']);
+    expect(places(moveField(withTab, 'seo-title', 'up', true))).toEqual(places(withTab));
+    expect(places(moveField(withTab, 'status', 'down', true))).toEqual(places(withTab));
+  });
+
+  it('cannot be dropped elsewhere, nor others onto the tab', () => {
+    expect(places(dropField(withTab, 'seo-title', { place: 'main' }))).toEqual(places(withTab));
+    expect(places(dropField(withTab, 'price', { id: 'seo-title', after: true }))).toEqual(places(withTab));
+  });
 });

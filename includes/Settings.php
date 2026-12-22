@@ -28,9 +28,9 @@ final class Settings {
 		return (bool) ( $this->all()['collections'][ $collection ]['enabled'] ?? $by_default );
 	}
 
-	/** Whether the entries of a collection have an SEO tab. Off until an admin turns it on in Setup. */
+	/** Whether the entries of a collection have an SEO tab, where an SEO plugin offers one. On until an admin turns it off in Setup. */
 	public function has_seo_tab( string $collection ): bool {
-		return (bool) ( $this->all()['collections'][ $collection ]['seo'] ?? false );
+		return (bool) ( $this->all()['collections'][ $collection ]['seo'] ?? true );
 	}
 
 	/** @return array{form: bool, list: bool} */
@@ -106,21 +106,25 @@ final class Settings {
 	 * @param bool|null                                                                    $seo    Whether entries get an SEO tab; null keeps what it was.
 	 */
 	public function save_collection( string $collection, bool $enabled, array $fields, array $order = array(), ?bool $seo = null ): void {
-		$settings                               = $this->all();
-		$settings['collections'][ $collection ] = array(
-			'enabled' => $enabled,
-			// Left out, the SEO tab stays as it was.
-			'seo'     => $seo ?? $this->has_seo_tab( $collection ),
-			'order'   => array_values( array_unique( array_filter( $order, 'is_string' ) ) ),
-			'fields'  => array_map(
-				static fn( $choice ) => array(
-					'form'  => (bool) ( $choice['form'] ?? false ),
-					'list'  => (bool) ( $choice['list'] ?? false ),
-					'label' => (string) ( $choice['label'] ?? '' ),
-					'place' => in_array( $choice['place'] ?? '', FieldCustomizer::PLACEMENTS, true ) ? $choice['place'] : '',
+		$settings = $this->all();
+		// Left out, the SEO tab stays as it was: chosen, or the default.
+		$seo                                    = $seo ?? $settings['collections'][ $collection ]['seo'] ?? null;
+		$settings['collections'][ $collection ] = array_filter(
+			array(
+				'enabled' => $enabled,
+				'seo'     => $seo,
+				'order'   => array_values( array_unique( array_filter( $order, 'is_string' ) ) ),
+				'fields'  => array_map(
+					static fn( $choice ) => array(
+						'form'  => (bool) ( $choice['form'] ?? false ),
+						'list'  => (bool) ( $choice['list'] ?? false ),
+						'label' => (string) ( $choice['label'] ?? '' ),
+						'place' => in_array( $choice['place'] ?? '', FieldCustomizer::PLACEMENTS, true ) ? $choice['place'] : '',
+					),
+					$fields
 				),
-				$fields
 			),
+			static fn( $value ) => null !== $value
 		);
 		update_option( self::OPTION, $settings );
 	}
