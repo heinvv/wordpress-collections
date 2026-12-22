@@ -4,9 +4,9 @@ An administrator can change how the app looks under **Collections → Appearance
 
 ## § Appearance
 
-Five themes, corners, density, font and an accent colour, tried live on the page before anyone else sees them. The app takes the client's brand, not the plugin's.
+Eight templates, the six colours that set the look in light and dark mode, six fonts, text size, corners, density and style, a logo and name for the sidebar, and custom CSS, all tried live on the page before anyone else sees them. The app takes the client's brand, not the plugin's.
 
-![Appearance: five theme cards and the options for corners, density and font](../.wordpress-org/screenshot-6.png)
+![Appearance: the templates and the options for colours, type and shape](../.wordpress-org/screenshot-6.png)
 
 *Appearance in the WordPress dashboard: the options on the left, the app on the right.*
 
@@ -14,16 +14,38 @@ Five themes, corners, density, font and an accent colour, tried live on the page
 
 | Setting | Values | What it does |
 | --- | --- | --- |
-| Preset | Repository (default), Paper, Slate, Contrast, Compact | Sets the greys and lines for light and dark mode. Choosing a preset also sets its suggested corners and density. |
+| Template | Repository (default), Paper, Slate, Contrast, Compact, Ocean, Typewriter, Material | Sets the colours for light and dark mode, and the corners, density, font, style and headings that suit it. Choosing one starts again from it: colours someone set are cleared; the text size, logo and custom CSS stay. |
+| Colours | A hex colour per colour and mode | Background, Sidebar, Text, Secondary text, Lines and Accent come first; **All 21 colours** shows the rest. The shades in between (hover, selected, softer text, field borders, the accent under the pointer, text on the accent) follow the six unless they are set too. Each shows its contrast with the text, in red under 4.5:1. **Make dark mode from light** fills in the dark colours from the light ones. |
+| Font | Geist, System, Humanist, Serif, Typewriter, Roboto | None is downloaded: Geist comes with the plugin; the others are font stacks of fonts on people's devices (Typewriter is Courier, Roboto falls back to Helvetica or Arial). |
+| Text size | 13, 14 (default), 15, 16 px | Scales all text in the app. |
+| Headings | Regular, Bold | |
 | Corners | Square, Default, Round | Sets the corner radius of tags, list items, controls, panels and dialogs. |
 | Density | Comfortable, Compact | Compact uses smaller controls, text and table cells, so more rows fit. |
-| Font | Geist, System | System uses the device's own interface font. |
-| Accent | Off, or a hex colour | Colours the main buttons and selected toggles. The app darkens or lightens it until it has 3:1 contrast with the background in each mode, and picks white or near-black text for the button. Outlined and text buttons stay neutral. |
+| Style | Flat, Material | Material raises panels with a shadow instead of a line, and sets button text in capitals, like MUI's own look. |
+| Logo and name | Two images and a name | Shown at the top of the sidebar instead of the site icon and title. The dark-mode logo is optional. |
 | Custom CSS | Any CSS | Added after the app's own styles. Only shown to users with the `edit_css` capability, the same one the Customizer's Additional CSS uses. |
 
-Changes preview live in the app beside the options and only apply to everyone after **Save appearance**. The preview is the real app in a frame, opened with `?wpcollections_preview`; the page sends it each change, and it only shows them, in that frame. **Back to the default theme** puts every setting back to the default in the preview and keeps the custom CSS. It also needs a save.
+Changes preview live in the app beside the options and only apply to everyone after **Save appearance**; the bar with that button says how many parts are not saved yet. While the colour tabs are open, the preview shows the mode being edited. The preview is the real app in a frame, opened with `?wpcollections_preview`; the page sends it each change, and it only shows them, in that frame. The logo and name show in the preview after saving. **Default look** puts the theme back to the default in the preview and keeps the logo and custom CSS.
 
-Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css }`. The Appearance screen (`src/admin/AppearanceScreen.tsx`) reads and saves it through `GET` and `PUT /admin/appearance`, which need the administrator permission.
+### Your templates
+
+**Save as template** keeps the current theme and custom CSS under a name, to switch between looks later; saving under a name that exists replaces it. **Download** saves a template, or the look on the page, as a JSON file, and **Load a template file** reads one into the page, to bring a look to another site. Loading only changes the page: save to apply it. The file looks like this, and is cleaned like a saved theme when it is read:
+
+```json
+{
+  "format": "collections-dashboard-template",
+  "version": 1,
+  "name": "Agency blue",
+  "theme": { "preset": "ocean", "font": "humanist", "textSize": 15, "colors": { "light": { "primary": "#0055aa" }, "dark": {} } },
+  "css": ""
+}
+```
+
+### Storage
+
+Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css, brand, templates }`. The Appearance screen (`src/admin/AppearanceScreen.tsx`) reads and saves it through `GET` and `PUT /admin/appearance`, and saves and deletes templates through `POST /admin/appearance/templates` and `DELETE /admin/appearance/templates/{id}`. All need the administrator permission.
+
+A theme is `preset`, `corners`, `density`, `font`, `textSize`, `headings`, `style`, `accent` (an older setting: one accent colour for both modes, turned into colours when the page is opened) and `colors`, `{ light: {…}, dark: {…} }` with colour names as below, without `--wpc-`, in camel case: `{ "textSecondary": "#55524c" }`.
 
 ## CSS variables
 
@@ -55,8 +77,10 @@ Set the theme for a site, whatever is saved:
 
 ```php
 add_filter( 'wpcollections_theme', function ( array $theme ): array {
-	$theme['preset'] = 'slate';
-	$theme['accent'] = '#0e7490';
+	$theme['preset']                   = 'slate';
+	$theme['font']                     = 'humanist';
+	$theme['colors']['light']['primary'] = '#0e7490';
+	$theme['colors']['dark']['primary']  = '#67c6dc';
 	return $theme;
 } );
 ```
@@ -79,6 +103,6 @@ add_action( 'wpcollections_enqueue_scripts', function () {
 } );
 ```
 
-## Adding a preset
+## Adding a template
 
-Presets live in [src/design/themes.ts](../src/design/themes.ts). A preset lists only the colours it changes from the default, for light and dark mode. Add its key to `Appearance::PRESETS`, and its name, description and suggested corners and density to `Appearance::preset_details()`, in [includes/Appearance.php](../includes/Appearance.php) too. The tests in `themes.test.ts` check that every preset keeps text readable: ink at least 7:1 and secondary text at least 4.5:1 on the background and the sidebar.
+Templates live in [src/design/themes.ts](../src/design/themes.ts). A template lists only the colours it changes from the default, for light and dark mode, and what choosing it also sets. Add its key to `Appearance::PRESETS`, and its name, description, corners, density, font, style and headings to `Appearance::preset_details()`, in [includes/Appearance.php](../includes/Appearance.php) too. The tests in `themes.test.ts` check that every preset keeps text readable: ink at least 7:1 and secondary text at least 4.5:1 on the background and the sidebar.

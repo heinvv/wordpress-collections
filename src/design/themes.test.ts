@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanThemeSettings, contrast, defaultThemeSettings, presets, resolveTheme } from './themes';
+import { cleanThemeSettings, contrast, darkFromLight, defaultThemeSettings, presets, resolveTheme, solid, withoutAccent } from './themes';
 import { lightColor, radiusDefaults } from './tokens';
 
 describe('cleanThemeSettings', () => {
@@ -10,12 +10,74 @@ describe('cleanThemeSettings', () => {
 
   it('keeps known values and lowercases the accent', () => {
     expect(cleanThemeSettings({ preset: 'paper', corners: 'round', density: 'compact', font: 'system', accent: '#2563EB' })).toEqual({
+      ...defaultThemeSettings,
       preset: 'paper',
       corners: 'round',
       density: 'compact',
       font: 'system',
       accent: '#2563eb',
     });
+  });
+
+  it('keeps the newer settings and only known colours as hex', () => {
+    const cleaned = cleanThemeSettings({
+      preset: 'typewriter',
+      font: 'typewriter',
+      textSize: '16',
+      headings: 'bold',
+      style: 'material',
+      colors: { light: { primary: '#ABCDEF', ink: 'red', unknown: '#000000' }, dark: [], sepia: { ink: '#000000' } },
+    });
+    expect(cleaned).toMatchObject({ preset: 'typewriter', font: 'typewriter', textSize: 16, headings: 'bold', style: 'material' });
+    expect(cleaned.colors).toEqual({ light: { primary: '#abcdef' }, dark: {} });
+    expect(cleanThemeSettings({ textSize: 20 }).textSize).toBe(14);
+  });
+});
+
+describe('colours someone sets', () => {
+  it('win over the template, and the shades around them follow', () => {
+    const resolved = resolveTheme({ ...defaultThemeSettings, colors: { light: { background: '#fff8e7', primary: '#0055aa' }, dark: {} } });
+    expect(resolved.light.background).toBe('#fff8e7');
+    expect(resolved.light.hover).not.toBe(lightColor.hover);
+    expect(resolved.light.primary).toBe('#0055aa');
+    expect(resolved.light.primaryText).toBe('#ffffff');
+    expect(resolved.dark).toEqual(resolveTheme(defaultThemeSettings).dark);
+  });
+
+  it('keep a shade someone set too', () => {
+    const resolved = resolveTheme({ ...defaultThemeSettings, colors: { light: { background: '#fff8e7', hover: '#123456' }, dark: {} } });
+    expect(resolved.light.hover).toBe('#123456');
+  });
+
+  it('turn the older accent setting into the same colours', () => {
+    const old = { ...defaultThemeSettings, accent: '#facc15' };
+    const now = withoutAccent(old);
+    expect(now.accent).toBe('');
+    expect(resolveTheme(now).light.primary).toBe(resolveTheme(old).light.primary);
+    expect(resolveTheme(now).dark.primary).toBe(resolveTheme(old).dark.primary);
+  });
+
+  it('make a readable dark mode from the light colours', () => {
+    for (const name of Object.keys(presets) as (keyof typeof presets)[]) {
+      const light = resolveTheme({ ...defaultThemeSettings, preset: name }).light;
+      const { dark } = resolveTheme({ ...defaultThemeSettings, preset: name, colors: { light: {}, dark: darkFromLight(light) } });
+      expect(contrast(dark.ink, dark.background)).toBeGreaterThanOrEqual(7);
+      expect(contrast(dark.textSecondary, dark.background)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(dark.primary, dark.background)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('lay rgba lines over the background as hex', () => {
+    expect(solid('rgba(0, 0, 0, 0.5)', '#ffffff')).toBe('#808080');
+    expect(solid('#ABCDEF', '#ffffff')).toBe('#abcdef');
+  });
+});
+
+describe('text and style', () => {
+  it('scales the text and keeps the style', () => {
+    const resolved = resolveTheme({ ...defaultThemeSettings, textSize: 16, style: 'material', headings: 'bold' });
+    expect(resolved.textScale).toBeCloseTo(16 / 14);
+    expect(resolved).toMatchObject({ style: 'material', headings: 'bold' });
   });
 });
 

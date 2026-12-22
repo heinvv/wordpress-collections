@@ -62,7 +62,10 @@ export const SiteMark = styled('span')(({ theme }) => ({
   backgroundColor: theme.vars.palette.primary.main,
   color: theme.vars.palette.primary.contrastText,
   fontWeight: 600,
-  '& img': { width: '100%', height: '100%', borderRadius: radius.item },
+  '& img': { width: '100%', height: '100%', objectFit: 'contain', borderRadius: radius.item },
+  // One logo per mode, for logos that need a light version on dark.
+  '& img[data-mode="dark"]': { display: 'none' },
+  [theme.getColorSchemeSelector('dark')]: { '& img[data-mode="light"]': { display: 'none' }, '& img[data-mode="dark"]': { display: 'block' } },
 }));
 
 export const Stacked = styled('span')({ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', '& > *': { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } });

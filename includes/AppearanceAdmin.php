@@ -22,6 +22,7 @@ final class AppearanceAdmin {
 	public function register(): void {
 		// After Setup, which comes right under "Open Collections".
 		add_action( 'admin_menu', array( $this, 'add_menu' ), 12 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 	}
 
 	public function add_menu(): void {
@@ -37,22 +38,22 @@ final class AppearanceAdmin {
 	}
 
 	/**
-	 * Saves the theme and custom CSS, and returns the notice to show: its kind and text.
-	 * The Appearance screen sends it through AdminRoutes.
+	 * Saves the theme, the sidebar's brand and custom CSS, and returns the notice to show: its
+	 * kind and text. The Appearance screen sends it through AdminRoutes.
 	 *
-	 * @param array $sent preset, corners, density, font, use_accent, accent and css, unslashed.
+	 * @param array $sent theme (see Appearance::clean_theme), and brand and css when they were sent.
 	 */
 	public function save( array $sent ): array {
-		$theme  = array(
-			'preset'  => sanitize_key( $sent['preset'] ?? '' ),
-			'corners' => sanitize_key( $sent['corners'] ?? '' ),
-			'density' => sanitize_key( $sent['density'] ?? '' ),
-			'font'    => sanitize_key( $sent['font'] ?? '' ),
-			'accent'  => empty( $sent['use_accent'] ) ? '' : (string) ( $sent['accent'] ?? '' ),
-		);
 		$css    = isset( $sent['css'] ) && is_string( $sent['css'] ) ? $sent['css'] : null;
-		$result = Appearance::save( $theme, $css );
+		$result = Appearance::save( $sent['theme'] ?? array(), $css, $sent['brand'] ?? null );
 		return is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Appearance saved. Everyone sees it from the next page they open.', 'collections-dashboard' ) );
+	}
+
+	/** The media library, for choosing a logo. */
+	public function enqueue( string $hook ): void {
+		if ( AdminScreen::screen_of( $hook ) === 'appearance' ) {
+			wp_enqueue_media();
+		}
 	}
 
 	/** The Appearance screen, made in src/admin: the choices beside a preview of the app. */

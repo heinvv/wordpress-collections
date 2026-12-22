@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T10:02:10+00:00\n"
+"POT-Creation-Date: 2026-12-22T10:53:33+00:00\n"
 "Project-Id-Version: Collections Dashboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/heinvv/wordpress-collections/issues\n"
 "X-Domain: collections-dashboard\n"
@@ -282,6 +282,7 @@ msgstr ""
 #: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:181
 #: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:236
 #: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:352
+#: src/admin/appearance/BrandPicker.tsx
 #: src/admin/PermissionsScreen.tsx
 #: src/admin/PermissionsScreen.tsx
 #: src/admin/PermissionsScreen.tsx
@@ -505,80 +506,81 @@ msgid "Remove role"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:23
-#: includes/Appearance.php:23
+#: includes/Appearance.php:36
 #: src/design/themes.ts
 msgid "Repository"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:23
-#: includes/Appearance.php:23
+#: includes/Appearance.php:36
 #: src/design/themes.ts
 msgid "Neutral greys and quiet lines. The default."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:24
-#: includes/Appearance.php:24
+#: includes/Appearance.php:37
 #: src/design/themes.ts
 msgid "Paper"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:24
-#: includes/Appearance.php:24
+#: includes/Appearance.php:37
 #: src/design/themes.ts
 msgid "Warm, paper-like greys and rounder corners."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:25
-#: includes/Appearance.php:25
+#: includes/Appearance.php:38
 #: src/design/themes.ts
 msgid "Slate"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:25
-#: includes/Appearance.php:25
+#: includes/Appearance.php:38
 #: src/design/themes.ts
 msgid "Cool blue-greys, a little more technical."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:26
-#: includes/Appearance.php:26
+#: includes/Appearance.php:39
 #: src/design/themes.ts
 msgid "Contrast"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:26
-#: includes/Appearance.php:26
+#: includes/Appearance.php:39
 #: src/design/themes.ts
 msgid "Darker text and lines that stand out, and square corners."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:27
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:151
-#: includes/Appearance.php:27
+#: includes/Appearance.php:40
 #: src/admin/AppearanceScreen.tsx
 #: src/design/themes.ts
 msgid "Compact"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:27
-#: includes/Appearance.php:27
+#: includes/Appearance.php:40
 #: src/design/themes.ts
 msgid "The default colours with smaller controls, so more rows fit."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:103
-#: includes/Appearance.php:103
+#: includes/Appearance.php:237
 msgid "You may not change the custom CSS of this site."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Appearance.php:106
-#: includes/Appearance.php:106
+#: includes/Appearance.php:177
+#: includes/Appearance.php:240
 msgid "Custom CSS cannot contain HTML tags."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:33
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:113
-#: includes/AppearanceAdmin.php:29
+#: includes/AppearanceAdmin.php:30
 #: src/admin/AppearanceScreen.tsx
 #: src/layout/ColorModeMenu.tsx
 #: src/layout/SidebarContent.tsx
@@ -587,12 +589,12 @@ msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:56
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:105
-#: includes/AppearanceAdmin.php:61
+#: includes/AppearanceAdmin.php:62
 msgid "You cannot change how Collections looks."
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:79
-#: includes/AppearanceAdmin.php:55
+#: includes/AppearanceAdmin.php:49
 msgid "Appearance saved. Everyone sees it from the next page they open."
 msgstr ""
 
@@ -607,12 +609,10 @@ msgid "Code on this site changes the theme with the wpcollections_theme filter, 
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:125
-#: src/admin/AppearanceScreen.tsx
 msgid "Theme"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:134
-#: src/admin/AppearanceScreen.tsx
 msgid "Details"
 msgstr ""
 
@@ -651,23 +651,19 @@ msgid "Font"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:160
-#: src/admin/AppearanceScreen.tsx
 msgid "System font"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:166
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:169
-#: src/admin/AppearanceScreen.tsx
 msgid "Accent colour"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:167
-#: src/admin/AppearanceScreen.tsx
 msgid "Use an accent colour"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:171
-#: src/admin/AppearanceScreen.tsx
 msgid "For the main button and selected choices. Amber stays for changes that are not on the website yet, and red for problems."
 msgstr ""
 
@@ -693,12 +689,10 @@ msgid "Save appearance"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:195
-#: src/admin/AppearanceScreen.tsx
 msgid "Back to the default theme"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:197
-#: src/admin/AppearanceScreen.tsx
 msgid "Back to the default theme changes the choices above and keeps the custom CSS. Save to apply it."
 msgstr ""
 
@@ -837,16 +831,16 @@ msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Http/CollectionRoutes.php:51
 #: includes/Http/CollectionRoutes.php:55
-#: includes/Sources/YoastSource.php:85
-#: includes/Sources/YoastSource.php:103
+#: includes/Sources/YoastSource.php:94
+#: includes/Sources/YoastSource.php:112
 #: src/format.ts
 msgid "Yes"
 msgstr ""
 
 #: dist/plugin-check/collections-dashboard/includes/Http/CollectionRoutes.php:55
 #: includes/Http/CollectionRoutes.php:59
-#: includes/Sources/YoastSource.php:89
-#: includes/Sources/YoastSource.php:107
+#: includes/Sources/YoastSource.php:98
+#: includes/Sources/YoastSource.php:116
 #: src/format.ts
 msgid "No"
 msgstr ""
@@ -1497,12 +1491,59 @@ msgstr ""
 msgid "Turn on JavaScript to change the settings of Collections."
 msgstr ""
 
+#: includes/Appearance.php:41
+#: src/design/themes.ts
+msgid "Ocean"
+msgstr ""
+
+#: includes/Appearance.php:41
+#: src/design/themes.ts
+msgid "Blue from top to bottom: sky-blue surfaces, deep blue buttons."
+msgstr ""
+
+#: includes/Appearance.php:42
+#: src/admin/AppearanceScreen.tsx
+#: src/design/themes.ts
+msgid "Typewriter"
+msgstr ""
+
+#: includes/Appearance.php:42
+#: src/design/themes.ts
+msgid "Courier on cream paper, ink-black lines and square corners."
+msgstr ""
+
+#: includes/Appearance.php:43
+#: src/design/themes.ts
+msgid "Material"
+msgstr ""
+
+#: includes/Appearance.php:43
+#: src/design/themes.ts
+msgid "The MUI look: Roboto, blue, raised cards and buttons in capitals."
+msgstr ""
+
+#: includes/Appearance.php:171
+msgid "Give the template a name."
+msgstr ""
+
 #: includes/Entries/EntryForm.php:52
 msgid "This page is designed in Elementor. Anything without a field here can only be changed there."
 msgstr ""
 
-#: includes/Http/AdminRoutes.php:276
+#: includes/Http/AdminRoutes.php:278
 msgid "You cannot add people to this site."
+msgstr ""
+
+#: includes/Http/AdminRoutes.php:331
+msgid "Template saved."
+msgstr ""
+
+#: includes/Http/AdminRoutes.php:336
+msgid "Template deleted."
+msgstr ""
+
+#: includes/Http/AdminRoutes.php:337
+msgid "There is no such template."
 msgstr ""
 
 #: includes/Sources/WordPressSource.php:56
@@ -1551,6 +1592,7 @@ msgid "Lower numbers come first where the website sorts by order."
 msgstr ""
 
 #: includes/Sources/WordPressSource.php:168
+#: src/admin/AppearanceScreen.tsx
 msgid "Template"
 msgstr ""
 
@@ -1562,76 +1604,247 @@ msgstr ""
 msgid "SEO title"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:65
+#: includes/Sources/YoastSource.php:66
 msgid "The title in search results. Empty means Yoast’s template for this collection."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:69
+#: includes/Sources/YoastSource.php:70
 msgid "Meta description"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:69
+#: includes/Sources/YoastSource.php:70
 msgid "The text under the title in search results."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:70
+#: includes/Sources/YoastSource.php:74
 msgid "Focus keyphrase"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:70
+#: includes/Sources/YoastSource.php:77
 msgid "The search words this page should be found for. Yoast uses it in its analysis in WordPress."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:74
+#: includes/Sources/YoastSource.php:83
 msgid "Show in search results"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:80
+#: includes/Sources/YoastSource.php:89
 msgid "As the collection: yes"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:81
+#: includes/Sources/YoastSource.php:90
 msgid "As the collection: no"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:98
+#: includes/Sources/YoastSource.php:107
 msgid "Search engines follow its links"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:113
+#: includes/Sources/YoastSource.php:125
 msgid "Canonical URL"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:113
+#: includes/Sources/YoastSource.php:128
 msgid "Only when this page copies another one: the address of the original."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:114
+#: includes/Sources/YoastSource.php:131
 msgid "Cornerstone content"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:114
+#: includes/Sources/YoastSource.php:131
 msgid "One of the most important pages of the website."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:117
+#: includes/Sources/YoastSource.php:134
 msgid "Social media"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:120
+#: includes/Sources/YoastSource.php:140
 msgid "Social title"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:121
+#: includes/Sources/YoastSource.php:146
 msgid "Social description"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:125
+#: includes/Sources/YoastSource.php:150
 msgid "Social image"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:128
+#: includes/Sources/YoastSource.php:153
 msgid "Shown when the page is shared. Empty means the featured image."
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Use this image"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Change"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+#: src/components/MediaPickerDialog.tsx
+msgid "Choose an image"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+#: src/pages/MediaDetails.tsx
+#: src/pages/ReviewPage.tsx
+msgid "Remove"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Empty: the site title."
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Logo"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+#: src/admin/appearance/BrandPicker.tsx
+msgid "Logo in dark mode"
+msgstr ""
+
+#: src/admin/appearance/BrandPicker.tsx
+msgid "A square image works best; it is shown at 30 pixels. Without a logo the sidebar shows the site icon. The preview shows the name and logo once you save."
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Background"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Sidebar"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+#: src/fields/LinkControl.tsx
+msgid "Text"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Secondary text"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Lines"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Accent: the main button and selected choices"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Accent under the pointer"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Text on the accent"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Text under the pointer"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Softer text"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Dots and placeholders"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Dashed lines"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Lines under the pointer"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Field borders"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Rows under the pointer"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Selected rows"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Table headers and quiet panels"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Problems"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Changes not on the website yet"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Text of changes not on the website yet"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Background of changes not on the website yet"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Mode"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Light mode"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Dark mode"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Text may be hard to read: 4.5:1 is the least for text."
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Contrast of the text with this colour."
+msgstr ""
+
+#. translators: %s: a contrast ratio such as 7.2
+#: src/admin/appearance/ColorEditor.tsx
+#, js-format
+msgid "%s:1"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Template’s"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "All 21 colours"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Make dark mode from light"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Template’s light colours"
+msgstr ""
+
+#: src/admin/appearance/ColorEditor.tsx
+msgid "Template’s dark colours"
+msgstr ""
+
+#: src/admin/appearance/TemplateGallery.tsx
+msgid "changed"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1640,26 +1853,170 @@ msgid "Default"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Added after the app’s own styles."
-msgstr ""
-
-#. translators: followed by a list of CSS variable names
-#: src/admin/AppearanceScreen.tsx
-msgid "Colours and corners are CSS variables, such as"
+msgctxt "headings"
+msgid "Regular"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgctxt "between the last two CSS variables in a list"
-msgid "and"
+msgid "Bold"
 msgstr ""
 
-#. translators: followed by a CSS selector for dark mode
 #: src/admin/AppearanceScreen.tsx
-msgid "set them under"
+msgid "Flat, with lines"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Material, raised"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "System"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Humanist"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Serif"
+msgstr ""
+
+#. translators: %d: a number of pixels
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "%d px"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "This file is not a Collections template."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Template loaded. Check the preview, then save."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Your templates"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Keep the look you made under a name, or bring one from another site as a file."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Use"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Download as a file"
+msgstr ""
+
+#. translators: %s: template name
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "Download %s"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Delete"
+msgstr ""
+
+#. translators: %s: template name
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "Delete %s"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Template name"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Save as template"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Collections template"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Download this look as a file"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Load a template file"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Colours"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Six colours set the look; the shades in between follow them. Light and dark mode each have their own."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Type and shape"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "None of these is downloaded: Geist comes with Collections, the others are on people’s computers, or one like it is."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Text size"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Headings"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Style"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Logo and name"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "At the top of the sidebar, linking to the website."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Added after the app’s own styles. Every colour and corner is a CSS variable; set them under"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
 msgid "for dark mode."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "How to change the look, with examples"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "The variables"
+msgstr ""
+
+#. translators: %d: number of changed parts: theme, CSS, logo and name
+#: src/admin/AppearanceScreen.tsx
+#, js-format
+msgid "%d change not saved"
+msgid_plural "%d changes not saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Everything is saved."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Default look"
 msgstr ""
 
 #: src/admin/fieldOrder.ts
@@ -1893,10 +2250,6 @@ msgid "Choose photos"
 msgstr ""
 
 #: src/components/MediaPickerDialog.tsx
-msgid "Choose an image"
-msgstr ""
-
-#: src/components/MediaPickerDialog.tsx
 msgid "Choose a file"
 msgstr ""
 
@@ -2019,10 +2372,6 @@ msgstr ""
 
 #: src/fields/LayoutsControl.tsx
 msgid "Add section"
-msgstr ""
-
-#: src/fields/LinkControl.tsx
-msgid "Text"
 msgstr ""
 
 #: src/fields/LinkControl.tsx
@@ -2581,11 +2930,6 @@ msgstr ""
 
 #: src/pages/MediaDetails.tsx
 msgid "Shown under the image where the website shows captions"
-msgstr ""
-
-#: src/pages/MediaDetails.tsx
-#: src/pages/ReviewPage.tsx
-msgid "Remove"
 msgstr ""
 
 #: src/pages/MediaDetails.tsx
