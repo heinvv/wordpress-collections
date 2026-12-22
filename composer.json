@@ -43,7 +43,7 @@
 		"sync-version:check": "php bin/sync-version.php --check",
 		"test:integration": [
 			"docker compose run --rm --no-deps cli wp db query \"CREATE DATABASE IF NOT EXISTS wordpress_test\" --dbuser=root --dbpass=wordpress",
-			"docker compose run --rm --no-deps --workdir /var/www/html/wp-content/plugins/collections-dashboard cli php vendor/bin/phpunit -c phpunit-integration.xml.dist"
+			"docker compose run --rm --no-deps -e WPC_SEO_PLUGINS --workdir /var/www/html/wp-content/plugins/collections-dashboard cli php vendor/bin/phpunit -c phpunit-integration.xml.dist"
 		]
 	},
 	"scripts-descriptions": {

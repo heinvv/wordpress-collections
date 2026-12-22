@@ -17,23 +17,27 @@ import { TableFrame } from './AdminLayout.styles';
 import { dropField, moveField, positionOf } from './fieldOrder';
 import { Handle, Key, LiveRegion, MoveCell, SectionRow, FieldRow } from './FieldTable.styles';
 
-const columnNames: Record<Place, string> = { main: __('Form', 'collections-dashboard'), aside: __('Side column', 'collections-dashboard') };
+const columnNames: Record<Place, string> = { main: __('Form', 'collections-dashboard'), aside: __('Side column', 'collections-dashboard'), seo: __('SEO tab', 'collections-dashboard') };
 
 interface FieldTableProps {
   fields: SetupField[];
   hasAside: boolean;
+  /** Whether to show the fields of tabs, such as SEO. They are kept, so saving does not turn them off. */
+  showsTabs?: boolean;
   onChange: (fields: SetupField[]) => void;
 }
 
-/** The fields of one collection, in the order of the form, in two parts: the form and the side column. */
-export const FieldTable = ({ fields, hasAside, onChange }: FieldTableProps) => {
+/** The fields of one collection, in the order of the form, in parts: the form, the side column, and tabs such as SEO. */
+export const FieldTable = ({ fields, hasAside, showsTabs = true, onChange }: FieldTableProps) => {
   const [dragged, setDragged] = useState<string | null>(null);
   const [handleHeld, setHandleHeld] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const latest = useRef(fields);
   latest.current = fields;
   const columns = hasAside ? 8 : 7;
-  const places: Place[] = hasAside ? ['main', 'aside'] : ['main'];
+  const tabPlaces: Place[] = showsTabs && fields.some((field) => field.place === 'seo') ? ['seo'] : [];
+  const places: Place[] = [...(hasAside ? (['main', 'aside'] as Place[]) : (['main'] as Place[])), ...tabPlaces];
+  const hasGroups = places.length > 1;
 
   const update = (id: string, changes: Partial<SetupField>) => onChange(fields.map((field) => (field.id === id ? { ...field, ...changes } : field)));
   const announce = (next: SetupField[], id: string) => setAnnouncement(positionOf(next, id, columnNames));
@@ -85,7 +89,7 @@ export const FieldTable = ({ fields, hasAside, onChange }: FieldTableProps) => {
         </TableHead>
         {places.map((place) => (
           <TableBody key={place}>
-            {hasAside && (
+            {hasGroups && (
               <SectionRow onDragOver={(event) => dragOver(event, { place })}>
                 <TableCell colSpan={columns} component="th" scope="rowgroup">
                   {columnNames[place]}
