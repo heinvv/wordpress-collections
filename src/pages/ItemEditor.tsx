@@ -61,7 +61,8 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   ]);
   const shownAsideFields = asideFields.filter(changes.isShown);
   const sectionsOf = (name: string) => groupIntoSections((name === CONTENT_TAB ? mainFields : tabbedFields.filter((field) => tabOf(field) === name)).filter(changes.isShown));
-  const preview = tabbedFields.find((field) => field.preview)?.preview;
+  const previewField = tabbedFields.find((field) => field.preview);
+  const preview = previewField?.preview;
 
   // Stepping to a change, or a problem after saving, on another tab opens that tab.
   const currentChange = changes.current;
@@ -161,11 +162,11 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               )}
               {tabs.map((name) => (
                 <TabPanel key={name} role={tabs.length > 1 ? 'tabpanel' : undefined} id={`wpc-panel-${name}`} aria-labelledby={tabs.length > 1 ? `wpc-tab-${name}` : undefined} hidden={name !== tab}>
-                  {name === 'seo' && preview && (
+                  {name === 'seo' && previewField && preview && (
                     <SearchPreview
                       data={preview}
-                      title={String(form.values['yoast:title'] ?? '')}
-                      description={String(form.values['yoast:metadesc'] ?? '')}
+                      title={String(form.values[previewField.id] ?? '')}
+                      description={String(form.values[preview.descriptionField] ?? '')}
                       entryTitle={title}
                       excerpt={String(form.values['core:post_excerpt'] ?? '')}
                     />

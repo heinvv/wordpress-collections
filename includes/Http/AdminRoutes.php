@@ -14,6 +14,7 @@ use CollectionsDashboard\Role;
 use CollectionsDashboard\Roles;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\SetupAdmin;
+use CollectionsDashboard\Sources\SeoPlugins;
 
 /**
  * The settings screens in wp-admin: Setup, Permissions and Appearance. Only administrators
@@ -82,10 +83,10 @@ final class AdminRoutes extends Routes {
 		$items = array();
 		foreach ( $this->setup->items() as $name => $item ) {
 			$items[] = array(
-				'name'    => $name,
+				'name'      => $name,
 				'label'   => $item['label'],
 				'enabled' => $item['enabled'],
-				'single'  => str_starts_with( $name, 'options:' ),
+				'single'    => str_starts_with( $name, 'options:' ),
 			);
 		}
 		return array(
@@ -114,9 +115,6 @@ final class AdminRoutes extends Routes {
 		}
 		$fields = array();
 		foreach ( $this->setup->fields_of( $name ) as $field ) {
-			if ( isset( $field['tab'] ) ) {
-				continue; // Fields on a tab of their own, such as SEO, come with that tab's switch.
-			}
 			$own      = $field['defaultLabel'] ?? $field['label'];
 			$fields[] = array(
 				'id'       => $field['id'],
@@ -129,18 +127,21 @@ final class AdminRoutes extends Routes {
 				'inForm'   => $field['inForm'],
 				'inList'   => $field['inList'],
 				'listable' => $field['listable'],
-				'place'    => FieldDetector::is_aside( $field ) ? 'aside' : 'main',
+				// A field on a tab of its own, such as SEO, stays on that tab.
+				'place'    => isset( $field['tab'] ) ? (string) $field['tab'] : ( FieldDetector::is_aside( $field ) ? 'aside' : 'main' ),
 				'fixed'    => 'core:post_title' === $field['id'],
 			);
 		}
 		return array(
 			'name'    => $name,
-			'label'   => $items[ $name ]['label'],
-			'enabled' => $items[ $name ]['enabled'],
+			'label'     => $items[ $name ]['label'],
+			'enabled'   => $items[ $name ]['enabled'],
 			'single'  => str_starts_with( $name, 'options:' ),
-			// Null when the SEO tab cannot be offered: Yoast SEO is not active, or has no box for this collection.
-			'seo'     => $this->setup->offers_seo_tab( $name ) ? $this->settings->has_seo_tab( $name ) : null,
-			'fields'  => $fields,
+			// Null when the SEO tab cannot be offered: no SEO plugin is active, or it has no box for this collection.
+			'seo'       => $this->setup->offers_seo_tab( $name ) ? $this->settings->has_seo_tab( $name ) : null,
+			// The SEO plugin whose fields are on the tab, for the switch.
+			'seoPlugin' => SeoPlugins::label(),
+			'fields'    => $fields,
 		);
 	}
 

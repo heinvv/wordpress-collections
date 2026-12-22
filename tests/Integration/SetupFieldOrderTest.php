@@ -66,7 +66,8 @@ final class SetupFieldOrderTest extends RestTestCase {
 		update_post_meta( $this->post, 'grape', 'Merlot' );
 		$this->detector()->forget();
 
-		$ids = array_column( $this->form(), 'id' );
+		// Fields on a tab of their own, such as SEO, are not part of this order.
+		$ids = array_column( array_filter( $this->form(), static fn( array $field ) => ! isset( $field['tab'] ) ), 'id' );
 		$this->assertSame( array( 'meta:origin', 'meta:price', 'core:post_title' ), array_slice( $ids, 0, 3 ) );
 		$this->assertSame( 'meta:grape', end( $ids ), 'A field that is new since Setup was saved comes last.' );
 	}

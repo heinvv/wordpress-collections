@@ -50,8 +50,14 @@ export interface SubField {
   excluded?: number[];
 }
 
+/** How an SEO plugin writes the words of its templates: Yoast %%title%%, Rank Math %title%, AIOSEO #post_title. */
+export type WordFormat = '%%word%%' | '%word%' | '#word';
+
 export interface SearchPreviewData {
-  /** Yoast's templates for the collection, with words such as %%title%% and %%sep%%. */
+  /** The field with the meta description; the preview is on the field with the SEO title. */
+  descriptionField: string;
+  wordFormat?: WordFormat;
+  /** The SEO plugin's templates for the collection, with words such as %%title%% and %%sep%%. */
   titleTemplate: string;
   descriptionTemplate: string;
   /** What the words of a template stand for, apart from those of the entry itself. */

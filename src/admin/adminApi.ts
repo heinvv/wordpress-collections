@@ -32,7 +32,8 @@ export interface SetupOverview {
   items: SetupItem[];
 }
 
-export type Place = 'main' | 'aside';
+/** The form, the side column, or a tab of its own such as SEO, whose fields stay there. */
+export type Place = 'main' | 'aside' | 'seo';
 
 export interface SetupField {
   id: string;
@@ -52,8 +53,10 @@ export interface SetupField {
 }
 
 export interface SetupCollection extends SetupItem {
-  /** Whether entries have an SEO tab; null when it cannot be offered, as without Yoast SEO. */
+  /** Whether entries have an SEO tab; null when it cannot be offered, as without an SEO plugin. */
   seo: boolean | null;
+  /** The SEO plugin whose fields are on the tab, such as Rank Math. */
+  seoPlugin: string | null;
   fields: SetupField[];
 }
 

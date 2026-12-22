@@ -6,7 +6,8 @@ use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 
 /**
- * The SEO tab: Yoast SEO's fields, off until an admin turns the tab on in Setup.
+ * The SEO tab: Yoast SEO's fields, there as soon as Yoast is active. The fields that can take a
+ * page out of search engines wait until an admin turns them on.
  */
 final class YoastTest extends RestTestCase {
 
@@ -26,8 +27,9 @@ final class YoastTest extends RestTestCase {
 		);
 	}
 
-	private static function turn_on( string $collection = 'page' ): void {
-		( new Settings() )->save_collection( $collection, true, array(), array(), true );
+	/** Turns single fields on or the whole tab off, as an admin does in Setup. */
+	private static function choose( array $fields_on = array(), ?bool $seo = null ): void {
+		( new Settings() )->save_collection( 'page', true, array_fill_keys( $fields_on, array( 'form' => true ) ), array(), $seo );
 	}
 
 	private function detail(): array {
@@ -40,20 +42,38 @@ final class YoastTest extends RestTestCase {
 		$this->call( 'POST', '/changes/publish', array( 'items' => array( array( 'kind' => 'entry', 'id' => (string) $this->page ) ) ) );
 	}
 
-	public function test_the_seo_fields_are_off_until_the_tab_is_turned_on(): void {
+	public function test_the_seo_tab_is_there_as_soon_as_yoast_is_active(): void {
 		$this->person( Role::NAME );
-		$this->assertSame( array(), array_values( array_filter( array_column( $this->detail()['fields'], 'tab' ) ) ) );
-
-		self::turn_on();
 
 		$fields = array_column( $this->detail()['fields'], null, 'id' );
+
 		$this->assertSame( 'seo', $fields['yoast:title']['tab'] );
+		$this->assertArrayHasKey( 'yoast:metadesc', $fields );
 		$this->assertArrayHasKey( 'yoast:focuskw', $fields );
 		$this->assertStringContainsString( '%%title%%', $fields['yoast:title']['preview']['titleTemplate'] );
 	}
 
+	public function test_fields_that_can_take_a_page_out_of_search_engines_wait_for_an_admin(): void {
+		$this->person( Role::NAME );
+		$ids = array_column( $this->detail()['fields'], 'id' );
+		foreach ( array( 'yoast:meta-robots-noindex', 'yoast:meta-robots-nofollow', 'yoast:canonical' ) as $id ) {
+			$this->assertNotContains( $id, $ids );
+		}
+
+		self::choose( array( 'yoast:meta-robots-noindex' ) );
+
+		$this->assertContains( 'yoast:meta-robots-noindex', array_column( $this->detail()['fields'], 'id' ) );
+	}
+
+	public function test_an_admin_can_turn_the_tab_off(): void {
+		self::choose( array(), false );
+		$this->person( Role::NAME );
+
+		$this->assertSame( array(), array_values( array_filter( array_column( $this->detail()['fields'], 'tab' ) ) ) );
+	}
+
 	public function test_publishing_writes_yoast_meta(): void {
-		self::turn_on();
+		self::choose( array( 'yoast:meta-robots-noindex' ) );
 		$this->person( Role::NAME );
 
 		$this->publish(
@@ -77,7 +97,6 @@ final class YoastTest extends RestTestCase {
 	}
 
 	public function test_the_social_image_keeps_its_address_too(): void {
-		self::turn_on();
 		$this->person( Role::NAME );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
@@ -87,18 +106,33 @@ final class YoastTest extends RestTestCase {
 		$this->assertSame( wp_get_attachment_url( $image ), get_post_meta( $this->page, '_yoast_wpseo_opengraph-image', true ) );
 	}
 
-	public function test_setup_offers_the_switch_and_saves_it(): void {
+	public function test_setup_shows_the_seo_fields_on_their_tab(): void {
 		$this->person( 'administrator' );
 
-		$this->assertFalse( $this->call( 'GET', '/admin/setup/page' )->get_data()['seo'] );
-		$this->call( 'PUT', '/admin/setup/page', array( 'enabled' => true, 'seo' => true, 'fields' => array() ) );
+		$setup = $this->call( 'GET', '/admin/setup/page' )->get_data();
+		$this->assertTrue( $setup['seo'] );
+		$fields = array_column( $setup['fields'], null, 'id' );
+		$this->assertSame( 'seo', $fields['yoast:title']['place'] );
+		$this->assertTrue( $fields['yoast:title']['inForm'] );
+		$this->assertFalse( $fields['yoast:canonical']['inForm'] );
 
-		$this->assertTrue( ( new Settings() )->has_seo_tab( 'page' ) );
-		$fields = $this->call( 'GET', '/admin/setup/page' )->get_data()['fields'];
-		$this->assertNotContains( 'yoast:title', array_column( $fields, 'id' ), 'The tab is turned on as a whole, not field by field.' );
+		$sent = array_map(
+			static fn( array $field ) => array(
+				'id'    => $field['id'],
+				'form'  => $field['inForm'] || 'yoast:canonical' === $field['id'],
+				'place' => $field['place'],
+			),
+			$setup['fields']
+		);
+		$this->call( 'PUT', '/admin/setup/page', array( 'enabled' => true, 'fields' => $sent ) );
 
-		$this->call( 'PUT', '/admin/setup/page', array( 'enabled' => true, 'fields' => array() ) );
-		$this->assertTrue( ( new Settings() )->has_seo_tab( 'page' ), 'Saving without the switch keeps it.' );
+		$fields = array_column( $this->call( 'GET', '/admin/setup/page' )->get_data()['fields'], null, 'id' );
+		$this->assertTrue( $fields['yoast:canonical']['inForm'] );
+		$this->assertSame( 'seo', $fields['yoast:canonical']['place'], 'It stays on its tab.' );
+		$this->assertTrue( ( new Settings() )->has_seo_tab( 'page' ), 'Saving without the switch keeps the tab.' );
+
+		$this->call( 'PUT', '/admin/setup/page', array( 'enabled' => true, 'seo' => false, 'fields' => $sent ) );
+		$this->assertFalse( ( new Settings() )->has_seo_tab( 'page' ) );
 	}
 
 	public function test_no_switch_where_yoast_has_no_box(): void {

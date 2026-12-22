@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-22T10:53:33+00:00\n"
+"POT-Creation-Date: 2026-12-22T10:52:21+00:00\n"
 "Project-Id-Version: Collections Dashboard 0.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/heinvv/wordpress-collections/issues\n"
 "X-Domain: collections-dashboard\n"
@@ -24,9 +24,6 @@ msgstr ""
 msgid "A clean, light way to manage your website content. Finds your post types, ACF fields and meta fields by itself."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:34
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:38
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:58
 #: includes/Abilities.php:34
 #: includes/AdminMenu.php:35
 #: includes/AdminMenu.php:55
@@ -34,136 +31,106 @@ msgstr ""
 msgid "Collections"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:35
 #: includes/Abilities.php:35
 msgid "Read and change the content of the site's collections, and publish the changes."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:46
 #: includes/Abilities.php:46
 msgid "\"entry\" for an entry of a collection, \"single\" for an options page."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:50
 #: includes/Abilities.php:50
 msgid "The entry id (a number), or the name of the options page."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:55
 #: includes/Abilities.php:55
 msgid "New values by field id, as get-fields lists them. Fields left out keep their value."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:61
 #: includes/Abilities.php:61
 msgid "List collections"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:62
 #: includes/Abilities.php:62
 msgid "Lists the collections (post types) and options pages that can be managed, with the number of entries, and how many saved changes wait to be published."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:69
 #: includes/Abilities.php:69
 msgid "Get the fields of a collection"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:70
 #: includes/Abilities.php:70
 msgid "Describes the fields of a collection: id, label, type, whether it is required, its choices and whether it can be changed here. Use the field ids as keys when saving."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:77
 #: includes/Abilities.php:77
 msgid "List entries"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:78
 #: includes/Abilities.php:78
 msgid "Lists the entries of a collection, 25 per page, newest change first. Can search, and filter on a state."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:86
 #: includes/Abilities.php:86
 msgid "visible: on the website; hidden: drafts; changed: with saved changes that are not published."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:101
 #: includes/Abilities.php:101
 msgid "Get an entry"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:102
 #: includes/Abilities.php:102
 msgid "Reads one entry or options page: its fields and their values, including saved changes that are not published yet, and the names of linked images, entries, terms and people."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:109
 #: includes/Abilities.php:109
 msgid "Save changes to an entry"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:110
 #: includes/Abilities.php:110
 msgid "Saves new values for an entry or options page. The change is kept aside and is not on the website until it is published. Values are checked the same way as in the app; problems are returned per field."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:119
 #: includes/Abilities.php:119
 msgid "Create an entry"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:120
 #: includes/Abilities.php:120
 msgid "Creates a new entry in a collection. It stays off the website until it is published."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:135
 #: includes/Abilities.php:135
 msgid "List changes waiting to be published"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:136
 #: includes/Abilities.php:136
 msgid "Lists every saved change that is not on the website yet, with the old and the new value of each field."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:143
 #: includes/Abilities.php:143
 msgid "Publish changes"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:144
 #: includes/Abilities.php:144
 msgid "Puts saved changes on the website. When a field was changed in WordPress in the meantime, nothing is published for that item and a conflict is returned, unless overwrite is true."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:165
 #: includes/Abilities.php:165
 #: src/pages/ItemDialogs.tsx
 #: src/pages/ReviewPage.tsx
 msgid "Discard changes"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:166
 #: includes/Abilities.php:166
 msgid "Throws away the saved changes of an entry or options page. A new entry that was never published is removed."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Abilities.php:215
-#: dist/plugin-check/collections-dashboard/includes/Http/Routes.php:32
-#: dist/plugin-check/collections-dashboard/includes/Media.php:228
 #: includes/Abilities.php:215
 #: includes/Http/Routes.php:32
 #: includes/Media.php:229
 msgid "This no longer exists, or you have no access to it."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:37
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:45
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:68
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:130
 #: includes/AdminMenu.php:34
 #: includes/AdminMenu.php:42
 #: includes/AdminMenu.php:65
@@ -173,609 +140,211 @@ msgstr ""
 msgid "Permissions"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:49
 #: includes/AdminMenu.php:46
 msgid "Open Collections"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:66
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:275
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:333
 #: includes/AdminMenu.php:63
 #: includes/AdminMenu.php:134
 msgid "Open"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:75
-msgid "You cannot change who has access."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:80
-msgid "You cannot change roles."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:94
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:84
-#: includes/SetupAdmin.php:78
-msgid "Nothing was changed."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:106
 #: includes/AdminMenu.php:79
 msgid "Saved. The change counts from the next thing people do."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:108
-msgid "Role added. Choose what it may do below, then give it to people under Users."
+#: includes/AdminMenu.php:82
+msgid "Role added. Choose what it may do, then give it to people under Users."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:110
 #: includes/AdminMenu.php:85
 msgid "Role removed."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:112
 #: includes/AdminMenu.php:88
 msgid "Access taken away. They are signed out, and keep any other role they had, or are a subscriber now."
 msgstr ""
 
 #. translators: %s: email address
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:115
 #: includes/AdminMenu.php:92
 #, php-format
 msgid "%s was added, but the email could not be sent. Ask them to use \"Lost your password?\" on the login page."
 msgstr ""
 
 #. translators: %s: email address
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:118
 #: includes/AdminMenu.php:96
 #, php-format
 msgid "Invitation sent to %s."
 msgstr ""
 
 #. translators: %s: name
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:121
 #: includes/AdminMenu.php:99
 #, php-format
 msgid "%s is a data manager now, next to their own role."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:154
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:374
-#: src/admin/PermissionsScreen.tsx
-#: src/admin/RoleScreen.tsx
-msgid "Permissions & Login"
-msgstr ""
-
-#. translators: %s: address of the app
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:160
-#, php-format
-msgid "Everyone in a role that uses Collections works at %s. What they may change follows their role. Administrators always have access."
-msgstr ""
-
-#. translators: %s: link to Setup
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:169
-#, php-format
-msgid "Which collections and fields they see, and the address, are set up under %s."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:170
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:30
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:123
-#: includes/SetupAdmin.php:29
-#: src/admin/PermissionsScreen.tsx
-#: src/admin/SetupScreen.tsx
-#: src/layout/SidebarContent.tsx
-msgid "Setup"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:177
-#: src/admin/PermissionsScreen.tsx
-msgid "Data managers"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:178
-#: src/admin/PermissionsScreen.tsx
-msgid "Data managers may change every entry in Collections, whatever their own role. The WordPress dashboard is closed for them."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:181
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:236
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:352
-#: src/admin/appearance/BrandPicker.tsx
-#: src/admin/PermissionsScreen.tsx
-#: src/admin/PermissionsScreen.tsx
-#: src/admin/PermissionsScreen.tsx
-#: src/pages/CollectionPage.tsx
-msgid "Name"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:182
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:237
-#: src/admin/PermissionsScreen.tsx
-#: src/admin/PermissionsScreen.tsx
-msgid "Email"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:183
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:312
-msgid "Actions"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:187
-#: src/admin/PermissionsScreen.tsx
-msgid "No data managers yet. Give access to someone below."
-msgstr ""
-
-#. translators: %s: name
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:198
-#, php-format
-msgid "Take away access for %s? They are signed out and keep any other role they have, or become a subscriber. Their account and everything they published stay."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:200
-#: src/admin/PermissionsScreen.tsx
-#: src/admin/PermissionsScreen.tsx
-msgid "Take away access"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:208
-#: src/admin/PermissionsScreen.tsx
-msgid "Give access"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:211
-#: src/admin/PermissionsScreen.tsx
-msgid "Someone with an account"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:221
-msgid "Choose a person"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:226
-#: src/admin/PermissionsScreen.tsx
-msgid "Make data manager"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:227
-msgid "Data manager is added next to their own role. They lose the dashboard, not their role."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:233
-#: src/admin/PermissionsScreen.tsx
-msgid "Someone new"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:238
-#: src/admin/PermissionsScreen.tsx
-msgid "Send invitation"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:239
-#: src/admin/PermissionsScreen.tsx
-msgid "They get an email with a link to choose a password."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:246
-#: src/admin/PermissionsScreen.tsx
-msgid "Login"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:247
-#: src/admin/PermissionsScreen.tsx
-msgid "Everyone signs in on the normal WordPress login page. Data managers are sent to Collections afterwards, never to the dashboard."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:262
 #: includes/AdminMenu.php:121
 msgid "closed"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:262
 #: includes/AdminMenu.php:121
 msgid "open"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:265
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:311
 #: includes/AdminMenu.php:124
 #: src/admin/PermissionsScreen.tsx
 msgid "WordPress dashboard"
 msgstr ""
 
 #. translators: %s: open or closed
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:271
 #: includes/AdminMenu.php:130
 #, php-format
 msgid "Like their role (%s)"
 msgstr ""
 
-#. translators: %s: role name
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:274
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:332
 #: includes/AdminMenu.php:133
 #: src/admin/PermissionsScreen.tsx
 msgid "Closed: Collections only"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:304
-#: src/admin/PermissionsScreen.tsx
-msgid "Roles"
+#: includes/AdminScreen.php:49
+msgid "Turn on JavaScript to change the settings of Collections."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:308
-#: src/admin/PermissionsScreen.tsx
-msgid "Role"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:309
-#: src/admin/PermissionsScreen.tsx
-msgid "People"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:310
-#: src/admin/PermissionsScreen.tsx
-msgid "Uses Collections"
-msgstr ""
-
-#. translators: %s: role name
-#. translators: %s: a role
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:325
-#: src/admin/PermissionsScreen.tsx
-#, js-format,php-format
-msgid "%s uses Collections"
-msgstr ""
-
-#. translators: %s: role name
-#. translators: %s: a role
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:331
-#: src/admin/PermissionsScreen.tsx
-#, js-format,php-format
-msgid "WordPress dashboard for %s"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:338
-#: src/admin/PermissionsScreen.tsx
-msgid "What it may do"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:345
-#: src/admin/PermissionsScreen.tsx
-msgid "The dashboard setting counts for roles that use Collections. With it closed, people work in Collections only: no dashboard, no toolbar, no application passwords. Change it for one person on their profile. Administrators always keep the dashboard."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:346
-#: src/admin/PermissionsScreen.tsx
-msgid "Save roles"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:349
-#: src/admin/PermissionsScreen.tsx
-msgid "Add a role"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:356
-#: src/admin/PermissionsScreen.tsx
-msgid "Starts with what this role may do"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:363
-#: src/admin/PermissionsScreen.tsx
-msgid "Add role"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:364
-msgid "A new role uses Collections. It can only get the content permissions below, never settings, plugins or users."
-msgstr ""
-
-#. translators: %s: role name
-#. translators: %s: a role
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:378
-#: src/admin/RoleScreen.tsx
-#, js-format,php-format
-msgid "%s: what this role may do"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:382
-#: src/admin/RoleScreen.tsx
-msgid "These are the WordPress permissions of the role, so they count in WordPress itself too. Other permissions of the role stay as they are."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:404
-#: src/admin/RoleScreen.tsx
-#: src/pages/ItemEditor.tsx
-#: src/pages/MediaDetails.tsx
-msgid "Save"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:407
-#: src/admin/RoleScreen.tsx
-msgid "Remove this role"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:410
-#: src/admin/RoleScreen.tsx
-msgid "Possible once nobody has it."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AdminMenu.php:411
-#: src/admin/RoleScreen.tsx
-#: src/admin/RoleScreen.tsx
-msgid "Remove role"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:23
-#: includes/Appearance.php:36
+#: includes/Appearance.php:23
 #: src/design/themes.ts
 msgid "Repository"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:23
-#: includes/Appearance.php:36
+#: includes/Appearance.php:23
 #: src/design/themes.ts
 msgid "Neutral greys and quiet lines. The default."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:24
-#: includes/Appearance.php:37
+#: includes/Appearance.php:24
 #: src/design/themes.ts
 msgid "Paper"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:24
-#: includes/Appearance.php:37
+#: includes/Appearance.php:24
 #: src/design/themes.ts
 msgid "Warm, paper-like greys and rounder corners."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:25
-#: includes/Appearance.php:38
+#: includes/Appearance.php:25
 #: src/design/themes.ts
 msgid "Slate"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:25
-#: includes/Appearance.php:38
+#: includes/Appearance.php:25
 #: src/design/themes.ts
 msgid "Cool blue-greys, a little more technical."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:26
-#: includes/Appearance.php:39
+#: includes/Appearance.php:26
 #: src/design/themes.ts
 msgid "Contrast"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:26
-#: includes/Appearance.php:39
+#: includes/Appearance.php:26
 #: src/design/themes.ts
 msgid "Darker text and lines that stand out, and square corners."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:27
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:151
-#: includes/Appearance.php:40
+#: includes/Appearance.php:27
 #: src/admin/AppearanceScreen.tsx
 #: src/design/themes.ts
 msgid "Compact"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:27
-#: includes/Appearance.php:40
+#: includes/Appearance.php:27
 #: src/design/themes.ts
 msgid "The default colours with smaller controls, so more rows fit."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:103
-#: includes/Appearance.php:237
+#: includes/Appearance.php:103
 msgid "You may not change the custom CSS of this site."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Appearance.php:106
-#: includes/Appearance.php:177
-#: includes/Appearance.php:240
+#: includes/Appearance.php:106
 msgid "Custom CSS cannot contain HTML tags."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:33
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:113
-#: includes/AppearanceAdmin.php:30
+#: includes/AppearanceAdmin.php:29
 #: src/admin/AppearanceScreen.tsx
 #: src/layout/ColorModeMenu.tsx
 #: src/layout/SidebarContent.tsx
 msgid "Appearance"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:56
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:105
-#: includes/AppearanceAdmin.php:62
-msgid "You cannot change how Collections looks."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:79
-#: includes/AppearanceAdmin.php:49
+#: includes/AppearanceAdmin.php:55
 msgid "Appearance saved. Everyone sees it from the next page they open."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:115
-#: src/admin/AppearanceScreen.tsx
-msgid "How Collections looks for everyone who signs in. The preview changes while you choose; others see it once you save."
+#: includes/AppearanceAdmin.php:61
+msgid "You cannot change how Collections looks."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:117
-#: src/admin/AppearanceScreen.tsx
-msgid "Code on this site changes the theme with the wpcollections_theme filter, so the app may look different from what is chosen here."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:125
-msgid "Theme"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:134
-msgid "Details"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:138
-#: src/admin/AppearanceScreen.tsx
-msgid "Corners"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:140
-#: src/admin/AppearanceScreen.tsx
-msgid "Square"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:141
-msgid "Default"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:142
-#: src/admin/AppearanceScreen.tsx
-msgid "Round"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:148
-#: src/admin/AppearanceScreen.tsx
-msgid "Density"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:150
-#: src/admin/AppearanceScreen.tsx
-msgid "Comfortable"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:157
-#: src/admin/AppearanceScreen.tsx
-msgid "Font"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:160
-msgid "System font"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:166
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:169
-msgid "Accent colour"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:167
-msgid "Use an accent colour"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:171
-msgid "For the main button and selected choices. Amber stays for changes that are not on the website yet, and red for problems."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:174
-#: src/admin/AppearanceScreen.tsx
-msgid "Custom CSS"
-msgstr ""
-
-#. translators: 1, 2, 3: CSS variable names, 4: CSS selector
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:179
-#, php-format
-msgid "Added after the app's own styles. Colours and corners are CSS variables, such as %1$s, %2$s and %3$s; set them under %4$s for dark mode."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:190
-#: src/admin/AppearanceScreen.tsx
-msgid "Only people who may edit CSS on this site can change it."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:194
-#: src/admin/AppearanceScreen.tsx
-msgid "Save appearance"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:195
-msgid "Back to the default theme"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:197
-msgid "Back to the default theme changes the choices above and keeps the custom CSS. Save to apply it."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/AppearanceAdmin.php:200
-#: src/admin/AppearanceScreen.tsx
-msgid "Preview of Collections"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/Entries/EntryForm.php:18
-#: dist/plugin-check/collections-dashboard/includes/Sources/MetaBoxSource.php:108
-#: dist/plugin-check/collections-dashboard/includes/Sources/PodsSource.php:93
 #: includes/Entries/EntryForm.php:19
 #: includes/Sources/MetaBoxSource.php:108
 #: includes/Sources/PodsSource.php:93
 msgid "This kind of field can only be changed in WordPress."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Entries/EntryForm.php:34
-msgid "This page is designed in Elementor. Its content can only be changed there."
+#: includes/Entries/EntryForm.php:52
+msgid "This page is designed in Elementor. Anything without a field here can only be changed there."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Entries/EntryForm.php:37
 #: includes/Entries/EntryForm.php:55
 msgid "This content is made with blocks. It can only be changed in WordPress."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Entries/EntryForm.php:41
 #: includes/Entries/EntryForm.php:59
 msgid "Some sections here are switched off or renamed. They can only be changed in WordPress."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Entries/EntryForm.php:46
 #: includes/Entries/EntryForm.php:64
 msgid "This text contains embedded code, such as a video or a form. An administrator can change it."
 msgstr ""
 
 #. translators: %s: field names
-#: dist/plugin-check/collections-dashboard/includes/Entries/PublishChanges.php:46
 #: includes/Entries/PublishChanges.php:47
 #, php-format
 msgid "Changed in WordPress in the meantime: %s."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Entries/ReviewChanges.php:39
-#: dist/plugin-check/collections-dashboard/includes/StagedChanges.php:113
 #: includes/Entries/ReviewChanges.php:39
 #: includes/StagedChanges.php:112
 msgid "Someone"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Entries/SaveEntry.php:34
 #: includes/Entries/SaveEntry.php:34
 msgid "Untitled"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Entries/SaveEntry.php:101
 #: includes/Entries/SaveEntry.php:101
 msgid "Some fields need your attention."
 msgstr ""
 
 #. translators: %d: pixels
-#: dist/plugin-check/collections-dashboard/includes/FieldTypes/MediaType.php:66
 #: includes/FieldTypes/MediaType.php:66
 #, php-format
 msgid "At least %d pixels wide"
 msgstr ""
 
 #. translators: %d: pixels
-#: dist/plugin-check/collections-dashboard/includes/FieldTypes/MediaType.php:68
 #: includes/FieldTypes/MediaType.php:68
 #, php-format
 msgid "At least %d pixels high"
 msgstr ""
 
 #. translators: %d: pixels
-#: dist/plugin-check/collections-dashboard/includes/FieldTypes/MediaType.php:70
 #: includes/FieldTypes/MediaType.php:70
 #, php-format
 msgid "At most %d pixels wide"
 msgstr ""
 
 #. translators: %d: pixels
-#: dist/plugin-check/collections-dashboard/includes/FieldTypes/MediaType.php:72
 #: includes/FieldTypes/MediaType.php:72
 #, php-format
 msgid "At most %d pixels high"
@@ -783,7 +352,6 @@ msgstr ""
 
 #. translators: %s: size such as 2 MB
 #. translators: %s: a file size, such as 2 MB
-#: dist/plugin-check/collections-dashboard/includes/FieldTypes/MediaType.php:74
 #: includes/FieldTypes/MediaType.php:74
 #: src/components/mediaFit.ts
 #, js-format,php-format
@@ -792,7 +360,6 @@ msgstr ""
 
 #. translators: %s: size such as 2 MB
 #. translators: %s: a file size, such as 2 MB
-#: dist/plugin-check/collections-dashboard/includes/FieldTypes/MediaType.php:76
 #: includes/FieldTypes/MediaType.php:76
 #: src/components/mediaFit.ts
 #, js-format,php-format
@@ -800,22 +367,19 @@ msgid "At most %s"
 msgstr ""
 
 #. translators: %s: field label
-#: dist/plugin-check/collections-dashboard/includes/FieldValues.php:64
-#: includes/FieldValues.php:65
+#: includes/FieldValues.php:67
 #, php-format
 msgid "%s is not valid."
 msgstr ""
 
 #. translators: %s: field label
-#: dist/plugin-check/collections-dashboard/includes/FieldValues.php:73
-#: includes/FieldValues.php:74
+#: includes/FieldValues.php:76
 #, php-format
 msgid "%s is required."
 msgstr ""
 
 #. translators: 1: field label, 2: largest number of items
-#: dist/plugin-check/collections-dashboard/includes/FieldValues.php:98
-#: includes/FieldValues.php:99
+#: includes/FieldValues.php:101
 #, php-format
 msgid "%1$s takes at most %2$d item."
 msgid_plural "%1$s takes at most %2$d items."
@@ -823,116 +387,103 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: entry number
-#: dist/plugin-check/collections-dashboard/includes/FieldValues.php:221
-#: includes/FieldValues.php:232
+#: includes/FieldValues.php:234
 #, php-format
 msgid "Untitled (%d)"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Http/CollectionRoutes.php:51
+#: includes/Http/AdminRoutes.php:277
+msgid "You cannot add people to this site."
+msgstr ""
+
 #: includes/Http/CollectionRoutes.php:55
-#: includes/Sources/YoastSource.php:94
-#: includes/Sources/YoastSource.php:112
+#: includes/Sources/AioseoSource.php:169
+#: includes/Sources/RankMathSource.php:172
+#: includes/Sources/YoastSource.php:99
+#: includes/Sources/YoastSource.php:118
 #: src/format.ts
 msgid "Yes"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Http/CollectionRoutes.php:55
 #: includes/Http/CollectionRoutes.php:59
-#: includes/Sources/YoastSource.php:98
-#: includes/Sources/YoastSource.php:116
+#: includes/Sources/AioseoSource.php:173
+#: includes/Sources/RankMathSource.php:176
+#: includes/Sources/YoastSource.php:103
+#: includes/Sources/YoastSource.php:122
 #: src/format.ts
 msgid "No"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Http/MediaRoutes.php:58
-#: dist/plugin-check/collections-dashboard/includes/Http/MediaRoutes.php:102
 #: includes/Http/MediaRoutes.php:58
 #: includes/Http/MediaRoutes.php:102
 msgid "No file arrived. It may be too large for this site."
 msgstr ""
 
 #. translators: %s: size such as 2 MB
-#: dist/plugin-check/collections-dashboard/includes/Http/MediaRoutes.php:64
 #: includes/Http/MediaRoutes.php:64
 #, php-format
 msgid "This file is too large. The most this site accepts is %s."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Media.php:118
 #: includes/Media.php:119
 msgid "Site settings"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Media.php:161
 #: includes/Media.php:162
 msgid "This file is still used. Remove it from those places first."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Media.php:163
 #: includes/Media.php:164
 msgid "The file could not be removed."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Media.php:186
 #: includes/Media.php:187
 msgid "This kind of file is not allowed on this site."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Media.php:191
 #: includes/Media.php:192
 msgid "Replace an image with another image."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Media.php:191
 #: includes/Media.php:192
 msgid "Replace this file with a file that is not an image."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/People.php:18
 #: includes/People.php:18
 msgid "Choose a person first."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/People.php:22
 #: includes/People.php:22
 msgid "This person no longer exists."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/People.php:25
 #: includes/People.php:25
 msgid "Administrators already have access and keep their own role."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/People.php:34
 #: includes/People.php:34
 msgid "You cannot add new people on this site."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/People.php:39
 #: includes/People.php:39
 msgid "Enter a valid email address."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/People.php:42
 #: includes/People.php:42
 msgid "This person already has an account. Find them under \"Existing user\"."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/People.php:67
 #: includes/People.php:67
 msgid "This person is not a data manager."
 msgstr ""
 
 #. translators: %s: site name
-#: dist/plugin-check/collections-dashboard/includes/People.php:88
 #: includes/People.php:88
 #, php-format
 msgid "You can now manage the content of %s"
 msgstr ""
 
 #. translators: 1: name, 2: site name, 3: link to choose a password, 4: address of the app
-#: dist/plugin-check/collections-dashboard/includes/People.php:91
 #: includes/People.php:91
 #, php-format
 msgid ""
@@ -947,603 +498,430 @@ msgid ""
 "%4$s"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Permissions.php:111
 #: includes/Permissions.php:111
 msgid "You can view this page. An editor can change it."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Permissions.php:116
 #: includes/Permissions.php:116
 msgid "This entry is on the website or waiting for review. An editor can change it now."
 msgstr ""
 
 #. translators: %s: name of the person who wrote the entry
-#: dist/plugin-check/collections-dashboard/includes/Permissions.php:120
 #: includes/Permissions.php:120
 #, php-format
 msgid "You can view this entry. %s and editors can change it."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Permissions.php:122
 #: includes/Permissions.php:122
 msgid "You can view this entry. An editor can change it."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Permissions.php:126
 #: includes/Permissions.php:126
 msgid "You cannot change this. Ask an editor."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Role.php:23
 #: includes/Role.php:23
 #: src/layout/SidebarContent.tsx
 msgid "Data manager"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:22
 #: includes/Roles.php:22
 msgid "Posts and other collections"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:23
 #: includes/Roles.php:23
 msgid "Write their own entries"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:24
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:36
 #: includes/Roles.php:24
 #: includes/Roles.php:36
 msgid "Publish them"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:25
 #: includes/Roles.php:25
 msgid "Change their own entries after publishing"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:26
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:38
 #: includes/Roles.php:26
 #: includes/Roles.php:38
 msgid "Remove their own drafts"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:27
 #: includes/Roles.php:27
 msgid "Remove their own published entries"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:28
 #: includes/Roles.php:28
 msgid "Change everyone's entries"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:29
 #: includes/Roles.php:29
 msgid "Remove everyone's entries"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:30
 #: includes/Roles.php:30
 msgid "See private entries"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:31
 #: includes/Roles.php:31
 msgid "Change private entries"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:32
 #: includes/Roles.php:32
 msgid "Remove private entries"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:34
 #: includes/Roles.php:34
 msgid "Pages"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:35
 #: includes/Roles.php:35
 msgid "Write their own pages"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:37
 #: includes/Roles.php:37
 msgid "Change their own pages after publishing"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:39
 #: includes/Roles.php:39
 msgid "Remove their own published pages"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:40
 #: includes/Roles.php:40
 msgid "Change everyone's pages"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:41
 #: includes/Roles.php:41
 msgid "Remove everyone's pages"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:42
 #: includes/Roles.php:42
 msgid "See private pages"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:43
 #: includes/Roles.php:43
 msgid "Change private pages"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:44
 #: includes/Roles.php:44
 msgid "Remove private pages"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:46
 #: includes/Roles.php:46
 #: src/fields/ChoiceControl.tsx
 #: src/fields/ChoiceControl.tsx
 msgid "Other"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:47
 #: includes/Roles.php:47
 msgid "Upload files"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:48
 #: includes/Roles.php:48
 msgid "Manage categories and tags"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:124
 #: includes/Roles.php:124
 msgid "This role cannot be changed here."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:141
 #: includes/Roles.php:141
 msgid "Give the role a name."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:144
 #: includes/Roles.php:144
 msgid "A role with this name already exists."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:164
 #: includes/Roles.php:164
 msgid "Only roles added here can be removed here."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Roles.php:167
 #: includes/Roles.php:167
 msgid "Some people still have this role. Give them another role first."
 msgstr ""
 
 #. translators: %s: name
-#: dist/plugin-check/collections-dashboard/includes/Screen.php:75
 #: includes/Screen.php:75
 #, php-format
 msgid "You are signed in as %s. Ask the administrator of this site for access."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Screen.php:80
 #: includes/Screen.php:80
 msgid "Sign in as someone else"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Screen.php:82
 #: includes/Screen.php:82
 msgid "You have no access here"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Settings.php:54
 #: includes/Settings.php:74
 msgid "Enter an address."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Settings.php:58
 #: includes/Settings.php:78
 msgid "WordPress uses this address itself. Choose another one."
 msgstr ""
 
 #. translators: %s: page title
-#: dist/plugin-check/collections-dashboard/includes/Settings.php:72
 #: includes/Settings.php:91
 #, php-format
 msgid "The page \"%s\" already uses this address."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Settings.php:78
 #: includes/Settings.php:97
 msgid "An archive page already uses this address."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:62
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:114
-#: includes/SetupAdmin.php:112
-msgid "You cannot change the setup of Collections."
+#: includes/SetupAdmin.php:29
+#: src/admin/PermissionsScreen.tsx
+#: src/admin/SetupScreen.tsx
+#: src/layout/SidebarContent.tsx
+msgid "Setup"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:81
 #: includes/SetupAdmin.php:75
 msgid "Address changed."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:95
-#: includes/SetupAdmin.php:101
+#: includes/SetupAdmin.php:78
+msgid "Nothing was changed."
+msgstr ""
+
+#: includes/SetupAdmin.php:98
 msgid "Setup saved."
 msgstr ""
 
-#. translators: %s: link to Permissions
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:129
-#, php-format
-msgid "What people see in Collections, and where. Who can use Collections is set in %s."
+#: includes/SetupAdmin.php:109
+msgid "You cannot change the setup of Collections."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:135
-#: src/admin/SetupScreen.tsx
-msgid "Address"
+#: includes/Sources/AioseoSource.php:72
+#: includes/Sources/RankMathSource.php:73
+#: includes/Sources/YoastSource.php:67
+msgid "SEO title"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:143
-#: src/admin/SetupScreen.tsx
-msgid "Address of Collections"
+#: includes/Sources/AioseoSource.php:75
+msgid "The title in search results. Empty means AIOSEO’s template for this collection."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:147
-#: src/admin/SetupScreen.tsx
-msgid "Change address"
+#: includes/Sources/AioseoSource.php:79
+#: includes/Sources/RankMathSource.php:80
+#: includes/Sources/YoastSource.php:74
+msgid "Meta description"
 msgstr ""
 
-#. translators: %s: address of the app
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:152
-#, php-format
-msgid "Now at %s. Links people saved to the old address stop working."
+#: includes/Sources/AioseoSource.php:79
+#: includes/Sources/RankMathSource.php:80
+#: includes/Sources/YoastSource.php:74
+msgid "The text under the title in search results."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:162
-#: src/admin/SetupScreen.tsx
-msgid "What data managers see"
+#: includes/Sources/AioseoSource.php:83
+#: includes/Sources/YoastSource.php:78
+msgid "Focus keyphrase"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:163
-#: src/admin/SetupScreen.tsx
-msgid "New fields appear by themselves as soon as they exist in ACF or on an entry."
+#: includes/Sources/AioseoSource.php:86
+msgid "The search words this page should be found for. AIOSEO uses it in its analysis in WordPress."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:165
-#: src/admin/SetupScreen.tsx
-msgid "There is no content to set up yet."
+#: includes/Sources/AioseoSource.php:89
+#: includes/Sources/RankMathSource.php:92
+#: includes/Sources/YoastSource.php:87
+msgid "Show in search results"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:167
-#: src/admin/SetupScreen.tsx
-msgid "Collections to set up"
+#: includes/Sources/AioseoSource.php:90
+#: includes/Sources/RankMathSource.php:98
+#: includes/Sources/YoastSource.php:112
+msgid "Search engines follow its links"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:172
-msgid "off"
+#: includes/Sources/AioseoSource.php:94
+#: includes/Sources/RankMathSource.php:105
+#: includes/Sources/YoastSource.php:131
+msgid "Canonical URL"
 msgstr ""
 
-#. translators: %s: name of a collection
-#. translators: %s: a collection
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:196
-#: src/admin/SetupScreen.tsx
-#, js-format,php-format
-msgid "Show %s in Collections"
+#: includes/Sources/AioseoSource.php:98
+#: includes/Sources/RankMathSource.php:109
+#: includes/Sources/YoastSource.php:135
+msgid "Only when this page copies another one: the address of the original."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:202
-#: src/admin/FieldTable.tsx
-msgid "Field"
+#: includes/Sources/AioseoSource.php:101
+#: includes/Sources/YoastSource.php:138
+msgid "Cornerstone content"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:203
-#: src/admin/FieldTable.tsx
-msgid "Key"
+#: includes/Sources/AioseoSource.php:101
+#: includes/Sources/RankMathSource.php:112
+#: includes/Sources/YoastSource.php:138
+msgid "One of the most important pages of the website."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:204
-#: src/admin/FieldTable.tsx
-msgid "Source"
+#: includes/Sources/AioseoSource.php:104
+#: includes/Sources/RankMathSource.php:68
+#: includes/Sources/YoastSource.php:141
+msgid "Social media"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:205
-#: src/admin/FieldTable.tsx
-msgid "Type"
+#: includes/Sources/AioseoSource.php:110
+#: includes/Sources/RankMathSource.php:116
+#: includes/Sources/YoastSource.php:147
+msgid "Social title"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:206
-#: src/admin/FieldTable.tsx
-msgid "In form"
+#: includes/Sources/AioseoSource.php:116
+#: includes/Sources/RankMathSource.php:122
+#: includes/Sources/YoastSource.php:153
+msgid "Social description"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:208
-#: src/admin/FieldTable.tsx
-msgid "In list"
+#: includes/Sources/AioseoSource.php:120
+#: includes/Sources/RankMathSource.php:126
+#: includes/Sources/YoastSource.php:157
+msgid "Social image"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:218
-#: src/admin/FieldTable.tsx
-msgid "Read-only here"
+#: includes/Sources/AioseoSource.php:123
+msgid "Shown when the page is shared. Empty means AIOSEO’s choice for this collection."
 msgstr ""
 
-#. translators: %s: field label
-#. translators: %s: a field
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:226
-#: src/admin/FieldTable.tsx
-#, js-format,php-format
-msgid "Show %s in the form"
+#: includes/Sources/AioseoSource.php:164
+#: includes/Sources/RankMathSource.php:167
+#: includes/Sources/YoastSource.php:95
+msgid "As the collection: no"
 msgstr ""
 
-#. translators: %s: field label
-#. translators: %s: a field
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:232
-#: src/admin/FieldTable.tsx
-#, js-format,php-format
-msgid "Show %s in the list"
+#: includes/Sources/AioseoSource.php:165
+#: includes/Sources/RankMathSource.php:168
+#: includes/Sources/YoastSource.php:94
+msgid "As the collection: yes"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/SetupAdmin.php:240
-#: src/admin/SetupScreen.tsx
-msgid "Save setup"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/Sources/MetaBoxSource.php:153
 #: includes/Sources/MetaBoxSource.php:153
 msgid "A field that can be repeated (cloned) can only be changed in WordPress."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/MetaBoxSource.php:156
 #: includes/Sources/MetaBoxSource.php:156
 msgid "This date is stored in a format that can only be changed in WordPress."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/MetaBoxSource.php:159
-#: dist/plugin-check/collections-dashboard/includes/Sources/PodsSource.php:172
 #: includes/Sources/MetaBoxSource.php:159
 #: includes/Sources/PodsSource.php:172
 msgid "A field with several files can only be changed in WordPress."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/MetaSource.php:23
 #: includes/Sources/MetaSource.php:23
 msgid "Meta field"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/PodsSource.php:163
 #: includes/Sources/PodsSource.php:163
 msgid "A field that can be repeated can only be changed in WordPress."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/PodsSource.php:166
 #: includes/Sources/PodsSource.php:166
 msgid "This field is read-only in Pods."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/PodsSource.php:169
 #: includes/Sources/PodsSource.php:169
 msgid "Pods only lets certain people change this field."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/TaxonomySource.php:15
+#: includes/Sources/RankMathSource.php:76
+msgid "The title in search results. Empty means Rank Math’s template for this collection."
+msgstr ""
+
+#: includes/Sources/RankMathSource.php:84
+msgid "Focus keywords"
+msgstr ""
+
+#: includes/Sources/RankMathSource.php:87
+msgid "The search words this page should be found for, separated by commas; the first is the main one. Rank Math uses them in its analysis in WordPress."
+msgstr ""
+
+#: includes/Sources/RankMathSource.php:112
+msgid "Pillar content"
+msgstr ""
+
+#: includes/Sources/RankMathSource.php:129
+#: includes/Sources/YoastSource.php:160
+msgid "Shown when the page is shared. Empty means the featured image."
+msgstr ""
+
 #: includes/Sources/TaxonomySource.php:15
 msgid "Taxonomy"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:47
 #: includes/Sources/WooCommerceSource.php:47
 msgid "Regular price"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:48
 #: includes/Sources/WooCommerceSource.php:48
 msgid "Sale price"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:48
 #: includes/Sources/WooCommerceSource.php:48
 msgid "Leave empty when the product is not on sale."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:49
 #: includes/Sources/WooCommerceSource.php:49
 msgid "SKU"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:49
 #: includes/Sources/WooCommerceSource.php:49
 msgid "Stock keeping unit: a code that is unique to this product."
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:53
 #: includes/Sources/WooCommerceSource.php:53
 msgid "Stock"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:57
 #: includes/Sources/WooCommerceSource.php:57
 msgid "Set the status by hand"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:58
 #: includes/Sources/WooCommerceSource.php:58
 msgid "Count the quantity"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:64
 #: includes/Sources/WooCommerceSource.php:64
 msgid "Quantity in stock"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:65
 #: includes/Sources/WooCommerceSource.php:65
 msgid "Stock status"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:66
 #: includes/Sources/WooCommerceSource.php:66
 msgid "Product gallery"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WooCommerceSource.php:79
 #: includes/Sources/WooCommerceSource.php:79
 msgid "Product data"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:27
 #: includes/Sources/WordPressSource.php:40
 #: src/pages/MediaDetails.tsx
 #: src/pages/SearchPreview.tsx
 msgid "Title"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:30
 #: includes/Sources/WordPressSource.php:43
 #: src/layout/SidebarContent.tsx
 #: src/pages/ItemEditor.tsx
 msgid "Content"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:33
 #: includes/Sources/WordPressSource.php:46
 msgid "Excerpt"
 msgstr ""
 
-#: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:36
 #: includes/Sources/WordPressSource.php:49
 msgid "Featured image"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:42
-#: includes/Sources/WordPressSource.php:126
-#: src/fields/WebsiteValue.tsx
-#: src/pages/CollectionFilters.tsx
-msgid "On the website"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:48
-#: includes/Sources/WordPressSource.php:113
-#: src/pages/CollectionFilters.tsx
-msgid "Visible"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/Sources/WordPressSource.php:52
-#: includes/Sources/WordPressSource.php:117
-#: src/pages/CollectionFilters.tsx
-msgid "Hidden"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/WooCommerce.php:53
-#: includes/WooCommerce.php:53
-#: src/pages/MediaDetails.tsx
-#: src/pages/SearchPreview.tsx
-msgid "Description"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/WooCommerce.php:55
-#: includes/WooCommerce.php:55
-msgid "Short description"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/WooCommerce.php:57
-#: includes/WooCommerce.php:57
-msgid "Product image"
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/WooCommerce.php:76
-#: includes/WooCommerce.php:76
-msgid "This product has its prices on its variations or grouped products. They can only be changed in WooCommerce."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/WooCommerce.php:95
-#: includes/WooCommerce.php:95
-msgid "A price cannot be below zero."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/WooCommerce.php:101
-#: includes/WooCommerce.php:101
-msgid "The sale price must be lower than the regular price."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/includes/WooCommerce.php:106
-#: includes/WooCommerce.php:106
-msgid "Another product already has this SKU."
-msgstr ""
-
-#: dist/plugin-check/collections-dashboard/templates/app.php:53
-#: templates/app.php:58
-msgid "Turn on JavaScript to manage your content."
-msgstr ""
-
-#: includes/AdminMenu.php:82
-msgid "Role added. Choose what it may do, then give it to people under Users."
-msgstr ""
-
-#: includes/AdminScreen.php:49
-msgid "Turn on JavaScript to change the settings of Collections."
-msgstr ""
-
-#: includes/Appearance.php:41
-#: src/design/themes.ts
-msgid "Ocean"
-msgstr ""
-
-#: includes/Appearance.php:41
-#: src/design/themes.ts
-msgid "Blue from top to bottom: sky-blue surfaces, deep blue buttons."
-msgstr ""
-
-#: includes/Appearance.php:42
-#: src/admin/AppearanceScreen.tsx
-#: src/design/themes.ts
-msgid "Typewriter"
-msgstr ""
-
-#: includes/Appearance.php:42
-#: src/design/themes.ts
-msgid "Courier on cream paper, ink-black lines and square corners."
-msgstr ""
-
-#: includes/Appearance.php:43
-#: src/design/themes.ts
-msgid "Material"
-msgstr ""
-
-#: includes/Appearance.php:43
-#: src/design/themes.ts
-msgid "The MUI look: Roboto, blue, raised cards and buttons in capitals."
-msgstr ""
-
-#: includes/Appearance.php:171
-msgid "Give the template a name."
-msgstr ""
-
-#: includes/Entries/EntryForm.php:52
-msgid "This page is designed in Elementor. Anything without a field here can only be changed there."
-msgstr ""
-
-#: includes/Http/AdminRoutes.php:278
-msgid "You cannot add people to this site."
-msgstr ""
-
-#: includes/Http/AdminRoutes.php:331
-msgid "Template saved."
-msgstr ""
-
-#: includes/Http/AdminRoutes.php:336
-msgid "Template deleted."
-msgstr ""
-
-#: includes/Http/AdminRoutes.php:337
-msgid "There is no such template."
 msgstr ""
 
 #: includes/Sources/WordPressSource.php:56
@@ -1574,8 +952,24 @@ msgstr ""
 msgid "Keeps it at the top of the blog."
 msgstr ""
 
+#: includes/Sources/WordPressSource.php:113
+#: src/pages/CollectionFilters.tsx
+msgid "Visible"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:117
+#: src/pages/CollectionFilters.tsx
+msgid "Hidden"
+msgstr ""
+
 #: includes/Sources/WordPressSource.php:123
 msgid "Private: only for people who can edit it"
+msgstr ""
+
+#: includes/Sources/WordPressSource.php:126
+#: src/fields/WebsiteValue.tsx
+#: src/pages/CollectionFilters.tsx
+msgid "On the website"
 msgstr ""
 
 #: includes/Sources/WordPressSource.php:137
@@ -1592,7 +986,6 @@ msgid "Lower numbers come first where the website sorts by order."
 msgstr ""
 
 #: includes/Sources/WordPressSource.php:168
-#: src/admin/AppearanceScreen.tsx
 msgid "Template"
 msgstr ""
 
@@ -1600,251 +993,50 @@ msgstr ""
 msgid "Default template"
 msgstr ""
 
-#: includes/Sources/YoastSource.php:63
-msgid "SEO title"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:66
+#: includes/Sources/YoastSource.php:70
 msgid "The title in search results. Empty means Yoast’s template for this collection."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:70
-msgid "Meta description"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:70
-msgid "The text under the title in search results."
-msgstr ""
-
-#: includes/Sources/YoastSource.php:74
-msgid "Focus keyphrase"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:77
+#: includes/Sources/YoastSource.php:81
 msgid "The search words this page should be found for. Yoast uses it in its analysis in WordPress."
 msgstr ""
 
-#: includes/Sources/YoastSource.php:83
-msgid "Show in search results"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:89
-msgid "As the collection: yes"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:90
-msgid "As the collection: no"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:107
-msgid "Search engines follow its links"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:125
-msgid "Canonical URL"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:128
-msgid "Only when this page copies another one: the address of the original."
-msgstr ""
-
-#: includes/Sources/YoastSource.php:131
-msgid "Cornerstone content"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:131
-msgid "One of the most important pages of the website."
-msgstr ""
-
-#: includes/Sources/YoastSource.php:134
-msgid "Social media"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:140
-msgid "Social title"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:146
-msgid "Social description"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:150
-msgid "Social image"
-msgstr ""
-
-#: includes/Sources/YoastSource.php:153
-msgid "Shown when the page is shared. Empty means the featured image."
-msgstr ""
-
-#: src/admin/appearance/BrandPicker.tsx
-msgid "Use this image"
-msgstr ""
-
-#: src/admin/appearance/BrandPicker.tsx
-msgid "Change"
-msgstr ""
-
-#: src/admin/appearance/BrandPicker.tsx
-#: src/components/MediaPickerDialog.tsx
-msgid "Choose an image"
-msgstr ""
-
-#: src/admin/appearance/BrandPicker.tsx
+#: includes/WooCommerce.php:53
 #: src/pages/MediaDetails.tsx
-#: src/pages/ReviewPage.tsx
-msgid "Remove"
+#: src/pages/SearchPreview.tsx
+msgid "Description"
 msgstr ""
 
-#: src/admin/appearance/BrandPicker.tsx
-msgid "Empty: the site title."
+#: includes/WooCommerce.php:55
+msgid "Short description"
 msgstr ""
 
-#: src/admin/appearance/BrandPicker.tsx
-msgid "Logo"
+#: includes/WooCommerce.php:57
+msgid "Product image"
 msgstr ""
 
-#: src/admin/appearance/BrandPicker.tsx
-#: src/admin/appearance/BrandPicker.tsx
-msgid "Logo in dark mode"
+#: includes/WooCommerce.php:76
+msgid "This product has its prices on its variations or grouped products. They can only be changed in WooCommerce."
 msgstr ""
 
-#: src/admin/appearance/BrandPicker.tsx
-msgid "A square image works best; it is shown at 30 pixels. Without a logo the sidebar shows the site icon. The preview shows the name and logo once you save."
+#: includes/WooCommerce.php:95
+msgid "A price cannot be below zero."
 msgstr ""
 
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Background"
+#: includes/WooCommerce.php:101
+msgid "The sale price must be lower than the regular price."
 msgstr ""
 
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Sidebar"
+#: includes/WooCommerce.php:106
+msgid "Another product already has this SKU."
 msgstr ""
 
-#: src/admin/appearance/ColorEditor.tsx
-#: src/fields/LinkControl.tsx
-msgid "Text"
+#: templates/app.php:58
+msgid "Turn on JavaScript to manage your content."
 msgstr ""
 
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Secondary text"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Lines"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Accent: the main button and selected choices"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Accent under the pointer"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Text on the accent"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Text under the pointer"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Softer text"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Dots and placeholders"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Dashed lines"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Lines under the pointer"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Field borders"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Rows under the pointer"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Selected rows"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Table headers and quiet panels"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Problems"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Changes not on the website yet"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Text of changes not on the website yet"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Background of changes not on the website yet"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Mode"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Light mode"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Dark mode"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Text may be hard to read: 4.5:1 is the least for text."
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Contrast of the text with this colour."
-msgstr ""
-
-#. translators: %s: a contrast ratio such as 7.2
-#: src/admin/appearance/ColorEditor.tsx
-#, js-format
-msgid "%s:1"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Template’s"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "All 21 colours"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Make dark mode from light"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Template’s light colours"
-msgstr ""
-
-#: src/admin/appearance/ColorEditor.tsx
-msgid "Template’s dark colours"
-msgstr ""
-
-#: src/admin/appearance/TemplateGallery.tsx
-msgid "changed"
+#: src/admin/AppearanceScreen.tsx
+msgid "Square"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1853,142 +1045,70 @@ msgid "Default"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgctxt "headings"
-msgid "Regular"
+msgid "Round"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Bold"
+msgid "Comfortable"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Flat, with lines"
+msgid "System font"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Material, raised"
+msgid "Theme"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "System"
+msgid "Details"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Humanist"
+msgid "Corners"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Serif"
-msgstr ""
-
-#. translators: %d: a number of pixels
-#: src/admin/AppearanceScreen.tsx
-#, js-format
-msgid "%d px"
+msgid "Density"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "This file is not a Collections template."
+msgid "Font"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Template loaded. Check the preview, then save."
+msgid "Use an accent colour"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay."
+msgid "Accent colour"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Your templates"
+msgid "For the main button and selected choices. Amber stays for changes that are not on the website yet, and red for problems."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Keep the look you made under a name, or bring one from another site as a file."
+msgid "Custom CSS"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Use"
+msgid "Added after the app’s own styles."
+msgstr ""
+
+#. translators: followed by a list of CSS variable names
+#: src/admin/AppearanceScreen.tsx
+msgid "Colours and corners are CSS variables, such as"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Download as a file"
+msgctxt "between the last two CSS variables in a list"
+msgid "and"
 msgstr ""
 
-#. translators: %s: template name
+#. translators: followed by a CSS selector for dark mode
 #: src/admin/AppearanceScreen.tsx
-#, js-format
-msgid "Download %s"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Delete"
-msgstr ""
-
-#. translators: %s: template name
-#: src/admin/AppearanceScreen.tsx
-#, js-format
-msgid "Delete %s"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Template name"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Save as template"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Collections template"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Download this look as a file"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Load a template file"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Colours"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Six colours set the look; the shades in between follow them. Light and dark mode each have their own."
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Type and shape"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "None of these is downloaded: Geist comes with Collections, the others are on people’s computers, or one like it is."
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Text size"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Headings"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Style"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Logo and name"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "At the top of the sidebar, linking to the website."
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Added after the app’s own styles. Every colour and corner is a CSS variable; set them under"
+msgid "set them under"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1996,27 +1116,31 @@ msgid "for dark mode."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "How to change the look, with examples"
+msgid "Only people who may edit CSS on this site can change it."
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "The variables"
-msgstr ""
-
-#. translators: %d: number of changed parts: theme, CSS, logo and name
-#: src/admin/AppearanceScreen.tsx
-#, js-format
-msgid "%d change not saved"
-msgid_plural "%d changes not saved"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Everything is saved."
+msgid "Save appearance"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
-msgid "Default look"
+msgid "Back to the default theme"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Back to the default theme changes the choices above and keeps the custom CSS. Save to apply it."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Preview of Collections"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "How Collections looks for everyone who signs in. The preview changes while you choose; others see it once you save."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Code on this site changes the theme with the wpcollections_theme filter, so the app may look different from what is chosen here."
 msgstr ""
 
 #: src/admin/fieldOrder.ts
@@ -2033,11 +1157,39 @@ msgid "Side column"
 msgstr ""
 
 #: src/admin/FieldTable.tsx
+msgid "SEO tab"
+msgstr ""
+
+#: src/admin/FieldTable.tsx
 msgid "Fields"
 msgstr ""
 
 #: src/admin/FieldTable.tsx
+msgid "Field"
+msgstr ""
+
+#: src/admin/FieldTable.tsx
 msgid "Label for data managers"
+msgstr ""
+
+#: src/admin/FieldTable.tsx
+msgid "Key"
+msgstr ""
+
+#: src/admin/FieldTable.tsx
+msgid "Source"
+msgstr ""
+
+#: src/admin/FieldTable.tsx
+msgid "Type"
+msgstr ""
+
+#: src/admin/FieldTable.tsx
+msgid "In form"
+msgstr ""
+
+#: src/admin/FieldTable.tsx
+msgid "In list"
 msgstr ""
 
 #. translators: %s: a field
@@ -2056,15 +1208,71 @@ msgstr ""
 msgid "Move %s down"
 msgstr ""
 
+#: src/admin/FieldTable.tsx
+msgid "Read-only here"
+msgstr ""
+
 #. translators: %s: a field
 #: src/admin/FieldTable.tsx
 #, js-format
 msgid "Label of %s for data managers"
 msgstr ""
 
+#. translators: %s: a field
+#: src/admin/FieldTable.tsx
+#, js-format
+msgid "Show %s in the form"
+msgstr ""
+
+#. translators: %s: a field
+#: src/admin/FieldTable.tsx
+#, js-format
+msgid "Show %s in the list"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Roles"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "The dashboard setting counts for roles that use Collections. With it closed, people work in Collections only: no dashboard, no toolbar, no application passwords. Change it for one person on their profile. Administrators always keep the dashboard."
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Role"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "People"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Uses Collections"
+msgstr ""
+
+#. translators: %s: a role
+#: src/admin/PermissionsScreen.tsx
+#, js-format
+msgid "%s uses Collections"
+msgstr ""
+
+#. translators: %s: a role
+#: src/admin/PermissionsScreen.tsx
+#, js-format
+msgid "WordPress dashboard for %s"
+msgstr ""
+
 #: src/admin/PermissionsScreen.tsx
 msgctxt "the WordPress dashboard"
 msgid "Open"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "What it may do"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Save roles"
 msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
@@ -2077,7 +1285,48 @@ msgid "Only people who may change roles in WordPress can change these."
 msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
+msgid "Add a role"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
 msgid "A new role uses Collections. It can only get content permissions, never settings, plugins or users."
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+#: src/admin/PermissionsScreen.tsx
+#: src/admin/PermissionsScreen.tsx
+#: src/pages/CollectionPage.tsx
+msgid "Name"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Starts with what this role may do"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Add role"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Data managers"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Data managers may change every entry in Collections, whatever their own role. The WordPress dashboard is closed for them."
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+#: src/admin/PermissionsScreen.tsx
+msgid "Email"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "No data managers yet. Give access to someone below."
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+#: src/admin/PermissionsScreen.tsx
+msgid "Take away access"
 msgstr ""
 
 #. translators: %s: a person
@@ -2091,7 +1340,36 @@ msgid "They are signed out and keep any other role they have, or become a subscr
 msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
+msgid "Give access"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
 msgid "Data manager is added next to someone’s own role. They lose the dashboard, not their role."
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Someone with an account"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Make data manager"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Someone new"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "They get an email with a link to choose a password."
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Send invitation"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+#: src/admin/RoleScreen.tsx
+msgid "Permissions & Login"
 msgstr ""
 
 #. translators: followed by the address of Collections
@@ -2106,6 +1384,43 @@ msgstr ""
 #. translators: followed by a link to the Setup page
 #: src/admin/PermissionsScreen.tsx
 msgid "Which collections and fields they see, and the address, are set up under"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Login"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
+msgid "Everyone signs in on the normal WordPress login page. Data managers are sent to Collections afterwards, never to the dashboard."
+msgstr ""
+
+#. translators: %s: a role
+#: src/admin/RoleScreen.tsx
+#, js-format
+msgid "%s: what this role may do"
+msgstr ""
+
+#: src/admin/RoleScreen.tsx
+msgid "These are the WordPress permissions of the role, so they count in WordPress itself too. Other permissions of the role stay as they are."
+msgstr ""
+
+#: src/admin/RoleScreen.tsx
+#: src/pages/ItemEditor.tsx
+#: src/pages/MediaDetails.tsx
+msgid "Save"
+msgstr ""
+
+#: src/admin/RoleScreen.tsx
+msgid "Remove this role"
+msgstr ""
+
+#: src/admin/RoleScreen.tsx
+msgid "Possible once nobody has it."
+msgstr ""
+
+#: src/admin/RoleScreen.tsx
+#: src/admin/RoleScreen.tsx
+msgid "Remove role"
 msgstr ""
 
 #. translators: %s: a role
@@ -2123,6 +1438,10 @@ msgstr ""
 msgid "The role is gone for good. You can add it again later."
 msgstr ""
 
+#: src/admin/SetupScreen.tsx
+msgid "Address"
+msgstr ""
+
 #. translators: followed by the current address
 #: src/admin/SetupScreen.tsx
 msgid "Now at"
@@ -2133,6 +1452,14 @@ msgid "Links people saved to the old address stop working."
 msgstr ""
 
 #: src/admin/SetupScreen.tsx
+msgid "Address of Collections"
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
+msgid "Change address"
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
 msgid "Drag the fields into the order of the form, or use the arrows. A label replaces the field’s name for data managers."
 msgstr ""
 
@@ -2140,8 +1467,20 @@ msgstr ""
 msgid "Drag the fields into the order of the form, or use the arrows. Drag a field to the side column to show it beside the form. A label replaces the field’s name for data managers."
 msgstr ""
 
+#. translators: %s: a collection
 #: src/admin/SetupScreen.tsx
-msgid "SEO tab with the fields of Yoast SEO"
+#, js-format
+msgid "Show %s in Collections"
+msgstr ""
+
+#. translators: %s: an SEO plugin, such as Yoast SEO
+#: src/admin/SetupScreen.tsx
+#, js-format
+msgid "SEO tab with the fields of %s"
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
+msgid "Save setup"
 msgstr ""
 
 #: src/admin/SetupScreen.tsx
@@ -2151,6 +1490,22 @@ msgstr ""
 #. translators: followed by a link to the Permissions page
 #: src/admin/SetupScreen.tsx
 msgid "Who can use Collections is set in"
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
+msgid "What data managers see"
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
+msgid "New fields appear by themselves as soon as they exist in ACF or on an entry."
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
+msgid "There is no content to set up yet."
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
+msgid "Collections to set up"
 msgstr ""
 
 #. translators: %s: a collection that is switched off
@@ -2247,6 +1602,10 @@ msgstr[1] ""
 
 #: src/components/MediaPickerDialog.tsx
 msgid "Choose photos"
+msgstr ""
+
+#: src/components/MediaPickerDialog.tsx
+msgid "Choose an image"
 msgstr ""
 
 #: src/components/MediaPickerDialog.tsx
@@ -2372,6 +1731,10 @@ msgstr ""
 
 #: src/fields/LayoutsControl.tsx
 msgid "Add section"
+msgstr ""
+
+#: src/fields/LinkControl.tsx
+msgid "Text"
 msgstr ""
 
 #: src/fields/LinkControl.tsx
@@ -2930,6 +2293,11 @@ msgstr ""
 
 #: src/pages/MediaDetails.tsx
 msgid "Shown under the image where the website shows captions"
+msgstr ""
+
+#: src/pages/MediaDetails.tsx
+#: src/pages/ReviewPage.tsx
+msgid "Remove"
 msgstr ""
 
 #: src/pages/MediaDetails.tsx
