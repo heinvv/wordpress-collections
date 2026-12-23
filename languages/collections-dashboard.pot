@@ -15,6 +15,7 @@ msgstr ""
 
 #. Plugin Name of the plugin
 #: collections-dashboard.php
+#: src/admin/AdminLayout.tsx
 msgid "Collections Dashboard"
 msgstr ""
 
@@ -130,6 +131,7 @@ msgid "This no longer exists, or you have no access to it."
 msgstr ""
 
 #: includes/AdminMenu.php
+#: src/admin/AdminLayout.tsx
 #: src/admin/RoleScreen.tsx
 #: src/admin/SetupScreen.tsx
 #: src/layout/SidebarContent.tsx
@@ -301,6 +303,7 @@ msgid "You may not change the custom CSS of this site."
 msgstr ""
 
 #: includes/AppearanceAdmin.php
+#: src/admin/AdminLayout.tsx
 #: src/admin/AppearanceScreen.tsx
 #: src/layout/ColorModeMenu.tsx
 #: src/layout/SidebarContent.tsx
@@ -710,6 +713,7 @@ msgid "An archive page already uses this address."
 msgstr ""
 
 #: includes/SetupAdmin.php
+#: src/admin/AdminLayout.tsx
 #: src/admin/PermissionsScreen.tsx
 #: src/admin/SetupScreen.tsx
 #: src/layout/SidebarContent.tsx
@@ -1077,6 +1081,36 @@ msgstr ""
 msgid "Sign in"
 msgstr ""
 
+#. translators: %d: number of unsaved parts
+#: src/admin/AdminLayout.tsx
+#, js-format
+msgid "%d change not saved"
+msgid_plural "%d changes not saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/admin/AdminLayout.tsx
+msgid "Changes not saved"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+msgid "Collections settings"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+msgid "All changes saved"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+#: src/pages/ItemEditor.tsx
+#: src/pages/ReviewPage.tsx
+msgid "Discard"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+msgid "Save changes"
+msgstr ""
+
 #: src/admin/appearance/BrandPicker.tsx
 msgid "Use this image"
 msgstr ""
@@ -1393,6 +1427,10 @@ msgid "Serif"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
+msgid "Save appearance"
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
 msgid "This file is not a Collections template."
 msgstr ""
 
@@ -1402,6 +1440,10 @@ msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
 msgid "Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay."
+msgstr ""
+
+#: src/admin/AppearanceScreen.tsx
+msgid "Default look"
 msgstr ""
 
 #: src/admin/AppearanceScreen.tsx
@@ -1540,26 +1582,6 @@ msgstr ""
 msgid "The variables"
 msgstr ""
 
-#. translators: %d: number of changed parts: theme, CSS, logo and name
-#: src/admin/AppearanceScreen.tsx
-#, js-format
-msgid "%d change not saved"
-msgid_plural "%d changes not saved"
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Everything is saved."
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Default look"
-msgstr ""
-
-#: src/admin/AppearanceScreen.tsx
-msgid "Save appearance"
-msgstr ""
-
 #: src/admin/AppearanceScreen.tsx
 msgid "Preview of Collections"
 msgstr ""
@@ -1664,6 +1686,10 @@ msgid "Show %s in the list"
 msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
+msgid "Save roles"
+msgstr ""
+
+#: src/admin/PermissionsScreen.tsx
 msgid "Roles"
 msgstr ""
 
@@ -1702,15 +1728,6 @@ msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
 msgid "What it may do"
-msgstr ""
-
-#: src/admin/PermissionsScreen.tsx
-msgid "Save roles"
-msgstr ""
-
-#: src/admin/PermissionsScreen.tsx
-#: src/admin/SetupScreen.tsx
-msgid "Undo changes"
 msgstr ""
 
 #: src/admin/PermissionsScreen.tsx
@@ -1818,6 +1835,10 @@ msgstr ""
 msgid "Everyone signs in on the normal WordPress login page. Data managers are sent to Collections afterwards, never to the dashboard."
 msgstr ""
 
+#: src/admin/RoleScreen.tsx
+msgid "Save permissions"
+msgstr ""
+
 #. translators: %s: a role
 #: src/admin/RoleScreen.tsx
 #, js-format
@@ -1826,12 +1847,6 @@ msgstr ""
 
 #: src/admin/RoleScreen.tsx
 msgid "These are the WordPress permissions of the role, so they count in WordPress itself too. Other permissions of the role stay as they are."
-msgstr ""
-
-#: src/admin/RoleScreen.tsx
-#: src/pages/ItemEditor.tsx
-#: src/pages/MediaDetails.tsx
-msgid "Save"
 msgstr ""
 
 #: src/admin/RoleScreen.tsx
@@ -1883,6 +1898,10 @@ msgid "Change address"
 msgstr ""
 
 #: src/admin/SetupScreen.tsx
+msgid "Save setup"
+msgstr ""
+
+#: src/admin/SetupScreen.tsx
 msgid "Drag the fields into the order of the form, or use the arrows. A label replaces the field’s name for data managers."
 msgstr ""
 
@@ -1900,10 +1919,6 @@ msgstr ""
 #: src/admin/SetupScreen.tsx
 #, js-format
 msgid "SEO tab with the fields of %s"
-msgstr ""
-
-#: src/admin/SetupScreen.tsx
-msgid "Save setup"
 msgstr ""
 
 #: src/admin/SetupScreen.tsx
@@ -2557,8 +2572,8 @@ msgid "View page"
 msgstr ""
 
 #: src/pages/ItemEditor.tsx
-#: src/pages/ReviewPage.tsx
-msgid "Discard"
+#: src/pages/MediaDetails.tsx
+msgid "Save"
 msgstr ""
 
 #: src/pages/ItemEditor.tsx

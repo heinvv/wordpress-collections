@@ -13,12 +13,12 @@ export const Columns = styled('div')(({ theme }) => ({
 
 export const Preview = styled('div')(({ theme }) => ({
   position: 'sticky',
-  // Under wp-admin's toolbar and the screen's sticky header (AdminLayout).
-  top: 150,
+  // Under wp-admin's toolbar and the screen's sticky bar (AdminLayout).
+  top: 112,
   '& iframe': {
     display: 'block',
     width: '100%',
-    height: 'calc(100vh - 180px)',
+    height: 'calc(100vh - 136px)',
     minHeight: 520,
     border: `1px solid ${color.line}`,
     borderRadius: radius.panel,
