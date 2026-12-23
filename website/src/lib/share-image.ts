@@ -28,7 +28,7 @@ function tidySquares( arrangement: number ) {
 export async function shareImage( { title, description }: Page, number: number ): Promise<Buffer> {
 	const card = box( { width: WIDTH, height: HEIGHT, background: '#fff', color: '#141414', fontFamily: 'Outfit' }, [
 		box( { flexDirection: 'column', justifyContent: 'space-between', width: 730, padding: 64, boxSizing: 'border-box' }, [
-			box( { width: 270, height: 56, backgroundImage: `url(data:image/svg+xml;base64,${ logo })`, backgroundSize: '100% 100%' } ),
+			box( { width: 398, height: 48, backgroundImage: `url(data:image/svg+xml;base64,${ logo })`, backgroundSize: '100% 100%' } ),
 			box( { flexDirection: 'column' }, [
 				box( { fontSize: 76, fontWeight: 500, lineHeight: 1.05, letterSpacing: '-.03em' }, title ),
 				box( { marginTop: 24, fontSize: 32, lineHeight: 1.35, color: '#5b5b64' }, description ),
