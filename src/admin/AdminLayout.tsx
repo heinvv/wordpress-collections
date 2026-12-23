@@ -2,11 +2,11 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import CheckIcon from '@mui/icons-material/Check';
 import { __, _n, sprintf } from '@wordpress/i18n';
-import { useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { adminConfig } from './adminApi';
 import { HeaderSaveContext, useWarnBeforeLeaving, type HeaderSave } from './headerSave';
 import { DashboardLogo } from './DashboardLogo';
-import { Eyebrow, HeaderActions, Logo, PageName, Screen, Section, SectionText, SectionTop, Separator, Status, Sticky, TitleBlock, UnsavedDot } from './AdminLayout.styles';
+import { BAR_HEIGHT, Eyebrow, HeaderActions, Logo, PageName, Screen, Section, SectionText, SectionTop, Separator, Status, Sticky, TitleBlock, UnsavedDot } from './AdminLayout.styles';
 
 /** The name of the Collections page in wp-admin, shown in the bar after the logo. */
 const pageName = () =>
@@ -25,8 +25,21 @@ const statusText = (changes: HeaderSave['changes']) =>
  */
 const AdminBar = ({ save }: { save: HeaderSave | null }) => {
   const isDirty = Boolean(save?.changes);
+  const bar = useRef<HTMLElement>(null);
+  // Whatever else sticks on the screen, such as Setup's tabs, sits under the bar: tell it how tall the bar is now.
+  useLayoutEffect(() => {
+    const element = bar.current;
+    if (!element) {
+      return;
+    }
+    const measure = () => document.documentElement.style.setProperty(BAR_HEIGHT, `${element.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <Sticky isDirty={isDirty}>
+    <Sticky ref={bar} isDirty={isDirty}>
       <Logo>
         <DashboardLogo label={__('Collections Dashboard', 'collections-dashboard')} />
       </Logo>

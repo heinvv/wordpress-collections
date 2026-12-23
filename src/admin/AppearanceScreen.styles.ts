@@ -1,5 +1,6 @@
 import { styled } from '@mui/material/styles';
 import { color, font, radius } from '../design/tokens';
+import { BAR_HEIGHT, underTheBar } from './AdminLayout.styles';
 
 /** The choices beside a preview of the app, which stays in view while scrolling. */
 export const Columns = styled('div')(({ theme }) => ({
@@ -14,11 +15,11 @@ export const Columns = styled('div')(({ theme }) => ({
 export const Preview = styled('div')(({ theme }) => ({
   position: 'sticky',
   // Under wp-admin's toolbar and the screen's sticky bar (AdminLayout).
-  top: 112,
+  ...underTheBar(24),
   '& iframe': {
     display: 'block',
     width: '100%',
-    height: 'calc(100vh - 136px)',
+    height: `calc(100vh - 80px - var(${BAR_HEIGHT}, 57px))`,
     minHeight: 520,
     border: `1px solid ${color.line}`,
     borderRadius: radius.panel,
