@@ -5,77 +5,76 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState, type ReactNode } from 'react';
 import { adminConfig } from './adminApi';
 import { HeaderSaveContext, useWarnBeforeLeaving, type HeaderSave } from './headerSave';
-import { Bar, HeaderActions, Mark, Nav, NavLink, Screen, Section, SectionText, SectionTop, Status, Sticky, TitleRow, UnsavedDot } from './AdminLayout.styles';
+import { DashboardLogo } from './DashboardLogo';
+import { Eyebrow, HeaderActions, Logo, PageName, Screen, Section, SectionText, SectionTop, Separator, Status, Sticky, TitleBlock, UnsavedDot } from './AdminLayout.styles';
 
-/** The Collections pages in wp-admin, as tabs in every screen's header. */
-const pages = () =>
-  [
-    { screen: 'setup', label: __('Setup', 'collections-dashboard'), url: adminConfig.urls?.setup },
-    { screen: 'appearance', label: __('Appearance', 'collections-dashboard'), url: adminConfig.urls?.appearance },
-    { screen: 'permissions', label: __('Permissions', 'collections-dashboard'), url: adminConfig.urls?.permissions },
-  ] as const;
+/** The name of the Collections page in wp-admin, shown in the bar after the logo. */
+const pageName = () =>
+  ({
+    setup: __('Setup', 'collections-dashboard'),
+    appearance: __('Appearance', 'collections-dashboard'),
+    permissions: __('Permissions', 'collections-dashboard'),
+  })[adminConfig.screen ?? 'setup'];
 
 const statusText = (changes: HeaderSave['changes']) =>
   typeof changes === 'number' ? sprintf(/* translators: %d: number of unsaved parts */ _n('%d change not saved', '%d changes not saved', changes, 'collections-dashboard'), changes) : __('Changes not saved', 'collections-dashboard');
 
 /**
- * The header of every Collections screen in wp-admin. It stays in view: the title, the pages
- * as tabs, and, for a screen that saves, whether everything is saved, with Discard and Save.
+ * The bar at the top of every Collections screen in wp-admin. It stays in view: the logo, the name
+ * of the page, and, for a screen that saves, whether everything is saved, with Discard and Save.
  */
-const AdminHeader = ({ title, before, save }: { title: string; before?: ReactNode; save: HeaderSave | null }) => {
+const AdminBar = ({ save }: { save: HeaderSave | null }) => {
   const isDirty = Boolean(save?.changes);
   return (
     <Sticky isDirty={isDirty}>
-      {before}
-      <Bar>
-        <Mark aria-hidden>C</Mark>
-        <TitleRow>
-          <Typography variant="h1">{title}</Typography>
-          {isDirty && <UnsavedDot aria-hidden />}
-        </TitleRow>
-        {save && (
-          <HeaderActions>
-            <Status role="status" isDirty={isDirty}>
-              {isDirty ? (
-                statusText(save.changes)
-              ) : (
-                <>
-                  <CheckIcon fontSize="inherit" aria-hidden />
-                  {__('All changes saved', 'collections-dashboard')}
-                </>
-              )}
-            </Status>
-            {isDirty && save.discard && <Button onClick={save.discard}>{__('Discard', 'collections-dashboard')}</Button>}
-            <Button variant="contained" color={isDirty ? 'warning' : 'primary'} disabled={!isDirty || save.isSaving} onClick={save.save}>
-              {save.label ?? __('Save changes', 'collections-dashboard')}
-            </Button>
-          </HeaderActions>
-        )}
-      </Bar>
-      <Nav aria-label={__('Collections settings', 'collections-dashboard')}>
-        {pages().map((page) => (
-          <NavLink key={page.screen} href={page.url} aria-current={adminConfig.screen === page.screen ? 'page' : undefined}>
-            {page.label}
-          </NavLink>
-        ))}
-      </Nav>
+      <Logo>
+        <DashboardLogo label={__('Collections Dashboard', 'collections-dashboard')} />
+      </Logo>
+      <Separator aria-hidden>/</Separator>
+      <PageName>{pageName()}</PageName>
+      {save && (
+        <HeaderActions>
+          <Status role="status" isDirty={isDirty}>
+            {isDirty ? (
+              <>
+                <UnsavedDot aria-hidden />
+                {statusText(save.changes)}
+              </>
+            ) : (
+              <>
+                <CheckIcon fontSize="inherit" aria-hidden />
+                {__('All changes saved', 'collections-dashboard')}
+              </>
+            )}
+          </Status>
+          {isDirty && save.discard && <Button onClick={save.discard}>{__('Discard', 'collections-dashboard')}</Button>}
+          <Button variant="contained" color={isDirty ? 'warning' : 'primary'} disabled={!isDirty || save.isSaving} onClick={save.save}>
+            {save.label ?? __('Save changes', 'collections-dashboard')}
+          </Button>
+        </HeaderActions>
+      )}
     </Sticky>
   );
 };
 
-/** A settings screen in wp-admin: its header, a line about it, and its sections. */
+/** A settings screen in wp-admin: the bar, its title and a line about it, which scroll away, and its sections. */
 export const AdminScreen = ({ title, intro, before, children }: { title: string; intro?: ReactNode; before?: ReactNode; children: ReactNode }) => {
   const [save, setSave] = useState<HeaderSave | null>(null);
   useWarnBeforeLeaving(Boolean(save?.changes));
   return (
     <HeaderSaveContext.Provider value={setSave}>
-      <AdminHeader title={title} before={before} save={save} />
+      <AdminBar save={save} />
       <Screen>
-        {intro && (
-          <Typography color="textSecondary" component="div">
-            {intro}
-          </Typography>
-        )}
+        <TitleBlock>
+          {before}
+          <Eyebrow>{__('Settings', 'collections-dashboard')}</Eyebrow>
+          <Typography variant="h1">{title}</Typography>
+          {intro && (
+            <Typography color="textSecondary" component="div">
+              {intro}
+            </Typography>
+          )}
+        </TitleBlock>
         {children}
       </Screen>
     </HeaderSaveContext.Provider>
