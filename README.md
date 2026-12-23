@@ -37,7 +37,7 @@ npm install
 npm run dev     # rebuild on every change
 npm run build
 npm run zip     # dist/collections-dashboard-<version>.zip, ready to install on a site
-npm run pot     # languages/collections-dashboard.pot, every text to translate
+npm run pot     # languages/collections-dashboard.pot, every text to translate: only on a release/ branch
 ```
 
 The built app (`build/`) is not kept in git, so pull requests never conflict over it. Build it before using the plugin from a clone; `npm run env:start` does that for the local site. Install on a real site from the zip. Releasing to WordPress.org and GitHub: [docs/RELEASING.md](docs/RELEASING.md).

@@ -42,11 +42,14 @@ and runs Plugin Check, and skips the SVN steps.
 2. **Write the changelog**: a `= <version> =` block under `== Changelog ==` in readme.txt,
    saying what a user notices. The release uses it as the GitHub Release text, and refuses
    to run without it. Update `Tested up to:` when a new WordPress version is out.
-3. **Merge** the PR into `main`.
-4. **Rehearse**: Actions → Plugin release → Run workflow on `main`, with `dry_run` on. It
+3. **Update the texts to translate**: `npm run pot` (needs Docker). Only a branch named
+   `release/<version>` may change `languages/collections-dashboard.pot`; CI stops any other
+   pull request that does, because every branch that regenerated it made merge conflicts.
+4. **Merge** the PR into `main`.
+5. **Rehearse**: Actions → Plugin release → Run workflow on `main`, with `dry_run` on. It
    builds, runs Plugin Check and prints the SVN diff. Check that the diff holds only what
    you expect.
-5. **Release**: run it again with `dry_run` off.
+6. **Release**: run it again with `dry_run` off.
 
 The workflow stops when the branch isn't `main`, the versions differ, `v<version>` is
 already tagged, the changelog entry is missing, or Plugin Check finds an error.

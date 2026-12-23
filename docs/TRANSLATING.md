@@ -38,4 +38,6 @@ sprintf(/* translators: %d: how many entries */ _n('%d entry', '%d entries', cou
 npm run pot   # needs Docker (npm run env:start once)
 ```
 
-`bin/make-pot.sh` turns `src/` into plain JavaScript with esbuild, because WP-CLI does not read TypeScript, and then has WP-CLI read it together with the PHP. Run it before a release.
+`bin/make-pot.sh` turns `src/` into plain JavaScript with esbuild, because WP-CLI does not read TypeScript, and then has WP-CLI read it together with the PHP.
+
+Run it only before a release, on the `release/<version>` branch (see [RELEASING.md](RELEASING.md)). Feature branches leave the file alone: CI stops a pull request from any other branch that changes it. Every branch that regenerated it made merge conflicts with the others, and the file only needs to be complete when a version ships.
