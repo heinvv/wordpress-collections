@@ -17,6 +17,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  pot:
+    # The list of texts to translate is made before a release, not in every branch:
+    # branches that each regenerated it made merge conflicts with each other. See docs/TRANSLATING.md.
+    name: Texts to translate change only on a release branch
+    if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --depth=1 origin "${{ github.base_ref }}"
+      - name: languages/*.pot is the same as on ${{ github.base_ref }}
+        run: |
+          if ! git diff --quiet FETCH_HEAD HEAD -- 'languages/*.pot'; then
+            echo "::error file=languages/collections-dashboard.pot::This pull request changes the list of texts to translate. Take the version of ${{ github.base_ref }} (git checkout origin/${{ github.base_ref }} -- languages/collections-dashboard.pot). It is regenerated on a release/<version> branch before a release; see docs/RELEASING.md."
+            exit 1
+          fi
+
   app:
     name: Build, unit tests and stories
     runs-on: ubuntu-latest
