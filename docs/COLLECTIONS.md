@@ -4,7 +4,7 @@ Every post type with an admin screen (`show_ui`) becomes a collection by itself.
 
 ## § Setup
 
-Setup lists every collection, the ones that are off included, with the fields of each. An administrator turns collections on or off and picks the fields for the form and the list. Dragging the rows, or their arrow buttons, sets the order of the form and which fields go in the side column; a label replaces a field's name for data managers. Fields that are new later go to the end. Rules in code (`before`, `after` and `placement` in [FIELD-UI.md](FIELD-UI.md)) still win over the order from Setup; a label from Setup wins over a label from code.
+Setup lists every collection, the ones that are off included, with the fields of each. An administrator turns collections on or off and picks the fields for the form and the list. Each collection shows as its form, the way data managers see it, with the list's columns in a strip above. Dragging the fields, or their arrow buttons, sets the order of the form and which fields go in the side column; clicking a field's name gives it a label for data managers, and the eye hides it from the form. The key, source and type of a field are under its info button. Fields that are new later go to the end. Rules in code (`before`, `after` and `placement` in [FIELD-UI.md](FIELD-UI.md)) still win over the order from Setup; a label from Setup wins over a label from code.
 
 ![Setup: the address, and a table of fields with checkboxes for form and list](../.wordpress-org/screenshot-5.png)
 

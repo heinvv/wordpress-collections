@@ -15,7 +15,7 @@ import { adminConfig, adminRequest, useAdminChange, useSetup, useSetupCollection
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row, StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
-import { FieldTable } from './FieldTable';
+import { FormEditor } from './FormEditor';
 import { arrange } from './fieldOrder';
 
 const collectionInUrl = () => new URLSearchParams(window.location.search).get('collection') ?? '';
@@ -121,8 +121,8 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
         labelId="wpc-collection"
         text={
           collection.data.single
-            ? __('Drag the fields into the order of the form, or use the arrows. A label replaces the field’s name for data managers.', 'collections-dashboard')
-            : __('Drag the fields into the order of the form, or use the arrows. Drag a field to the side column to show it beside the form. A label replaces the field’s name for data managers.', 'collections-dashboard')
+            ? __('This is the form as data managers see it. Drag the fields into order, or use the arrows. Click a name to rename it for data managers; the eye hides a field.', 'collections-dashboard')
+            : __('This is the form as data managers see it. Drag the fields into order, or use the arrows, and to the side column to show them beside the form. Click a name to rename it for data managers; the eye hides a field.', 'collections-dashboard')
         }
         aside={
           <Switches>
@@ -139,7 +139,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
           </Switches>
         }
       >
-        <FieldTable fields={fields} hasAside={!collection.data.single} showsTabs={hasSeoTab} onChange={change} />
+        <FormEditor fields={fields} hasAside={!collection.data.single} showsTabs={hasSeoTab} onChange={change} />
       </AdminSection>
     </form>
   );
