@@ -313,8 +313,33 @@ final class AdminRoutes extends Routes {
 			'changedByCode' => wp_json_encode( Appearance::theme() ) !== wp_json_encode( $stored['theme'] ),
 			'defaults'      => Appearance::defaults(),
 			'presets'       => $presets,
-			'previewUrl'    => add_query_arg( AppearanceAdmin::PREVIEW, '1', $this->settings->url() ),
+			'previewUrl'    => add_query_arg( AppearanceAdmin::PREVIEW, '1', $this->settings->url( $this->preview_page() ) ),
 		);
+	}
+
+	/**
+	 * The page the Appearance preview opens: the edit page of the newest entry in the first
+	 * collection of the app's menu, since its fields show the most of the look. The app's start page when there is none.
+	 */
+	private function preview_page(): string {
+		foreach ( $this->detector->collections() as $collection ) {
+			if ( ! $collection['enabled'] ) {
+				continue;
+			}
+			$newest = get_posts(
+				array(
+					'post_type'      => $collection['name'],
+					'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+					'posts_per_page' => 1,
+					'orderby'        => 'modified',
+					'fields'         => 'ids',
+				)
+			);
+			if ( $newest ) {
+				return 'content/' . $collection['name'] . '/' . $newest[0];
+			}
+		}
+		return '';
 	}
 
 	/** Expects theme (see Appearance::clean_theme), brand (logo, logoDark, name), login (the sign-in page) and, from people who may edit CSS, css. */
