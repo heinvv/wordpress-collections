@@ -13,7 +13,7 @@ import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { adminConfig, adminRequest, useAdminChange, useSetup, useSetupCollection, type SetupField, type SetupOverview, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
-import { Row, Switches } from './AdminLayout.styles';
+import { Row, StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
 import { FieldTable } from './FieldTable';
 import { arrange } from './fieldOrder';
@@ -189,11 +189,13 @@ export const SetupScreen = () => {
         <Typography>{__('There is no content to set up yet.', 'collections-dashboard')}</Typography>
       ) : (
         <>
-          <Tabs value={name} onChange={(_event, next: string) => (isDirty ? setWaiting(next) : open(next))} variant="scrollable" aria-label={__('Collections to set up', 'collections-dashboard')}>
+          <StickyTabs>
+            <Tabs value={name} onChange={(_event, next: string) => (isDirty ? setWaiting(next) : open(next))} variant="scrollable" aria-label={__('Collections to set up', 'collections-dashboard')}>
             {items.map((item) => (
               <Tab key={item.name} value={item.name} label={item.enabled ? item.label : sprintf(/* translators: %s: a collection that is switched off */ __('%s (off)', 'collections-dashboard'), item.label)} />
             ))}
-          </Tabs>
+            </Tabs>
+          </StickyTabs>
           <CollectionSetup key={name} name={name} onDirty={setIsDirty} />
         </>
       )}
