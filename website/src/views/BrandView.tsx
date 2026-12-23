@@ -40,7 +40,7 @@ export default function BrandView() {
 				<SectionTitle>Usage</SectionTitle>
 				<div className="brand__usage muted">
 					<p>Give the logo space: half the mark’s height on every side. Keep its proportions and glaze order, and pick lettering that contrasts with the background.</p>
-					<p>Our typeface is <a href="https://fonts.google.com/specimen/Outfit">Outfit</a>. The wordmark uses weight 600 with tight spacing. The SVGs are outlined, so they work without the font.</p>
+					<p>Our typeface is <a href="https://fonts.google.com/specimen/Outfit">Outfit</a>. The wordmark uses weight 600 with tight spacing. In the Collections Dashboard logo, “Dashboard” is weight 300, so the brand name stays first. The SVGs are outlined, so they work without the font.</p>
 					<p><a href="/brand/guidelines/">Read the brand guidelines</a></p>
 				</div>
 			</section>
