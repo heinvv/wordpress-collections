@@ -1094,10 +1094,6 @@ msgid "Changes not saved"
 msgstr ""
 
 #: src/admin/AdminLayout.tsx
-msgid "Collections settings"
-msgstr ""
-
-#: src/admin/AdminLayout.tsx
 msgid "All changes saved"
 msgstr ""
 
@@ -1109,6 +1105,10 @@ msgstr ""
 
 #: src/admin/AdminLayout.tsx
 msgid "Save changes"
+msgstr ""
+
+#: src/admin/AdminLayout.tsx
+msgid "Settings"
 msgstr ""
 
 #: src/admin/appearance/BrandPicker.tsx

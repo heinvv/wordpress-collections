@@ -50,7 +50,7 @@ Collections edits two kinds of items: posts ("entry") and ACF options pages ("si
 | change who may do something | `Permissions`; the app gets the answers in `can` |
 | add a route | The area in `Http/` |
 | change the form | `src/pages/useEntryForm.ts` for what it knows, `useEntryActions.ts` for what it does, `ItemEditor.tsx` for how it looks |
-| change a wp-admin page | The screen in `src/admin/` for what it shows; `Http/AdminRoutes` for what it reads and saves; `SetupAdmin`, `AppearanceAdmin`, `AdminMenu`, `Roles` or `People` for the rules. Every screen shares the sticky bar in `AdminLayout.tsx` (the Collections Dashboard logo, the pages as tabs, saved state, Discard and Save); the screen's title and intro sit below it and scroll away: a screen that saves calls `useHeaderSave()` with its state instead of drawing its own Save button |
+| change a wp-admin page | The screen in `src/admin/` for what it shows; `Http/AdminRoutes` for what it reads and saves; `SetupAdmin`, `AppearanceAdmin`, `AdminMenu`, `Roles` or `People` for the rules. Every screen shares the sticky bar in `AdminLayout.tsx` (the Collections Dashboard logo, the page's name, saved state, Discard and Save); the screen's title and intro sit below it and scroll away: a screen that saves calls `useHeaderSave()` with its state instead of drawing its own Save button |
 | add or change a text in the app | `__()` from `@wordpress/i18n`, with the domain: [TRANSLATING.md](TRANSLATING.md) |
 
 ## Choices, and why
