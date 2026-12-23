@@ -59,6 +59,8 @@ export interface SetupCollection extends SetupItem {
   /** The SEO plugin whose fields are on the tab, such as Rank Math. */
   seoPlugin: string | null;
   fields: SetupField[];
+  /** Entries to show the form of; none for a page of settings. */
+  entries: { id: number; title: string }[];
 }
 
 export interface AdminRole {
@@ -150,6 +152,14 @@ export const useSetup = () => useQuery({ queryKey: ['admin', 'setup'], queryFn: 
 
 export const useSetupCollection = (name: string) =>
   useQuery({ queryKey: ['admin', 'setup', name], queryFn: () => request<SetupCollection>('GET', `/admin/setup/${encodeURIComponent(name)}`), enabled: name !== '' });
+
+/** The ids of the fields one entry gets: field groups can apply to some entries only, such as one page. */
+export const useSetupEntry = (name: string, id: number | null) =>
+  useQuery({
+    queryKey: ['admin', 'setup', name, 'entry', id],
+    queryFn: () => request<{ id: number; fields: string[] }>('GET', `/admin/setup/${encodeURIComponent(name)}/entries/${id}`),
+    enabled: id !== null,
+  });
 
 export const usePermissions = () => useQuery({ queryKey: ['admin', 'permissions'], queryFn: () => request<PermissionsOverview>('GET', '/admin/permissions') });
 

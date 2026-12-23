@@ -7,6 +7,7 @@ import DownIcon from '@mui/icons-material/KeyboardArrowDown';
 import UpIcon from '@mui/icons-material/KeyboardArrowUp';
 import ShownIcon from '@mui/icons-material/VisibilityOutlined';
 import HiddenIcon from '@mui/icons-material/VisibilityOffOutlined';
+import Autocomplete from '@mui/material/Autocomplete';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
@@ -28,6 +29,7 @@ import {
   Details,
   Editor,
   EmptyColumn,
+  EntryBar,
   Handle,
   Hidden,
   HiddenList,
@@ -53,7 +55,7 @@ const nameOf = (field: SetupField) => field.custom.trim() || field.label;
 const isShown = (field: SetupField) => field.inForm || field.fixed;
 
 const fullOrder = (fields: SetupField[]) => fields.map((field) => `${field.place}:${field.id}`).join(' ');
-const shownOrder = (fields: SetupField[]) => fullOrder(arrange(fields).filter(isShown));
+const shownOrder = (fields: SetupField[], isVisible: (field: SetupField) => boolean) => fullOrder(arrange(fields).filter(isVisible));
 
 type SampleKind = 'line' | 'text' | 'rich' | 'picture' | 'switch';
 
@@ -84,12 +86,23 @@ const FieldSample = ({ field }: { field: SetupField }) => {
   );
 };
 
+interface Entry {
+  id: number;
+  title: string;
+}
+
 interface FormEditorProps {
   fields: SetupField[];
   hasAside: boolean;
   /** Whether to show the fields of tabs, such as SEO. They are kept, so saving does not turn them off. */
   showsTabs?: boolean;
   onChange: (fields: SetupField[]) => void;
+  /** Entries whose form can be shown: field groups can apply to some entries only, such as one page. */
+  entries?: Entry[];
+  entry?: Entry | null;
+  onEntry?: (entry: Entry | null) => void;
+  /** The ids of the fields the chosen entry gets; null shows every field. */
+  only?: string[] | null;
 }
 
 /**
@@ -97,7 +110,7 @@ interface FormEditorProps {
  * with the columns of the list above. Fields are dragged by their handle or moved with the arrows, renamed by
  * clicking their name, and hidden with the eye.
  */
-export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange }: FormEditorProps) => {
+export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entries = [], entry = null, onEntry, only = null }: FormEditorProps) => {
   const [dragged, setDragged] = useState<string | null>(null);
   const [handleHeld, setHandleHeld] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -107,15 +120,17 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange }: For
   const latest = useRef(fields);
   latest.current = fields;
   const hasTabs = showsTabs && fields.some((field) => field.place === 'seo');
+  const onEntryForm = (field: SetupField) => only === null || only.includes(field.id);
+  const isVisible = (field: SetupField) => isShown(field) && onEntryForm(field);
 
   const update = (id: string, changes: Partial<SetupField>) => onChange(fields.map((field) => (field.id === id ? { ...field, ...changes } : field)));
   const announce = (next: SetupField[], id: string) => setAnnouncement(positionOf(next, id, columnNames));
   /** One step past the fields you can see: a hidden field keeps its spot, and is skipped. */
   const move = (id: string, direction: 'up' | 'down') => {
-    const seen = shownOrder(fields);
+    const seen = shownOrder(fields, isVisible);
     let last = arrange(fields);
     let next = moveField(last, id, direction, hasAside);
-    while (shownOrder(next) === seen && fullOrder(next) !== fullOrder(last)) {
+    while (shownOrder(next, isVisible) === seen && fullOrder(next) !== fullOrder(last)) {
       last = next;
       next = moveField(last, id, direction, hasAside);
     }
@@ -153,7 +168,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange }: For
 
   const listed = fields.filter((field) => field.listable && field.inList);
   const addable = fields.filter((field) => field.listable && !field.inList);
-  const hidden = fields.filter((field) => !isShown(field) && (field.place !== 'seo' || hasTabs));
+  const hidden = fields.filter((field) => !isShown(field) && onEntryForm(field) && (field.place !== 'seo' || hasTabs));
   const detailed = details && fields.find((field) => field.id === details.id);
 
   const card = (field: SetupField) => {
@@ -233,7 +248,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange }: For
   };
 
   const column = (place: Place, extra?: ReactNode) => {
-    const shown = fields.filter((field) => field.place === place && isShown(field));
+    const shown = fields.filter((field) => field.place === place && isVisible(field));
     const nameId = `wpc-column-${place}`;
     return (
       <Column>
@@ -271,6 +286,28 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange }: For
 
   return (
     <Editor>
+      {onEntry && entries.length > 0 && (
+        <EntryBar>
+          <Autocomplete
+            options={entries}
+            value={entry}
+            onChange={(_event, next) => onEntry(next)}
+            getOptionLabel={(option) => option.title}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            renderInput={(params) => <TextField {...params} label={__('Form of', 'collections-dashboard')} placeholder={__('All entries', 'collections-dashboard')} />}
+            sx={{ width: 320, maxWidth: '100%' }}
+          />
+          <StripHint>
+            {entry
+              ? sprintf(
+                  /* translators: %s: an entry, such as a page */
+                  __('The fields %s gets. Field groups can be for some entries only, such as one page or template. The order and labels are the same for all.', 'collections-dashboard'),
+                  entry.title,
+                )
+              : __('Every field, of all entries. Pick one to see only the fields it gets.', 'collections-dashboard')}
+          </StripHint>
+        </EntryBar>
+      )}
       {hasAside && (
         <ListStrip>
           <StripName id="wpc-list-columns">{__('List columns', 'collections-dashboard')}</StripName>

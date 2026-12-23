@@ -11,7 +11,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
-import { adminConfig, adminRequest, useAdminChange, useSetup, useSetupCollection, type SetupField, type SetupOverview, type Told } from './adminApi';
+import { adminConfig, adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, type SetupField, type SetupOverview, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row, StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
@@ -69,6 +69,8 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
   const [isEnabled, setIsEnabled] = useState(true);
   const [hasSeoTab, setHasSeoTab] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
+  const entryFields = useSetupEntry(name, entry?.id ?? null);
   const save = useAdminChange(() =>
     adminRequest<Told>('PUT', `/admin/setup/${encodeURIComponent(name)}`, {
       enabled: isEnabled,
@@ -139,7 +141,16 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
           </Switches>
         }
       >
-        <FormEditor fields={fields} hasAside={!collection.data.single} showsTabs={hasSeoTab} onChange={change} />
+        <FormEditor
+          fields={fields}
+          hasAside={!collection.data.single}
+          showsTabs={hasSeoTab}
+          onChange={change}
+          entries={collection.data.entries}
+          entry={entry}
+          onEntry={setEntry}
+          only={entry ? (entryFields.data?.fields ?? null) : null}
+        />
       </AdminSection>
     </form>
   );
