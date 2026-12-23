@@ -121,4 +121,15 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertSame( ':root { --wpc-ink: #111; }', Appearance::custom_css(), 'The CSS stays as it was.' );
 		$this->assertSame( '', Appearance::theme()['accent'] );
 	}
+
+	public function test_the_appearance_preview_opens_the_newest_entry(): void {
+		$this->person( 'administrator' );
+		self::factory()->post->create( array( 'post_type' => 'post' ) );
+		self::factory()->post->create( array( 'post_type' => 'page' ) );
+
+		$url = $this->call( 'GET', '/admin/appearance' )->get_data()['previewUrl'];
+		$this->assertMatchesRegularExpression( '#/content/([a-z0-9_-]+)/(\d+)\?wpcollections_preview=1$#', $url );
+		preg_match( '#/content/([a-z0-9_-]+)/(\d+)\?#', $url, $found );
+		$this->assertSame( $found[1], get_post_type( (int) $found[2] ), 'The entry belongs to the collection in the address.' );
+	}
 }
