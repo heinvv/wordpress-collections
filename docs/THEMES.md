@@ -25,7 +25,7 @@ Eight templates, the six colours that set the look in light and dark mode, six f
 | Logo and name | Two images and a name | Shown at the top of the sidebar instead of the site icon and title. The dark-mode logo is optional. |
 | Custom CSS | Any CSS | Added after the app's own styles. Only shown to users with the `edit_css` capability, the same one the Customizer's Additional CSS uses. |
 
-Changes preview live in the app beside the options and only apply to everyone after **Save appearance**; the bar with that button says how many parts are not saved yet. While the colour tabs are open, the preview shows the mode being edited. The preview is the real app in a frame, opened with `?wpcollections_preview`; the page sends it each change, and it only shows them, in that frame. The logo and name show in the preview after saving. **Default look** puts the theme back to the default in the preview and keeps the logo and custom CSS.
+Changes preview live in the app beside the options and only apply to everyone after **Save appearance**; the bar with that button says how many parts are not saved yet. While the colour tabs are open, the preview shows the mode being edited. The preview is the real app in a frame, opened with `?wpcollections_preview` on the edit page of the newest entry in the first collection of the menu, where the most of the look shows (the start page when there are no entries); the page sends it each change, and it only shows them, in that frame. The logo and name show in the preview after saving. **Default look** puts the theme back to the default in the preview and keeps the logo and custom CSS.
 
 ### Sign-in page
 

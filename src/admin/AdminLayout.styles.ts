@@ -13,9 +13,29 @@ export const Screen = styled('div')(({ theme }) => ({
 }));
 
 /**
- * The bar stays under wp-admin's toolbar (32 px, 46 px on small screens) while the screen
+ * The bar stays under wp-admin's toolbar (32 px, 46 px on small screens, none below 600 px) while the screen
  * scrolls. Unsaved changes give it an amber edge. On small screens the actions wrap to a second row.
  */
+/** The CSS variable with the admin bar's height, for whatever sticks under it. */
+export const BAR_HEIGHT = '--wpc-admin-bar-height';
+
+/** Where something that sticks under wp-admin's toolbar and the admin bar starts, plus a gap. */
+export const underTheBar = (gap = 0) => ({
+  top: `calc(32px + var(${BAR_HEIGHT}, 57px) + ${gap}px)`,
+  '@media (max-width: 782px)': { top: `calc(46px + var(${BAR_HEIGHT}, 57px) + ${gap}px)` },
+  // Below 600 px wp-admin's toolbar scrolls away with the page.
+  '@media (max-width: 600px)': { top: `calc(var(${BAR_HEIGHT}, 57px) + ${gap}px)` },
+});
+
+/** A row of tabs that stays in view under the admin bar while its panel scrolls. */
+export const StickyTabs = styled('div')({
+  position: 'sticky',
+  ...underTheBar(),
+  zIndex: 9,
+  backgroundColor: color.background,
+  borderBottom: `1px solid ${color.line}`,
+});
+
 export const Sticky = styled('header', { shouldForwardProp: (prop) => prop !== 'isDirty' })<{ isDirty: boolean }>(({ theme, isDirty }) => ({
   position: 'sticky',
   top: 32,
@@ -31,6 +51,8 @@ export const Sticky = styled('header', { shouldForwardProp: (prop) => prop !== '
   boxShadow: isDirty ? `inset 0 -2px 0 ${theme.vars.palette.waiting.main}` : 'none',
   [theme.breakpoints.down('md')]: { padding: theme.spacing(0.5, 2) },
   '@media (max-width: 782px)': { top: 46 },
+  // Below 600 px wp-admin's toolbar scrolls away with the page.
+  '@media (max-width: 600px)': { top: 0 },
 }));
 
 export const Logo = styled('div')({ display: 'flex', alignItems: 'center', color: color.ink });
