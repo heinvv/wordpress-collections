@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Stage from './Stage';
 
-const logo = ( name: string ) => <img src={ `/brand/collections-${ name }.svg` } alt="" width="220" height="48" />;
+const logo = ( name: string ) => <img src={ `/brand/collections-${ name }.svg` } alt="" width="264" height="32" />;
 
 const meta = {
 	title: 'Brand/Stage',
