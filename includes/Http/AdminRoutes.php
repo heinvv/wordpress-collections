@@ -37,6 +37,7 @@ final class AdminRoutes extends Routes {
 		$this->admin_route( 'GET', '/admin/setup', array( $this, 'setup' ) );
 		$this->admin_route( 'PUT', '/admin/setup/address', array( $this, 'save_address' ) );
 		$this->admin_route( 'GET', '/admin/setup/(?P<name>[\w:-]+)', array( $this, 'setup_collection' ) );
+		$this->admin_route( 'GET', '/admin/setup/(?P<name>[\w-]+)/entries/(?P<id>\d+)', array( $this, 'setup_entry' ) );
 		$this->admin_route( 'PUT', '/admin/setup/(?P<name>[\w:-]+)', array( $this, 'save_setup_collection' ) );
 
 		$this->admin_route( 'GET', '/admin/permissions', array( $this, 'permissions' ) );
@@ -142,6 +143,47 @@ final class AdminRoutes extends Routes {
 			// The SEO plugin whose fields are on the tab, for the switch.
 			'seoPlugin' => SeoPlugins::label(),
 			'fields'    => $fields,
+			// Entries to show the form of, as each gets only the field groups that apply to it.
+			'entries'   => str_starts_with( $name, 'options:' ) ? array() : $this->entries_of( $name ),
+		);
+	}
+
+	/** How many entries Setup offers to show the form of. */
+	private const SETUP_ENTRIES = 100;
+
+	/** @return array<int, array{id: int, title: string}> */
+	private function entries_of( string $post_type ): array {
+		$ids = get_posts(
+			array(
+				'post_type'      => $post_type,
+				'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+				'posts_per_page' => self::SETUP_ENTRIES,
+				'orderby'        => array( 'menu_order' => 'ASC', 'title' => 'ASC' ),
+				'fields'         => 'ids',
+			)
+		);
+		return array_map(
+			static fn( int $id ) => array(
+				'id'    => $id,
+				'title' => '' === get_the_title( $id ) ? sprintf( /* translators: %d: an entry's ID */ __( 'Untitled (#%d)', 'collections-dashboard' ), $id ) : html_entity_decode( get_the_title( $id ), ENT_QUOTES ),
+			),
+			array_map( 'intval', $ids )
+		);
+	}
+
+	/**
+	 * The fields one entry gets: ACF groups apply to some entries only, such as one page or
+	 * one template, the same way the WordPress editor decides it.
+	 */
+	public function setup_entry( WP_REST_Request $request ): array|WP_Error {
+		$name = (string) $request['name'];
+		$id   = (int) $request['id'];
+		if ( ! isset( $this->setup->items()[ $name ] ) || get_post_type( $id ) !== $name ) {
+			return self::not_found();
+		}
+		return array(
+			'id'     => $id,
+			'fields' => array_column( $this->detector->fields( $name, $id ), 'id' ),
 		);
 	}
 

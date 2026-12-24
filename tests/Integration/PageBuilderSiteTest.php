@@ -44,6 +44,24 @@ final class PageBuilderSiteTest extends RestTestCase {
 		$this->assertSame( array( 'heading' ), array_values( array_intersect( $columns, array( 'heading' ) ) ) );
 	}
 
+	public function test_setup_shows_the_form_of_one_page(): void {
+		$this->person( 'administrator' );
+		// The fields stay known for a request, and here for the run: this test's groups are new.
+		do_action( 'added_post_meta', 0, $this->pages[0], 'test', '' );
+		$name  = $this->name();
+		$setup = $this->call( 'GET', '/admin/setup/page' )->get_data();
+		$this->assertContains( "acf:field_home_{$name}_title", array_column( $setup['fields'], 'id' ), 'Setup lists the fields of every page.' );
+		$this->assertContains( $this->pages[1], array_column( $setup['entries'], 'id' ) );
+
+		$about = $this->call( 'GET', '/admin/setup/page/entries/' . $this->pages[1] )->get_data()['fields'];
+		$this->assertContains( "acf:field_about_{$name}_title", $about );
+		$this->assertNotContains( "acf:field_home_{$name}_title", $about, 'The group of another page is not on this one.' );
+		$this->assertContains( 'core:post_title', $about );
+
+		$post = self::factory()->post->create();
+		$this->assertSame( 404, $this->call( 'GET', '/admin/setup/page/entries/' . $post )->get_status(), 'An entry of another collection.' );
+	}
+
 	public function test_the_list_shows_another_image_when_there_is_no_featured_image(): void {
 		$photo = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		update_field( 'field_about_' . $this->name() . '_photo', $photo, $this->pages[1] );

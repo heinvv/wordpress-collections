@@ -21,6 +21,9 @@ export const ListStrip = styled('div')(({ theme }) => ({
   [theme.breakpoints.down('md')]: { padding: theme.spacing(1.5, 2) },
 }));
 
+/** Which entry's form is shown, above everything else. */
+export const EntryBar = styled(ListStrip)(({ theme }) => ({ gap: theme.spacing(2), backgroundColor: color.background, '& > span': { flex: '1 1 260px', maxWidth: 560 } }));
+
 export const StripName = styled('span')(({ theme }) => ({ ...theme.typography.subtitle2, marginRight: theme.spacing(1) }));
 
 export const StripHint = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: color.textSecondary }));

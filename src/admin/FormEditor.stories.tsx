@@ -36,11 +36,27 @@ const seoFields = [
   field('yoast:canonical', 'Canonical URL', 'url', 'seo', { source: 'Yoast SEO', inForm: false }),
 ];
 
+const entries = [
+  { id: 1, title: 'Home' },
+  { id: 2, title: 'About us' },
+];
+
+/** The fields each entry gets: here About us has no field group with Story and Care. */
+const entryFields: Record<number, string[]> = {
+  1: fields.map((each) => each.id),
+  2: fields.map((each) => each.id).filter((id) => id !== 'acf:story' && id !== 'acf:care'),
+};
+
 /** The editor keeps its own fields here, as the Setup screen does. */
-const Stateful = ({ hasAside, hasSeoTab = false }: { hasAside: boolean; hasSeoTab?: boolean }) => {
+const Stateful = ({ hasAside, hasSeoTab = false, hasEntries = false }: { hasAside: boolean; hasSeoTab?: boolean; hasEntries?: boolean }) => {
   const start = hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
   const [shown, setShown] = useState(start);
-  return <FormEditor fields={shown} hasAside={hasAside} onChange={setShown} />;
+  const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
+  return hasEntries ? (
+    <FormEditor fields={shown} hasAside={hasAside} onChange={setShown} entries={entries} entry={entry} onEntry={setEntry} only={entry ? entryFields[entry.id] : null} />
+  ) : (
+    <FormEditor fields={shown} hasAside={hasAside} onChange={setShown} />
+  );
 };
 
 const meta = {
@@ -119,5 +135,20 @@ export const ListColumns: Story = {
     await expect(canvas.getByTitle('Take Story out of the list')).toBeInTheDocument(); // Its chip in the strip.
     await userEvent.click(canvas.getByTitle('Take Price out of the list'));
     await expect(canvas.getByRole('button', { name: 'In list: Price' })).toHaveAttribute('aria-pressed', 'false');
+  },
+};
+
+export const FormOfOneEntry: Story = {
+  args: { hasEntries: true },
+  parameters: { docs: { description: { story: 'Field groups can be for some entries only, such as one page. Picking an entry shows only the fields it gets; the order and labels stay the same for all.' } } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: 'Rename Story' })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('combobox', { name: 'Form of' }));
+    await userEvent.click(within(document.body).getByRole('option', { name: 'About us' }));
+    await expect(canvas.queryByRole('button', { name: 'Rename Story' })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Show Care in the form' })).not.toBeInTheDocument(); // Hidden, and not on this page either.
+    await userEvent.click(canvas.getByRole('button', { name: 'Move Price down' }));
+    const form = within(canvas.getByRole('list', { name: 'Form' })).getAllByRole('listitem');
+    await expect(form[2]).toHaveTextContent('Price'); // Past Country of origin, the next field this page has.
   },
 };
