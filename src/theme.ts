@@ -118,16 +118,17 @@ export const makeTheme = (resolved: ResolvedTheme) => {
           minHeight: input,
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderWidth: 1.5 },
           '@media (pointer: coarse)': { fontSize: 16 },
+          // The gap in the outline for a label above it, as wide as that label at 14 px (MuiInputLabel below).
+          '& .MuiOutlinedInput-notchedOutline legend': { fontSize: '0.875em' },
         },
-        // The gap in the outline for a label above it, as wide as that label at 14 px (MuiInputLabel below).
-        notchedOutline: { borderColor: color.lineStrong, '& legend': { fontSize: '0.875em' } },
+        notchedOutline: { borderColor: color.lineStrong },
       },
     },
-    // A label that moved up onto the outline: 14 px instead of MUI's three quarters (12 px).
-    MuiInputLabel: { styleOverrides: { shrink: { '&.MuiInputLabel-outlined': { transform: 'translate(14px, -9px) scale(0.875)', maxWidth: 'calc(114% - 32px)' } } } },
     MuiSelect: { defaultProps: { size: 'small' } },
     MuiAutocomplete: { defaultProps: { size: 'small' } },
     MuiCheckbox: { defaultProps: { size: 'small' } },
+    // A label that moved up onto the outline: 14 px instead of MUI's three quarters (12 px).
+    MuiInputLabel: { styleOverrides: { shrink: { '&.MuiInputLabel-outlined': { transform: 'translate(14px, -9px) scale(0.875)', maxWidth: 'calc(114% - 32px)' } } } },
     MuiTableCell: {
       styleOverrides: {
         root: { borderColor: color.line, padding: compact ? '6px 10px' : '8px 12px' },
