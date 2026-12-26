@@ -133,4 +133,16 @@ final class AdminRoutesTest extends RestTestCase {
 		preg_match( '#/content/([a-z0-9_-]+)/(\d+)\?#', $url, $found );
 		$this->assertSame( $found[1], get_post_type( (int) $found[2] ), 'The entry belongs to the collection in the address.' );
 	}
+
+	public function test_code_chooses_the_entry_the_preview_opens(): void {
+		$this->person( 'administrator' );
+		$about  = self::factory()->post->create( array( 'post_type' => 'page', 'post_title' => 'About' ) );
+		$choose = static fn() => $about;
+		add_filter( 'wpcollections_appearance_preview_entry', $choose );
+
+		$url = $this->call( 'GET', '/admin/appearance' )->get_data()['previewUrl'];
+		remove_filter( 'wpcollections_appearance_preview_entry', $choose );
+
+		$this->assertStringContainsString( '/content/page/' . $about . '?', $url );
+	}
 }
