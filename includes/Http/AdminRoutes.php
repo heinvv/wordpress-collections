@@ -395,6 +395,17 @@ final class AdminRoutes extends Routes {
 	 * collection of the app's menu, since its fields show the most of the look. The app's start page when there is none.
 	 */
 	private function preview_page(): string {
+		$enabled = array_column( array_filter( $this->detector->collections(), static fn( array $collection ) => $collection['enabled'] ), 'name' );
+		/**
+		 * The entry the Appearance preview opens: a post ID, or 0 for the newest entry of the first collection.
+		 * An entry of a collection that is off is not opened.
+		 *
+		 * @param int $post_id 0.
+		 */
+		$chosen = (int) apply_filters( 'wpcollections_appearance_preview_entry', 0 );
+		if ( $chosen && in_array( get_post_type( $chosen ), $enabled, true ) ) {
+			return 'content/' . get_post_type( $chosen ) . '/' . $chosen;
+		}
 		foreach ( $this->detector->collections() as $collection ) {
 			if ( ! $collection['enabled'] ) {
 				continue;

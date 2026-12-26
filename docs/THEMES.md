@@ -89,6 +89,87 @@ Dark mode sets `data-color-scheme="dark"` on `<html>`. Target it to change only 
 
 Custom CSS is printed in a `<style id="wpcollections-custom-css">` element at the end of the page, after the app's styles. It cannot contain HTML (`</` is refused).
 
+## The edit page
+
+The Appearance preview opens an entry's edit page, because that is where data managers spend their time: labels, fields, instructions, buttons and the side column all show there. Everything on this page can be styled with custom CSS, from the Custom CSS box or in code (below).
+
+### What to target
+
+The app's class names are generated and change between versions, so don't target them. Use these attributes, which stay:
+
+| Selector | What it is |
+|---|---|
+| `[data-collection="product"]` | The form of one collection: the post type, such as `post`, `page` or `product` |
+| `[data-field="price"]` | One field, by its name (the meta key, or `post_title` and so on for WordPress's own fields) |
+| `[data-field-id="acf:field_6512ab"]` | One field, by its ID, when two collections use the same name |
+| `[data-width="small"]` | How wide a field is: `small` (numbers, dates and other short fields), `third`, `half` or `full` |
+| `[data-current]` | The field the change stepper is on |
+| `[data-color-scheme="dark"]` | On `<html>` in dark mode |
+
+Inside a field, MUI's own classes are stable too: `.MuiOutlinedInput-root` (the box of a text field or select), `.MuiInputBase-input` (the text in it), `.MuiFormHelperText-root` (an error under it). Field labels use the `subtitle2` style and instructions `body2`; both follow the text size and font chosen above.
+
+### Examples
+
+Make the price stand out on products:
+
+```css
+[data-collection="product"] [data-field="price"] .MuiOutlinedInput-root {
+  background: var(--wpc-subtle);
+  font-weight: 600;
+}
+```
+
+A coloured line beside every field of the events form, so it is clear which form you are in:
+
+```css
+[data-collection="event"] [data-field] {
+  border-left: 3px solid var(--wpc-primary);
+  padding-left: 12px;
+}
+```
+
+Larger text in the excerpt and other text areas of posts, for people who write long pieces:
+
+```css
+[data-collection="post"] textarea.MuiInputBase-input {
+  font-size: 18px;
+  line-height: 1.7;
+}
+```
+
+The rich text editor (the content field, and ACF's WYSIWYG fields) draws its text in a frame of its own, which page CSS doesn't reach; its toolbar and border can be styled, its text can't.
+
+A field that needs care, in the error colour, also in dark mode:
+
+```css
+[data-field="legal_notice"] .MuiOutlinedInput-notchedOutline {
+  border-color: var(--wpc-error);
+}
+```
+
+Where a field goes, its label, width and order are not CSS: they are set in Setup, or in code with the rules in [FIELD-UI.md](FIELD-UI.md).
+
+### Which entry the preview opens
+
+The preview opens the newest entry of the first collection in the menu. To show a particular one, such as an entry with every field filled in:
+
+```php
+add_filter( 'wpcollections_appearance_preview_entry', function ( int $post_id ): int {
+	return 42; // A post ID. 0 keeps the newest entry.
+} );
+```
+
+Or the newest product, whatever the menu's order:
+
+```php
+add_filter( 'wpcollections_appearance_preview_entry', function ( int $post_id ): int {
+	$newest = get_posts( array( 'post_type' => 'product', 'posts_per_page' => 1, 'orderby' => 'modified', 'fields' => 'ids' ) );
+	return $newest ? $newest[0] : $post_id;
+} );
+```
+
+An entry of a collection that is turned off in Setup is not opened; the preview falls back to the newest entry.
+
 ## In code
 
 Set the theme for a site, whatever is saved:
