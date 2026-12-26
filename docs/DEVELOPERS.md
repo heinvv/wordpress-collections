@@ -257,10 +257,10 @@ add_filter( 'wpcollections_theme', function ( array $theme ): array {
 	return $theme;
 } );
 
-add_filter( 'wpcollections_custom_css', fn( string $css ): string => $css . '[data-field="_sku"] input { font-family: monospace; }' );
+add_filter( 'wpcollections_custom_css', fn( string $css ): string => $css . '[data-collection="product"] [data-field="_sku"] input { font-family: monospace; }' );
 ```
 
-The theme keys, CSS variables and selectors are in [THEMES.md](THEMES.md).
+The theme keys, CSS variables, the selectors of the edit page and the entry the Appearance preview opens are in [THEMES.md](THEMES.md).
 
 ### Files that are in use
 
@@ -352,6 +352,7 @@ add_filter( 'wpcollections_translation_directories', function ( array $directori
 | Filter `wpcollections_slot` | `$html_pieces, $slot` | Change or remove the HTML in a slot |
 | Filter `wpcollections_theme` | `$theme` | The theme, whatever is saved |
 | Filter `wpcollections_custom_css` | `$css` | CSS printed after the app's styles |
+| Filter `wpcollections_appearance_preview_entry` | `$post_id` (0) | The entry the Appearance preview opens; 0 keeps the newest |
 | Filter `wpcollections_sign_in_page` | `$enabled` | Use the sign-in page of Collections or wp-login.php |
 | Filter `wpcollections_ability` | `$arguments, $name` | Change an ability, or leave it out by returning `null` |
 | Filter `wpcollections_translation_directories` | `$directories, $locale` | Folders with the app's translations |
