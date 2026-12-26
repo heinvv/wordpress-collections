@@ -4,7 +4,8 @@ namespace CollectionsDashboard;
 
 /**
  * Places in the app where a site or agency adds its own content, such as its logo and a
- * support link: sidebar.top, sidebar.bottom, header and footer.
+ * support link: in the sidebar, the header and footer, the edit page, the list and the
+ * review page. See docs/SLOTS.md.
  *
  * From PHP, with HTML that WordPress allows in a post (wp_kses_post):
  *
@@ -14,7 +15,7 @@ namespace CollectionsDashboard;
  */
 final class Slots {
 
-	public const NAMES = array( 'sidebar.top', 'sidebar.bottom', 'header', 'footer' );
+	public const NAMES = array( 'sidebar.top', 'sidebar.bottom', 'header', 'footer', 'entry.top', 'entry.aside', 'entry.actions', 'collection.top', 'review.top' );
 
 	/** @var array<string, array<int, array{html: string, priority: int}>> */
 	private static array $items = array();
@@ -46,7 +47,11 @@ final class Slots {
 			$items = self::$items[ $slot ] ?? array();
 			usort( $items, static fn( array $first, array $second ) => $first['priority'] <=> $second['priority'] );
 			$html = array_values( array_filter( array_map( static fn( array $item ) => trim( wp_kses_post( $item['html'] ) ), $items ) ) );
-			/** Lets a site change what goes in one slot, as a list of HTML pieces. */
+			/**
+			 * Lets a site change what goes in one slot, as a list of HTML pieces.
+			 *
+			 * @since 0.1.0
+			 */
 			$slots[ $slot ] = array_values( array_map( 'wp_kses_post', (array) apply_filters( 'wpcollections_slot', $html, $slot ) ) );
 		}
 		return array_filter( $slots );

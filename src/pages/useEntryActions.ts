@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../api';
 import { useMessages } from '../components/Messages';
+import { runChecks } from '../extensions';
 import { useCreateEntry, useDiscard, usePublish, useSaveItem, useTrash } from '../queries';
 import type { ItemDetail } from '../types';
 import type { EntryForm } from './useEntryForm';
@@ -43,6 +44,14 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
 
   /** Returns the id of the saved entry, or null when it could not be saved. */
   const store = async (): Promise<string | null> => {
+    // Checks from add-ons (wpCollections.registerCheck) first; the server checks again.
+    const problems = runChecks(form.values, { kind: detail.kind, id, collection: detail.collection, isNew });
+    if (Object.keys(problems).length > 0) {
+      form.setProblems(problems);
+      scrollToFirstProblem();
+      tellProblem(__('Some fields need your attention.', 'collections-dashboard'));
+      return null;
+    }
     try {
       const saved = isNew
         ? await createEntry.mutateAsync({ collection: detail.collection ?? '', values: form.values })

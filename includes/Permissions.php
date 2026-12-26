@@ -29,6 +29,8 @@ final class Permissions {
 		/**
 		 * Lets a plugin allow or refuse an action on one entry.
 		 *
+		 * @since 0.1.0
+		 *
 		 * @param bool   $allowed Whether the person may do it.
 		 * @param string $action  read, edit, publish or remove.
 		 * @param string $kind    entry or single.

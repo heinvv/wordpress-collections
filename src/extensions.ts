@@ -3,7 +3,7 @@ import type * as ReactJSXRuntime from 'react/jsx-runtime';
 import type * as ReactDOM from 'react-dom';
 import { type ComponentType, useSyncExternalStore } from 'react';
 import type { ControlProps } from './fields/controlTypes';
-import type { Field, References, SubField, Values } from './types';
+import type { EntryState, Field, References, SubField, Values } from './types';
 
 /**
  * The public JavaScript API of the app, on `window.wpCollections`.
@@ -54,15 +54,62 @@ export interface FieldTypeRegistration {
   format?: (value: unknown, field: Field | SubField, references: References) => string;
 }
 
-export const slotNames = ['sidebar.top', 'sidebar.bottom', 'header', 'footer'] as const;
+export const slotNames = ['sidebar.top', 'sidebar.bottom', 'header', 'footer', 'entry.top', 'entry.aside', 'entry.actions', 'collection.top', 'review.top'] as const;
 export type SlotName = (typeof slotNames)[number];
+
+/** The entry on the edit page, for the entry.* slots. */
+export interface SlotEntry {
+  kind: 'entry' | 'single';
+  /** The post id, the options page's slug, or "new" before a new entry is saved. */
+  id: string;
+  title: string;
+  /** As saved: new, edited (a change waits) or unchanged. */
+  state: EntryState;
+  /** Every value in the form now, by field id, saved or not. */
+  values: Values;
+  /** Whether the form has changes that are not saved. */
+  isDirty: boolean;
+}
 
 export interface SlotProps {
   slot: SlotName;
   siteName: string;
   person: { name: string; email: string };
   canAdminister: boolean;
+  /** The collection on the list and the edit page; null on an options page. */
+  collection?: string | null;
+  /** The entry, in the entry.* slots. */
+  entry?: SlotEntry;
 }
+
+/** What add-ons hear about, with what they get. */
+export interface EventMap {
+  /** A change was saved. It waits; nothing is on the website yet. `values` are all values as they will be after publishing. */
+  saved: { kind: 'entry' | 'single'; id: string; collection: string | null; values: Values };
+  /** A new entry was saved for the first time. */
+  created: { kind: 'entry'; id: string; collection: string; values: Values };
+  /** One entry or options page went live (status published), or was sent for review (status sent). */
+  published: { kind: 'entry' | 'single'; id: string; status: 'published' | 'sent' };
+  /** Waiting changes were thrown away. */
+  discarded: { kind: 'entry' | 'single'; id: string };
+  /** An entry went to the trash. */
+  removed: { kind: 'entry'; id: string };
+}
+export type EventName = keyof EventMap;
+export const eventNames: EventName[] = ['saved', 'created', 'published', 'discarded', 'removed'];
+
+export interface CheckContext {
+  kind: 'entry' | 'single';
+  id: string;
+  collection: string | null;
+  isNew: boolean;
+}
+
+/**
+ * Runs in the browser before saving. Return messages by field id to stop saving and show
+ * them under those fields, or nothing to let it save. The server checks again.
+ */
+export type Check = (values: Values, context: CheckContext) => Record<string, string> | null | undefined | void;
 
 export interface SlotRegistration {
   slot: SlotName;
@@ -79,9 +126,14 @@ interface PublicApi {
   registerFieldControl: (registration: ControlRegistration) => void;
   registerSlot: (slot: SlotName, render: ComponentType<SlotProps>, options?: { priority?: number }) => void;
   registerFieldType: (type: string, registration: FieldTypeRegistration) => void;
+  registerCheck: (check: Check) => () => void;
+  /** Calls the handler after the event; returns a function that stops that. */
+  on: <E extends EventName>(event: E, handler: (detail: EventMap[E]) => void) => () => void;
   queue?: ControlRegistration[];
   typeQueue?: { type: string; registration: FieldTypeRegistration }[];
   slotQueue?: SlotRegistration[];
+  eventQueue?: { event: EventName; handler: ((detail: never) => void) | null }[];
+  checkQueue?: { check: Check | null }[];
 }
 
 declare global {
@@ -160,6 +212,62 @@ export const registerFieldType = (type: string, registration: FieldTypeRegistrat
 /** A registered type, for code outside React such as formatting. */
 export const registeredFieldType = (type: string): FieldTypeRegistration | undefined => fieldTypes[type];
 
+let checks: Check[] = [];
+
+/** Returns a function that takes the check out again. */
+export const registerCheck = (check: Check): (() => void) => {
+  if (typeof check !== 'function') {
+    console.warn('wpCollections.registerCheck() needs a function.', check);
+    return () => undefined;
+  }
+  checks = [...checks, check];
+  return () => {
+    checks = checks.filter((item) => item !== check);
+  };
+};
+
+/** Messages by field id from every check, the first message per field. A check that throws is skipped. */
+export const runChecks = (values: Values, context: CheckContext): Record<string, string> => {
+  const problems: Record<string, string> = {};
+  for (const check of checks) {
+    try {
+      Object.entries(check(values, context) ?? {}).forEach(([field, message]) => {
+        if (message && !problems[field]) {
+          problems[field] = String(message);
+        }
+      });
+    } catch (error) {
+      console.error('A check registered with wpCollections.registerCheck() failed.', error);
+    }
+  }
+  return problems;
+};
+
+const handlers: { [E in EventName]?: ((detail: EventMap[E]) => void)[] } = {};
+
+export const on = <E extends EventName>(event: E, handler: (detail: EventMap[E]) => void): (() => void) => {
+  if (!eventNames.includes(event) || typeof handler !== 'function') {
+    console.warn(`wpCollections.on() needs one of ${eventNames.join(', ')} and a function.`, event);
+    return () => undefined;
+  }
+  const list = (handlers[event] ?? []) as ((detail: EventMap[E]) => void)[];
+  (handlers as Record<E, ((detail: EventMap[E]) => void)[]>)[event] = [...list, handler];
+  return () => {
+    (handlers as Record<E, ((detail: EventMap[E]) => void)[]>)[event] = ((handlers[event] ?? []) as ((detail: EventMap[E]) => void)[]).filter((item) => item !== handler);
+  };
+};
+
+/** Tells add-ons. A handler that throws does not stop the app or the other handlers. */
+export const emit = <E extends EventName>(event: E, detail: EventMap[E]): void => {
+  ((handlers[event] ?? []) as ((detail: EventMap[E]) => void)[]).forEach((handler) => {
+    try {
+      handler(detail);
+    } catch (error) {
+      console.error(`A handler for wpCollections.on( '${event}' ) failed.`, error);
+    }
+  });
+};
+
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
@@ -177,8 +285,24 @@ export const startPublicApi = (): void => {
   const queued = existing.queue ?? [];
   const queuedSlots = existing.slotQueue ?? [];
   const queuedTypes = existing.typeQueue ?? [];
-  window.wpCollections = Object.assign(existing, { registerFieldControl, registerSlot, registerFieldType, queue: undefined, slotQueue: undefined, typeQueue: undefined });
+  const queuedEvents = existing.eventQueue ?? [];
+  const queuedChecks = existing.checkQueue ?? [];
+  window.wpCollections = Object.assign(existing, {
+    registerFieldControl,
+    registerSlot,
+    registerFieldType,
+    registerCheck,
+    on,
+    queue: undefined,
+    slotQueue: undefined,
+    typeQueue: undefined,
+    eventQueue: undefined,
+    checkQueue: undefined,
+  });
   queuedTypes.forEach((item) => registerFieldType(item.type, item.registration));
   queued.forEach(registerFieldControl);
   queuedSlots.forEach((item) => registerSlot(item.slot, item.render, { priority: item.priority }));
+  queuedChecks.forEach((item) => registerCheck((values, context) => item.check?.(values, context)));
+  // The function the queue returned clears item.handler, so it keeps working after this.
+  queuedEvents.forEach((item) => on(item.event, (detail) => item.handler?.(detail as never)));
 };

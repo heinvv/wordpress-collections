@@ -97,7 +97,11 @@ final class FieldDetector {
 			static fn( \WP_Post_Type $post_type ) => ! in_array( $post_type->name, $ignored, true )
 				&& ! preg_match( '/^(wp_|acf-|scf-|_pods_|elementor_|wpcf7_|wpforms|oembed_cache|user_request)/', $post_type->name )
 		);
-		/** Lets a site add or remove post types. */
+		/**
+		 * Lets a site add or remove post types.
+		 *
+		 * @since 0.1.0
+		 */
 		return apply_filters( 'wpcollections_post_types', $post_types );
 	}
 
@@ -112,7 +116,11 @@ final class FieldDetector {
 	 * Internal ones (orders, form entries, logs) wait in Setup until an admin turns them on.
 	 */
 	public function enabled_by_default( \WP_Post_Type $post_type ): bool {
-		/** Lets a site choose which collections are on before anyone saves Setup. */
+		/**
+		 * Lets a site choose which collections are on before anyone saves Setup.
+		 *
+		 * @since 0.1.0
+		 */
 		return (bool) apply_filters( 'wpcollections_enabled_by_default', is_post_type_viewable( $post_type ), $post_type );
 	}
 
@@ -219,6 +227,8 @@ final class FieldDetector {
 		 * Lets a plugin add, remove or change the fields of a collection. A field with a
 		 * source of its own is read and written through `wpcollections_read_value` and
 		 * `wpcollections_write_value`.
+		 *
+		 * @since 0.1.0
 		 */
 		$fields = (array) apply_filters( 'wpcollections_fields', $fields, $post_type, $post_id );
 

@@ -65,6 +65,8 @@ final class Translations {
 		/**
 		 * Where to look for the app's translations (JSON files named collections-dashboard-{locale}-{md5}.json).
 		 *
+		 * @since 0.1.0
+		 *
 		 * @param string[] $directories Folders, the first wins when a text is in more than one.
 		 * @param string   $locale      The language, such as nl_NL.
 		 */

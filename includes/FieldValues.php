@@ -26,7 +26,11 @@ final class FieldValues {
 		$source = $this->sources->get( (string) $field['source'] );
 		$value  = $source
 			? $source->read( $field, $object_id )
-			/** Reads the value of a field whose source a plugin added through filters instead of a FieldSource. */
+			/**
+			 * Reads the value of a field whose source a plugin added through filters instead of a FieldSource.
+			 *
+			 * @since 0.1.0
+			 */
 			: apply_filters( 'wpcollections_read_value', null, $field, $object_id );
 		return is_wp_error( $value ) ? null : $this->types->for_client( $field, $value );
 	}
@@ -137,7 +141,11 @@ final class FieldValues {
 			$source->write( $field, $object_id, $value );
 			return;
 		}
-		/** Writes the value of a field whose source a plugin added through filters instead of a FieldSource. */
+		/**
+		 * Writes the value of a field whose source a plugin added through filters instead of a FieldSource.
+		 *
+		 * @since 0.1.0
+		 */
 		do_action( 'wpcollections_write_value', $field, $object_id, $value );
 	}
 

@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { request } from './api';
+import { emit } from './extensions';
 import type {
   CollectionSchema,
   EntryList,
@@ -52,6 +53,7 @@ export const useSaveItem = () => {
     onSuccess: (detail, { kind, id }) => {
       queryClient.setQueryData(['item', kind, id], detail);
       void refresh('start', 'entries', 'waiting');
+      emit('saved', { kind, id, collection: detail.collection, values: detail.values });
     },
   });
 };
@@ -61,7 +63,12 @@ export const useCreateEntry = () => {
   return useMutation({
     mutationFn: ({ collection, values }: { collection: string; values: Values }) =>
       request<ItemDetail>('POST', `/collections/${collection}/entries`, { values }),
-    onSuccess: () => void refresh('start', 'entries', 'waiting'),
+    onSuccess: (detail, { collection }) => {
+      void refresh('start', 'entries', 'waiting');
+      const event = { kind: 'entry' as const, id: String(detail.id), collection, values: detail.values };
+      emit('created', event);
+      emit('saved', event);
+    },
   });
 };
 
@@ -70,7 +77,10 @@ export const usePublish = () => {
   return useMutation({
     mutationFn: ({ items, overwrite = false }: { items: { kind: ItemKind; id: string }[]; overwrite?: boolean }) =>
       request<PublishResult[]>('POST', '/changes/publish', { items, overwrite }),
-    onSuccess: () => refresh('start', 'entries', 'waiting', 'item'),
+    onSuccess: (results) => {
+      results.forEach(({ kind, id, status }) => (status === 'published' || status === 'sent') && emit('published', { kind, id: String(id), status }));
+      return refresh('start', 'entries', 'waiting', 'item');
+    },
   });
 };
 
@@ -78,7 +88,10 @@ export const useDiscard = () => {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: ({ kind, id }: { kind: ItemKind; id: string }) => request('DELETE', `/changes/${kind}/${id}`),
-    onSuccess: () => refresh('start', 'entries', 'waiting'),
+    onSuccess: (_result, { kind, id }) => {
+      emit('discarded', { kind, id });
+      return refresh('start', 'entries', 'waiting');
+    },
   });
 };
 
@@ -86,7 +99,10 @@ export const useTrash = () => {
   const refresh = useRefresh();
   return useMutation({
     mutationFn: (id: string) => request('DELETE', `/items/entry/${id}`),
-    onSuccess: () => refresh('start', 'entries', 'waiting'),
+    onSuccess: (_result, id) => {
+      emit('removed', { kind: 'entry', id });
+      return refresh('start', 'entries', 'waiting');
+    },
   });
 };
 

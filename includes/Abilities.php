@@ -200,7 +200,11 @@ final class Abilities {
 		if ( $input ) {
 			$arguments['input_schema'] = $input;
 		}
-		/** Lets a site change or leave out one of the abilities, by returning null. */
+		/**
+		 * Lets a site change or leave out one of the abilities, by returning null.
+		 *
+		 * @since 0.1.0
+		 */
 		$arguments = apply_filters( 'wpcollections_ability', $arguments, self::PREFIX . $name );
 		if ( is_array( $arguments ) ) {
 			wp_register_ability( self::PREFIX . $name, $arguments );

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MessageProvider } from '../components/Messages';
+import { on, registerCheck } from '../extensions';
 import { makeField } from '../fields/fixtures';
 import { renderWithApp } from '../test/render';
 import type { ItemDetail, StartData } from '../types';
@@ -133,6 +134,31 @@ describe('ItemEditor', () => {
     expect(screen.getByText('Some fields need your attention.')).toBeInTheDocument();
     await user.type(screen.getByLabelText('Venue'), 'arn');
     expect(screen.queryByText('Too short.')).not.toBeInTheDocument();
+  });
+
+  it('stops saving when a check from an add-on finds a problem', async () => {
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+    const stop = registerCheck((values) => (values['acf:venue'] === 'Barn' ? { 'acf:venue': 'We no longer play there.' } : undefined));
+    const { user } = renderEditor(makeDetail());
+    await retype(user, 'Venue', 'Barn');
+    await user.click(button('Save'));
+    stop();
+
+    expect(await screen.findByText('We no longer play there.')).toBeInTheDocument();
+    expect(calls).toEqual([]);
+  });
+
+  it('tells add-ons what was saved', async () => {
+    const saved = vi.fn();
+    const stop = on('saved', saved);
+    answers.set('PUT /items/entry/5', [200, makeDetail({ state: 'edited', values: { 'core:post_title': 'Concert', 'acf:venue': 'Barn', 'acf:room': '' } })]);
+    const { user } = renderEditor(makeDetail());
+    await retype(user, 'Venue', 'Barn');
+    await user.click(button('Save'));
+    await screen.findByText('Saved. It is not on the website yet.');
+    stop();
+
+    expect(saved).toHaveBeenCalledWith({ kind: 'entry', id: '5', collection: 'event', values: { 'core:post_title': 'Concert', 'acf:venue': 'Barn', 'acf:room': '' } });
   });
 
   it('saves before it publishes', async () => {

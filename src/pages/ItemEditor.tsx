@@ -16,6 +16,7 @@ import { EntryContext } from '../fields/EntryContext';
 import { FieldContext } from '../fields/FieldContext';
 import { FieldFrame } from '../fields/FieldFrame';
 import { FieldGrid, FormGrid } from '../fields/fields.styles';
+import { PageSlot } from '../layout/Slot';
 import { useStartData } from '../layout/useStartData';
 import type { Field, ItemDetail } from '../types';
 import { ChangeStepper } from './ChangeStepper';
@@ -48,6 +49,8 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const canSave = isNew || form.isDirty;
   const isWaiting = form.isDirty || detail.state !== 'unchanged';
   const title = String(form.values['core:post_title'] ?? '') || detail.title;
+  // What the entry.* slots get; see docs/SLOTS.md.
+  const slotEntry = { kind: detail.kind, id: String(detail.id), title, state: detail.state, values: form.values, isDirty: form.isDirty };
   const tabbedFields = form.visibleFields.filter((field) => field.tab);
   const mainFields = form.visibleFields.filter((field) => !field.tab && !isAsideField(field));
   const asideFields = form.visibleFields.filter((field) => !field.tab && isAsideField(field));
@@ -109,6 +112,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
           {!isNew && <StateTag state={form.isDirty && detail.state === 'unchanged' ? 'edited' : detail.state} visible={detail.visible} status={detail.status} />}
         </Crumbs>
         <Actions>
+          <PageSlot name="entry.actions" collection={detail.collection} entry={slotEntry} isInline />
           {changes.count > 0 && <ChangeStepper count={changes.count} position={changes.position} label={changes.current?.label} onStep={changes.step} />}
           {detail.link && (
             <Button startIcon={<OpenIcon />} href={detail.link} target="_blank" rel="noreferrer">
@@ -148,6 +152,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
             >
               <Typography variant="h1">{title}</Typography>
               {detail.readOnly && <Alert severity="info">{detail.readOnly}</Alert>}
+              <PageSlot name="entry.top" collection={detail.collection} entry={slotEntry} />
               {tabs.length > 1 && (
                 <Tabs value={tab} onChange={(_event, next: string) => setTab(next)} aria-label={__('Parts of the form', 'collections-dashboard')}>
                   {tabs.map((name) => (
@@ -212,6 +217,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
                   <BreakableCode>{detail.link.replace(siteUrl, '/')}</BreakableCode>
                 </AsideSection>
               )}
+              <PageSlot name="entry.aside" collection={detail.collection} entry={slotEntry} />
               {!isNew && <ItemHistory history={detail.history} />}
               {!isNew && detail.kind === 'entry' && detail.state !== 'new' && can.remove && (
                 <div>

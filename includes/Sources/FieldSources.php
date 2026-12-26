@@ -58,6 +58,8 @@ final class FieldSources {
 			/**
 			 * Lets an add-on register a field source of its own.
 			 *
+			 * @since 0.1.0
+			 *
 			 * @param FieldSources $sources Call add() with a FieldSource.
 			 */
 			do_action( 'wpcollections_register_field_sources', $this );

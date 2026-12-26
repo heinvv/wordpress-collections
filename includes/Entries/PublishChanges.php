@@ -34,7 +34,7 @@ final class PublishChanges {
 		if ( $change->is_empty() ) {
 			return array( 'status' => 'unchanged' );
 		}
-		$refused = $this->refusal( $item, $change );
+		$refused = $this->refusal( $item, $change ) ?? $this->stopped( $item, $change );
 		if ( $refused ) {
 			return self::failed( $refused );
 		}
@@ -63,7 +63,14 @@ final class PublishChanges {
 		$status = $is_sent_for_review ? 'sent' : 'published';
 		$this->staged_changes->clear( $item->kind(), $item->id() );
 		$this->staged_changes->add_history( $item->kind(), $item->id(), $status, array_column( $fields, 'label' ) );
-		/** Lets a site clear its cache or rebuild after something was published. */
+		/**
+		 * Fires after a change went live, or was sent for review. Lets a site clear its cache or rebuild.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param string     $kind      entry or single.
+		 * @param int|string $object_id The post id, or the options page's post id such as "options".
+		 */
 		do_action( 'wpcollections_published', $item->kind(), $object_id );
 		return array( 'status' => $status );
 	}
@@ -104,6 +111,23 @@ final class PublishChanges {
 				'fields' => $problems,
 			)
 		);
+	}
+
+	/** Lets a plugin stop a publish, for example until someone approved it. */
+	private function stopped( Item $item, Change $change ): ?\WP_Error {
+		/**
+		 * Lets a plugin stop a change from going live. Return a WP_Error to stop it: its message
+		 * is shown to the person, and the change keeps waiting.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param \WP_Error|null       $error     Null to let it go live.
+		 * @param string               $kind      entry or single.
+		 * @param int|string           $object_id The post id, or the options page's post id.
+		 * @param array<string, mixed> $values    The new values by field id.
+		 */
+		$error = apply_filters( 'wpcollections_before_publish', null, $item->kind(), $item->object_id(), $change->values );
+		return is_wp_error( $error ) ? $error : null;
 	}
 
 	/** Turns "live" into "pending". Returns whether the entry will be waiting for review. */

@@ -36,6 +36,16 @@ final class SlotsTest extends \WP_UnitTestCase {
 		$this->assertSame( array( '<p>Hi</p>' ), Slots::for_app()['header'] );
 	}
 
+	public function test_the_pages_have_slots_too(): void {
+		foreach ( array( 'entry.top', 'entry.aside', 'entry.actions', 'collection.top', 'review.top' ) as $slot ) {
+			wpcollections_add_to_slot( $slot, '<p>' . $slot . '</p>' );
+		}
+
+		$slots = Slots::for_app();
+		$this->assertSame( array( '<p>entry.aside</p>' ), $slots['entry.aside'] );
+		$this->assertCount( 5, $slots );
+	}
+
 	public function test_unknown_slots_are_refused(): void {
 		$this->setExpectedIncorrectUsage( 'CollectionsDashboard\Slots::add' );
 		wpcollections_add_to_slot( 'sidebar.middle', '<p>Lost</p>' );

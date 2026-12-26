@@ -134,7 +134,11 @@ final class Media {
 				'collection' => null,
 			);
 		}
-		/** Lets a plugin add places that use a file, so it is not removed while in use. */
+		/**
+		 * Lets a plugin add places that use a file, so it is not removed while in use.
+		 *
+		 * @since 0.1.0
+		 */
 		return array_slice( (array) apply_filters( 'wpcollections_media_usage', $used, $attachment_id ), 0, self::USAGE_LIMIT );
 	}
 

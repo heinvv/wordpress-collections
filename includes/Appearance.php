@@ -184,6 +184,8 @@ final class Appearance {
 		/**
 		 * Turns the sign-in page of Collections on or off, whatever is saved.
 		 *
+		 * @since 0.1.0
+		 *
 		 * @param bool $enabled What administrators chose on the Appearance page.
 		 */
 		return (bool) apply_filters( 'wpcollections_sign_in_page', self::stored()['login']['enabled'] );
@@ -260,6 +262,8 @@ final class Appearance {
 		/**
 		 * Changes the app's theme, for example to set an agency's colours in code.
 		 *
+		 * @since 0.1.0
+		 *
 		 * @param array $theme preset, corners, density, font, textSize, headings, style, accent
 		 *                     (a hex colour or '') and colors (light and dark: colour name => hex).
 		 */
@@ -270,6 +274,8 @@ final class Appearance {
 	public static function custom_css(): string {
 		/**
 		 * Changes the custom CSS of the app.
+		 *
+		 * @since 0.1.0
 		 *
 		 * @param string $css What administrators saved on the Appearance page.
 		 */
