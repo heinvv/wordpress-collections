@@ -23,7 +23,7 @@ export const SelectionBar = styled('div')(({ theme }) => ({
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: theme.spacing(1.5),
-  padding: theme.spacing(1, 2),
+  padding: theme.spacing(1.5, 2),
   borderRadius: radius.control,
   backgroundColor: theme.vars.palette.surface.selected,
 }));

@@ -6,6 +6,7 @@ import type {
   ItemDetail,
   ItemKind,
   MediaFile,
+  MediaFolder,
   MediaUse,
   PublishResult,
   ReferenceChoice,
@@ -107,6 +108,8 @@ export interface MediaFilters {
   unattached?: boolean;
   /** Only files the person uploaded. */
   mine?: boolean;
+  /** A folder of a media folder plugin, with its subfolders. */
+  folder?: number;
 }
 
 export type MediaKindFilter = 'all' | 'image' | 'video' | 'audio' | 'document';
@@ -125,7 +128,10 @@ export const useMedia = (filters: MediaFilters, page: number, isOpen = true) =>
       if (filters.mine) {
         query.set('mine', '1');
       }
-      return request<{ files: MediaFile[]; total: number; pages: number; months: string[] }>('GET', `/media?${query}`);
+      if (filters.folder) {
+        query.set('folder', String(filters.folder));
+      }
+      return request<{ files: MediaFile[]; total: number; pages: number; months: string[]; folders: MediaFolder[] }>('GET', `/media?${query}`);
     },
     enabled: isOpen,
     placeholderData: keepPreviousData,
@@ -135,13 +141,16 @@ export const useUpload = () => {
   const refresh = useRefresh();
   return useMutation({
     /** post: the entry the files are uploaded from, so they show as "Uploaded to" it. */
-    mutationFn: async ({ files, post }: { files: File[]; post?: number | null }) => {
+    mutationFn: async ({ files, post, folder }: { files: File[]; post?: number | null; folder?: number }) => {
       const uploaded: MediaFile[] = [];
       for (const file of files) {
         const form = new FormData();
         form.append('file', file);
         if (post) {
           form.append('post', String(post));
+        }
+        if (folder) {
+          form.append('folder', String(folder));
         }
         uploaded.push(await request<MediaFile>('POST', '/media', form));
       }
@@ -166,6 +175,15 @@ export const useRemoveMediaFiles = () => {
   return useMutation({
     mutationFn: (ids: number[]) => request<{ removed: number[]; kept: { id: number; fileName: string; reason: string }[] }>('POST', '/media/remove', { ids }),
     onSuccess: () => refresh('media', 'start'),
+  });
+};
+
+/** Puts files in a folder of the media folder plugin, or in none with 0. */
+export const useMoveToFolder = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ ids, folder }: { ids: number[]; folder: number }) => request<{ moved: number[] }>('POST', '/media/folder', { ids, folder }),
+    onSuccess: () => refresh('media'),
   });
 };
 

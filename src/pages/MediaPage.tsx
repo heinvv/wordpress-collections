@@ -1,4 +1,6 @@
 import Button from '@mui/material/Button';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
@@ -11,7 +13,7 @@ import { Empty, Loading, Problem } from '../components/Notices';
 import { Grow, PageBody, PageTop } from '../components/Page.styles';
 import { SearchInput } from '../components/SearchInput';
 import { UploadButton } from '../components/UploadButton';
-import { useMedia, useRemoveMediaFiles, type MediaFilters } from '../queries';
+import { useMedia, useMoveToFolder, useRemoveMediaFiles, type MediaFilters } from '../queries';
 import type { MediaFile } from '../types';
 import { MediaDetails } from './MediaDetails';
 import { SelectionBar } from './MediaPage.styles';
@@ -25,6 +27,8 @@ export const MediaPage = () => {
   const [selected, setSelected] = useState<number[] | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
   const removeFiles = useRemoveMediaFiles();
+  const moveToFolder = useMoveToFolder();
+  const folders = media.data?.folders ?? [];
   const { tell, tellProblem } = useMessages();
   const toggle = (file: MediaFile) => setSelected((current) => (current?.includes(file.id) ? current.filter((id) => id !== file.id) : [...(current ?? []), file.id]));
   const remove = () => {
@@ -53,7 +57,23 @@ export const MediaPage = () => {
     setFilters(next);
     setPage(1);
   };
-  const isFiltered = filters.search !== '' || filters.kind !== 'all' || Boolean(filters.month || filters.unattached || filters.mine);
+  const isFiltered = filters.search !== '' || filters.kind !== 'all' || Boolean(filters.month || filters.unattached || filters.mine || filters.folder);
+  const move = (folder: number) =>
+    moveToFolder.mutate(
+      { ids: selected ?? [], folder },
+      {
+        onSuccess: ({ moved }) => {
+          const name = folders.find((each) => each.id === folder)?.name;
+          tell(
+            name
+              ? sprintf(/* translators: 1: a number of files, 2: a folder */ _n('%1$d file moved to %2$s', '%1$d files moved to %2$s', moved.length, 'collections-dashboard'), moved.length, name)
+              : sprintf(/* translators: %d: a number of files */ _n('%d file taken out of its folder', '%d files taken out of their folders', moved.length, 'collections-dashboard'), moved.length),
+          );
+          setSelected(null);
+        },
+        onError: tellProblem,
+      },
+    );
 
   return (
     <PageBody>
@@ -67,11 +87,21 @@ export const MediaPage = () => {
           onSearch={(search) => filter({ ...filters, search })}
         />
         {selected === null && media.data && media.data.files.length > 0 && <Button onClick={() => setSelected([])}>{__('Select', 'collections-dashboard')}</Button>}
-        <UploadButton kind="all" isMultiple />
+        <UploadButton kind="all" isMultiple folder={filters.folder} />
       </PageTop>
       {selected !== null && (
         <SelectionBar>
           <span>{sprintf(/* translators: %d: a number of files */ _n('%d file selected', '%d files selected', selected.length, 'collections-dashboard'), selected.length)}</span>
+          {folders.length > 0 && (
+            <TextField select size="small" label={__('Move to folder', 'collections-dashboard')} value="" disabled={selected.length === 0 || moveToFolder.isPending} onChange={(event) => move(Number(event.target.value))} sx={{ minWidth: 180 }}>
+              <MenuItem value={0}>{__('No folder', 'collections-dashboard')}</MenuItem>
+              {folders.map((folder) => (
+                <MenuItem key={folder.id} value={folder.id} sx={{ pl: 2 + folder.depth * 2 }}>
+                  {folder.name}
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
           <Button color="error" disabled={selected.length === 0} loading={removeFiles.isPending} onClick={() => setIsRemoving(true)}>
             {__('Remove', 'collections-dashboard')}
           </Button>
@@ -80,8 +110,8 @@ export const MediaPage = () => {
           </Button>
         </SelectionBar>
       )}
-      <MediaFilterBar filters={filters} months={media.data?.months ?? []} onChange={filter} />
-      <DropZone kind="all">
+      <MediaFilterBar filters={filters} months={media.data?.months ?? []} folders={folders} onChange={filter} />
+      <DropZone kind="all" folder={filters.folder}>
         {media.isError ? (
           <Problem error={media.error} onRetry={() => void media.refetch()} />
         ) : media.isPending ? (

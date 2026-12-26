@@ -9,14 +9,16 @@ interface DropZoneProps {
   kind: 'image' | 'all';
   isMultiple?: boolean;
   onUploaded?: (files: MediaFile[]) => void;
+  /** The folder of a media folder plugin to upload into. */
+  folder?: number;
   children: ReactNode;
 }
 
 const carriesFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files');
 
 /** Files dragged from the computer onto this area are uploaded, as with the Upload button. */
-export const DropZone = ({ kind, isMultiple = true, onUploaded, children }: DropZoneProps) => {
-  const { canUpload, start } = useUploadFiles(kind, onUploaded);
+export const DropZone = ({ kind, isMultiple = true, onUploaded, folder, children }: DropZoneProps) => {
+  const { canUpload, start } = useUploadFiles(kind, onUploaded, folder);
   const [isOver, setIsOver] = useState(false);
   // Entering a child fires dragleave on the parent: count, so the hint does not flicker.
   const depth = useRef(0);

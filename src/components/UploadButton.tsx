@@ -9,11 +9,13 @@ interface UploadButtonProps {
   kind: 'image' | 'all';
   isMultiple: boolean;
   onUploaded?: (files: MediaFile[]) => void;
+  /** The folder of a media folder plugin to upload into. */
+  folder?: number;
 }
 
-export const UploadButton = ({ kind, isMultiple, onUploaded }: UploadButtonProps) => {
+export const UploadButton = ({ kind, isMultiple, onUploaded, folder }: UploadButtonProps) => {
   const input = useRef<HTMLInputElement>(null);
-  const { canUpload, start, isPending } = useUploadFiles(kind, onUploaded);
+  const { canUpload, start, isPending } = useUploadFiles(kind, onUploaded, folder);
   if (!canUpload) {
     return null;
   }

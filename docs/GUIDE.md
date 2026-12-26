@@ -30,6 +30,13 @@ Saving keeps a change apart from the website, and the bar at the top counts what
 
 The media library is part of the app, so a data manager never needs the WordPress dashboard. Images and files can be searched, uploaded and picked from any image field.
 
+- **Find** files by name, type (images, videos, audio, documents), month, files not uploaded to an entry, and files you uploaded. With a media folder plugin (FileBird, Real Media Library, HappyFiles, Folders, WP Media Folder, Enhanced Media Library) its folders are there too.
+- **Upload** with the button, or by dropping files from your computer onto the library or the picker. An upload goes into the folder you have open.
+- **Details:** title, alt text, caption and description, who uploaded the file and when, where it was uploaded to and where it is used. Video, audio and PDFs play or show in the details. Copy the address of a file in one click.
+- **Edit an image:** turn, mirror, crop (free, or square, 4:3, 3:2, 16:9) and scale it down. The original is kept and can be brought back, here or in WordPress.
+- **Replace** a file and keep its ID, so everywhere it is used shows the new one.
+- **Remove** one file, or select several. A file that is used, also in a change that is not published yet, is never removed.
+
 ![The media library: a grid of mug pictures and a PDF](../.wordpress-org/screenshot-4.png)
 
 *Media: the site's files, without the WordPress dashboard.*

@@ -101,6 +101,15 @@ export interface MediaLimits {
   maxSize?: number;
 }
 
+/** A folder of a media folder plugin, such as FileBird. */
+export interface MediaFolder {
+  id: number;
+  name: string;
+  parent: number;
+  /** How deep inside other folders it is: 0 at the top. */
+  depth: number;
+}
+
 export interface MediaFile {
   id: number;
   title: string;

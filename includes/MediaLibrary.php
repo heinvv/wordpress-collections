@@ -2,11 +2,24 @@
 
 namespace CollectionsDashboard;
 
+use CollectionsDashboard\MediaFolders\Folders;
+
 /**
  * Finding files in the media library: by search, type, month, whether they were uploaded
- * to an entry, and who uploaded them, as the WordPress media library filters them.
+ * to an entry, who uploaded them, and the folder of a media folder plugin, as the WordPress media library filters them.
  */
 final class MediaLibrary {
+
+	private Folders $folders;
+
+	public function __construct( ?Folders $folders = null ) {
+		$this->folders = $folders ?? new Folders();
+	}
+
+	/** The folders of the media folder plugin that is active, if any. */
+	public function folders(): Folders {
+		return $this->folders;
+	}
 
 	public const PER_PAGE = 40;
 
@@ -22,16 +35,18 @@ final class MediaLibrary {
 	 * One page of files.
 	 *
 	 * @param array $filters search, kind (image, video, audio, document or all), month (YYYY-MM),
-	 *                       unattached (files not uploaded to an entry), mine (uploaded by the person asking), page.
-	 * @return array{files: array<int, array>, total: int, pages: int, months: string[]}
+	 *                       unattached (files not uploaded to an entry), mine (uploaded by the person asking), folder, page.
+	 * @return array{files: array<int, array>, total: int, pages: int, months: string[], folders: array}
 	 */
 	public function find( array $filters ): array {
-		$query = new \WP_Query( self::query_args( $filters ) );
+		$query = new \WP_Query( self::query_args( $filters ) + $this->folders->query_args( (int) ( $filters['folder'] ?? 0 ) ) );
 		return array(
-			'files'  => array_values( array_filter( array_map( static fn( \WP_Post $post ) => FieldValues::describe_media( $post->ID ), $query->posts ) ) ),
-			'total'  => (int) $query->found_posts,
-			'pages'  => (int) $query->max_num_pages,
-			'months' => self::months(),
+			'files'   => array_values( array_filter( array_map( static fn( \WP_Post $post ) => FieldValues::describe_media( $post->ID ), $query->posts ) ) ),
+			'total'   => (int) $query->found_posts,
+			'pages'   => (int) $query->max_num_pages,
+			'months'  => self::months(),
+			// The folders of a media folder plugin, such as FileBird, or none.
+			'folders' => $this->folders->all(),
 		);
 	}
 

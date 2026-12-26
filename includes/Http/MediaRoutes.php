@@ -35,6 +35,7 @@ final class MediaRoutes extends Routes {
 		$this->route( 'PUT', '/media/(?P<id>\d+)', array( $this, 'describe_media' ) );
 		$this->route( 'DELETE', '/media/(?P<id>\d+)', array( $this, 'delete_media' ) );
 		$this->route( 'POST', '/media/remove', array( $this, 'delete_many_media' ) );
+		$this->route( 'POST', '/media/folder', array( $this, 'move_to_folder' ) );
 		$this->route( 'GET', '/media/(?P<id>\d+)/usage', array( $this, 'media_usage' ) );
 		$this->route( 'POST', '/media/(?P<id>\d+)/file', array( $this, 'replace_media' ) );
 		$this->route( 'POST', '/media/(?P<id>\d+)/edit', array( $this, 'edit_image' ) );
@@ -49,6 +50,7 @@ final class MediaRoutes extends Routes {
 				'month'      => $request['month'],
 				'unattached' => ! empty( $request['unattached'] ),
 				'mine'       => ! empty( $request['mine'] ),
+				'folder'     => (int) $request['folder'],
 				'page'       => $request['page'],
 			)
 		);
@@ -81,6 +83,11 @@ final class MediaRoutes extends Routes {
 		if ( is_wp_error( $attachment_id ) ) {
 			return new WP_Error( 'wpcollections_upload', $attachment_id->get_error_message(), array( 'status' => 422 ) );
 		}
+		// Uploaded while a folder of a media folder plugin is open: into that folder.
+		$folder = (int) ( $request['folder'] ?? 0 );
+		if ( $folder && $this->library->folders()->exists( $folder ) ) {
+			$this->library->folders()->move( array( $attachment_id ), $folder );
+		}
 		return FieldValues::describe_media( $attachment_id );
 	}
 
@@ -95,6 +102,18 @@ final class MediaRoutes extends Routes {
 	/** Removes the files that nothing uses, and says which were kept and why. */
 	public function delete_many_media( WP_REST_Request $request ): array {
 		return $this->media->delete_many( array_slice( (array) ( $request['ids'] ?? array() ), 0, 200 ) );
+	}
+
+	/** Puts files in a folder of the media folder plugin, or in none with folder 0. */
+	public function move_to_folder( WP_REST_Request $request ): array|WP_Error {
+		$folders = $this->library->folders();
+		$folder  = (int) ( $request['folder'] ?? 0 );
+		if ( ! $folders->source() || ( $folder && ! $folders->exists( $folder ) ) ) {
+			return self::not_found();
+		}
+		$ids = array_values( array_filter( array_map( 'intval', array_slice( (array) ( $request['ids'] ?? array() ), 0, 200 ) ), fn( int $id ) => 'attachment' === get_post_type( $id ) && $this->permissions->can_edit_media( $id ) ) );
+		$folders->move( $ids, $folder );
+		return array( 'moved' => $ids );
 	}
 
 	public function media_usage( WP_REST_Request $request ): array|WP_Error {
