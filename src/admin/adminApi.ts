@@ -51,6 +51,27 @@ export interface SetupField {
   place: Place;
   /** The title: always in the form. */
   fixed: boolean;
+  /** The field group it comes from, such as an ACF field group, or ''. */
+  group: string;
+  /** Which entries that field group is for, such as "Page is Home", or '' for all. */
+  where: string;
+  /** The fields inside a group or repeater. */
+  subFields?: InnerField[];
+  /** The layouts of flexible content. */
+  layouts?: InnerLayout[];
+}
+
+/** A field inside another, with only what the Setup screen draws. */
+export interface InnerField {
+  label: string;
+  type: string;
+  subFields?: InnerField[];
+  layouts?: InnerLayout[];
+}
+
+export interface InnerLayout {
+  label: string;
+  subFields: InnerField[];
 }
 
 export interface SetupCollection extends SetupItem {

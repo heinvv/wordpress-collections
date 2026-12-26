@@ -17,7 +17,7 @@ import Popover from '@mui/material/Popover';
 import TextField from '@mui/material/TextField';
 import { __, sprintf } from '@wordpress/i18n';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
-import type { Place, SetupField } from './adminApi';
+import type { InnerField, Place, SetupField } from './adminApi';
 import { arrange, dropField, moveField, positionOf } from './fieldOrder';
 import {
   Card,
@@ -30,9 +30,16 @@ import {
   Editor,
   EmptyColumn,
   EntryBar,
+  GroupLine,
   Handle,
   Hidden,
   HiddenList,
+  Inner,
+  InnerAdd,
+  InnerFrame,
+  InnerLabel,
+  Layout,
+  LayoutName,
   Key,
   LabelButton,
   ListStrip,
@@ -76,13 +83,46 @@ const sampleKind = (type: string): SampleKind => {
   return 'line';
 };
 
-const FieldSample = ({ field }: { field: SetupField }) => {
-  const kind = sampleKind(field.type);
+const FieldSample = ({ type, compact = false }: { type: string; compact?: boolean }) => {
+  const kind = sampleKind(type);
   return (
-    <Sample kind={kind} aria-hidden>
+    <Sample kind={kind} compact={compact} aria-hidden>
       {kind === 'rich' && <Toolbar>B I U</Toolbar>}
-      {kind === 'switch' ? <SwitchShape /> : field.type}
+      {kind === 'switch' ? <SwitchShape /> : type}
     </Sample>
+  );
+};
+
+const hasInside = (field: InnerField) => Boolean(field.subFields?.length || field.layouts?.length);
+
+/** A field inside a group, repeater or layout: its label and a small drawing, or the fields inside it in turn. */
+const InnerItem = ({ field }: { field: InnerField }) => (
+  <Inner>
+    <InnerLabel>{field.label}</InnerLabel>
+    {hasInside(field) ? <Inside field={field} /> : <FieldSample type={field.type} compact />}
+  </Inner>
+);
+
+/**
+ * The fields inside a group, repeater or flexible content field, drawn as the form shows them: a group as a frame,
+ * a repeater as one row with an Add row button, flexible content as each of its layouts.
+ */
+const Inside = ({ field }: { field: InnerField }) => {
+  const label = sprintf(/* translators: %s: a field with fields inside it, such as Address */ __('Fields inside %s', 'collections-dashboard'), field.label);
+  const isRepeater = /repeater/.test(field.type);
+  return (
+    <InnerFrame role="group" aria-label={label} repeats={isRepeater}>
+      {field.layouts?.map((layout) => (
+        <Layout key={layout.label}>
+          <LayoutName>{layout.label}</LayoutName>
+          {layout.subFields.map((sub) => (
+            <InnerItem key={sub.label} field={sub} />
+          ))}
+        </Layout>
+      ))}
+      {!field.layouts?.length && field.subFields?.map((sub) => <InnerItem key={sub.label} field={sub} />)}
+      {(isRepeater || Boolean(field.layouts?.length)) && <InnerAdd aria-hidden>{__('+ Add row', 'collections-dashboard')}</InnerAdd>}
+    </InnerFrame>
   );
 };
 
@@ -170,6 +210,12 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const addable = fields.filter((field) => field.listable && !field.inList);
   const hidden = fields.filter((field) => !isShown(field) && onEntryForm(field) && (field.place !== 'seo' || hasTabs));
   const detailed = details && fields.find((field) => field.id === details.id);
+  /** Which field group a field is from only says something with more than one, or one for some entries only. */
+  const showsGroups = new Set(fields.map((field) => field.group).filter(Boolean)).size > 1 || fields.some((field) => field.where);
+  const groupOf = (field: SetupField) =>
+    field.where
+      ? sprintf(/* translators: 1: a field group, such as "Home page", 2: which entries it is for, such as "Page is Home" */ __('%1$s, only where %2$s', 'collections-dashboard'), field.group, field.where)
+      : field.group;
 
   const card = (field: SetupField) => {
     const name = nameOf(field);
@@ -241,7 +287,8 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
             )}
           </CardActions>
         </CardTop>
-        <FieldSample field={field} />
+        {showsGroups && field.group && <GroupLine>{groupOf(field)}</GroupLine>}
+        {hasInside(field) ? <Inside field={field} /> : <FieldSample type={field.type} />}
         {field.readOnly && <Note>{__('Read-only here', 'collections-dashboard')}</Note>}
       </Card>
     );
@@ -360,6 +407,12 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
             <dd>{detailed.source}</dd>
             <dt>{__('Type', 'collections-dashboard')}</dt>
             <dd>{detailed.type}</dd>
+            {detailed.group && (
+              <>
+                <dt>{__('Field group', 'collections-dashboard')}</dt>
+                <dd>{detailed.where ? groupOf(detailed) : detailed.group}</dd>
+              </>
+            )}
           </Details>
         )}
       </Popover>

@@ -15,6 +15,8 @@ const field = (id: string, place: Place = 'main'): SetupField => ({
   listable: true,
   place,
   fixed: false,
+  group: '',
+  where: '',
 });
 
 const fields = [field('title'), field('price'), field('origin'), field('image', 'aside'), field('status', 'aside')];
