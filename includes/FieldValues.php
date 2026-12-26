@@ -250,9 +250,13 @@ final class FieldValues {
 				'title'      => self::post_label( $parent->ID ),
 				'collection' => $parent->post_type,
 			) : null,
+			'uploadedBy'  => $post && $post->post_author ? ( get_the_author_meta( 'display_name', (int) $post->post_author ) ?: null ) : null,
+			'mime'        => (string) get_post_mime_type( $attachment_id ),
 			'fileName'  => wp_basename( $file ?: $url ),
 			'alt'       => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
 			'isImage'   => $is_image,
+			// An edited image keeps its original, which can be brought back.
+			'hasOriginal' => $is_image && ImageEditing::has_original( $attachment_id ),
 			'url'       => $url,
 			'thumbnail' => $is_image ? $version( wp_get_attachment_image_url( $attachment_id, 'medium' ) ?: $url ) : null,
 			'large'     => $is_image ? $version( wp_get_attachment_image_url( $attachment_id, 'large' ) ?: $url ) : null,

@@ -101,6 +101,15 @@ export interface MediaLimits {
   maxSize?: number;
 }
 
+/** A folder of a media folder plugin, such as FileBird. */
+export interface MediaFolder {
+  id: number;
+  name: string;
+  parent: number;
+  /** How deep inside other folders it is: 0 at the top. */
+  depth: number;
+}
+
 export interface MediaFile {
   id: number;
   title: string;
@@ -111,9 +120,15 @@ export interface MediaFile {
   bytes?: number;
   /** The entry it was uploaded from, as WordPress shows "Uploaded to". */
   uploadedTo?: { id: number; title: string; collection: string } | null;
+  /** Who uploaded it. */
+  uploadedBy?: string | null;
+  /** Such as image/jpeg or application/pdf. */
+  mime?: string;
   fileName: string;
   alt: string;
   isImage: boolean;
+  /** An edited image keeps its original, which can be brought back. */
+  hasOriginal?: boolean;
   url: string;
   thumbnail: string | null;
   large: string | null;
@@ -169,6 +184,8 @@ export interface MediaUse {
   id: number | string;
   title: string;
   collection: string | null;
+  /** In a change that is saved but not yet published. */
+  waiting?: boolean;
 }
 
 export interface ItemDetail {

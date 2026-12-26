@@ -8,6 +8,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useEffect, useState } from 'react';
 import { useMedia } from '../queries';
 import type { MediaFile, MediaLimits } from '../types';
+import { DropZone } from './DropZone';
 import { MediaGrid } from './MediaGrid';
 import { misfit } from './mediaFit';
 import { useMessages } from './Messages';
@@ -34,7 +35,7 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<MediaFile[]>([]);
-  const media = useMedia(kind, search, page, isOpen);
+  const media = useMedia({ kind, search }, page, isOpen);
 
   useEffect(() => {
     if (isOpen) {
@@ -43,6 +44,23 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
       setPage(1);
     }
   }, [isOpen]);
+
+  /** Uploaded files are picked, when they fit the field. */
+  const pickUploaded = (files: MediaFile[]) => {
+    const fitting = files.filter((file) => reasonNotToChoose(file) === null);
+    const misfitting = files.find((file) => reasonNotToChoose(file) !== null);
+    if (misfitting) {
+      tellProblem(
+        sprintf(
+          /* translators: 1: a file name, 2: why it does not fit, such as a size limit */
+          __('%1$s is uploaded, but it does not fit here: %2$s.', 'collections-dashboard'),
+          misfitting.fileName,
+          reasonNotToChoose(misfitting) ?? '',
+        ),
+      );
+    }
+    setPicked((current) => (isMultiple ? [...current, ...fitting] : fitting.slice(0, 1)));
+  };
 
   const choose = (file: MediaFile) =>
     setPicked((current) => {
@@ -71,32 +89,20 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
             <UploadButton
               kind={kind}
               isMultiple={isMultiple}
-              onUploaded={(files) => {
-                const fitting = files.filter((file) => reasonNotToChoose(file) === null);
-                const misfitting = files.find((file) => reasonNotToChoose(file) !== null);
-                if (misfitting) {
-                  tellProblem(
-                    sprintf(
-                      /* translators: 1: a file name, 2: why it does not fit, such as a size limit */
-                      __('%1$s is uploaded, but it does not fit here: %2$s.', 'collections-dashboard'),
-                      misfitting.fileName,
-                      reasonNotToChoose(misfitting) ?? '',
-                    ),
-                  );
-                }
-                setPicked((current) => (isMultiple ? [...current, ...fitting] : fitting.slice(0, 1)));
-              }}
+              onUploaded={pickUploaded}
             />
           </PageTop>
-          {media.isError ? (
-            <Problem error={media.error} />
-          ) : media.isPending ? (
-            <Loading />
-          ) : media.data.files.length === 0 ? (
-            <Empty title={__('No files found', 'collections-dashboard')} text={__('Upload a file, or try another search.', 'collections-dashboard')} />
-          ) : (
-            <MediaGrid files={media.data.files} pickedIds={picked.map((file) => file.id)} onChoose={choose} reasonNotToChoose={reasonNotToChoose} />
-          )}
+          <DropZone kind={kind} isMultiple={isMultiple} onUploaded={pickUploaded}>
+            {media.isError ? (
+              <Problem error={media.error} />
+            ) : media.isPending ? (
+              <Loading />
+            ) : media.data.files.length === 0 ? (
+              <Empty title={__('No files found', 'collections-dashboard')} text={__('Upload a file, or try another search.', 'collections-dashboard')} />
+            ) : (
+              <MediaGrid files={media.data.files} pickedIds={picked.map((file) => file.id)} onChoose={choose} reasonNotToChoose={reasonNotToChoose} />
+            )}
+          </DropZone>
           {media.data && media.data.pages > 1 && (
             <PageTop>
               <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>

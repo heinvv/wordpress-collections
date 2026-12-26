@@ -6,47 +6,53 @@ use WP_Error;
 use WP_REST_Request;
 use CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\ImageEditing;
 use CollectionsDashboard\Media;
+use CollectionsDashboard\MediaLibrary;
 use CollectionsDashboard\Permissions;
 
 /** The media library. */
 final class MediaRoutes extends Routes {
 
+	private MediaLibrary $library;
+
+	private ImageEditing $editing;
+
 	public function __construct(
 		private Entries $entries,
 		private Permissions $permissions,
-		private Media $media
-	) {}
+		private Media $media,
+		?MediaLibrary $library = null,
+		?ImageEditing $editing = null
+	) {
+		$this->library = $library ?? new MediaLibrary();
+		$this->editing = $editing ?? new ImageEditing( $permissions );
+	}
 
 	public function register(): void {
 		$this->route( 'GET', '/media', array( $this, 'list_media' ) );
 		$this->route( 'POST', '/media', array( $this, 'upload_media' ) );
 		$this->route( 'PUT', '/media/(?P<id>\d+)', array( $this, 'describe_media' ) );
 		$this->route( 'DELETE', '/media/(?P<id>\d+)', array( $this, 'delete_media' ) );
+		$this->route( 'POST', '/media/remove', array( $this, 'delete_many_media' ) );
+		$this->route( 'POST', '/media/folder', array( $this, 'move_to_folder' ) );
 		$this->route( 'GET', '/media/(?P<id>\d+)/usage', array( $this, 'media_usage' ) );
 		$this->route( 'POST', '/media/(?P<id>\d+)/file', array( $this, 'replace_media' ) );
+		$this->route( 'POST', '/media/(?P<id>\d+)/edit', array( $this, 'edit_image' ) );
+		$this->route( 'POST', '/media/(?P<id>\d+)/restore', array( $this, 'restore_image' ) );
 	}
 
 	public function list_media( WP_REST_Request $request ): array {
-		$arguments = array(
-			'post_type'      => 'attachment',
-			'post_status'    => 'inherit',
-			'posts_per_page' => 40,
-			'paged'          => max( 1, (int) $request['page'] ),
-			's'              => sanitize_text_field( (string) ( $request['search'] ?? '' ) ),
-			'orderby'        => array(
-				'date' => 'DESC',
-				'ID'   => 'DESC',
-			),
-		);
-		if ( 'image' === $request['kind'] ) {
-			$arguments['post_mime_type'] = 'image';
-		}
-		$query = new \WP_Query( $arguments );
-		return array(
-			'files' => array_values( array_filter( array_map( static fn( \WP_Post $post ) => FieldValues::describe_media( $post->ID ), $query->posts ) ) ),
-			'total' => (int) $query->found_posts,
-			'pages' => (int) $query->max_num_pages,
+		return $this->library->find(
+			array(
+				'search'     => $request['search'],
+				'kind'       => $request['kind'],
+				'month'      => $request['month'],
+				'unattached' => ! empty( $request['unattached'] ),
+				'mine'       => ! empty( $request['mine'] ),
+				'folder'     => (int) $request['folder'],
+				'page'       => $request['page'],
+			)
 		);
 	}
 
@@ -77,6 +83,11 @@ final class MediaRoutes extends Routes {
 		if ( is_wp_error( $attachment_id ) ) {
 			return new WP_Error( 'wpcollections_upload', $attachment_id->get_error_message(), array( 'status' => 422 ) );
 		}
+		// Uploaded while a folder of a media folder plugin is open: into that folder.
+		$folder = (int) ( $request['folder'] ?? 0 );
+		if ( $folder && $this->library->folders()->exists( $folder ) ) {
+			$this->library->folders()->move( array( $attachment_id ), $folder );
+		}
 		return FieldValues::describe_media( $attachment_id );
 	}
 
@@ -88,12 +99,37 @@ final class MediaRoutes extends Routes {
 		return self::done( $this->media->delete( (int) $request['id'] ) );
 	}
 
+	/** Removes the files that nothing uses, and says which were kept and why. */
+	public function delete_many_media( WP_REST_Request $request ): array {
+		return $this->media->delete_many( array_slice( (array) ( $request['ids'] ?? array() ), 0, 200 ) );
+	}
+
+	/** Puts files in a folder of the media folder plugin, or in none with folder 0. */
+	public function move_to_folder( WP_REST_Request $request ): array|WP_Error {
+		$folders = $this->library->folders();
+		$folder  = (int) ( $request['folder'] ?? 0 );
+		if ( ! $folders->source() || ( $folder && ! $folders->exists( $folder ) ) ) {
+			return self::not_found();
+		}
+		$ids = array_values( array_filter( array_map( 'intval', array_slice( (array) ( $request['ids'] ?? array() ), 0, 200 ) ), fn( int $id ) => 'attachment' === get_post_type( $id ) && $this->permissions->can_edit_media( $id ) ) );
+		$folders->move( $ids, $folder );
+		return array( 'moved' => $ids );
+	}
+
 	public function media_usage( WP_REST_Request $request ): array|WP_Error {
 		$attachment_id = (int) $request['id'];
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
 			return self::not_found();
 		}
 		return array( 'usedIn' => $this->media->usage( $attachment_id ) );
+	}
+
+	public function edit_image( WP_REST_Request $request ): array|WP_Error {
+		return $this->editing->edit( (int) $request['id'], (array) $request->get_json_params() );
+	}
+
+	public function restore_image( WP_REST_Request $request ): array|WP_Error {
+		return $this->editing->restore( (int) $request['id'] );
 	}
 
 	public function replace_media( WP_REST_Request $request ): array|WP_Error {

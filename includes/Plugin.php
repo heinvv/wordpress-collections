@@ -26,7 +26,7 @@ final class Plugin {
 		$appearance->register();
 		( new AdminScreen( $settings ) )->register();
 		$admin_routes = new Http\AdminRoutes( $settings, $field_detector, $setup, $people, new Roles(), $appearance );
-		( new RestController( $settings, $field_detector, $entries, $permissions, new Media( $permissions ), $admin_routes ) )->register();
+		( new RestController( $settings, $field_detector, $entries, $permissions, new Media( $permissions, $field_detector, $staged_changes ), $admin_routes ) )->register();
 
 		add_action( 'init', array( Role::class, 'ensure' ) );
 		( new WooCommerce() )->register();

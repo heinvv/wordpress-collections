@@ -6,6 +6,7 @@ import type {
   ItemDetail,
   ItemKind,
   MediaFile,
+  MediaFolder,
   MediaUse,
   PublishResult,
   ReferenceChoice,
@@ -97,14 +98,41 @@ export const useChoices = (fieldKey: string, search: string, isOpen: boolean) =>
     placeholderData: keepPreviousData,
   });
 
-export const useMedia = (kind: 'image' | 'all', search: string, page: number, isOpen = true) =>
+/** What the media library is filtered by, as in WordPress's own. */
+export interface MediaFilters {
+  kind: MediaKindFilter;
+  search: string;
+  /** Such as 2026-12, or '' for all dates. */
+  month?: string;
+  /** Only files not uploaded to an entry. */
+  unattached?: boolean;
+  /** Only files the person uploaded. */
+  mine?: boolean;
+  /** A folder of a media folder plugin, with its subfolders. */
+  folder?: number;
+}
+
+export type MediaKindFilter = 'all' | 'image' | 'video' | 'audio' | 'document';
+
+export const useMedia = (filters: MediaFilters, page: number, isOpen = true) =>
   useQuery({
-    queryKey: ['media', kind, search, page],
-    queryFn: () =>
-      request<{ files: MediaFile[]; total: number; pages: number }>(
-        'GET',
-        `/media?kind=${kind}&search=${encodeURIComponent(search)}&page=${page}`,
-      ),
+    queryKey: ['media', filters, page],
+    queryFn: () => {
+      const query = new URLSearchParams({ kind: filters.kind, search: filters.search, page: String(page) });
+      if (filters.month) {
+        query.set('month', filters.month);
+      }
+      if (filters.unattached) {
+        query.set('unattached', '1');
+      }
+      if (filters.mine) {
+        query.set('mine', '1');
+      }
+      if (filters.folder) {
+        query.set('folder', String(filters.folder));
+      }
+      return request<{ files: MediaFile[]; total: number; pages: number; months: string[]; folders: MediaFolder[] }>('GET', `/media?${query}`);
+    },
     enabled: isOpen,
     placeholderData: keepPreviousData,
   });
@@ -113,13 +141,16 @@ export const useUpload = () => {
   const refresh = useRefresh();
   return useMutation({
     /** post: the entry the files are uploaded from, so they show as "Uploaded to" it. */
-    mutationFn: async ({ files, post }: { files: File[]; post?: number | null }) => {
+    mutationFn: async ({ files, post, folder }: { files: File[]; post?: number | null; folder?: number }) => {
       const uploaded: MediaFile[] = [];
       for (const file of files) {
         const form = new FormData();
         form.append('file', file);
         if (post) {
           form.append('post', String(post));
+        }
+        if (folder) {
+          form.append('folder', String(folder));
         }
         uploaded.push(await request<MediaFile>('POST', '/media', form));
       }
@@ -135,6 +166,43 @@ export const useDescribeMedia = () => {
     mutationFn: ({ id, ...details }: { id: number; title?: string; caption?: string; description?: string; alt?: string }) =>
       request<MediaFile>('PUT', `/media/${id}`, details),
     onSuccess: () => refresh('media'),
+  });
+};
+
+/** Removes several files; those still used, or that the person may not remove, are kept, with why. */
+export const useRemoveMediaFiles = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (ids: number[]) => request<{ removed: number[]; kept: { id: number; fileName: string; reason: string }[] }>('POST', '/media/remove', { ids }),
+    onSuccess: () => refresh('media', 'start'),
+  });
+};
+
+/** Puts files in a folder of the media folder plugin, or in none with 0. */
+export const useMoveToFolder = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ ids, folder }: { ids: number[]; folder: number }) => request<{ moved: number[] }>('POST', '/media/folder', { ids, folder }),
+    onSuccess: () => refresh('media'),
+  });
+};
+
+/** Turns, mirrors, crops or scales an image; the original is kept. */
+export const useEditImage = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, ...edit }: { id: number; rotate: number; flipH: boolean; flipV: boolean; crop?: { x: number; y: number; width: number; height: number }; width?: number }) =>
+      request<MediaFile>('POST', `/media/${id}/edit`, edit),
+    onSuccess: () => refresh('media', 'item'),
+  });
+};
+
+/** Brings back an image as it was uploaded. */
+export const useRestoreImage = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (id: number) => request<MediaFile>('POST', `/media/${id}/restore`),
+    onSuccess: () => refresh('media', 'item'),
   });
 };
 

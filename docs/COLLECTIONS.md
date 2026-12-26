@@ -243,6 +243,7 @@ These hooks change fields from any source. Before field sources, another plugin 
 | Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | Return a reason to make a field read-only for one entry |
 | Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Add checks that look at several fields; `$problems` are messages by field id |
 | Filter `wpcollections_media_usage` | `$used, $attachment_id` | Add places that use a file (`kind`, `id`, `title`, `collection`), so it is not removed while in use |
+| Filter `wpcollections_media_folder_sources` | `$sources` | Media folders from another plugin: add a `MediaFolders\FolderSource` (folders, query_args, move). The first active source is used |
 | Filter `wpcollections_can` | `$allowed, $action, $kind, $id` | Allow or refuse `read`, `edit`, `publish` or `remove` for one entry or single |
 
 ## Access
