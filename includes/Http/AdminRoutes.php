@@ -400,6 +400,8 @@ final class AdminRoutes extends Routes {
 		 * The entry the Appearance preview opens: a post ID, or 0 for the newest entry of the first collection.
 		 * An entry of a collection that is off is not opened.
 		 *
+		 * @since 0.1.0
+		 *
 		 * @param int $post_id 0.
 		 */
 		$chosen = (int) apply_filters( 'wpcollections_appearance_preview_entry', 0 );

@@ -1,12 +1,14 @@
 import { styled } from '@mui/material/styles';
 import { Fragment, type ReactNode } from 'react';
 import { config } from '../api';
-import { type SlotName, useRegisteredSlots } from '../extensions';
+import { type SlotEntry, type SlotName, useRegisteredSlots } from '../extensions';
 import type { StartData } from '../types';
+import { useStartData } from './useStartData';
 
-const SlotBox = styled('div')(({ theme }) => ({
+const SlotBox = styled('div', { shouldForwardProp: (prop) => prop !== 'isInline' })<{ isInline?: boolean }>(({ theme, isInline }) => ({
   display: 'flex',
-  flexDirection: 'column',
+  flexDirection: isInline ? 'row' : 'column',
+  alignItems: isInline ? 'center' : undefined,
   gap: theme.spacing(1),
   ...theme.typography.body2,
   color: theme.vars.palette.text.secondary,
@@ -50,7 +52,22 @@ const SlotBox = styled('div')(({ theme }) => ({
  * A place where a site or agency adds content: HTML from PHP (wpcollections_add_to_slot)
  * and components from JavaScript (wpCollections.registerSlot). Renders nothing when empty.
  */
-export const Slot = ({ name, start, wrap }: { name: SlotName; start: StartData; wrap?: (children: ReactNode) => ReactNode }) => {
+export const Slot = ({
+  name,
+  start,
+  wrap,
+  collection,
+  entry,
+  isInline = false,
+}: {
+  name: SlotName;
+  start: StartData;
+  wrap?: (children: ReactNode) => ReactNode;
+  collection?: string | null;
+  entry?: SlotEntry;
+  /** Pieces in a row, as in a toolbar. */
+  isInline?: boolean;
+}) => {
   const registered = useRegisteredSlots().filter((item) => item.slot === name);
   const html = config.slots?.[name] ?? [];
   if (html.length === 0 && registered.length === 0) {
@@ -64,12 +81,12 @@ export const Slot = ({ name, start, wrap }: { name: SlotName; start: StartData; 
       return {
         key: `js-${index}`,
         priority: item.priority ?? 10,
-        node: <Render slot={name} siteName={start.siteName} person={start.person} canAdminister={start.canAdminister} />,
+        node: <Render slot={name} siteName={start.siteName} person={start.person} canAdminister={start.canAdminister} collection={collection} entry={entry} />,
       };
     }),
   ].sort((first, second) => first.priority - second.priority);
   const content = (
-    <SlotBox data-slot={name}>
+    <SlotBox data-slot={name} isInline={isInline}>
       {pieces.map((piece) => (
         <Fragment key={piece.key}>{piece.node}</Fragment>
       ))}
@@ -77,6 +94,11 @@ export const Slot = ({ name, start, wrap }: { name: SlotName; start: StartData; 
   );
   return <>{wrap ? wrap(content) : content}</>;
 };
+
+/** A slot inside a page, with the start data the shell hands to its pages. */
+export const PageSlot = (props: Omit<Parameters<typeof Slot>[0], 'start'>) => <Slot {...props} start={useStartData()} />;
+
+export const ListTopArea = styled('div')(({ theme }) => ({ marginBottom: theme.spacing(2) }));
 
 /** The bottom of the sidebar, above the person: pushed down, and the person row right under it. */
 export const SidebarBottomArea = styled('div')(({ theme }) => ({

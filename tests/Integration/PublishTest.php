@@ -149,4 +149,51 @@ final class PublishTest extends RestTestCase {
 
 		$this->assertSame( 'trash', get_post_status( $id ) );
 	}
+
+	public function test_a_plugin_can_stop_a_publish_until_it_is_approved(): void {
+		$this->save_title( 'Mine' );
+		$seen    = array();
+		$approve = static function ( $error, string $kind, $object_id, array $values ) use ( &$seen ) {
+			$seen = array( $kind, $object_id, $values );
+			return new \WP_Error( 'needs_approval', 'Waiting for approval by the editor.' );
+		};
+		add_filter( 'wpcollections_before_publish', $approve, 10, 4 );
+
+		$result = $this->publish();
+		remove_filter( 'wpcollections_before_publish', $approve, 10 );
+
+		$this->assertSame( 'failed', $result['status'] );
+		$this->assertSame( 'Waiting for approval by the editor.', $result['message'] );
+		$this->assertSame( array( 'entry', $this->post, array( 'core:post_title' => 'Mine' ) ), $seen );
+		$this->assertSame( 'Live title', get_post( $this->post )->post_title );
+		$this->assertCount( 1, $this->call( 'GET', '/changes' )->get_data(), 'the change is still waiting' );
+		$this->assertSame( 'published', $this->publish()['status'] );
+	}
+
+	public function test_saving_publishing_and_discarding_tell_plugins(): void {
+		$heard  = array();
+		$listen = static function ( string $hook ) use ( &$heard ) {
+			return static function ( ...$arguments ) use ( $hook, &$heard ) {
+				$heard[] = array_merge( array( $hook ), $arguments );
+			};
+		};
+		add_action( 'wpcollections_saved', $listen( 'saved' ), 10, 3 );
+		add_action( 'wpcollections_published', $listen( 'published' ), 10, 2 );
+		add_action( 'wpcollections_discarded', $listen( 'discarded' ), 10, 3 );
+
+		$this->save_title( 'Mine' );
+		$this->publish();
+		$this->save_title( 'Next' );
+		$this->call( 'DELETE', '/changes/entry/' . $this->post );
+
+		$this->assertSame(
+			array(
+				array( 'saved', 'entry', $this->post, array( 'core:post_title' => 'Mine' ) ),
+				array( 'published', 'entry', $this->post ),
+				array( 'saved', 'entry', $this->post, array( 'core:post_title' => 'Next' ) ),
+				array( 'discarded', 'entry', $this->post, false ),
+			),
+			$heard
+		);
+	}
 }

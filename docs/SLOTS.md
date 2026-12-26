@@ -8,6 +8,11 @@ Slots are places in the Collections app where a site or an agency adds its own c
 | `sidebar.bottom` | At the bottom of the sidebar, above the person who is signed in |
 | `header` | Across the top of every screen, above the content |
 | `footer` | At the bottom of every screen, under the content |
+| `entry.top` | On the edit page, under the title, above the fields |
+| `entry.aside` | On the edit page, in the column beside the form, above the history |
+| `entry.actions` | On the edit page, in the bar at the top, before "View page" and the buttons; pieces sit in a row |
+| `collection.top` | On the list of a collection, under the search and filters |
+| `review.top` | On "Changes to publish", above the changes |
 
 An empty slot takes no space. The dev site fills three of them (`docker/mu-plugins/fixture-slots.php`).
 
@@ -61,6 +66,31 @@ registerSlot( 'header', ( { person, canAdminister } ) =>
 ```
 
 The component gets `slot`, `siteName`, `person` (`name`, `email`) and `canAdminister`. Return `null` to show nothing.
+
+In the edit page and the list it also gets `collection`, the post type (`null` on an options page). In the `entry.*` slots it gets `entry` too:
+
+| Prop | |
+|---|---|
+| `entry.kind` | `entry`, or `single` for an options page |
+| `entry.id` | The post id, the options page's slug, or `new` before a new entry is saved |
+| `entry.title` | The title as it is in the form |
+| `entry.state` | `new`, `edited` or `unchanged`, as saved |
+| `entry.values` | Every value in the form now by field id, saved or not, so the component follows typing |
+| `entry.isDirty` | Whether there are changes that are not saved yet |
+
+```js
+const { React, registerSlot } = window.wpCollections;
+const h = React.createElement;
+
+// A link to the order in the shop's own system, beside the buttons.
+registerSlot( 'entry.actions', ( { collection, entry } ) =>
+	'shop_order' === collection && 'new' !== entry.id
+		? h( 'a', { href: `https://erp.example/orders/${ entry.id }`, target: '_blank', rel: 'noreferrer' }, 'Open in ERP' )
+		: null
+);
+```
+
+HTML added from PHP shows the same on every entry, so use a component when the content depends on the entry.
 
 ## Not yet
 

@@ -68,6 +68,8 @@ final class FieldTypes {
 			/**
 			 * Lets an add-on register a field type of its own, or replace a built-in one.
 			 *
+			 * @since 0.1.0
+			 *
 			 * @param FieldTypes $types Call add() with a FieldType.
 			 */
 			do_action( 'wpcollections_register_field_types', $this );

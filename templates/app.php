@@ -29,7 +29,9 @@ wp_enqueue_editor();
 
 /**
  * Add-ons enqueue their scripts and styles for the app here, with wp_enqueue_script() and
- * wp_enqueue_style(). Give 'collections-dashboard-react' as a dependency to use React. Scripts can call window.wpCollections.registerFieldControl() and registerFieldType().
+ * wp_enqueue_style(). Give 'collections-dashboard-react' as a dependency to use React. Scripts can use window.wpCollections; see docs/DEVELOPERS.md.
+ *
+ * @since 0.1.0
  */
 do_action( 'wpcollections_enqueue_scripts' );
 ?>
@@ -63,9 +65,21 @@ do_action( 'wpcollections_enqueue_scripts' );
 			queue: [],
 			slotQueue: [],
 			typeQueue: [],
+			eventQueue: [],
+			checkQueue: [],
 			registerFieldControl: function ( registration ) { window.wpCollections.queue.push( registration ); },
 			registerFieldType: function ( type, registration ) { window.wpCollections.typeQueue.push( { type: type, registration: registration } ); },
-			registerSlot: function ( slot, render, options ) { window.wpCollections.slotQueue.push( { slot: slot, render: render, priority: ( options || {} ).priority } ); }
+			registerSlot: function ( slot, render, options ) { window.wpCollections.slotQueue.push( { slot: slot, render: render, priority: ( options || {} ).priority } ); },
+			registerCheck: function ( check ) {
+				var item = { check: check };
+				window.wpCollections.checkQueue.push( item );
+				return function () { item.check = null; };
+			},
+			on: function ( event, handler ) {
+				var item = { event: event, handler: handler };
+				window.wpCollections.eventQueue.push( item );
+				return function () { item.handler = null; };
+			}
 		};
 	</script>
 	<?php

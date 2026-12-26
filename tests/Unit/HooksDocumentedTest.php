@@ -17,6 +17,19 @@ final class HooksDocumentedTest extends TestCase {
 
 	/** @return string[] Every wpcollections_ hook the plugin fires. */
 	private static function hooks_in_code(): array {
+		$files = self::files();
+		$hooks = array();
+		foreach ( $files as $file ) {
+			preg_match_all( "/(?:apply_filters|do_action)\(\s*'(wpcollections_[a-z_]+)'/", (string) file_get_contents( $file ), $matches );
+			$hooks = array_merge( $hooks, $matches[1] );
+		}
+		$hooks = array_values( array_unique( $hooks ) );
+		sort( $hooks );
+		return $hooks;
+	}
+
+	/** @return string[] The PHP files that may fire hooks. */
+	private static function files(): array {
 		$root  = self::root();
 		$files = array( $root . '/collections-dashboard.php' );
 		foreach ( array( 'includes', 'templates' ) as $folder ) {
@@ -27,14 +40,26 @@ final class HooksDocumentedTest extends TestCase {
 				}
 			}
 		}
-		$hooks = array();
-		foreach ( $files as $file ) {
-			preg_match_all( "/(?:apply_filters|do_action)\(\s*'(wpcollections_[a-z_]+)'/", (string) file_get_contents( $file ), $matches );
-			$hooks = array_merge( $hooks, $matches[1] );
+		return $files;
+	}
+
+	public function test_every_hook_says_since_when_it_is_there(): void {
+		$missing = array();
+		foreach ( self::files() as $file ) {
+			$lines = explode( "\n", (string) file_get_contents( $file ) );
+			foreach ( $lines as $number => $line ) {
+				if ( ! preg_match( "/(?:apply_filters|do_action)\(\s*'(wpcollections_[a-z_]+)'/", $line, $match ) ) {
+					continue;
+				}
+				$above = implode( "\n", array_slice( $lines, max( 0, $number - 15 ), min( 15, $number ) ) );
+				// A hook fired in a second place points to where it is documented.
+				$docblock = substr( $above, (int) strrpos( $above, '/**' ) );
+				if ( ! str_contains( $docblock, '@since' ) && ! str_contains( $docblock, 'is documented in' ) ) {
+					$missing[] = $match[1] . ' in ' . basename( $file ) . ':' . ( $number + 1 );
+				}
+			}
 		}
-		$hooks = array_values( array_unique( $hooks ) );
-		sort( $hooks );
-		return $hooks;
+		$this->assertSame( array(), $missing, 'Give these hooks a docblock with @since.' );
 	}
 
 	public function test_the_code_fires_hooks(): void {

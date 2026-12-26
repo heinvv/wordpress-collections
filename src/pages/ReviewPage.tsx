@@ -10,6 +10,7 @@ import { Empty, Loading, Problem } from '../components/Notices';
 import { Grow, PageBody, PageTop } from '../components/Page.styles';
 import { StateTag } from '../components/StateTag';
 import { formatDetailed, formatMoment, formatValue } from '../format';
+import { ListTopArea, PageSlot } from '../layout/Slot';
 import { useStartData } from '../layout/useStartData';
 import { useDiscard, usePublish, useWaiting } from '../queries';
 import type { Field, WaitingItem } from '../types';
@@ -91,6 +92,7 @@ export const ReviewPage = () => {
           </Button>
         )}
       </PageTop>
+      <PageSlot name="review.top" wrap={(content) => <ListTopArea>{content}</ListTopArea>} />
 
       {items.length === 0 ? (
         <Empty title={__('Everything is on the website', 'collections-dashboard')} text={__('Changes you save will wait here until you publish them.', 'collections-dashboard')} />

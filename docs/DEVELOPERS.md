@@ -15,6 +15,9 @@ The plugin's own features use the same API. Its field types, field sources and m
 | Check several fields together before saving | `wpcollections_entry_problems` | [Recipes](#check-several-fields-together) |
 | Allow or refuse an action on one entry | `wpcollections_can` | [Recipes](#allow-or-refuse-an-action) |
 | Run code after something was published | `wpcollections_published` | [Recipes](#run-code-after-publishing) |
+| Stop a publish, for example until it is approved | `wpcollections_before_publish` | [Recipes](#stop-a-publish) |
+| React in the browser to saving, publishing and discarding | `wpCollections.on()` | [Recipes](#handlers-in-the-browser) |
+| Check values in the browser before saving | `wpCollections.registerCheck()` | [Recipes](#check-in-the-browser) |
 | Add your logo, a notice or a link to the app | Slots: `wpcollections_add_to_slot()`, `registerSlot()` | [SLOTS.md](SLOTS.md) |
 | Set the look for a site | `wpcollections_theme`, `wpcollections_custom_css` | [THEMES.md](THEMES.md#in-code) |
 | Support another media folder plugin | `wpcollections_media_folder_sources` | [Recipes](#media-folders-from-another-plugin) |
@@ -209,6 +212,22 @@ add_filter( 'wpcollections_entry_problems', function ( array $problems, array $f
 
 `$values` holds the values by field key as they would be after saving; for most fields the key is the field id. The filter also gets `$kind` (`entry` or `single`) and the post id or options page.
 
+The same check runs again when the change is published, since the entry can change in between.
+
+### Check in the browser
+
+For an answer while the person is still on the page, without asking the server, register a check in JavaScript. It runs before every save and publish; return messages by field id to stop it.
+
+```js
+window.wpCollections.registerCheck( ( values, { collection } ) => {
+	if ( 'event' === collection && values[ 'acf:field_end' ] && values[ 'acf:field_end' ] < values[ 'acf:field_start' ] ) {
+		return { 'acf:field_end': 'The event cannot end before it starts.' };
+	}
+} );
+```
+
+The check gets every value in the form by field id, and `kind`, `id`, `collection` and `isNew`. It returns a function that takes the check out again. A browser check is for convenience: keep the rule in `wpcollections_entry_problems` too, because the server decides.
+
 ### Allow or refuse an action
 
 ```php
@@ -236,7 +255,61 @@ add_action( 'wpcollections_published', function ( string $kind, $object_id ): vo
 }, 10, 2 );
 ```
 
-`$kind` is `entry` (`$object_id` is the post id) or `single` (an options page).
+`$kind` is `entry` (`$object_id` is the post id) or `single` (an options page). It also fires when a contributor's new entry was sent for review.
+
+`wpcollections_saved` and `wpcollections_discarded` fire after a change was saved or thrown away, for example to tell someone a change waits for them:
+
+```php
+add_action( 'wpcollections_saved', function ( string $kind, $object_id, array $values ): void {
+	if ( 'entry' === $kind && ! current_user_can( 'publish_post', (int) $object_id ) ) {
+		wp_mail( get_option( 'admin_email' ), 'A change waits for you', get_the_title( (int) $object_id ) );
+	}
+}, 10, 3 );
+```
+
+### Stop a publish
+
+Return a `WP_Error` to keep a change from going live. The person sees its message, and the change keeps waiting. This works for publishing from the app, the review page and the abilities.
+
+```php
+// Nothing goes live on Friday afternoon, except for administrators.
+add_filter( 'wpcollections_before_publish', function ( ?WP_Error $error, string $kind, $object_id, array $values ): ?WP_Error {
+	if ( 'Fri' === wp_date( 'D' ) && (int) wp_date( 'G' ) >= 15 && ! current_user_can( 'manage_options' ) ) {
+		return new WP_Error( 'weekend', 'Changes go live again on Monday.' );
+	}
+	return $error;
+}, 10, 4 );
+```
+
+`$values` are the new values by field id, so a rule can look at what changes, for example only a price.
+
+### Handlers in the browser
+
+`wpCollections.on()` calls a function after something happened in the app, for analytics, a message or clearing a cache of your own. It returns a function that stops listening.
+
+```js
+const { on } = window.wpCollections;
+
+on( 'published', ( { kind, id, status } ) => {
+	window.dataLayer?.push( { event: 'collections_publish', kind, id, status } );
+} );
+
+on( 'saved', ( { collection, values } ) => {
+	if ( 'product' === collection && values[ 'woo:stock_quantity' ] === '0' ) {
+		console.info( 'Saved a product without stock.' );
+	}
+} );
+```
+
+| Event | Gets |
+|---|---|
+| `saved` | `kind`, `id`, `collection`, `values` (all values as they will be after publishing) |
+| `created` | `kind`, `id`, `collection`, `values`, after a new entry was saved the first time (`saved` follows) |
+| `published` | `kind`, `id`, `status` (`published`, or `sent` when it went for review), once per entry |
+| `discarded` | `kind`, `id` |
+| `removed` | `kind`, `id`, after an entry went to the trash |
+
+A handler that throws an error is reported in the console and does not stop the app. For work that must happen, use the PHP actions: they also run for changes made through the abilities.
 
 ### Your content in the app
 
@@ -248,7 +321,20 @@ add_action( 'init', function () {
 } );
 ```
 
-The slots, the class names that follow light and dark mode, and components from JavaScript with `registerSlot()` are in [SLOTS.md](SLOTS.md).
+There are slots in the sidebar, the header and footer, the edit page (above the form, in the side column and beside the buttons), the list and the review page. A component in an edit page slot gets the entry and its values as they are in the form:
+
+```js
+const { React, registerSlot } = window.wpCollections;
+
+// A word count in the side column of every post.
+registerSlot( 'entry.aside', ( { collection, entry } ) =>
+	'post' === collection
+		? React.createElement( 'p', null, `${ String( entry.values[ 'core:post_content' ] ?? '' ).replace( /<[^>]*>/g, ' ' ).split( /\s+/ ).filter( Boolean ).length } words` )
+		: null
+);
+```
+
+Every slot, the class names that follow light and dark mode, and the props are in [SLOTS.md](SLOTS.md).
 
 ### The look
 
@@ -347,7 +433,10 @@ add_filter( 'wpcollections_translation_directories', function ( array $directori
 | Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | A reason to make a field read-only for one entry |
 | Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Checks that look at several fields; messages by field id |
 | Filter `wpcollections_can` | `$allowed, $action, $kind, $id` | Allow or refuse `read`, `edit`, `publish` or `remove` for one entry or options page |
-| Action `wpcollections_published` | `$kind, $object_id` | After a change went live |
+| Action `wpcollections_saved` | `$kind, $object_id, $values` | After a change was saved; it waits |
+| Filter `wpcollections_before_publish` | `$error, $kind, $object_id, $values` | Return a `WP_Error` to stop a change from going live |
+| Action `wpcollections_published` | `$kind, $object_id` | After a change went live, or was sent for review |
+| Action `wpcollections_discarded` | `$kind, $object_id, $was_new` | After waiting changes were thrown away |
 | Filter `wpcollections_media_usage` | `$used, $attachment_id` | Places that use a file (`kind`, `id`, `title`, `collection`) |
 | Filter `wpcollections_media_folder_sources` | `$sources` | Media folders from another plugin (`FolderSource`) |
 | Action `wpcollections_enqueue_scripts` | | Enqueue scripts and styles on the app page |
@@ -359,7 +448,7 @@ add_filter( 'wpcollections_translation_directories', function ( array $directori
 | Filter `wpcollections_ability` | `$arguments, $name` | Change an ability, or leave it out by returning `null` |
 | Filter `wpcollections_translation_directories` | `$directories, $locale` | Folders with the app's translations |
 
-A test (`tests/Unit/HooksDocumentedTest.php`) checks that every hook in this table is in the code, and that every hook in the code is documented.
+Every hook has a `@since` tag where it fires. A test (`tests/Unit/HooksDocumentedTest.php`) checks that, that every hook in this table is in the code, and that every hook in the code is documented.
 
 ### PHP functions and classes
 
@@ -383,7 +472,9 @@ Available to scripts enqueued on `wpcollections_enqueue_scripts` with the `colle
 | `React`, `ReactJSXRuntime`, `ReactDOM` | The app's React, for `react`, `react/jsx-runtime` and `react-dom` |
 | `registerFieldType( type, { control, format } )` | How every field of a type looks |
 | `registerFieldControl( { match \| control, render, priority } )` | A control for chosen fields, which can wrap the built-in one |
-| `registerSlot( slot, Component, { priority } )` | A component in `sidebar.top`, `sidebar.bottom`, `header` or `footer` |
+| `registerSlot( slot, Component, { priority } )` | A component in a slot ([SLOTS.md](SLOTS.md)) |
+| `registerCheck( check )` | A check before saving; returns a function that removes it |
+| `on( event, handler )` | A handler after `saved`, `created`, `published`, `discarded` or `removed`; returns a function that stops it |
 
 The props each component gets are in [FIELD-UI.md](FIELD-UI.md) and [SLOTS.md](SLOTS.md). The TypeScript types are in [`src/extensions.ts`](../src/extensions.ts).
 

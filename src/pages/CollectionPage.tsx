@@ -16,6 +16,7 @@ import { Grow, PageBody, PageTop } from '../components/Page.styles';
 import { SearchInput } from '../components/SearchInput';
 import { StateTag } from '../components/StateTag';
 import { formatMoment, formatValue } from '../format';
+import { ListTopArea, PageSlot } from '../layout/Slot';
 import { useStartData } from '../layout/useStartData';
 import { useCollection, useEntries } from '../queries';
 import type { EntrySummary, Field } from '../types';
@@ -90,6 +91,7 @@ export const CollectionPage = () => {
         />
         {addButton}
       </PageTop>
+      <PageSlot name="collection.top" collection={summary.name} wrap={(content) => <ListTopArea>{content}</ListTopArea>} />
 
       {entries.data.entries.length === 0 ? (
         <Empty

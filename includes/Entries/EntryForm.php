@@ -42,7 +42,11 @@ final class EntryForm {
 	}
 
 	private function read_only_reason( array $field, int|string $object_id ): string {
-		/** Lets a plugin make a field read-only for one entry. Return the reason, or '' to leave it editable. */
+		/**
+		 * Lets a plugin make a field read-only for one entry. Return the reason, or '' to leave it editable.
+		 *
+		 * @since 0.1.0
+		 */
 		return (string) apply_filters( 'wpcollections_read_only_reason', $this->own_read_only_reason( $field, $object_id ), $field, $object_id );
 	}
 

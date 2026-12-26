@@ -11,6 +11,8 @@ final class Folders {
 		/**
 		 * The places media folders can come from, in order; the first active one is used.
 		 *
+		 * @since 0.1.0
+		 *
 		 * @param FolderSource[] $sources
 		 */
 		foreach ( (array) apply_filters( 'wpcollections_media_folder_sources', $sources ) as $source ) {

@@ -90,6 +90,8 @@ final class SaveEntry {
 		/**
 		 * Lets a plugin add checks that look at several fields at once.
 		 *
+		 * @since 0.1.0
+		 *
 		 * @param array<string, string> $problems     Messages by field id.
 		 * @param array<int, array>     $fields       The fields of the entry.
 		 * @param array<string, mixed>  $after_saving The values by field key, as they would be after saving.
@@ -111,6 +113,16 @@ final class SaveEntry {
 		if ( $labels || $is_created ) {
 			$this->staged_changes->add_history( $item->kind(), $item->id(), $is_created ? 'created' : 'saved', $is_new ? array() : $labels );
 		}
+		/**
+		 * Fires after a change was saved. It waits: nothing is on the website yet.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param string               $kind      entry or single.
+		 * @param int|string           $object_id The post id, or the options page's post id.
+		 * @param array<string, mixed> $values    Every value that now waits, by field id.
+		 */
+		do_action( 'wpcollections_saved', $item->kind(), $item->object_id(), $change->values );
 		return null;
 	}
 
