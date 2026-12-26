@@ -134,7 +134,8 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
       </ItemHeader>
 
       <EntryContext.Provider value={form.entryContext}>
-        <Columns key={form.version}>
+        {/* data-collection lets custom CSS style the form of one collection; see docs/THEMES.md. */}
+        <Columns key={form.version} data-collection={detail.collection}>
           <FormColumn>
             <Form
               noValidate
