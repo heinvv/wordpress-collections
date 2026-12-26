@@ -168,4 +168,18 @@ final class MediaTest extends RestTestCase {
 		$this->assertSame( 'Rita Writer', $described['uploadedBy'] );
 		$this->assertSame( 'image/jpeg', $described['mime'] );
 	}
+
+	public function test_several_files_are_removed_at_once_but_used_ones_stay(): void {
+		$unused = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/test-image.png' );
+		$post   = self::factory()->post->create( array( 'post_title' => 'Spring news' ) );
+		set_post_thumbnail( $post, $this->image );
+
+		$result = $this->call( 'POST', '/media/remove', array( 'ids' => array( $this->image, $unused ) ) )->get_data();
+
+		$this->assertSame( array( $unused ), $result['removed'] );
+		$this->assertSame( $this->image, $result['kept'][0]['id'] );
+		$this->assertStringContainsString( 'still used', $result['kept'][0]['reason'] );
+		$this->assertNotNull( get_post( $this->image ) );
+		$this->assertNull( get_post( $unused ) );
+	}
 }

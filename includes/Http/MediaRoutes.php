@@ -29,6 +29,7 @@ final class MediaRoutes extends Routes {
 		$this->route( 'POST', '/media', array( $this, 'upload_media' ) );
 		$this->route( 'PUT', '/media/(?P<id>\d+)', array( $this, 'describe_media' ) );
 		$this->route( 'DELETE', '/media/(?P<id>\d+)', array( $this, 'delete_media' ) );
+		$this->route( 'POST', '/media/remove', array( $this, 'delete_many_media' ) );
 		$this->route( 'GET', '/media/(?P<id>\d+)/usage', array( $this, 'media_usage' ) );
 		$this->route( 'POST', '/media/(?P<id>\d+)/file', array( $this, 'replace_media' ) );
 	}
@@ -82,6 +83,11 @@ final class MediaRoutes extends Routes {
 
 	public function delete_media( WP_REST_Request $request ): array|WP_Error {
 		return self::done( $this->media->delete( (int) $request['id'] ) );
+	}
+
+	/** Removes the files that nothing uses, and says which were kept and why. */
+	public function delete_many_media( WP_REST_Request $request ): array {
+		return $this->media->delete_many( array_slice( (array) ( $request['ids'] ?? array() ), 0, 200 ) );
 	}
 
 	public function media_usage( WP_REST_Request $request ): array|WP_Error {

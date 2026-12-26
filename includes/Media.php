@@ -165,6 +165,35 @@ final class Media {
 	}
 
 	/**
+	 * Removes several files. Each that is still used, or that the person may not remove, is kept, with why.
+	 *
+	 * @param int[] $attachment_ids
+	 * @return array{removed: int[], kept: array<int, array{id: int, fileName: string, reason: string}>}
+	 */
+	public function delete_many( array $attachment_ids ): array {
+		$removed = array();
+		$kept    = array();
+		foreach ( array_unique( array_map( 'intval', $attachment_ids ) ) as $attachment_id ) {
+			$file   = get_attached_file( $attachment_id );
+			$name   = $file ? wp_basename( $file ) : (string) $attachment_id;
+			$result = $this->delete( $attachment_id );
+			if ( true === $result ) {
+				$removed[] = $attachment_id;
+			} else {
+				$kept[] = array(
+					'id'       => $attachment_id,
+					'fileName' => $name,
+					'reason'   => is_wp_error( $result ) ? $result->get_error_message() : '',
+				);
+			}
+		}
+		return array(
+			'removed' => $removed,
+			'kept'    => $kept,
+		);
+	}
+
+	/**
 	 * Puts a new file in place of an old one. The ID stays, so every place that uses it shows
 	 * the new file. With the same extension the address stays too; otherwise it changes.
 	 *

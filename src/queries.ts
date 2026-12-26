@@ -160,6 +160,15 @@ export const useDescribeMedia = () => {
   });
 };
 
+/** Removes several files; those still used, or that the person may not remove, are kept, with why. */
+export const useRemoveMediaFiles = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (ids: number[]) => request<{ removed: number[]; kept: { id: number; fileName: string; reason: string }[] }>('POST', '/media/remove', { ids }),
+    onSuccess: () => refresh('media', 'start'),
+  });
+};
+
 export const useMediaUsage = (id: number | null) =>
   useQuery({
     queryKey: ['media-usage', id],
