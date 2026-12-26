@@ -10,13 +10,16 @@ foreach ( get_users( array( 'role' => 'data_manager' ) ) as $collections_dashboa
 }
 remove_role( 'data_manager' );
 
-$collections_dashboard_administrator = get_role( 'administrator' );
-if ( $collections_dashboard_administrator ) {
-	$collections_dashboard_administrator->remove_cap( 'wpcollections_access' );
-	$collections_dashboard_administrator->remove_cap( 'wpcollections_administer' );
+// Every role that used Collections, such as the editors that have it from the start.
+foreach ( array_keys( wp_roles()->roles ) as $collections_dashboard_role ) {
+	$collections_dashboard_role_object = get_role( $collections_dashboard_role );
+	if ( $collections_dashboard_role_object ) {
+		$collections_dashboard_role_object->remove_cap( 'wpcollections_access' );
+		$collections_dashboard_role_object->remove_cap( 'wpcollections_administer' );
+	}
 }
 
-foreach ( array( 'wpcollections_settings', 'wpcollections_role_version', 'wpcollections_staged_singles', 'wpcollections_history_singles' ) as $collections_dashboard_option ) {
+foreach ( array( 'wpcollections_settings', 'wpcollections_role_version', 'wpcollections_role_defaults', 'wpcollections_staged_singles', 'wpcollections_history_singles' ) as $collections_dashboard_option ) {
 	delete_option( $collections_dashboard_option );
 }
 delete_post_meta_by_key( '_wpcollections_staged' );
