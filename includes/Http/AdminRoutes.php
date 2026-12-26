@@ -131,7 +131,10 @@ final class AdminRoutes extends Routes {
 				// A field on a tab of its own, such as SEO, stays on that tab.
 				'place'    => isset( $field['tab'] ) ? (string) $field['tab'] : ( FieldDetector::is_aside( $field ) ? 'aside' : 'main' ),
 				'fixed'    => 'core:post_title' === $field['id'],
-			);
+				// The field group it comes from, such as an ACF field group, and which entries that is for.
+				'group'    => (string) ( $field['group'] ?? '' ),
+				'where'    => (string) ( $field['groupWhere'] ?? '' ),
+			) + self::inside( $field );
 		}
 		return array(
 			'name'    => $name,
@@ -152,6 +155,34 @@ final class AdminRoutes extends Routes {
 	private const SETUP_ENTRIES = 100;
 
 	/** @return array<int, array{id: int, title: string}> */
+	/**
+	 * The fields inside a group, repeater or flexible content field, and the layouts of flexible content,
+	 * with only what the Setup screen draws: their label, type and own fields.
+	 */
+	private static function inside( array $field, int $depth = 0 ): array {
+		$inner = array();
+		if ( $depth > 3 ) {
+			return $inner;
+		}
+		$describe = static fn( array $sub_field ) => array(
+			'label' => (string) $sub_field['label'],
+			'type'  => str_replace( '_', ' ', (string) $sub_field['type'] ),
+		) + self::inside( $sub_field, $depth + 1 );
+		if ( ! empty( $field['subFields'] ) ) {
+			$inner['subFields'] = array_map( $describe, $field['subFields'] );
+		}
+		if ( ! empty( $field['layouts'] ) ) {
+			$inner['layouts'] = array_map(
+				static fn( array $layout ) => array(
+					'label'     => (string) $layout['label'],
+					'subFields' => array_map( $describe, $layout['subFields'] ?? array() ),
+				),
+				$field['layouts']
+			);
+		}
+		return $inner;
+	}
+
 	private function entries_of( string $post_type ): array {
 		$ids = get_posts(
 			array(

@@ -49,8 +49,10 @@ final class AcfSource implements FieldSource {
 			if ( null === $location ) {
 				continue;
 			}
+			$where = $this->where( $group, $post_type );
 			foreach ( $this->group_fields( $group ) as $field ) {
 				$field['conditions'] = Conditions::all_of( $location, $field['conditions'] );
+				$field['groupWhere'] = $where;
 				$fields[]            = $field;
 			}
 		}
@@ -244,6 +246,61 @@ final class AcfSource implements FieldSource {
 			return null;
 		}
 		return in_array( array(), $alternatives, true ) ? array() : array_values( $alternatives );
+	}
+
+	/**
+	 * Which entries of a post type a field group is for, in ACF's own words, such as
+	 * "Page is Home or Page Template is Contact". Empty when it is for all of them.
+	 */
+	public function where( array $group, string $post_type ): string {
+		$alternatives = array();
+		foreach ( (array) ( $group['location'] ?? array() ) as $rules ) {
+			$parts = array();
+			foreach ( (array) $rules as $rule ) {
+				$param   = (string) ( $rule['param'] ?? '' );
+				$matches = in_array( $param, self::TERM_RULES, true ) ? true : $this->can_match( $rule, $post_type );
+				if ( false === $matches ) {
+					// This set of rules is for other entries.
+					continue 2;
+				}
+				// The post type is the collection itself, and rules such as the user's role are not about entries.
+				if ( null !== $matches && 'post_type' !== $param ) {
+					$parts[] = self::rule_in_words( $rule );
+				}
+			}
+			if ( ! $parts ) {
+				return '';
+			}
+			$alternatives[] = implode( ' ' . __( 'and', 'collections-dashboard' ) . ' ', $parts );
+		}
+		return implode( ' ' . __( 'or', 'collections-dashboard' ) . ' ', array_unique( $alternatives ) );
+	}
+
+	/** One location rule as ACF shows it, such as "Page is Home". */
+	private static function rule_in_words( array $rule ): string {
+		$type   = function_exists( 'acf_get_location_type' ) ? acf_get_location_type( (string) $rule['param'] ) : null;
+		$label  = $type && ! empty( $type->label ) ? (string) $type->label : (string) $rule['param'];
+		$value  = (string) ( $rule['value'] ?? '' );
+		$values = $type ? self::flat_values( (array) $type->get_values( $rule ) ) : array();
+		$value  = isset( $values[ $value ] ) ? wp_strip_all_tags( (string) $values[ $value ] ) : $value;
+		return '!=' === ( $rule['operator'] ?? '==' )
+			/* translators: 1: what a rule is about, such as "Page", 2: its value, such as "Home" */
+			? sprintf( __( '%1$s is not %2$s', 'collections-dashboard' ), $label, $value )
+			/* translators: 1: what a rule is about, such as "Page", 2: its value, such as "Home" */
+			: sprintf( __( '%1$s is %2$s', 'collections-dashboard' ), $label, $value );
+	}
+
+	/** Choices with groups of choices (optgroups) flattened. */
+	private static function flat_values( array $values ): array {
+		$flat = array();
+		foreach ( $values as $key => $value ) {
+			if ( is_array( $value ) ) {
+				$flat += self::flat_values( $value );
+			} else {
+				$flat[ $key ] = $value;
+			}
+		}
+		return $flat;
 	}
 
 	/**

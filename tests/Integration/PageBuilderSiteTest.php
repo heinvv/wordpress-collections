@@ -25,6 +25,13 @@ final class PageBuilderSiteTest extends RestTestCase {
 					'fields'   => array(
 						array( 'key' => "field_{$name}_title", 'name' => 'heading', 'label' => 'Heading', 'type' => 'text' ),
 						array( 'key' => "field_{$name}_photo", 'name' => 'photo', 'label' => 'Photo', 'type' => 'image' ),
+						array(
+							'key'        => "field_{$name}_details",
+							'name'       => 'details',
+							'label'      => 'Details',
+							'type'       => 'group',
+							'sub_fields' => array( array( 'key' => "field_{$name}_street", 'name' => 'street', 'label' => 'Street', 'type' => 'text' ) ),
+						),
 					),
 					'location' => array( array( array( 'param' => 'page', 'operator' => '==', 'value' => (string) $page ) ) ),
 				)
@@ -60,6 +67,22 @@ final class PageBuilderSiteTest extends RestTestCase {
 
 		$post = self::factory()->post->create();
 		$this->assertSame( 404, $this->call( 'GET', '/admin/setup/page/entries/' . $post )->get_status(), 'An entry of another collection.' );
+	}
+
+	public function test_setup_says_which_field_group_a_field_is_from_and_what_is_inside_it(): void {
+		$this->person( 'administrator' );
+		do_action( 'added_post_meta', 0, $this->pages[0], 'test', '' );
+		$name   = $this->name();
+		$fields = array_column( $this->call( 'GET', '/admin/setup/page' )->get_data()['fields'], null, 'id' );
+
+		$heading = $fields[ "acf:field_home_{$name}_title" ];
+		$this->assertSame( "home_$name", $heading['group'] );
+		$this->assertSame( "Page is home_$name", $heading['where'], 'In the words of ACF: the group is for one page.' );
+		$this->assertSame( '', $fields['core:post_title']['group'] );
+
+		$details = $fields[ "acf:field_home_{$name}_details" ];
+		$this->assertSame( array( array( 'label' => 'Street', 'type' => 'text' ) ), $details['subFields'] );
+		$this->assertArrayNotHasKey( 'subFields', $heading );
 	}
 
 	public function test_the_list_shows_another_image_when_there_is_no_featured_image(): void {

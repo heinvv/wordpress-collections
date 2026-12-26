@@ -119,12 +119,13 @@ export const ListToggle = styled('button')(({ theme }) => ({
 }));
 
 /** A drawing of the field as it is in the form; it does nothing. */
-export const Sample = styled('div', { shouldForwardProp: (prop) => prop !== 'kind' })<{ kind: 'line' | 'text' | 'rich' | 'picture' | 'switch' }>(({ theme, kind }) => ({
+export const Sample = styled('div', { shouldForwardProp: (prop) => prop !== 'kind' && prop !== 'compact' })<{ kind: 'line' | 'text' | 'rich' | 'picture' | 'switch'; compact?: boolean }>(({ theme, kind, compact }) => ({
   ...theme.typography.body2,
   display: 'flex',
   alignItems: kind === 'line' || kind === 'switch' ? 'center' : 'flex-start',
   justifyContent: kind === 'picture' ? 'center' : 'flex-start',
-  height: { line: 36, text: 64, rich: 84, picture: 88, switch: 24 }[kind],
+  // Inside a group, smaller, so a group of many fields stays a card and not a page.
+  height: (compact ? { line: 32, text: 48, rich: 60, picture: 56, switch: 24 } : { line: 36, text: 64, rich: 84, picture: 88, switch: 24 })[kind],
   padding: kind === 'switch' ? 0 : theme.spacing(kind === 'line' ? 0 : 1, 1.25),
   boxSizing: 'border-box',
   border: kind === 'switch' || kind === 'picture' ? 0 : `1px solid ${color.lineStrong}`,
@@ -148,6 +149,47 @@ export const Toolbar = styled('span')(({ theme }) => ({
 export const SwitchShape = styled('span')({ width: 34, height: 20, borderRadius: 10, backgroundColor: color.lineStrong });
 
 export const Note = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: color.textSecondary }));
+
+/** The field group a field comes from, and which entries that is for. */
+export const GroupLine = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: color.textSecondary, paddingLeft: theme.spacing(3.5) }));
+
+/** The fields inside a group: a frame, as the form draws one. A repeater's row has a softer ground. */
+export const InnerFrame = styled('div', { shouldForwardProp: (prop) => prop !== 'repeats' })<{ repeats: boolean }>(({ theme, repeats }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(1),
+  padding: theme.spacing(1.25),
+  border: `1px solid ${color.line}`,
+  borderRadius: theme.spacing(0.75),
+  backgroundColor: repeats ? color.subtle : 'transparent',
+}));
+
+export const Inner = styled('div')(({ theme }) => ({ display: 'flex', flexDirection: 'column', gap: theme.spacing(0.5), minWidth: 0 }));
+
+export const InnerLabel = styled('span')(({ theme }) => ({ ...theme.typography.body2, fontWeight: 500, color: color.ink }));
+
+/** The name of a layout of flexible content, so it does not read as one of its fields. */
+export const LayoutName = styled('span')(({ theme }) => ({ ...theme.typography.caption, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: color.textSecondary }));
+
+/** One layout of flexible content, with its fields. */
+export const Layout = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(1),
+  padding: theme.spacing(1, 1.25, 1.25),
+  border: `1px dashed ${color.dashed}`,
+  borderRadius: theme.spacing(0.75),
+}));
+
+/** The form's Add row button, drawn: it does nothing here. */
+export const InnerAdd = styled('span')(({ theme }) => ({
+  ...theme.typography.body2,
+  alignSelf: 'flex-start',
+  padding: theme.spacing(0.5, 1.25),
+  border: `1px solid ${color.lineStrong}`,
+  borderRadius: theme.spacing(0.75),
+  color: color.textSecondary,
+}));
 
 export const Hidden = styled('div')(({ theme }) => ({ display: 'flex', flexDirection: 'column', gap: theme.spacing(1), marginTop: theme.spacing(1) }));
 

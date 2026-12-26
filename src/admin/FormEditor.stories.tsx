@@ -17,6 +17,8 @@ const field = (id: string, label: string, type: string, place: Place = 'main', c
   listable: type !== 'image',
   place,
   fixed: false,
+  group: id.startsWith('acf:') ? 'Product details' : '',
+  where: '',
   ...changes,
 });
 
@@ -24,8 +26,8 @@ const fields = [
   field('core:post_title', 'Title', 'text', 'main', { fixed: true, listable: false }),
   field('acf:price', 'Price', 'number', 'main', { inList: true }),
   field('acf:origin', 'Origin', 'text', 'main', { custom: 'Country of origin' }),
-  field('acf:care', 'Care', 'textarea', 'main', { inForm: false }),
-  field('acf:story', 'Story', 'wysiwyg'),
+  field('acf:care', 'Care', 'textarea', 'main', { inForm: false, group: 'Home page', where: 'Page is Home' }),
+  field('acf:story', 'Story', 'wysiwyg', 'main', { group: 'Home page', where: 'Page is Home' }),
   field('core:featured_image', 'Featured image', 'image', 'aside'),
   field('core:post_status', 'On the website', 'select', 'aside', { listable: false }),
 ];
@@ -34,6 +36,35 @@ const seoFields = [
   field('yoast:title', 'SEO title', 'text', 'seo', { source: 'Yoast SEO' }),
   field('yoast:metadesc', 'Meta description', 'textarea', 'seo', { source: 'Yoast SEO' }),
   field('yoast:canonical', 'Canonical URL', 'url', 'seo', { source: 'Yoast SEO', inForm: false }),
+];
+
+/** Fields with fields inside: a group, a repeater and flexible content. */
+const nestedFields = [
+  field('core:post_title', 'Title', 'text', 'main', { fixed: true, listable: false }),
+  field('acf:address', 'Address', 'group', 'main', {
+    listable: false,
+    subFields: [
+      { label: 'Street', type: 'text' },
+      { label: 'City', type: 'text' },
+      { label: 'Location', type: 'group', subFields: [{ label: 'Lat', type: 'number' }, { label: 'Lng', type: 'number' }] },
+    ],
+  }),
+  field('acf:openings', 'Opening hours', 'repeater', 'main', {
+    listable: false,
+    subFields: [
+      { label: 'Day', type: 'select' },
+      { label: 'Hours', type: 'text' },
+    ],
+  }),
+  field('acf:sections', 'Sections', 'flexible content', 'main', {
+    listable: false,
+    group: 'Home page',
+    where: 'Page is Home',
+    layouts: [
+      { label: 'Text', subFields: [{ label: 'Heading', type: 'text' }, { label: 'Body', type: 'wysiwyg' }] },
+      { label: 'Photo', subFields: [{ label: 'Image', type: 'image' }] },
+    ],
+  }),
 ];
 
 const entries = [
@@ -48,8 +79,8 @@ const entryFields: Record<number, string[]> = {
 };
 
 /** The editor keeps its own fields here, as the Setup screen does. */
-const Stateful = ({ hasAside, hasSeoTab = false, hasEntries = false }: { hasAside: boolean; hasSeoTab?: boolean; hasEntries?: boolean }) => {
-  const start = hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
+const Stateful = ({ hasAside, hasSeoTab = false, hasEntries = false, nested = false }: { hasAside: boolean; hasSeoTab?: boolean; hasEntries?: boolean; nested?: boolean }) => {
+  const start = nested ? nestedFields : hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
   const [shown, setShown] = useState(start);
   const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
   return hasEntries ? (
@@ -150,5 +181,27 @@ export const FormOfOneEntry: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Move Price down' }));
     const form = within(canvas.getByRole('list', { name: 'Form' })).getAllByRole('listitem');
     await expect(form[2]).toHaveTextContent('Price'); // Past Country of origin, the next field this page has.
+  },
+};
+
+export const FieldGroups: Story = {
+  parameters: { docs: { description: { story: 'With more than one field group, each field says which it comes from, and which entries that group is for.' } } },
+  play: async ({ canvas }) => {
+    const story = canvas.getAllByRole('listitem').find((item) => item.textContent?.includes('Story'));
+    await expect(story).toHaveTextContent('Home page, only where Page is Home');
+    const price = canvas.getAllByRole('listitem').find((item) => item.textContent?.includes('Price'));
+    await expect(price).toHaveTextContent('Product details');
+  },
+};
+
+export const FieldsInside: Story = {
+  args: { nested: true },
+  parameters: { docs: { description: { story: 'A group, repeater or flexible content field shows the fields inside it, as the form does: a group as a frame, a repeater as a row with an Add row button, flexible content with each of its layouts.' } } },
+  play: async ({ canvas }) => {
+    const inside = canvas.getByRole('group', { name: 'Fields inside Address' });
+    await expect(inside).toHaveTextContent('Street');
+    await expect(canvas.getByRole('group', { name: 'Fields inside Location' })).toHaveTextContent('Lat');
+    await expect(canvas.getByRole('group', { name: 'Fields inside Opening hours' })).toHaveTextContent('Add row');
+    await expect(canvas.getByRole('group', { name: 'Fields inside Sections' })).toHaveTextContent('Photo');
   },
 };
