@@ -92,7 +92,7 @@ Google Map, icon picker, nav menu and third-party ACF field types, block content
 
 ## Extend
 
-Hooks and APIs for sites, agencies and other plugins:
+Hooks and APIs for sites, agencies and other plugins. Start with [docs/DEVELOPERS.md](docs/DEVELOPERS.md): what you can extend, a whole add-on to copy ([examples/star-rating](examples/star-rating)), a snippet for each common task, and every hook.
 
 - [docs/COLLECTIONS.md](docs/COLLECTIONS.md): which post types are collections, and fields with a source of your own.
 - [docs/FIELD-UI.md](docs/FIELD-UI.md): change the label, width, place and control of chosen fields.
