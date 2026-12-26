@@ -59,7 +59,11 @@ export const makeTheme = (resolved: ResolvedTheme) => {
   const compact = resolved.density === 'compact';
   const control = compact ? 32 : 36;
   const input = compact ? 34 : 40;
-  /** A size in px at the chosen text size, to the half pixel. */
+  /**
+   * A size in px at the chosen text size, to the half pixel. The sizes below are at text size 16: reading text is
+   * 16 px (15 compact), secondary text 15 px (14 compact), and nothing is under 14 px, the smallest size for labels,
+   * table headings and code that stays readable without zooming.
+   */
   const size = (px: number) => Math.round(px * resolved.textScale * 2) / 2;
   const heading = resolved.headings === 'bold' ? 700 : 600;
   const material = resolved.style === 'material';
@@ -71,18 +75,18 @@ export const makeTheme = (resolved: ResolvedTheme) => {
   spacing: compact ? 7 : 8,
   typography: {
     fontFamily: resolved.fontFamily,
-    fontSize: size(compact ? 13 : 14),
-    h1: { fontSize: size(compact ? 24 : 28), fontWeight: resolved.headings === 'bold' ? 700 : 500, letterSpacing: '-0.02em', lineHeight: 1.2 },
-    h2: { fontSize: size(compact ? 15 : 16), fontWeight: heading, lineHeight: 1.35 },
-    h3: { fontSize: size(compact ? 13 : 14), fontWeight: heading, lineHeight: 1.4 },
-    body1: { fontSize: size(compact ? 13 : 14), lineHeight: 1.5 },
-    body2: { fontSize: size(compact ? 12.5 : 13), lineHeight: 1.45 },
-    caption: { fontSize: size(12), lineHeight: 1.4 },
-    subtitle2: { fontSize: size(14), fontWeight: 500, lineHeight: 1.4 },
+    fontSize: size(compact ? 15 : 16),
+    h1: { fontSize: size(compact ? 26 : 30), fontWeight: resolved.headings === 'bold' ? 700 : 500, letterSpacing: '-0.02em', lineHeight: 1.2 },
+    h2: { fontSize: size(compact ? 17 : 18), fontWeight: heading, lineHeight: 1.35 },
+    h3: { fontSize: size(compact ? 15 : 16), fontWeight: heading, lineHeight: 1.4 },
+    body1: { fontSize: size(compact ? 15 : 16), lineHeight: 1.5 },
+    body2: { fontSize: size(compact ? 14 : 15), lineHeight: 1.45 },
+    caption: { fontSize: size(14), lineHeight: 1.4 },
+    subtitle2: { fontSize: size(16), fontWeight: 500, lineHeight: 1.4 },
     button: material
-      ? { fontSize: size(13.5), fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }
-      : { fontSize: size(14), fontWeight: 500, textTransform: 'none', letterSpacing: 0 },
-    code: { fontFamily: font.code, fontSize: size(12), lineHeight: 1.4 },
+      ? { fontSize: size(15), fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }
+      : { fontSize: size(15), fontWeight: 500, textTransform: 'none', letterSpacing: 0 },
+    code: { fontFamily: font.code, fontSize: size(14), lineHeight: 1.4 },
   },
   components: {
     MuiCssBaseline: {
@@ -115,25 +119,28 @@ export const makeTheme = (resolved: ResolvedTheme) => {
           '&.Mui-focused .MuiOutlinedInput-notchedOutline': { borderWidth: 1.5 },
           '@media (pointer: coarse)': { fontSize: 16 },
         },
-        notchedOutline: { borderColor: color.lineStrong },
+        // The gap in the outline for a label above it, as wide as that label at 14 px (MuiInputLabel below).
+        notchedOutline: { borderColor: color.lineStrong, '& legend': { fontSize: '0.875em' } },
       },
     },
+    // A label that moved up onto the outline: 14 px instead of MUI's three quarters (12 px).
+    MuiInputLabel: { styleOverrides: { shrink: { '&.MuiInputLabel-outlined': { transform: 'translate(14px, -9px) scale(0.875)', maxWidth: 'calc(114% - 32px)' } } } },
     MuiSelect: { defaultProps: { size: 'small' } },
     MuiAutocomplete: { defaultProps: { size: 'small' } },
     MuiCheckbox: { defaultProps: { size: 'small' } },
     MuiTableCell: {
       styleOverrides: {
         root: { borderColor: color.line, padding: compact ? '6px 10px' : '8px 12px' },
-        head: { fontSize: size(12), fontWeight: 500, color: color.textSecondary, backgroundColor: color.subtle, whiteSpace: 'nowrap', lineHeight: 1.4 },
+        head: { fontSize: size(14), fontWeight: 500, color: color.textSecondary, backgroundColor: color.subtle, whiteSpace: 'nowrap', lineHeight: 1.4 },
       },
     },
     // Material: cards and panels are raised instead of outlined.
     ...(material ? { MuiPaper: { styleOverrides: { outlined: { borderColor: 'transparent', boxShadow: raised } } } } : {}),
     MuiDialog: { styleOverrides: { paper: { borderRadius: resolved.radius.dialog } } },
-    MuiDialogTitle: { styleOverrides: { root: { fontSize: size(18), fontWeight: heading, letterSpacing: '-0.01em' } } },
+    MuiDialogTitle: { styleOverrides: { root: { fontSize: size(20), fontWeight: heading, letterSpacing: '-0.01em' } } },
     MuiDialogActions: { styleOverrides: { root: { padding: '12px 24px 24px' } } },
-    MuiAlert: { styleOverrides: { root: { fontSize: size(14) } } },
-    MuiTooltip: { styleOverrides: { tooltip: { fontSize: size(12), backgroundColor: color.ink } } },
+    MuiAlert: { styleOverrides: { root: { fontSize: size(16) } } },
+    MuiTooltip: { styleOverrides: { tooltip: { fontSize: size(14), backgroundColor: color.ink } } },
     MuiToggleButton: {
       styleOverrides: {
         root: {

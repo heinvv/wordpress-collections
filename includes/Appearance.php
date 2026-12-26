@@ -17,7 +17,7 @@ final class Appearance {
 	public const CORNERS    = array( 'square', 'default', 'round' );
 	public const DENSITY    = array( 'comfortable', 'compact' );
 	public const FONTS      = array( 'geist', 'system', 'humanist', 'serif', 'typewriter', 'roboto' );
-	public const TEXT_SIZES = array( 13, 14, 15, 16 );
+	public const TEXT_SIZES = array( 15, 16, 17, 18 );
 	public const HEADINGS   = array( 'regular', 'bold' );
 	public const STYLES     = array( 'flat', 'material' );
 	/** The colours a template can change, as in src/design/tokens.ts. */
@@ -50,7 +50,7 @@ final class Appearance {
 			'corners'   => 'default',
 			'density'   => 'comfortable',
 			'font'      => 'geist',
-			'textSize'  => 14,
+			'textSize'  => 16,
 			'headings'  => 'regular',
 			'style'     => 'flat',
 			'accent'    => '',

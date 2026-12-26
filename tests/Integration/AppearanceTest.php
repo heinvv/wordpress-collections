@@ -64,7 +64,7 @@ final class AppearanceTest extends RestTestCase {
 				'corners'  => 'default',
 				'density'  => 'compact',
 				'font'     => 'geist',
-				'textSize' => 14,
+				'textSize' => 16,
 				'headings' => 'bold',
 				'style'    => 'flat',
 				'accent'   => '#2563eb',

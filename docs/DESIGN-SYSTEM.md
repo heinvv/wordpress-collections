@@ -91,15 +91,17 @@ Geist (variable) for everything, Geist Mono for web addresses, slugs and field k
 
 | Style | Size | Weight | Line height | Use |
 |---|---|---|---|---|
-| `h1` | 28 px | 500, −0.02 em | 1.2 | Page and entry title (24 px when compact). Lighter and larger, so it leads without shouting; see the "Page titles" story |
-| `h2` | 16 px | 600 | 1.35 | Section titles, change cards |
-| `h3` | 14 px | 600 | 1.4 | Aside titles, site name |
-| `subtitle2` | 14 px | 500 | 1.4 | Field labels, entry names |
-| `body1` | 14 px | 400 | 1.5 | Default text |
-| `body2` | 13 px | 400 | 1.45 | Instructions, secondary lines |
-| `caption` | 12 px | 400 | 1.4 | Tags, sidebar group names |
-| `code` | 12 px | 400 | 1.4 | Slugs, keys, addresses |
-| `button` | 14 px | 500 | | Buttons, sentence case |
+| `h1` | 30 px | 500, −0.02 em | 1.2 | Page and entry title (26 px when compact). Lighter and larger, so it leads without shouting; see the "Page titles" story |
+| `h2` | 18 px | 600 | 1.35 | Section titles, change cards |
+| `h3` | 16 px | 600 | 1.4 | Aside titles, site name |
+| `subtitle2` | 16 px | 500 | 1.4 | Field labels, entry names |
+| `body1` | 16 px | 400 | 1.5 | Default text |
+| `body2` | 15 px | 400 | 1.45 | Instructions, secondary lines |
+| `caption` | 14 px | 400 | 1.4 | Tags, sidebar group names |
+| `code` | 14 px | 400 | 1.4 | Slugs, keys, addresses |
+| `button` | 15 px | 500 | | Buttons, sentence case |
+
+The sizes are at the default text size, 16 px; Appearance can set 15 to 18 px, and every style scales with it. Reading text is 16 px, the browser's own size, and nothing is smaller than 14 px. When compact, body text is one pixel smaller. The one exception is the Beta tag beside the version (13 px).
 
 On touch screens, inputs use 16 px text so phones do not zoom in.
 

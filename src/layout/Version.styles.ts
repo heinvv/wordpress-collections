@@ -17,8 +17,8 @@ export const BetaTag = styled('span')({
   border: `1px solid ${color.lineStrong}`,
   borderRadius: radius.tag,
   color: color.inkSoft,
-  fontSize: 11,
+  fontSize: 13,
   fontWeight: 500,
-  lineHeight: '18px',
+  lineHeight: '20px',
   cursor: 'default',
 });

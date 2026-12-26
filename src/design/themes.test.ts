@@ -30,7 +30,7 @@ describe('cleanThemeSettings', () => {
     });
     expect(cleaned).toMatchObject({ preset: 'typewriter', font: 'typewriter', textSize: 16, headings: 'bold', style: 'material' });
     expect(cleaned.colors).toEqual({ light: { primary: '#abcdef' }, dark: {} });
-    expect(cleanThemeSettings({ textSize: 20 }).textSize).toBe(14);
+    expect(cleanThemeSettings({ textSize: 20 }).textSize).toBe(16);
   });
 });
 
@@ -75,8 +75,8 @@ describe('colours someone sets', () => {
 
 describe('text and style', () => {
   it('scales the text and keeps the style', () => {
-    const resolved = resolveTheme({ ...defaultThemeSettings, textSize: 16, style: 'material', headings: 'bold' });
-    expect(resolved.textScale).toBeCloseTo(16 / 14);
+    const resolved = resolveTheme({ ...defaultThemeSettings, textSize: 18, style: 'material', headings: 'bold' });
+    expect(resolved.textScale).toBeCloseTo(18 / 16);
     expect(resolved).toMatchObject({ style: 'material', headings: 'bold' });
   });
 });
