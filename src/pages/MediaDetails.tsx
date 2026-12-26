@@ -130,6 +130,7 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
                     <span key={`${use.kind}-${use.id}`}>
                       {index > 0 && ', '}
                       <UseLink use={use} />
+                      {use.waiting && ` ${__('(in a change waiting to be published)', 'collections-dashboard')}`}
                     </span>
                   ))}
                 </Typography>

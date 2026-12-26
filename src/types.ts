@@ -173,6 +173,8 @@ export interface MediaUse {
   id: number | string;
   title: string;
   collection: string | null;
+  /** In a change that is saved but not yet published. */
+  waiting?: boolean;
 }
 
 export interface ItemDetail {

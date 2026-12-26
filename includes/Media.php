@@ -10,7 +10,14 @@ final class Media {
 
 	private const USAGE_LIMIT = 10;
 
-	public function __construct( private Permissions $permissions ) {}
+	private FieldDetector $detector;
+
+	private StagedChanges $staged;
+
+	public function __construct( private Permissions $permissions, ?FieldDetector $detector = null, ?StagedChanges $staged = null ) {
+		$this->detector = $detector ?? new FieldDetector( new Settings() );
+		$this->staged   = $staged ?? new StagedChanges();
+	}
 
 	/** Changes the title, caption, description and alt text. Fields that are left out stay. */
 	public function update( int $attachment_id, array $input ): array|\WP_Error {
@@ -42,7 +49,8 @@ final class Media {
 
 	/**
 	 * Entries, pages and settings that use a file: as featured or product image, in an image,
-	 * file or gallery field, or in text. Changes that are saved but not published are not searched.
+	 * file or gallery field, or in text. Changes that are saved but not yet published count too,
+	 * marked as waiting, so a file is not removed from under them.
 	 *
 	 * @return array<int, array{kind: string, id: int|string, title: string, collection: ?string}>
 	 */
@@ -112,6 +120,12 @@ final class Media {
 				'collection' => get_post_type( (int) $post_id ),
 			);
 		}
+		$listed = array_column( $used, 'id' );
+		foreach ( $this->staged_usage( $attachment_id ) as $waiting ) {
+			if ( 'single' === $waiting['kind'] || ! in_array( $waiting['id'], $listed, true ) ) {
+				$used[] = $waiting;
+			}
+		}
 		if ( $options ) {
 			$used[] = array(
 				'kind'       => 'single',
@@ -122,6 +136,93 @@ final class Media {
 		}
 		/** Lets a plugin add places that use a file, so it is not removed while in use. */
 		return array_slice( (array) apply_filters( 'wpcollections_media_usage', $used, $attachment_id ), 0, self::USAGE_LIMIT );
+	}
+
+	/**
+	 * Entries and settings with saved changes, not yet published, that put the file in a field.
+	 *
+	 * @return array<int, array{kind: string, id: int|string, title: string, collection: ?string, waiting: bool}>
+	 */
+	private function staged_usage( int $attachment_id ): array {
+		global $wpdb;
+		$id = (string) $attachment_id;
+		// The changes are stored serialized: the ID as a number, as text, or in an image tag in text.
+		$post_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->prepare(
+				"SELECT m.post_id FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id
+				WHERE m.meta_key = %s AND p.post_status <> 'trash' AND ( m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value LIKE %s ) LIMIT %d",
+				StagedChanges::POST_META,
+				'%' . $wpdb->esc_like( 'i:' . $id . ';' ) . '%',
+				'%' . $wpdb->esc_like( '"' . $id . '"' ) . '%',
+				'%' . $wpdb->esc_like( 'wp-image-' . $id ) . '%',
+				self::USAGE_LIMIT
+			)
+		);
+		$used = array();
+		foreach ( $post_ids as $post_id ) {
+			$post_id = (int) $post_id;
+			$fields  = $this->detector->fields( (string) get_post_type( $post_id ), $post_id );
+			if ( $this->stages( $fields, $this->staged->get( 'entry', (string) $post_id ), $attachment_id ) ) {
+				$used[] = array(
+					'kind'       => 'entry',
+					'id'         => $post_id,
+					'title'      => FieldValues::post_label( $post_id ),
+					'collection' => get_post_type( $post_id ),
+					'waiting'    => true,
+				);
+			}
+		}
+		foreach ( $this->staged->singles() as $slug => $staged ) {
+			if ( $this->stages( $this->detector->single_fields( (string) $slug ), $staged, $attachment_id ) ) {
+				$used[] = array(
+					'kind'       => 'single',
+					'id'         => (string) $slug,
+					'title'      => __( 'Site settings', 'collections-dashboard' ),
+					'collection' => null,
+					'waiting'    => true,
+				);
+			}
+		}
+		return $used;
+	}
+
+	/** Whether saved changes put the file in one of these fields. */
+	private function stages( array $fields, ?array $staged, int $attachment_id ): bool {
+		$fields = array_column( $fields, null, 'id' );
+		foreach ( (array) ( $staged['values'] ?? array() ) as $field_id => $value ) {
+			if ( isset( $fields[ $field_id ] ) && self::holds( $fields[ $field_id ], $value, $attachment_id ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Whether a value of a field holds the file: in a media field, in text, or in the fields of a group, row or block. */
+	public static function holds( array $field, mixed $value, int $attachment_id ): bool {
+		$inside = static function ( array $sub_fields, mixed $row ) use ( $attachment_id ): bool {
+			foreach ( $sub_fields as $sub_field ) {
+				if ( is_array( $row ) && self::holds( $sub_field, $row[ $sub_field['key'] ] ?? null, $attachment_id ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+		$rows = is_array( $value ) ? array_filter( $value, 'is_array' ) : array();
+		return match ( $field['type'] ?? '' ) {
+			'image', 'file' => is_scalar( $value ) && (string) $attachment_id === (string) $value,
+			'gallery' => is_array( $value ) && in_array( (string) $attachment_id, array_map( 'strval', array_filter( $value, 'is_scalar' ) ), true ),
+			'wysiwyg' => is_string( $value ) && str_contains( $value, 'wp-image-' . $attachment_id . '"' ),
+			'group' => $inside( (array) ( $field['subFields'] ?? array() ), $value ),
+			'repeater' => (bool) array_filter( $rows, static fn( array $row ) => $inside( (array) ( $field['subFields'] ?? array() ), $row ) ),
+			'flexible_content' => (bool) array_filter(
+				$rows,
+				static function ( array $row ) use ( $field, $inside ): bool {
+					$layouts = array_column( (array) ( $field['layouts'] ?? array() ), null, 'name' );
+					return $inside( (array) ( $layouts[ $row['acf_fc_layout'] ?? '' ]['subFields'] ?? array() ), $row );
+				}
+			),
+			default => false,
+		};
 	}
 
 	/**

@@ -54,6 +54,15 @@ final class StagedChanges {
 		delete_post_meta( (int) $id, self::TIME_META );
 	}
 
+	/**
+	 * The saved changes of options pages, by their slug.
+	 *
+	 * @return array<string, array>
+	 */
+	public function singles(): array {
+		return array_filter( (array) get_option( self::OPTION, array() ), 'is_array' );
+	}
+
 	/** @return array<int, array{kind: string, id: string}> */
 	public function all( array $post_types ): array {
 		$items = array();

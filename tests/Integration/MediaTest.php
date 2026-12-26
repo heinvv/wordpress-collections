@@ -182,4 +182,37 @@ final class MediaTest extends RestTestCase {
 		$this->assertNotNull( get_post( $this->image ) );
 		$this->assertNull( get_post( $unused ) );
 	}
+
+	public function test_a_file_in_a_change_that_is_not_published_yet_is_not_removed(): void {
+		$post = self::factory()->post->create( array( 'post_title' => 'Spring news' ) );
+		( new \CollectionsDashboard\StagedChanges() )->set( 'entry', (string) $post, array( 'core:featured_image' => $this->image ), array( 'core:featured_image' => null ) );
+
+		$used = $this->call( 'GET', '/media/' . $this->image . '/usage' )->get_data()['usedIn'];
+		$this->assertSame( array( $post ), array_column( $used, 'id' ) );
+		$this->assertTrue( $used[0]['waiting'] );
+		$this->assertSame( 409, $this->call( 'DELETE', '/media/' . $this->image )->get_status() );
+	}
+
+	public function test_a_number_in_a_waiting_change_is_not_a_file(): void {
+		$post = self::factory()->post->create();
+		( new \CollectionsDashboard\StagedChanges() )->set( 'entry', (string) $post, array( 'core:post_title' => (string) $this->image ), array() );
+
+		$this->assertSame( array(), $this->call( 'GET', '/media/' . $this->image . '/usage' )->get_data()['usedIn'] );
+	}
+
+	public function test_a_file_inside_a_row_of_a_repeater_is_found(): void {
+		$repeater = array(
+			'type'      => 'repeater',
+			'subFields' => array(
+				array( 'key' => 'field_caption', 'type' => 'text' ),
+				array( 'key' => 'field_photo', 'type' => 'image' ),
+			),
+		);
+		$rows     = array( array( 'field_caption' => 'One', 'field_photo' => 7 ), array( 'field_caption' => '42', 'field_photo' => 42 ) );
+
+		$this->assertTrue( Media::holds( $repeater, $rows, 42 ) );
+		$this->assertFalse( Media::holds( $repeater, array( array( 'field_caption' => '42' ) ), 42 ), 'A caption that happens to be the number.' );
+		$this->assertTrue( Media::holds( array( 'type' => 'gallery' ), array( 3, '42' ), 42 ) );
+		$this->assertTrue( Media::holds( array( 'type' => 'wysiwyg' ), '<img class="wp-image-42" src="x">', 42 ) );
+	}
 }
