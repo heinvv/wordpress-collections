@@ -110,9 +110,11 @@ add_action( 'wpcollections_enqueue_scripts', static function (): void {
 ( function () {
 	const { React, registerFieldType } = window.wpCollections;
 	const h = React.createElement;
+	// A stored value can be anything, such as -1 typed in wp-admin: keep it to 0–5.
+	const stars = ( value ) => Math.max( 0, Math.min( 5, Math.trunc( Number( value ) ) || 0 ) );
 
 	const Stars = ( { value, onChange, controlId, field } ) => {
-		const current = Number( value ) || 0;
+		const current = stars( value );
 		return h( 'div', { id: controlId, role: 'radiogroup', 'aria-label': field.label },
 			[ 1, 2, 3, 4, 5 ].map( ( star ) =>
 				h( 'button', {
@@ -129,7 +131,7 @@ add_action( 'wpcollections_enqueue_scripts', static function (): void {
 
 	registerFieldType( 'stars', {
 		control: Stars,                                   // in the form
-		format: ( value ) => '★'.repeat( Number( value ) ), // in the list, the review and previews
+		format: ( value ) => '★'.repeat( stars( value ) ),  // in the list, the review and previews
 	} );
 } )();
 ```

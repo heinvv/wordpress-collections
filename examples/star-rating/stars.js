@@ -2,9 +2,11 @@
 ( function () {
 	const { React, registerFieldType } = window.wpCollections;
 	const h = React.createElement;
+	// A stored value can be anything, such as -1 or 1e9 typed in wp-admin: keep it to 0–5.
+	const stars = ( value ) => Math.max( 0, Math.min( 5, Math.trunc( Number( value ) ) || 0 ) );
 
 	const Stars = ( { value, onChange, controlId, field } ) => {
-		const current = Number( value ) || 0;
+		const current = stars( value );
 		return h(
 			'div',
 			{ id: controlId, role: 'radiogroup', 'aria-label': field.label, style: { display: 'flex', gap: 4 } },
@@ -30,6 +32,6 @@
 	registerFieldType( 'stars', {
 		control: Stars,
 		// In the list, the review and previews.
-		format: ( value ) => '★'.repeat( Number( value ) ),
+		format: ( value ) => '★'.repeat( stars( value ) ),
 	} );
 } )();
