@@ -14,6 +14,7 @@ final class AdminScreen {
 		'permissions' => AdminMenu::SLUG,
 		'setup'       => SetupAdmin::SLUG,
 		'appearance'  => AppearanceAdmin::SLUG,
+		'sign-in'     => AppearanceAdmin::SIGN_IN,
 	);
 
 	private const ROOT = 'wpcollections-admin';
@@ -87,6 +88,7 @@ final class AdminScreen {
 				'permissions' => AdminMenu::permissions_url(),
 				'setup'       => SetupAdmin::url(),
 				'appearance'  => AppearanceAdmin::url(),
+				'signIn'      => AppearanceAdmin::sign_in_url(),
 				'users'       => admin_url( 'users.php' ),
 			),
 		);

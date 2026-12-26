@@ -64,5 +64,5 @@ The component gets `slot`, `siteName`, `person` (`name`, `email`) and `canAdmini
 
 ## Not yet
 
-- The sign-in page. Change it under Collections → Appearance → Sign-in page, or with its own CSS there; it posts to wp-login.php, so `authenticate` and `wp_login` filters still run. When it is switched off, wp-login.php has its own `login_head`, `login_message` and `login_footer` hooks.
+- The sign-in page. Change it under Collections → Sign-in page in wp-admin, or with its own CSS there; it posts to wp-login.php, so `authenticate` and `wp_login` filters still run. When it is switched off, wp-login.php has its own `login_head`, `login_message` and `login_footer` hooks.
 - A setting in Setup for an agency name and logo, without code. Ask if you want it: it would fill `sidebar.bottom` through this same API.

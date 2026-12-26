@@ -29,7 +29,7 @@ Changes preview live in the app beside the options and only apply to everyone af
 
 ### Sign-in page
 
-People sign in on `{app}/sign-in` (by default `/data/sign-in`), drawn in the theme: its colours, font, logo and name. Under **Sign-in page** an administrator chooses:
+People sign in on `{app}/sign-in` (by default `/data/sign-in`), drawn in the theme: its colours, font, logo and name. On **Collections → Sign-in page** in wp-admin, a page of its own next to Appearance, an administrator chooses:
 
 | Setting | Values |
 | --- | --- |
@@ -41,7 +41,7 @@ People sign in on `{app}/sign-in` (by default `/data/sign-in`), drawn in the the
 | Font | The template's, or one of the six fonts |
 | CSS for the sign-in page | Printed after the app's custom CSS, which the page also gets, so `--wpc-*` variables set there apply. Needs `edit_css`. |
 
-**Show it in the preview** switches the preview to the sign-in page, which follows every change too.
+The page shows a preview of the sign-in page beside the choices, which follows every change. Colours, font and logo come from the template saved on Appearance.
 
 The form posts to wp-login.php with `log`, `pwd`, `rememberme` and `redirect_to`, so WordPress signs people in as always and two-factor and security plugins keep working; they may show their own step on wp-login.php. A failed attempt comes back to the page with a message (the `wp_login_failed` action). Forgotten and new passwords use WordPress's own screens. Someone who opens an address in the app while signed out comes back to it after signing in.
 

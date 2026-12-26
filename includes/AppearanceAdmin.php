@@ -10,6 +10,8 @@ namespace CollectionsDashboard;
 final class AppearanceAdmin {
 
 	public const SLUG    = 'collections-dashboard-appearance';
+	/** The sign-in page has a page of its own, right under Appearance. */
+	public const SIGN_IN = 'collections-dashboard-sign-in';
 	/** The app listens for preview messages only when it was opened with this query argument. */
 	public const PREVIEW = 'wpcollections_preview';
 
@@ -17,6 +19,10 @@ final class AppearanceAdmin {
 
 	public static function url(): string {
 		return admin_url( 'admin.php?page=' . self::SLUG );
+	}
+
+	public static function sign_in_url(): string {
+		return admin_url( 'admin.php?page=' . self::SIGN_IN );
 	}
 
 	public function register(): void {
@@ -28,8 +34,9 @@ final class AppearanceAdmin {
 	public function add_menu(): void {
 		global $submenu;
 		add_submenu_page( AdminMenu::SLUG, __( 'Appearance', 'collections-dashboard' ), __( 'Appearance', 'collections-dashboard' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
+		add_submenu_page( AdminMenu::SLUG, __( 'Sign-in page', 'collections-dashboard' ), __( 'Sign-in page', 'collections-dashboard' ), Role::ADMINISTER, self::SIGN_IN, array( $this, 'render_sign_in' ) );
 		$items = $submenu[ AdminMenu::SLUG ] ?? array();
-		$mine  = array_filter( $items, static fn( array $item ) => self::SLUG === $item[2] );
+		$mine  = array_filter( $items, static fn( array $item ) => in_array( $item[2], array( self::SLUG, self::SIGN_IN ), true ) );
 		$setup = array_filter( $items, static fn( array $item ) => SetupAdmin::SLUG === $item[2] );
 		$rest  = array_diff_key( $items, $mine );
 		$at    = $setup ? array_search( array_key_first( $setup ), array_keys( $rest ), true ) + 1 : 1;
@@ -49,9 +56,9 @@ final class AppearanceAdmin {
 		return is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Appearance saved. Everyone sees it from the next page they open.', 'collections-dashboard' ) );
 	}
 
-	/** The media library, for choosing a logo. */
+	/** The media library, for choosing a logo or the sign-in page's picture. */
 	public function enqueue( string $hook ): void {
-		if ( AdminScreen::screen_of( $hook ) === 'appearance' ) {
+		if ( in_array( AdminScreen::screen_of( $hook ), array( 'appearance', 'sign-in' ), true ) ) {
 			wp_enqueue_media();
 		}
 	}
@@ -62,5 +69,13 @@ final class AppearanceAdmin {
 			wp_die( esc_html__( 'You cannot change how Collections looks.', 'collections-dashboard' ), 403 );
 		}
 		AdminScreen::render( 'appearance' );
+	}
+
+	/** The sign-in page's settings beside a preview of it, made in src/admin. */
+	public function render_sign_in(): void {
+		if ( ! current_user_can( Role::ADMINISTER ) ) {
+			wp_die( esc_html__( 'You cannot change how Collections looks.', 'collections-dashboard' ), 403 );
+		}
+		AdminScreen::render( 'sign-in' );
 	}
 }
