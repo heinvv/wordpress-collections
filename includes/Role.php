@@ -16,8 +16,20 @@ final class Role {
 	private const DASHBOARDS    = 'wpcollections_role_dashboards';
 	private const OPTION        = 'wpcollections_role_version';
 	private const ROLE_VERSION = '1';
+	/** Set once the default roles have had their access, so an administrator's later choice stays. */
+	private const DEFAULTS     = 'wpcollections_role_defaults';
+	/** The WordPress roles that work in Collections from the start, with the WordPress dashboard closed. */
+	public const DEFAULT_ROLES = array( 'editor', 'author', 'contributor' );
 
 	public static function install(): void {
+		if ( false === get_option( self::DEFAULTS ) ) {
+			// A new site: the people who write and edit content work in Collections, not in wp-admin.
+			// Their dashboard is closed, as for every role that uses Collections until an administrator opens it.
+			foreach ( self::DEFAULT_ROLES as $name ) {
+				get_role( $name )?->add_cap( self::ACCESS );
+			}
+			add_option( self::DEFAULTS, '1', '', false );
+		}
 		add_role(
 			self::NAME,
 			__( 'Data manager', 'collections-dashboard' ),
@@ -35,6 +47,10 @@ final class Role {
 	}
 
 	public static function ensure(): void {
+		// A site that set up its roles before there were defaults keeps them as they are.
+		if ( false !== get_option( self::OPTION ) && false === get_option( self::DEFAULTS ) ) {
+			add_option( self::DEFAULTS, '1', '', false );
+		}
 		if ( get_option( self::OPTION ) !== self::ROLE_VERSION ) {
 			self::install();
 		}
@@ -42,7 +58,8 @@ final class Role {
 
 	/**
 	 * The role itself stays, so people who have it do not lose their only role
-	 * while the plugin is switched off for a moment.
+	 * while the plugin is switched off for a moment. The defaults are not given again
+	 * when it comes back on.
 	 */
 	public static function deactivate(): void {
 		delete_option( self::OPTION );
