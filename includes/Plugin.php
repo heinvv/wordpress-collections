@@ -7,18 +7,7 @@ final class Plugin {
 	public static function start(): void {
 		$settings       = new Settings();
 		$field_types    = FieldTypes\FieldTypes::built_in();
-		$field_sources  = new Sources\FieldSources(
-			new Sources\WordPressSource(),
-			new Sources\WooCommerceSource(),
-			new Sources\TaxonomySource(),
-			new Sources\AcfSource( $field_types ),
-			new Sources\MetaBoxSource( $field_types ),
-			new Sources\PodsSource( $field_types ),
-			new Sources\MetaSource(),
-			new Sources\YoastSource( $settings ),
-			new Sources\RankMathSource( $settings ),
-			new Sources\AioseoSource( $settings )
-		);
+		$field_sources  = Sources\FieldSources::built_in( $settings, $field_types );
 		$field_detector = new FieldDetector( $settings, $field_sources );
 		$field_detector->register();
 		$field_values   = new FieldValues( $field_sources, $field_types );
