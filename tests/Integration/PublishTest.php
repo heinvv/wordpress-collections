@@ -102,6 +102,35 @@ final class PublishTest extends RestTestCase {
 		$this->assertSame( 'Mine', get_post( $this->post )->post_title );
 	}
 
+	public function test_a_field_that_became_read_only_after_saving_is_not_published(): void {
+		$this->save_title( 'Mine' );
+		$archived = static fn( string $reason, array $field ) => 'core:post_title' === $field['id'] ? 'This event is archived.' : $reason;
+		add_filter( 'wpcollections_read_only_reason', $archived, 10, 2 );
+
+		$result = $this->publish();
+		remove_filter( 'wpcollections_read_only_reason', $archived, 10 );
+
+		$this->assertSame( 'failed', $result['status'] );
+		$this->assertStringContainsString( 'This event is archived.', $result['message'] );
+		$this->assertSame( 'Live title', get_post( $this->post )->post_title );
+		$this->assertCount( 1, $this->call( 'GET', '/changes' )->get_data(), 'the change is still waiting' );
+	}
+
+	public function test_a_check_on_several_fields_runs_again_when_publishing(): void {
+		$this->save_title( 'Mine' );
+		$check = static fn( array $problems, array $fields, array $values ) => 'Mine' === ( $values['core:post_title'] ?? null )
+			? $problems + array( 'core:post_title' => 'Not now.' )
+			: $problems;
+		add_filter( 'wpcollections_entry_problems', $check, 10, 3 );
+
+		$result = $this->publish();
+		remove_filter( 'wpcollections_entry_problems', $check, 10 );
+
+		$this->assertSame( 'failed', $result['status'] );
+		$this->assertSame( 'Live title', get_post( $this->post )->post_title );
+		$this->assertSame( 'published', $this->publish()['status'] );
+	}
+
 	public function test_publishing_without_changes_does_nothing(): void {
 		$this->assertSame( 'unchanged', $this->publish()['status'] );
 	}
