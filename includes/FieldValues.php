@@ -264,6 +264,8 @@ final class FieldValues {
 			'fileName'  => wp_basename( $file ?: $url ),
 			'alt'       => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
 			'isImage'   => $is_image,
+			// An edited image keeps its original, which can be brought back.
+			'hasOriginal' => $is_image && ImageEditing::has_original( $attachment_id ),
 			'url'       => $url,
 			'thumbnail' => $is_image ? $version( wp_get_attachment_image_url( $attachment_id, 'medium' ) ?: $url ) : null,
 			'large'     => $is_image ? $version( wp_get_attachment_image_url( $attachment_id, 'large' ) ?: $url ) : null,

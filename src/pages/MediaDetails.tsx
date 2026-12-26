@@ -17,8 +17,9 @@ import { useMessages } from '../components/Messages';
 import { formatMoment } from '../format';
 import { mediaKind } from '../components/mediaKind';
 import { useStartData } from '../layout/useStartData';
-import { useDeleteMedia, useDescribeMedia, useMediaUsage, useReplaceMedia } from '../queries';
+import { useDeleteMedia, useDescribeMedia, useMediaUsage, useReplaceMedia, useRestoreImage } from '../queries';
 import type { MediaFile, MediaUse } from '../types';
+import { ImageEditor } from './ImageEditor';
 import { AudioPreview, DocumentPreview, FactsRow, Preview, VideoPreview } from './MediaPage.styles';
 
 /** The file itself: an image, a player for video and audio, or the browser's PDF viewer. */
@@ -54,6 +55,8 @@ interface MediaDetailsProps {
 export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
   const [details, setDetails] = useState({ title: file.title, alt: file.alt, caption: file.caption ?? '', description: file.description ?? '' });
   const [isRemoving, setIsRemoving] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const restore = useRestoreImage();
   const replaceInput = useRef<HTMLInputElement>(null);
   const describe = useDescribeMedia();
   const remove = useDeleteMedia();
@@ -173,12 +176,40 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
               {__('Replace file', 'collections-dashboard')}
             </Button>
           )}
+          {file.isImage && <Button onClick={() => setIsEditing(true)}>{__('Edit image', 'collections-dashboard')}</Button>}
+          {file.hasOriginal && (
+            <Button
+              variant="text"
+              loading={restore.isPending}
+              onClick={() =>
+                restore.mutate(file.id, {
+                  onSuccess: () => {
+                    tell(__('The original image is back.', 'collections-dashboard'));
+                    onClose();
+                  },
+                  onError: tellProblem,
+                })
+              }
+            >
+              {__('Restore original', 'collections-dashboard')}
+            </Button>
+          )}
           <Grow />
           <Button variant="contained" loading={describe.isPending} onClick={save}>
             {__('Save', 'collections-dashboard')}
           </Button>
         </DialogActions>
       </Dialog>
+      {isEditing && (
+        <ImageEditor
+          file={file}
+          onClose={() => setIsEditing(false)}
+          onSaved={() => {
+            setIsEditing(false);
+            onClose();
+          }}
+        />
+      )}
       <ConfirmDialog
         isOpen={isRemoving && usedIn.length > 0}
         title={__('This file is still used', 'collections-dashboard')}

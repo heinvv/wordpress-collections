@@ -169,6 +169,25 @@ export const useRemoveMediaFiles = () => {
   });
 };
 
+/** Turns, mirrors, crops or scales an image; the original is kept. */
+export const useEditImage = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: ({ id, ...edit }: { id: number; rotate: number; flipH: boolean; flipV: boolean; crop?: { x: number; y: number; width: number; height: number }; width?: number }) =>
+      request<MediaFile>('POST', `/media/${id}/edit`, edit),
+    onSuccess: () => refresh('media', 'item'),
+  });
+};
+
+/** Brings back an image as it was uploaded. */
+export const useRestoreImage = () => {
+  const refresh = useRefresh();
+  return useMutation({
+    mutationFn: (id: number) => request<MediaFile>('POST', `/media/${id}/restore`),
+    onSuccess: () => refresh('media', 'item'),
+  });
+};
+
 export const useMediaUsage = (id: number | null) =>
   useQuery({
     queryKey: ['media-usage', id],

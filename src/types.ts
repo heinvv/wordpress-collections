@@ -118,6 +118,8 @@ export interface MediaFile {
   fileName: string;
   alt: string;
   isImage: boolean;
+  /** An edited image keeps its original, which can be brought back. */
+  hasOriginal?: boolean;
   url: string;
   thumbnail: string | null;
   large: string | null;

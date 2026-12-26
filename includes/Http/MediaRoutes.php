@@ -6,6 +6,7 @@ use WP_Error;
 use WP_REST_Request;
 use CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\ImageEditing;
 use CollectionsDashboard\Media;
 use CollectionsDashboard\MediaLibrary;
 use CollectionsDashboard\Permissions;
@@ -15,13 +16,17 @@ final class MediaRoutes extends Routes {
 
 	private MediaLibrary $library;
 
+	private ImageEditing $editing;
+
 	public function __construct(
 		private Entries $entries,
 		private Permissions $permissions,
 		private Media $media,
-		?MediaLibrary $library = null
+		?MediaLibrary $library = null,
+		?ImageEditing $editing = null
 	) {
 		$this->library = $library ?? new MediaLibrary();
+		$this->editing = $editing ?? new ImageEditing( $permissions );
 	}
 
 	public function register(): void {
@@ -32,6 +37,8 @@ final class MediaRoutes extends Routes {
 		$this->route( 'POST', '/media/remove', array( $this, 'delete_many_media' ) );
 		$this->route( 'GET', '/media/(?P<id>\d+)/usage', array( $this, 'media_usage' ) );
 		$this->route( 'POST', '/media/(?P<id>\d+)/file', array( $this, 'replace_media' ) );
+		$this->route( 'POST', '/media/(?P<id>\d+)/edit', array( $this, 'edit_image' ) );
+		$this->route( 'POST', '/media/(?P<id>\d+)/restore', array( $this, 'restore_image' ) );
 	}
 
 	public function list_media( WP_REST_Request $request ): array {
@@ -96,6 +103,14 @@ final class MediaRoutes extends Routes {
 			return self::not_found();
 		}
 		return array( 'usedIn' => $this->media->usage( $attachment_id ) );
+	}
+
+	public function edit_image( WP_REST_Request $request ): array|WP_Error {
+		return $this->editing->edit( (int) $request['id'], (array) $request->get_json_params() );
+	}
+
+	public function restore_image( WP_REST_Request $request ): array|WP_Error {
+		return $this->editing->restore( (int) $request['id'] );
 	}
 
 	public function replace_media( WP_REST_Request $request ): array|WP_Error {
