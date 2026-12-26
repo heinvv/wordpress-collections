@@ -118,6 +118,9 @@ export const makeTheme = (resolved: ResolvedTheme) => {
         notchedOutline: { borderColor: color.lineStrong },
       },
     },
+    // The label sits by the size of the field around the input, so it is small too: else it rests too low in the box.
+    MuiTextField: { defaultProps: { size: 'small' } },
+    MuiFormControl: { defaultProps: { size: 'small' } },
     MuiSelect: { defaultProps: { size: 'small' } },
     MuiAutocomplete: { defaultProps: { size: 'small' } },
     MuiCheckbox: { defaultProps: { size: 'small' } },
