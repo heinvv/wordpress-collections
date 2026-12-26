@@ -17,7 +17,7 @@ Eight templates, the six colours that set the look in light and dark mode, six f
 | Template | Repository (default), Paper, Slate, Contrast, Compact, Ocean, Typewriter, Material | Sets the colours for light and dark mode, and the corners, density, font, style and headings that suit it. Choosing one starts again from it: colours someone set are cleared; the text size, logo and custom CSS stay. |
 | Colours | A hex colour per colour and mode | Background, Sidebar, Text, Secondary text, Lines and Accent come first; **All 21 colours** shows the rest. The shades in between (hover, selected, softer text, field borders, the accent under the pointer, text on the accent) follow the six unless they are set too. Each shows its contrast with the text, in red under 4.5:1. **Make dark mode from light** fills in the dark colours from the light ones. |
 | Font | Geist, System, Humanist, Serif, Typewriter, Roboto | None is downloaded: Geist comes with the plugin; the others are font stacks of fonts on people's devices (Typewriter is Courier, Roboto falls back to Helvetica or Arial). |
-| Text size | 13, 14 (default), 15, 16 px | Scales all text in the app. |
+| Text size | 15, 16 (default), 17, 18 px | The size of reading text; all other text scales with it. A site that saved 13 or 14 px before gets 16 px. |
 | Headings | Regular, Bold | |
 | Corners | Square, Default, Round | Sets the corner radius of tags, list items, controls, panels and dialogs. |
 | Density | Comfortable, Compact | Compact uses smaller controls, text and table cells, so more rows fit. |

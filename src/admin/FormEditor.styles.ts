@@ -1,5 +1,5 @@
 import { styled } from '@mui/material/styles';
-import { color, font, radius } from '../design/tokens';
+import { color, radius } from '../design/tokens';
 
 /** The editor inside a section, edge to edge, on a soft ground so the cards stand out as the form. */
 export const Editor = styled('div')(({ theme }) => ({
@@ -165,6 +165,6 @@ export const Details = styled('dl')(({ theme }) => ({
   '& dd': { margin: 0 },
 }));
 
-export const Key = styled('code')({ fontFamily: font.code, fontSize: 12, wordBreak: 'break-all' });
+export const Key = styled('code')(({ theme }) => ({ ...theme.typography.code, wordBreak: 'break-all' }));
 
 export const LiveRegion = styled('div')({ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' });

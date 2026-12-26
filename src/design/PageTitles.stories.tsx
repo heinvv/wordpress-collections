@@ -11,7 +11,7 @@ import { color, radius } from './tokens';
  */
 const options = [
   { name: 'Before: 24 px, weight 600', style: { fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em' } },
-  { name: 'Now: 28 px, weight 500', style: { fontSize: 28, fontWeight: 500, letterSpacing: '-0.02em' } },
+  { name: 'Now: 30 px, weight 500', style: { fontSize: 30, fontWeight: 500, letterSpacing: '-0.02em' } },
 ];
 
 const frame = { border: `1px solid ${color.line}`, borderRadius: radius.panel, padding: '24px 32px', backgroundColor: color.background, display: 'flex', flexDirection: 'column', gap: 3 } as const;

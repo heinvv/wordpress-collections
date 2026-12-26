@@ -17,7 +17,8 @@ declare global {
 export type Corners = 'square' | 'default' | 'round';
 export type Density = 'comfortable' | 'compact';
 export type FontChoice = 'geist' | 'system' | 'humanist' | 'serif' | 'typewriter' | 'roboto';
-export type TextSize = 13 | 14 | 15 | 16;
+/** The size of reading text in px; the other sizes follow from it (src/theme.ts). */
+export type TextSize = 15 | 16 | 17 | 18;
 export type Headings = 'regular' | 'bold';
 /** Flat: lines and no shadows. Material: raised cards and menus, and buttons in capitals, as MUI's own look. */
 export type SurfaceStyle = 'flat' | 'material';
@@ -44,7 +45,7 @@ export interface ThemeSettings {
 /** The colours the colour editor shows first; the others follow from them unless set too. */
 export const keyColors = ['background', 'sidebar', 'ink', 'textSecondary', 'line', 'primary'] as const satisfies readonly ColorToken[];
 
-export const textSizes: TextSize[] = [13, 14, 15, 16];
+export const textSizes: TextSize[] = [15, 16, 17, 18];
 
 export interface Preset {
   label: string;
@@ -175,7 +176,7 @@ export const defaultThemeSettings: ThemeSettings = {
   corners: 'default',
   density: 'comfortable',
   font: 'geist',
-  textSize: 14,
+  textSize: 16,
   headings: 'regular',
   style: 'flat',
   accent: '',
@@ -326,7 +327,7 @@ export const resolveTheme = (settings: ThemeSettings): ResolvedTheme => {
     radius: cornerScales[settings.corners],
     density: settings.density,
     fontFamily: fonts[settings.font],
-    textScale: settings.textSize / 14,
+    textScale: settings.textSize / 16,
     headings: settings.headings,
     style: settings.style,
   };

@@ -65,7 +65,7 @@ export const ColourInput = styled('input')({
   cursor: 'pointer',
 });
 
-export const CssEditor = styled('div')({ '& textarea': { fontFamily: font.code, fontSize: 12.5, lineHeight: 1.5 } });
+export const CssEditor = styled('div')({ '& textarea': { fontFamily: font.code, fontSize: 14, lineHeight: 1.5 } });
 
 /** The templates as cards in a grid, each with a small picture of the app in its colours. */
 export const TemplateGrid = styled('div')(({ theme }) => ({
@@ -158,5 +158,5 @@ export const Variables = styled('ul')(({ theme }) => ({
   padding: 0,
   listStyle: 'none',
   columns: 2,
-  '& li': { fontFamily: font.code, fontSize: 12, lineHeight: 1.7 },
+  '& li': { ...theme.typography.code, lineHeight: 1.7 },
 }));
