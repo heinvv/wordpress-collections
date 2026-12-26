@@ -38,7 +38,7 @@ final class Entries {
 		$this->open_entry      = new OpenEntry( $this->items, $form, $values, $staged_changes, $permissions );
 		$this->save_entry      = new SaveEntry( $this->items, $form, $detector, $values, $staged_changes, $permissions );
 		$this->review_changes  = new ReviewChanges( $this->items, $values );
-		$this->publish_changes = new PublishChanges( $this->items, $values, $staged_changes, $permissions );
+		$this->publish_changes = new PublishChanges( $this->items, $form, $values, $staged_changes, $permissions );
 		$this->discard_changes = new DiscardChanges( $this->items, $staged_changes, $permissions );
 		$this->trash_entry     = new TrashEntry( $staged_changes, $permissions );
 	}

@@ -16,6 +16,7 @@ final class PublishChanges {
 
 	public function __construct(
 		private Items $items,
+		private EntryForm $form,
 		private FieldValues $values,
 		private StagedChanges $staged_changes,
 		private Permissions $permissions
@@ -32,6 +33,10 @@ final class PublishChanges {
 		$change = $this->items->change( $item );
 		if ( $change->is_empty() ) {
 			return array( 'status' => 'unchanged' );
+		}
+		$refused = $this->refusal( $item, $change );
+		if ( $refused ) {
+			return self::failed( $refused );
 		}
 		$is_sent_for_review = $item->can_be_reviewed()
 			&& ! $this->permissions->can( 'publish', $item->kind(), $item->id() )
@@ -61,6 +66,44 @@ final class PublishChanges {
 		/** Lets a site clear its cache or rebuild after something was published. */
 		do_action( 'wpcollections_published', $item->kind(), $object_id );
 		return array( 'status' => $status );
+	}
+
+	/**
+	 * A change waits between saving and publishing, and the entry can change meanwhile.
+	 * Ask again what saving asked: whether each changed field may still be changed
+	 * (`wpcollections_read_only_reason`), and whether the fields still fit together
+	 * (`wpcollections_entry_problems`).
+	 */
+	private function refusal( Item $item, Change $change ): ?\WP_Error {
+		$editable  = array_column( $item->fields(), 'supported', 'id' );
+		$form      = $this->form->fields( $item );
+		$object_id = $item->object_id();
+		$problems  = array();
+		foreach ( $form as $field ) {
+			if ( $change->has( $field['id'] ) && ! $field['supported'] && ! empty( $editable[ $field['id'] ] ) ) {
+				/* translators: 1: field label, 2: why the field cannot be changed */
+				$problems[ $field['id'] ] = sprintf( __( '%1$s can no longer be changed: %2$s', 'collections-dashboard' ), $field['label'], $field['notice'] );
+			}
+		}
+		if ( ! $problems ) {
+			$after_publishing = array();
+			foreach ( $form as $field ) {
+				$after_publishing[ $field['key'] ] = $change->value( $field['id'], fn() => $this->values->read( $field, $object_id ) );
+			}
+			/** This filter is documented in includes/Entries/SaveEntry.php. */
+			$problems = (array) apply_filters( 'wpcollections_entry_problems', array(), $form, $after_publishing, $item->kind(), $object_id );
+		}
+		if ( ! $problems ) {
+			return null;
+		}
+		return new \WP_Error(
+			'wpcollections_invalid',
+			implode( ' ', array_map( 'strval', $problems ) ),
+			array(
+				'status' => 422,
+				'fields' => $problems,
+			)
+		);
 	}
 
 	/** Turns "live" into "pending". Returns whether the entry will be waiting for review. */
