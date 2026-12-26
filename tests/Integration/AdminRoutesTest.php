@@ -49,6 +49,7 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertSame( 'setup', AdminScreen::screen_of( 'collections_page_collections-dashboard-setup' ) );
 		$this->assertSame( 'permissions', AdminScreen::screen_of( 'toplevel_page_collections-dashboard' ) );
 		$this->assertSame( 'appearance', AdminScreen::screen_of( 'collections_page_collections-dashboard-appearance' ) );
+		$this->assertSame( 'sign-in', AdminScreen::screen_of( 'collections_page_collections-dashboard-sign-in' ) );
 		$this->assertNull( AdminScreen::screen_of( 'edit.php' ) );
 	}
 

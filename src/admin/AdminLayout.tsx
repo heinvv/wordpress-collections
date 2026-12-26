@@ -13,6 +13,7 @@ const pageName = () =>
   ({
     setup: __('Setup', 'collections-dashboard'),
     appearance: __('Appearance', 'collections-dashboard'),
+    'sign-in': __('Sign-in page', 'collections-dashboard'),
     permissions: __('Permissions', 'collections-dashboard'),
   })[adminConfig.screen ?? 'setup'];
 

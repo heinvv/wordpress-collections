@@ -8,19 +8,19 @@ import Typography from '@mui/material/Typography';
 import DeleteIcon from '@mui/icons-material/DeleteOutlined';
 import DownloadIcon from '@mui/icons-material/FileDownloadOutlined';
 import { __, _x, sprintf } from '@wordpress/i18n';
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { cleanThemeSettings, fonts as fontFamilies, textSizes, withoutAccent, type Mode, type ThemeSettings } from '../design/themes';
-import type { SignInSettings } from '../sign-in/signInConfig';
 import { lightColor } from '../design/tokens';
-import { adminRequest, useAdminChange, useAppearance, type AppearanceState, type Brand, type Told } from './adminApi';
+import { adminConfig, adminRequest, useAdminChange, useAppearance, type AppearanceState, type Brand, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row } from './AdminLayout.styles';
 import { BrandPicker } from './appearance/BrandPicker';
 import { Options } from './appearance/Options';
 import { useHeaderSave } from './headerSave';
-import { SignInEditor } from './appearance/SignInEditor';
+import { fontNames } from './appearance/fontNames';
+import { usePreview } from './appearance/usePreview';
 import { ColorEditor } from './appearance/ColorEditor';
 import { TemplateGallery, ThemeSwatch } from './appearance/TemplateGallery';
 import { Choices, Columns, CssEditor, FontName, Preview, SavedItem, SavedList, Variables } from './AppearanceScreen.styles';
@@ -33,14 +33,6 @@ const corners = { square: __('Square', 'collections-dashboard'), default: _x('De
 const densities = { comfortable: __('Comfortable', 'collections-dashboard'), compact: __('Compact', 'collections-dashboard') } as const;
 const headings = { regular: _x('Regular', 'headings', 'collections-dashboard'), bold: __('Bold', 'collections-dashboard') } as const;
 const styles = { flat: __('Flat, with lines', 'collections-dashboard'), material: __('Material, raised', 'collections-dashboard') } as const;
-const fontNames = {
-  geist: 'Geist',
-  system: __('System', 'collections-dashboard'),
-  humanist: __('Humanist', 'collections-dashboard'),
-  serif: __('Serif', 'collections-dashboard'),
-  typewriter: __('Typewriter', 'collections-dashboard'),
-  roboto: 'Roboto',
-} as const;
 const sizes = Object.fromEntries(textSizes.map((value) => [String(value), sprintf(/* translators: %d: a number of pixels */ __('%d px', 'collections-dashboard'), value)])) as Record<string, string>;
 
 /** CSS variable names for the colours, as src/design/tokens.ts prints them. */
@@ -49,24 +41,6 @@ const radiusVariableNames = ['tag', 'item', 'control', 'panel', 'dialog'].map((t
 
 /** What the form starts from: the saved theme, with the older accent setting as colours. */
 const startingTheme = (theme: unknown) => withoutAccent(cleanThemeSettings(theme));
-
-/** Sends the theme and CSS being chosen to the app in the frame (src/design/AppTheme.tsx), which shows them without saving. */
-const usePreview = (frame: React.RefObject<HTMLIFrameElement | null>, theme: ThemeSettings, css: string | null, mode: Mode | null, login: SignInSettings, loginImage: string | null) => {
-  const send = useCallback(() => {
-    frame.current?.contentWindow?.postMessage({ type: 'wpcollections-preview', theme, css, mode, login, loginImage }, window.location.origin);
-  }, [frame, theme, css, mode, login, loginImage]);
-  useEffect(send, [send]);
-  useEffect(() => {
-    const ready = (event: MessageEvent) => {
-      if (event.origin === window.location.origin && (event.data as { type?: string } | null)?.type === 'wpcollections-preview-ready') {
-        send();
-      }
-    };
-    window.addEventListener('message', ready);
-    return () => window.removeEventListener('message', ready);
-  }, [send]);
-  return send;
-};
 
 const AppearanceForm = ({ state }: { state: AppearanceState }) => {
   const { tell, tellProblem } = useMessages();
@@ -78,15 +52,12 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
   const [templateName, setTemplateName] = useState('');
   // The preview follows the colour tab once someone opens it; before that it shows their own mode.
   const [mode, setMode] = useState<Mode | null>(null);
-  const [login, setLogin] = useState(state.login);
-  const [loginImage, setLoginImage] = useState(state.loginImage);
-  // The preview shows the app, or the sign-in page while its settings are being changed.
-  const [previewOf, setPreviewOf] = useState<'app' | 'sign-in'>('app');
   const frame = useRef<HTMLIFrameElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const send = usePreview(frame, theme, state.canEditCss ? css : null, mode, login, loginImage);
-  const changes = [JSON.stringify(theme) !== JSON.stringify(saved), css !== state.css, JSON.stringify(brand) !== JSON.stringify(state.brand), JSON.stringify(login) !== JSON.stringify(state.login)].filter(Boolean).length;
-  const save = useAdminChange(() => adminRequest<Told>('PUT', '/admin/appearance', state.canEditCss ? { theme, brand, login, css } : { theme, brand, login: { ...login, css: state.login.css } }));
+  const send = usePreview(frame, theme, state.canEditCss ? css : null, mode, state.login, state.loginImage);
+  const changes = [JSON.stringify(theme) !== JSON.stringify(saved), css !== state.css, JSON.stringify(brand) !== JSON.stringify(state.brand)].filter(Boolean).length;
+  // The sign-in page is saved on its own page; left out here, it stays as it is.
+  const save = useAdminChange(() => adminRequest<Told>('PUT', '/admin/appearance', state.canEditCss ? { theme, brand, css } : { theme, brand }));
   const saveTemplate = useAdminChange((name: string) => adminRequest<Told>('POST', '/admin/appearance/templates', { name, theme, css: state.canEditCss ? css : '' }));
   const deleteTemplate = useAdminChange((id: string) => adminRequest<Told>('DELETE', `/admin/appearance/templates/${id}`));
   const change = (next: Partial<ThemeSettings>) => setTheme((current) => ({ ...current, ...next }));
@@ -102,8 +73,6 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
     setCss(state.css);
     setBrand(state.brand);
     setImages(state.brandImages);
-    setLogin(state.login);
-    setLoginImage(state.loginImage);
   };
   const store = () =>
     save.mutate(undefined, {
@@ -228,15 +197,13 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
         <AdminSection
           title={__('Sign-in page', 'collections-dashboard')}
           labelId="wpc-sign-in"
-          text={__('Where people sign in to Collections, in the template’s colours, font and logo.', 'collections-dashboard')}
+          text={__('Where people sign in to Collections takes the template’s colours, font and logo. Its picture, texts and layout have a page of their own.', 'collections-dashboard')}
           aside={
-            <Button size="small" variant="text" onClick={() => setPreviewOf(previewOf === 'app' ? 'sign-in' : 'app')}>
-              {previewOf === 'app' ? __('Show it in the preview', 'collections-dashboard') : __('Show the app in the preview', 'collections-dashboard')}
+            <Button size="small" variant="outlined" href={adminConfig.urls?.signIn}>
+              {__('Edit the sign-in page', 'collections-dashboard')}
             </Button>
           }
-        >
-          <SignInEditor login={login} image={loginImage} fontNames={fontNames} canEditCss={state.canEditCss} onChange={(next, image) => (setLogin(next), setLoginImage(image))} />
-        </AdminSection>
+        />
 
         <AdminSection
           title={__('Custom CSS', 'collections-dashboard')}
@@ -281,8 +248,8 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
       <Preview>
         <iframe
           ref={frame}
-          src={previewOf === 'app' ? state.previewUrl : state.signInPreviewUrl}
-          title={previewOf === 'app' ? __('Preview of Collections', 'collections-dashboard') : __('Preview of the sign-in page', 'collections-dashboard')}
+          src={state.previewUrl}
+          title={__('Preview of Collections', 'collections-dashboard')}
           onLoad={send}
         />
       </Preview>

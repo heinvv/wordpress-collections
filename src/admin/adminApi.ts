@@ -5,10 +5,10 @@ import type { SignInSettings } from '../sign-in/signInConfig';
 
 /** What the wp-admin pages give the screens, next to the app's own settings (src/api.ts). */
 interface AdminConfig {
-  screen?: 'permissions' | 'setup' | 'appearance';
+  screen?: 'permissions' | 'setup' | 'appearance' | 'sign-in';
   adminUrl?: string;
   appUrl?: string;
-  urls?: { permissions: string; setup: string; appearance: string; users: string };
+  urls?: { permissions: string; setup: string; appearance: string; signIn: string; users: string };
 }
 
 export const adminConfig = window.collectionsDashboard as typeof window.collectionsDashboard & AdminConfig;
