@@ -39,6 +39,7 @@ final class RoleTest extends TestCase {
 
 		Functions\expect( 'add_role' )->once()->with( Role::NAME, 'Data manager', array( 'read' => true, Role::ACCESS => true ) );
 		Functions\when( 'get_role' )->justReturn( $administrator );
+		Functions\when( 'get_option' )->justReturn( '1' ); // The default roles had their access before (see RolesTest).
 		Functions\expect( 'update_option' )->once()->with( 'wpcollections_role_version', '1' );
 
 		Role::install();
