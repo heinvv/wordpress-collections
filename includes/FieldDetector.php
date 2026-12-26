@@ -5,15 +5,9 @@ namespace CollectionsDashboard;
 use CollectionsDashboard\Sources\AcfSource;
 use CollectionsDashboard\Sources\Field;
 use CollectionsDashboard\Sources\FieldSources;
-use CollectionsDashboard\Sources\MetaBoxSource;
-use CollectionsDashboard\Sources\PodsSource;
 use CollectionsDashboard\Sources\MetaSource;
 use CollectionsDashboard\Sources\TaxonomySource;
-use CollectionsDashboard\Sources\WooCommerceSource;
 use CollectionsDashboard\Sources\WordPressSource;
-use CollectionsDashboard\Sources\YoastSource;
-use CollectionsDashboard\Sources\RankMathSource;
-use CollectionsDashboard\Sources\AioseoSource;
 
 /**
  * Finds out what content a site has: its post types and options pages, and for each
@@ -58,16 +52,13 @@ final class FieldDetector {
 		'core:featured_image' => 'featured_image',
 	);
 
-	/** The built-in sources, in the order their fields appear. Add-on sources follow. */
-	private const BUILT_IN = array( WordPressSource::NAME, WooCommerceSource::NAME, TaxonomySource::NAME, AcfSource::NAME, MetaBoxSource::NAME, PodsSource::NAME, MetaSource::NAME, YoastSource::NAME, RankMathSource::NAME, AioseoSource::NAME );
-
 	/** Sources whose fields are not stored as post meta of their own name. */
 	private const NOT_META = array( WordPressSource::NAME, TaxonomySource::NAME, MetaSource::NAME );
 
 	private FieldSources $sources;
 
 	public function __construct( private Settings $settings, ?FieldSources $sources = null ) {
-		$this->sources = $sources ?? new FieldSources( new WordPressSource(), new WooCommerceSource(), new TaxonomySource(), new AcfSource(), new MetaBoxSource(), new PodsSource(), new MetaSource(), new YoastSource( $settings ), new RankMathSource( $settings ), new AioseoSource( $settings ) );
+		$this->sources = $sources ?? FieldSources::built_in( $settings );
 	}
 
 	public function register(): void {
@@ -204,7 +195,7 @@ final class FieldDetector {
 		$sources = $this->sources->all();
 		$fields  = array();
 		// The built-in sources first, in this order; then those of add-ons.
-		foreach ( self::BUILT_IN as $name ) {
+		foreach ( FieldSources::BUILT_IN as $name ) {
 			if ( isset( $sources[ $name ] ) ) {
 				array_push( $fields, ...$sources[ $name ]->fields( $post_type, $post_id ) );
 			}
@@ -215,7 +206,7 @@ final class FieldDetector {
 			}
 		}
 		unset( $field );
-		foreach ( array_diff_key( $sources, array_flip( self::BUILT_IN ) ) as $source ) {
+		foreach ( array_diff_key( $sources, array_flip( FieldSources::BUILT_IN ) ) as $source ) {
 			array_push( $fields, ...$source->fields( $post_type, $post_id ) );
 		}
 		// A meta key that a field plugin looks after is not shown a second time as loose meta.

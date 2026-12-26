@@ -51,6 +51,11 @@ final class FieldSourcesTest extends RestTestCase {
 		return new Entries( $detector, new FieldValues( $sources ), new StagedChanges(), new Permissions( $detector ) );
 	}
 
+	public function test_the_built_in_sources_are_made_in_one_place_in_their_order(): void {
+		$names = array_keys( FieldSources::built_in()->all() );
+		$this->assertSame( FieldSources::BUILT_IN, array_slice( $names, 0, count( FieldSources::BUILT_IN ) ) );
+	}
+
 	public function test_add_ons_register_a_source_on_the_action(): void {
 		$add = static fn( FieldSources $sources ) => $sources->add( self::source() );
 		add_action( 'wpcollections_register_field_sources', $add );
