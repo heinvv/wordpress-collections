@@ -7,9 +7,10 @@ export const DOCS = [
 	{ slug: 'guide', source: 'docs/GUIDE.md', title: 'A tour of the app', order: 2, group: 'Start', description: 'What Collections Dashboard does, one screen at a time.' },
 	{ slug: 'collections', source: 'docs/COLLECTIONS.md', title: 'Collections and fields', order: 3, group: 'For administrators', description: 'Which post types become collections, which fields appear, and who can do what.' },
 	{ slug: 'themes', source: 'docs/THEMES.md', title: 'Themes', order: 4, group: 'For administrators', description: 'Give the app your own colours, corners, density and font.' },
-	{ slug: 'field-ui', source: 'docs/FIELD-UI.md', title: 'Changing the form', order: 5, group: 'For developers', description: 'Change the label, place or control of chosen fields, in PHP or JavaScript.' },
-	{ slug: 'slots', source: 'docs/SLOTS.md', title: 'Slots', order: 6, group: 'For developers', description: 'Put your own content, such as agency branding, in the app.' },
-	{ slug: 'abilities', source: 'docs/ABILITIES.md', title: 'Abilities', order: 7, group: 'For developers', description: 'Let AI assistants and automations manage content, with the same checks as the app.' },
+	{ slug: 'developers', source: 'docs/DEVELOPERS.md', title: 'Developer guide', order: 5, group: 'For developers', description: 'What you can extend, an add-on to copy, a snippet for each task, and every hook.' },
+	{ slug: 'field-ui', source: 'docs/FIELD-UI.md', title: 'Changing the form', order: 6, group: 'For developers', description: 'Change the label, place or control of chosen fields, in PHP or JavaScript.' },
+	{ slug: 'slots', source: 'docs/SLOTS.md', title: 'Slots', order: 7, group: 'For developers', description: 'Put your own content, such as agency branding, in the app.' },
+	{ slug: 'abilities', source: 'docs/ABILITIES.md', title: 'Abilities', order: 8, group: 'For developers', description: 'Let AI assistants and automations manage content, with the same checks as the app.' },
 ];
 
 /** Parts that only make sense inside the repository. A text that has gone missing stops the build. */
@@ -20,6 +21,9 @@ const CHANGES = {
 	],
 	'docs/SLOTS.md': [
 		[ / The dev site [^\n]*/, '' ],
+	],
+	'docs/DEVELOPERS.md': [
+		[ /\n- \*\*The dev site has examples\.\*\*[^\n]*/, '' ],
 	],
 	'docs/FIELD-UI.md': [
 		[ /\n[^\n]*docker\/mu-plugins\/[^\n]*\n/, '\n' ],

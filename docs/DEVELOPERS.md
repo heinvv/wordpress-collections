@@ -1,0 +1,396 @@
+# Developer guide
+
+Collections can be extended from a plugin, a theme or a must-use plugin, without changing Collections itself. This page is the place to start: what you can extend, a whole add-on to copy, a snippet for each common task, and a reference of every hook.
+
+The plugin's own features use the same API. Its field types, field sources and media folder plugins are registered the way an add-on registers its own.
+
+## What you can extend
+
+| You want to… | Use | More |
+|---|---|---|
+| Show fields from somewhere else (a plugin, a table, an API) | A field source: `wpcollections_register_field_sources` | [COLLECTIONS.md](COLLECTIONS.md#field-sources) |
+| Make a new kind of field editable, or change a built-in one | A field type in PHP (`wpcollections_register_field_types`) and in JavaScript (`registerFieldType`) | [COLLECTIONS.md](COLLECTIONS.md#field-types), [FIELD-UI.md](FIELD-UI.md#a-field-type-of-its-own-registerfieldtype) |
+| Change the label, width, place or control of chosen fields | `wpcollections_customize_field()` | [FIELD-UI.md](FIELD-UI.md) |
+| Give chosen fields your own React control | `registerFieldControl()` | [FIELD-UI.md](FIELD-UI.md#2-in-javascript-wpcollectionsregisterfieldcontrol) |
+| Check several fields together before saving | `wpcollections_entry_problems` | [Recipes](#check-several-fields-together) |
+| Allow or refuse an action on one entry | `wpcollections_can` | [Recipes](#allow-or-refuse-an-action) |
+| Run code after something was published | `wpcollections_published` | [Recipes](#run-code-after-publishing) |
+| Add your logo, a notice or a link to the app | Slots: `wpcollections_add_to_slot()`, `registerSlot()` | [SLOTS.md](SLOTS.md) |
+| Set the look for a site | `wpcollections_theme`, `wpcollections_custom_css` | [THEMES.md](THEMES.md#in-code) |
+| Support another media folder plugin | `wpcollections_media_folder_sources` | [Recipes](#media-folders-from-another-plugin) |
+| Let AI assistants and automations manage content | WordPress abilities | [ABILITIES.md](ABILITIES.md) |
+
+## Your first add-on: a star rating field
+
+[`examples/star-rating`](../examples/star-rating) is a whole add-on in two files, with no build step: a "Rating" field of 1 to 5 stars on posts. Copy the folder to `wp-content/plugins/`, activate it, and open a post in Collections.
+
+It has three parts, and most add-ons need one or two of them.
+
+### 1. Where the field comes from: a field source
+
+A field source finds the fields of a collection, reads their values, and writes them when a change is published.
+
+```php
+use CollectionsDashboard\Sources\Field;
+use CollectionsDashboard\Sources\FieldSource;
+
+final class Star_Rating_Source implements FieldSource {
+	public function name(): string {
+		return 'star-rating';
+	}
+
+	// The name of the source on the Setup page.
+	public function label(): string {
+		return 'Star rating';
+	}
+
+	public function fields( string $post_type, int $post_id = 0 ): array {
+		if ( 'post' !== $post_type ) {
+			return array();
+		}
+		// Id, source, type, label, name, and anything else a field has.
+		return array( Field::describe( 'star-rating:rating', 'star-rating', 'stars', 'Rating', 'rating', array( 'instructions' => 'From 1 to 5 stars.' ) ) );
+	}
+
+	public function read( array $field, int|string $object_id ): mixed {
+		return get_post_meta( (int) $object_id, 'rating', true );
+	}
+
+	// Only called when a change is published, never on save.
+	public function write( array $field, int|string $object_id, mixed $value ): void {
+		if ( null === $value || '' === $value ) {
+			delete_post_meta( (int) $object_id, 'rating' );
+			return;
+		}
+		update_post_meta( (int) $object_id, 'rating', (int) $value );
+	}
+}
+
+add_action( 'wpcollections_register_field_sources', static fn( $sources ) => $sources->add( new Star_Rating_Source() ) );
+```
+
+A field that is simply a meta key does not need a source: the loose meta source shows meta keys already. Write a source when the value lives somewhere else, or to give the field a type of its own, as here.
+
+### 2. What a safe value is: a field type in PHP
+
+The type `stars` is new, so the server is told what a value of it may be. Without a type, a field shows as text.
+
+```php
+use CollectionsDashboard\FieldTypes\BasicType;
+
+final class Star_Rating_Type extends BasicType {
+	public function names(): array {
+		return array( 'stars' );
+	}
+
+	// Gets what the browser sent; only called for a value that is not empty.
+	public function clean( array $field, mixed $value, mixed $current ): mixed {
+		return is_numeric( $value ) ? max( 1, min( 5, (int) $value ) ) : null;
+	}
+}
+
+add_action( 'wpcollections_register_field_types', static fn( $types ) => $types->add( new Star_Rating_Type() ) );
+```
+
+`BasicType` has a default for every other method: how the app gets the value, the value of an empty field, which ids it refers to. The table in [COLLECTIONS.md](COLLECTIONS.md#field-types) lists them. A type for a name that is taken, such as `number`, replaces the built-in one; a type for an ACF field type from another plugin makes those fields editable.
+
+The classes come from Collections, so the example defines them on `plugins_loaded`, after Collections has loaded, and only when `FieldSource` exists.
+
+### 3. How it looks: a field type in JavaScript
+
+```php
+// The app page has its own template: use this action, not wp_enqueue_scripts.
+add_action( 'wpcollections_enqueue_scripts', static function (): void {
+	wp_enqueue_script( 'collections-star-rating', plugins_url( 'stars.js', __FILE__ ), array( 'collections-dashboard-react' ), '1.0.0', true );
+} );
+```
+
+```js
+// stars.js
+( function () {
+	const { React, registerFieldType } = window.wpCollections;
+	const h = React.createElement;
+
+	const Stars = ( { value, onChange, controlId, field } ) => {
+		const current = Number( value ) || 0;
+		return h( 'div', { id: controlId, role: 'radiogroup', 'aria-label': field.label },
+			[ 1, 2, 3, 4, 5 ].map( ( star ) =>
+				h( 'button', {
+					key: star,
+					type: 'button',
+					role: 'radio',
+					'aria-checked': star === current,
+					'aria-label': `${ star } of 5`,
+					onClick: () => onChange( star === current ? '' : String( star ) ),
+				}, '★' )
+			)
+		);
+	};
+
+	registerFieldType( 'stars', {
+		control: Stars,                                   // in the form
+		format: ( value ) => '★'.repeat( Number( value ) ), // in the list, the review and previews
+	} );
+} )();
+```
+
+- The `collections-dashboard-react` dependency puts React on the page first. Use `window.wpCollections.React`, never `wp.element` or a React of your own: a second copy cannot render inside the app.
+- The script runs before the app starts, so registrations are in place before anything shows.
+- Values still go through the PHP type's `clean()` when they are saved, so a control cannot store something the type does not accept.
+- For JSX and a bundler, start from [`examples/react-addon`](../examples/react-addon), with a setup for Vite and webpack that maps `react` to the app's copy.
+
+## Recipes
+
+Each snippet works on its own in a plugin or in a theme's `functions.php`.
+
+### Choose the collections
+
+```php
+// Leave a post type out of Collections altogether.
+add_filter( 'wpcollections_post_types', function ( array $post_types ): array {
+	unset( $post_types['event'] );
+	return $post_types;
+} );
+
+// Have a post type on before an administrator saves Setup the first time.
+add_filter( 'wpcollections_enabled_by_default', function ( bool $on, WP_Post_Type $post_type ): bool {
+	return 'ticket' === $post_type->name ? true : $on;
+}, 10, 2 );
+```
+
+### Change fields
+
+```php
+add_action( 'init', function () {
+	if ( ! function_exists( 'wpcollections_customize_field' ) ) {
+		return;
+	}
+	// Regular and sale price side by side.
+	wpcollections_customize_field(
+		array( 'collection' => 'product', 'name' => array( '_regular_price', '_sale_price' ) ),
+		array( 'width' => 'half' )
+	);
+	// Fields filled by an import can only be changed at the source.
+	wpcollections_customize_field(
+		array( 'name' => 'erp_*' ),
+		array( 'read_only' => 'This comes from the ERP. Change it there.' )
+	);
+} );
+```
+
+Every key and change is in [FIELD-UI.md](FIELD-UI.md). To decide per entry, use the filter:
+
+```php
+// Archived events can no longer be changed in Collections.
+add_filter( 'wpcollections_read_only_reason', function ( string $reason, array $field, $object_id ): string {
+	if ( 'event' === get_post_type( (int) $object_id ) && get_post_meta( (int) $object_id, 'archived', true ) ) {
+		return 'This event is archived.';
+	}
+	return $reason;
+}, 10, 3 );
+```
+
+### Check several fields together
+
+Single fields are checked by their type and settings. For a rule about more than one field, add a message by field id; it shows under that field and nothing is saved.
+
+```php
+add_filter( 'wpcollections_entry_problems', function ( array $problems, array $fields, array $values ): array {
+	$regular = (float) ( $values['woo:regular_price'] ?? 0 );
+	$sale    = $values['woo:sale_price'] ?? '';
+	if ( '' !== $sale && $regular > 0 && (float) $sale >= $regular ) {
+		$problems['woo:sale_price'] = 'The sale price must be lower than the regular price.';
+	}
+	return $problems;
+}, 10, 3 );
+```
+
+`$values` holds the values by field key as they would be after saving; for most fields the key is the field id. The filter also gets `$kind` (`entry` or `single`) and the post id or options page.
+
+### Allow or refuse an action
+
+```php
+// Only administrators may remove the home page, from Collections too.
+add_filter( 'wpcollections_can', function ( bool $allowed, string $action, string $kind, string $id ): bool {
+	if ( 'remove' === $action && 'entry' === $kind && (int) $id === (int) get_option( 'page_on_front' ) ) {
+		return current_user_can( 'manage_options' );
+	}
+	return $allowed;
+}, 10, 4 );
+```
+
+The actions are `read`, `edit`, `publish` and `remove`. The answer counts everywhere: in the app, the REST API and the abilities. It narrows or widens what the person's WordPress role allows for that one entry; it does not open collections that are off.
+
+### Run code after publishing
+
+Changes in Collections wait until they are published, so `save_post` is not the moment to rebuild a cache. This action is:
+
+```php
+add_action( 'wpcollections_published', function ( string $kind, $object_id ): void {
+	if ( 'entry' === $kind ) {
+		clean_post_cache( (int) $object_id );
+		wp_remote_post( 'https://build.example/hooks/rebuild', array( 'blocking' => false ) );
+	}
+}, 10, 2 );
+```
+
+`$kind` is `entry` (`$object_id` is the post id) or `single` (an options page).
+
+### Your content in the app
+
+```php
+add_action( 'init', function () {
+	if ( function_exists( 'wpcollections_add_to_slot' ) ) {
+		wpcollections_add_to_slot( 'footer', '<p>Questions? Mail <a href="mailto:help@studio.example">help@studio.example</a>.</p>' );
+	}
+} );
+```
+
+The slots, the class names that follow light and dark mode, and components from JavaScript with `registerSlot()` are in [SLOTS.md](SLOTS.md).
+
+### The look
+
+```php
+add_filter( 'wpcollections_theme', function ( array $theme ): array {
+	$theme['preset']                     = 'slate';
+	$theme['colors']['light']['primary'] = '#0e7490';
+	return $theme;
+} );
+
+add_filter( 'wpcollections_custom_css', fn( string $css ): string => $css . '[data-field="_sku"] input { font-family: monospace; }' );
+```
+
+The theme keys, CSS variables and selectors are in [THEMES.md](THEMES.md).
+
+### Files that are in use
+
+Collections does not remove a file that is in use. Tell it about places only your plugin knows:
+
+```php
+add_filter( 'wpcollections_media_usage', function ( array $used, int $attachment_id ): array {
+	foreach ( my_slider_ids_using( $attachment_id ) as $slider_id ) {
+		$used[] = array( 'kind' => 'entry', 'id' => (int) $slider_id, 'title' => get_the_title( $slider_id ), 'collection' => 'slider' );
+	}
+	return $used;
+}, 10, 2 );
+```
+
+### Media folders from another plugin
+
+FileBird, Real Media Library, HappyFiles and plugins that keep folders in a taxonomy work already. For another one, implement `FolderSource`:
+
+```php
+use CollectionsDashboard\MediaFolders\FolderSource;
+
+final class My_Folders implements FolderSource {
+	public function is_active(): bool {
+		return defined( 'MY_FOLDERS_VERSION' );
+	}
+
+	// Parents before their children.
+	public function folders(): array {
+		return array_map(
+			static fn( $row ) => array( 'id' => (int) $row->id, 'name' => $row->name, 'parent' => (int) $row->parent ),
+			my_folders_all()
+		);
+	}
+
+	// Added to the attachment query to show one folder and its subfolders.
+	public function query_args( int $folder ): array {
+		return array( 'post__in' => my_folders_files_in( $folder, true ) ?: array( 0 ) );
+	}
+
+	public function move( array $attachment_ids, int $folder ): void {
+		my_folders_move( $attachment_ids, $folder );
+	}
+}
+
+add_filter( 'wpcollections_media_folder_sources', function ( array $sources ): array {
+	array_unshift( $sources, new My_Folders() );
+	return $sources;
+} );
+```
+
+The first active source is used. The built-in ones are in [`includes/MediaFolders/`](../includes/MediaFolders).
+
+### Abilities, sign-in and translations
+
+```php
+// Assistants may save changes, but only people publish them.
+add_filter( 'wpcollections_ability', fn( ?array $args, string $name ) => 'collections-dashboard/publish-changes' === $name ? null : $args, 10, 2 );
+
+// People sign in on wp-login.php, whatever is chosen on the Appearance page.
+add_filter( 'wpcollections_sign_in_page', '__return_false' );
+
+// Ship the app's translations with your own plugin.
+add_filter( 'wpcollections_translation_directories', function ( array $directories ): array {
+	$directories[] = __DIR__ . '/languages';
+	return $directories;
+} );
+```
+
+## Reference
+
+### PHP hooks
+
+| Hook | Arguments | Use |
+|---|---|---|
+| Action `wpcollections_register_field_sources` | `$sources` | `$sources->add( FieldSource )`: fields from somewhere of your own |
+| Action `wpcollections_register_field_types` | `$types` | `$types->add( FieldType )`: a new field type, or a new way for a built-in one |
+| Filter `wpcollections_post_types` | `$post_types` | Add or remove post types before anything else |
+| Filter `wpcollections_enabled_by_default` | `$on, $post_type` | Whether a collection is on before an administrator saves Setup |
+| Filter `wpcollections_fields` | `$fields, $post_type, $post_id` | Add, remove or rename fields from any source |
+| Filter `wpcollections_read_value` | `$value, $field, $object_id` | The value of a field added with `wpcollections_fields` and a `source` of its own |
+| Action `wpcollections_write_value` | `$field, $object_id, $value` | Store the value of such a field when it is published |
+| Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | A reason to make a field read-only for one entry |
+| Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Checks that look at several fields; messages by field id |
+| Filter `wpcollections_can` | `$allowed, $action, $kind, $id` | Allow or refuse `read`, `edit`, `publish` or `remove` for one entry or options page |
+| Action `wpcollections_published` | `$kind, $object_id` | After a change went live |
+| Filter `wpcollections_media_usage` | `$used, $attachment_id` | Places that use a file (`kind`, `id`, `title`, `collection`) |
+| Filter `wpcollections_media_folder_sources` | `$sources` | Media folders from another plugin (`FolderSource`) |
+| Action `wpcollections_enqueue_scripts` | | Enqueue scripts and styles on the app page |
+| Filter `wpcollections_slot` | `$html_pieces, $slot` | Change or remove the HTML in a slot |
+| Filter `wpcollections_theme` | `$theme` | The theme, whatever is saved |
+| Filter `wpcollections_custom_css` | `$css` | CSS printed after the app's styles |
+| Filter `wpcollections_sign_in_page` | `$enabled` | Use the sign-in page of Collections or wp-login.php |
+| Filter `wpcollections_ability` | `$arguments, $name` | Change an ability, or leave it out by returning `null` |
+| Filter `wpcollections_translation_directories` | `$directories, $locale` | Folders with the app's translations |
+
+A test (`tests/Unit/HooksDocumentedTest.php`) checks that every hook in this table is in the code, and that every hook in the code is documented.
+
+### PHP functions and classes
+
+| Name | Use |
+|---|---|
+| `wpcollections_customize_field( $match, $changes )` | Change chosen fields; call on `init` ([FIELD-UI.md](FIELD-UI.md)) |
+| `wpcollections_add_to_slot( $slot, $html, $priority = 10 )` | HTML in a slot ([SLOTS.md](SLOTS.md)) |
+| `CollectionsDashboard\Sources\FieldSource` | Interface for a field source: `name`, `label`, `fields`, `read`, `write` |
+| `CollectionsDashboard\Sources\Field::describe()` | Makes a field array with every key set |
+| `CollectionsDashboard\FieldTypes\BasicType` | Base class for a field type; implements `FieldType` |
+| `CollectionsDashboard\MediaFolders\FolderSource` | Interface for a media folder plugin: `is_active`, `folders`, `query_args`, `move` |
+
+Check that a function or class exists before you use it, so your plugin keeps working while Collections is off.
+
+### JavaScript: `window.wpCollections`
+
+Available to scripts enqueued on `wpcollections_enqueue_scripts` with the `collections-dashboard-react` dependency.
+
+| Name | Use |
+|---|---|
+| `React`, `ReactJSXRuntime`, `ReactDOM` | The app's React, for `react`, `react/jsx-runtime` and `react-dom` |
+| `registerFieldType( type, { control, format } )` | How every field of a type looks |
+| `registerFieldControl( { match \| control, render, priority } )` | A control for chosen fields, which can wrap the built-in one |
+| `registerSlot( slot, Component, { priority } )` | A component in `sidebar.top`, `sidebar.bottom`, `header` or `footer` |
+
+The props each component gets are in [FIELD-UI.md](FIELD-UI.md) and [SLOTS.md](SLOTS.md). The TypeScript types are in [`src/extensions.ts`](../src/extensions.ts).
+
+### REST API and abilities
+
+The app talks to the REST namespace `collections-dashboard/v1`. Those routes are made for the app and may change between versions. For your own code, use the [abilities](ABILITIES.md): they are documented, checked the same way, and stay stable.
+
+## Good to know
+
+- **Nothing goes live on save.** A saved change waits until someone publishes it. Field sources write, and `wpcollections_published` fires, only then.
+- **The server decides.** Every value goes through the field type's `clean()` and the checks, and every action through the person's capabilities and `wpcollections_can`, whatever a JavaScript control does.
+- **Unknown stays safe.** A field type nobody registered shows as text in the form; an ACF field without a type is read-only and its value is kept as it is.
+- **The dev site has examples.** `docker/mu-plugins/fixture-field-ui.php` and `fixture-slots.php` use the field and slot APIs on the sample content (see the README for the local site).
