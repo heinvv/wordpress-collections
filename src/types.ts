@@ -111,6 +111,10 @@ export interface MediaFile {
   bytes?: number;
   /** The entry it was uploaded from, as WordPress shows "Uploaded to". */
   uploadedTo?: { id: number; title: string; collection: string } | null;
+  /** Who uploaded it. */
+  uploadedBy?: string | null;
+  /** Such as image/jpeg or application/pdf. */
+  mime?: string;
   fileName: string;
   alt: string;
   isImage: boolean;

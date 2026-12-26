@@ -140,3 +140,9 @@ export const formatValue = (field: Field | SubField, value: unknown, references:
       return String(value);
   }
 };
+
+/** A month such as 2026-12, as "December 2026". */
+export const formatMonth = (value: string): string => {
+  const date = new Date(`${value}-01T00:00:00`);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+};

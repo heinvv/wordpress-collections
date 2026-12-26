@@ -1,3 +1,5 @@
+import CopyIcon from '@mui/icons-material/ContentCopyOutlined';
+import OpenIcon from '@mui/icons-material/OpenInNewOutlined';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -13,10 +15,27 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Grow } from '../components/Page.styles';
 import { useMessages } from '../components/Messages';
 import { formatMoment } from '../format';
+import { mediaKind } from '../components/mediaKind';
 import { useStartData } from '../layout/useStartData';
 import { useDeleteMedia, useDescribeMedia, useMediaUsage, useReplaceMedia } from '../queries';
 import type { MediaFile, MediaUse } from '../types';
-import { Preview } from './MediaPage.styles';
+import { AudioPreview, DocumentPreview, FactsRow, Preview, VideoPreview } from './MediaPage.styles';
+
+/** The file itself: an image, a player for video and audio, or the browser's PDF viewer. */
+const FilePreview = ({ file }: { file: MediaFile }) => {
+  switch (mediaKind(file)) {
+    case 'image':
+      return <Preview src={file.large ?? file.url} alt={file.alt} />;
+    case 'video':
+      return <VideoPreview src={file.url} controls preload="metadata" />;
+    case 'audio':
+      return <AudioPreview src={file.url} controls preload="metadata" />;
+    case 'pdf':
+      return <DocumentPreview src={file.url} title={file.fileName} />;
+    default:
+      return null;
+  }
+};
 
 const pathOf = (use: Pick<MediaUse, 'kind' | 'id' | 'collection'>): string | null =>
   use.kind === 'entry' && use.collection ? `/content/${use.collection}/${use.id}` : null;
@@ -43,7 +62,12 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
   const { tell, tellProblem } = useMessages();
   const { canUpload } = useStartData();
   const usedIn = usage.data?.usedIn ?? [];
-  const facts = [file.width ? sprintf(/* translators: 1: width in pixels, 2: height in pixels */ __('%1$d × %2$d', 'collections-dashboard'), file.width, file.height) : '', file.size, file.date ? sprintf(/* translators: %s: when the file was uploaded */ __('uploaded %s', 'collections-dashboard'), formatMoment(file.date)) : ''].filter(Boolean).join(', ');
+  const facts = [file.width ? sprintf(/* translators: 1: width in pixels, 2: height in pixels */ __('%1$d × %2$d', 'collections-dashboard'), file.width, file.height) : '', file.size, file.date ? sprintf(/* translators: %s: when the file was uploaded */ __('uploaded %s', 'collections-dashboard'), formatMoment(file.date)) : '', file.uploadedBy ? sprintf(/* translators: %s: a person's name */ __('by %s', 'collections-dashboard'), file.uploadedBy) : ''].filter(Boolean).join(', ');
+  const copyAddress = () =>
+    navigator.clipboard.writeText(file.url).then(
+      () => tell(__('Address copied', 'collections-dashboard')),
+      () => tellProblem(__('The address could not be copied. Open the file and copy it from the address bar.', 'collections-dashboard')),
+    );
   const field = (key: keyof typeof details) => ({
     value: details[key],
     onChange: (event: ChangeEvent<HTMLInputElement>) => setDetails((current) => ({ ...current, [key]: event.target.value })),
@@ -80,11 +104,20 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
         <DialogTitle>{file.fileName}</DialogTitle>
         <DialogContent>
           <Stack spacing={2}>
-            {file.isImage && <Preview src={file.large ?? file.url} alt={file.alt} />}
+            <FilePreview file={file} />
             <Stack spacing={0.5}>
-              <Typography variant="body2" color="textSecondary">
-                {facts}
-              </Typography>
+              <FactsRow>
+                <Typography variant="body2" color="textSecondary">
+                  {facts}
+                </Typography>
+                <Grow />
+                <Button size="small" variant="text" startIcon={<CopyIcon />} onClick={copyAddress}>
+                  {__('Copy address', 'collections-dashboard')}
+                </Button>
+                <Button size="small" variant="text" startIcon={<OpenIcon />} href={file.url} target="_blank" rel="noreferrer">
+                  {__('Open file', 'collections-dashboard')}
+                </Button>
+              </FactsRow>
               {file.uploadedTo && (
                 <Typography variant="body2" color="textSecondary">
                   {__('Uploaded to', 'collections-dashboard')} <UseLink use={{ kind: 'entry', ...file.uploadedTo }} />
@@ -140,9 +173,6 @@ export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
             </Button>
           )}
           <Grow />
-          <Button href={file.url} target="_blank" rel="noreferrer">
-            {__('Open file', 'collections-dashboard')}
-          </Button>
           <Button variant="contained" loading={describe.isPending} onClick={save}>
             {__('Save', 'collections-dashboard')}
           </Button>

@@ -97,14 +97,36 @@ export const useChoices = (fieldKey: string, search: string, isOpen: boolean) =>
     placeholderData: keepPreviousData,
   });
 
-export const useMedia = (kind: 'image' | 'all', search: string, page: number, isOpen = true) =>
+/** What the media library is filtered by, as in WordPress's own. */
+export interface MediaFilters {
+  kind: MediaKindFilter;
+  search: string;
+  /** Such as 2026-12, or '' for all dates. */
+  month?: string;
+  /** Only files not uploaded to an entry. */
+  unattached?: boolean;
+  /** Only files the person uploaded. */
+  mine?: boolean;
+}
+
+export type MediaKindFilter = 'all' | 'image' | 'video' | 'audio' | 'document';
+
+export const useMedia = (filters: MediaFilters, page: number, isOpen = true) =>
   useQuery({
-    queryKey: ['media', kind, search, page],
-    queryFn: () =>
-      request<{ files: MediaFile[]; total: number; pages: number }>(
-        'GET',
-        `/media?kind=${kind}&search=${encodeURIComponent(search)}&page=${page}`,
-      ),
+    queryKey: ['media', filters, page],
+    queryFn: () => {
+      const query = new URLSearchParams({ kind: filters.kind, search: filters.search, page: String(page) });
+      if (filters.month) {
+        query.set('month', filters.month);
+      }
+      if (filters.unattached) {
+        query.set('unattached', '1');
+      }
+      if (filters.mine) {
+        query.set('mine', '1');
+      }
+      return request<{ files: MediaFile[]; total: number; pages: number; months: string[] }>('GET', `/media?${query}`);
+    },
     enabled: isOpen,
     placeholderData: keepPreviousData,
   });

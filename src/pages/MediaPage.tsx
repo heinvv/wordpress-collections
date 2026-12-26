@@ -2,20 +2,26 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { __ } from '@wordpress/i18n';
 import { useState } from 'react';
+import { MediaFilterBar } from '../components/MediaFilterBar';
 import { MediaGrid } from '../components/MediaGrid';
 import { Empty, Loading, Problem } from '../components/Notices';
 import { Grow, PageBody, PageTop } from '../components/Page.styles';
 import { SearchInput } from '../components/SearchInput';
 import { UploadButton } from '../components/UploadButton';
-import { useMedia } from '../queries';
+import { useMedia, type MediaFilters } from '../queries';
 import type { MediaFile } from '../types';
 import { MediaDetails } from './MediaDetails';
 
 export const MediaPage = () => {
-  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState<MediaFilters>({ kind: 'all', search: '' });
   const [page, setPage] = useState(1);
   const [opened, setOpened] = useState<MediaFile | null>(null);
-  const media = useMedia('all', search, page);
+  const media = useMedia(filters, page);
+  const filter = (next: MediaFilters) => {
+    setFilters(next);
+    setPage(1);
+  };
+  const isFiltered = filters.search !== '' || filters.kind !== 'all' || Boolean(filters.month || filters.unattached || filters.mine);
 
   return (
     <PageBody>
@@ -25,20 +31,18 @@ export const MediaPage = () => {
         </Grow>
         <SearchInput
           label={__('Search files', 'collections-dashboard')}
-          value={search}
-          onSearch={(text) => {
-            setSearch(text);
-            setPage(1);
-          }}
+          value={filters.search}
+          onSearch={(search) => filter({ ...filters, search })}
         />
         <UploadButton kind="all" isMultiple />
       </PageTop>
+      <MediaFilterBar filters={filters} months={media.data?.months ?? []} onChange={filter} />
       {media.isError ? (
         <Problem error={media.error} onRetry={() => void media.refetch()} />
       ) : media.isPending ? (
         <Loading />
       ) : media.data.files.length === 0 ? (
-        <Empty title={search ? __('Nothing found', 'collections-dashboard') : __('No files yet', 'collections-dashboard')} />
+        <Empty title={isFiltered ? __('Nothing found', 'collections-dashboard') : __('No files yet', 'collections-dashboard')} />
       ) : (
         <MediaGrid files={media.data.files} onChoose={setOpened} />
       )}

@@ -7,16 +7,22 @@ use WP_REST_Request;
 use CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldValues;
 use CollectionsDashboard\Media;
+use CollectionsDashboard\MediaLibrary;
 use CollectionsDashboard\Permissions;
 
 /** The media library. */
 final class MediaRoutes extends Routes {
 
+	private MediaLibrary $library;
+
 	public function __construct(
 		private Entries $entries,
 		private Permissions $permissions,
-		private Media $media
-	) {}
+		private Media $media,
+		?MediaLibrary $library = null
+	) {
+		$this->library = $library ?? new MediaLibrary();
+	}
 
 	public function register(): void {
 		$this->route( 'GET', '/media', array( $this, 'list_media' ) );
@@ -28,25 +34,15 @@ final class MediaRoutes extends Routes {
 	}
 
 	public function list_media( WP_REST_Request $request ): array {
-		$arguments = array(
-			'post_type'      => 'attachment',
-			'post_status'    => 'inherit',
-			'posts_per_page' => 40,
-			'paged'          => max( 1, (int) $request['page'] ),
-			's'              => sanitize_text_field( (string) ( $request['search'] ?? '' ) ),
-			'orderby'        => array(
-				'date' => 'DESC',
-				'ID'   => 'DESC',
-			),
-		);
-		if ( 'image' === $request['kind'] ) {
-			$arguments['post_mime_type'] = 'image';
-		}
-		$query = new \WP_Query( $arguments );
-		return array(
-			'files' => array_values( array_filter( array_map( static fn( \WP_Post $post ) => FieldValues::describe_media( $post->ID ), $query->posts ) ) ),
-			'total' => (int) $query->found_posts,
-			'pages' => (int) $query->max_num_pages,
+		return $this->library->find(
+			array(
+				'search'     => $request['search'],
+				'kind'       => $request['kind'],
+				'month'      => $request['month'],
+				'unattached' => ! empty( $request['unattached'] ),
+				'mine'       => ! empty( $request['mine'] ),
+				'page'       => $request['page'],
+			)
 		);
 	}
 

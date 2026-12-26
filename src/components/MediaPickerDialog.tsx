@@ -34,7 +34,7 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<MediaFile[]>([]);
-  const media = useMedia(kind, search, page, isOpen);
+  const media = useMedia({ kind, search }, page, isOpen);
 
   useEffect(() => {
     if (isOpen) {
