@@ -2,6 +2,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { useState } from 'react';
+import { DropZone } from '../components/DropZone';
 import { MediaFilterBar } from '../components/MediaFilterBar';
 import { MediaGrid } from '../components/MediaGrid';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -80,15 +81,17 @@ export const MediaPage = () => {
         </SelectionBar>
       )}
       <MediaFilterBar filters={filters} months={media.data?.months ?? []} onChange={filter} />
-      {media.isError ? (
-        <Problem error={media.error} onRetry={() => void media.refetch()} />
-      ) : media.isPending ? (
-        <Loading />
-      ) : media.data.files.length === 0 ? (
-        <Empty title={isFiltered ? __('Nothing found', 'collections-dashboard') : __('No files yet', 'collections-dashboard')} />
-      ) : (
-        <MediaGrid files={media.data.files} onChoose={selected === null ? setOpened : toggle} pickedIds={selected ?? undefined} isUnordered />
-      )}
+      <DropZone kind="all">
+        {media.isError ? (
+          <Problem error={media.error} onRetry={() => void media.refetch()} />
+        ) : media.isPending ? (
+          <Loading />
+        ) : media.data.files.length === 0 ? (
+          <Empty title={isFiltered ? __('Nothing found', 'collections-dashboard') : __('No files yet', 'collections-dashboard')} />
+        ) : (
+          <MediaGrid files={media.data.files} onChoose={selected === null ? setOpened : toggle} pickedIds={selected ?? undefined} isUnordered />
+        )}
+      </DropZone>
       {media.data && media.data.pages > 1 && (
         <PageTop>
           <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
