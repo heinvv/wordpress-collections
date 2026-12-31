@@ -13,8 +13,8 @@ final class RankMathTest extends RestTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		if ( RankMathSource::class !== SeoPlugins::chosen() ) {
-			$this->markTestSkipped( 'Rank Math is not loaded, or another SEO plugin goes first.' );
+		if ( ! SeoPlugins::fills_the_tab( RankMathSource::class ) ) {
+			$this->markTestSkipped( 'Rank Math is not loaded.' );
 		}
 		$this->page = self::factory()->post->create(
 			array(
@@ -162,7 +162,7 @@ final class RankMathTest extends RestTestCase {
 
 		$setup = $this->call( 'GET', '/admin/setup/page' )->get_data();
 		$this->assertTrue( $setup['seo'] );
-		$this->assertSame( 'Rank Math', $setup['seoPlugin'] );
+		$this->assertStringContainsString( 'Rank Math', $setup['seoPlugin'] );
 		$fields = array_column( $setup['fields'], null, 'id' );
 		$this->assertSame( 'seo', $fields['rankmath:title']['place'] );
 		$this->assertFalse( $fields['rankmath:canonical_url']['inForm'] );
@@ -182,6 +182,9 @@ final class RankMathTest extends RestTestCase {
 	}
 
 	public function test_no_switch_where_rank_math_has_no_box(): void {
+		if ( count( SeoPlugins::active() ) > 1 ) {
+			$this->markTestSkipped( 'Another SEO plugin still has its box on pages.' );
+		}
 		self::set_titles_and_meta_setting( 'pt_page_add_meta_box', 'off' );
 		$this->person( 'administrator' );
 
