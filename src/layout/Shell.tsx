@@ -10,6 +10,7 @@ import { DesktopSidebar, Frame, Main, PhoneBar, PhoneSidebar } from './Shell.sty
 import { SidebarContent } from './SidebarContent';
 import { FooterArea, HeaderArea, Slot } from './Slot';
 import { WaitingBar } from './WaitingBar';
+import { WordPressClosedNote } from './WordPressClosedNote';
 
 export const Shell = () => {
   const start = useStart();
@@ -46,6 +47,7 @@ export const Shell = () => {
           </Typography>
         </PhoneBar>
         <Slot name="header" start={start.data} wrap={(content) => <HeaderArea>{content}</HeaderArea>} />
+        {start.data.wordpressClosedNote && <WordPressClosedNote />}
         {showsWaiting && <WaitingBar count={start.data.waiting} />}
         <Outlet context={start.data} />
         <Slot name="footer" start={start.data} wrap={(content) => <FooterArea>{content}</FooterArea>} />

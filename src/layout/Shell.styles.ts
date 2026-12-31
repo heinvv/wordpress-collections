@@ -122,3 +122,5 @@ export const WaitingText = styled('div')(({ theme }) => ({
   gap: theme.spacing(1),
   '&::before': { content: '""', width: 8, height: 8, flex: 'none', borderRadius: 2, backgroundColor: theme.vars.palette.waiting.main },
 }));
+
+export const NoteText = styled('div')({ flex: '1 1 260px', display: 'flex', flexDirection: 'column' });

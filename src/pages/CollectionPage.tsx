@@ -21,7 +21,8 @@ import { useStartData } from '../layout/useStartData';
 import { useCollection, useEntries } from '../queries';
 import type { EntrySummary, Field } from '../types';
 import { CollectionFilters } from './CollectionFilters';
-import { CellText, EntryLink, Footer, NameCell, NameText, PhoneList, PhoneRow, TableFrame, Thumbnail, TitleLine } from './CollectionPage.styles';
+import { RowMenu, SkeletonRows, ValueCell } from './ListCells';
+import { EntryLink, RowMenuCell, Footer, NameCell, NameText, PhoneList, PhoneRow, TableFrame, Thumbnail, TitleLine } from './CollectionPage.styles';
 
 const isNumeric = (field: Field): boolean => field.type === 'number' || field.type === 'range';
 
@@ -48,12 +49,13 @@ export const CollectionPage = () => {
   if (schema.isError || entries.isError) {
     return <Problem error={(schema.error ?? entries.error) as Error} onRetry={() => void Promise.all([schema.refetch(), entries.refetch()])} />;
   }
-  if (schema.isPending || entries.isPending || !summary) {
+  if (schema.isPending || !summary) {
     return <Loading />;
   }
 
   const { columns, hasImages } = schema.data;
-  const { references, total, page, pages, perPage } = entries.data;
+  const list = entries.data;
+  const { references, total, page, pages, perPage } = list ?? { references: { media: {}, posts: {}, terms: {}, users: {} }, total: 0, page: 1, pages: 1, perPage: 0 };
   const sort = parameters.get('sort') ?? 'modified';
   const direction = parameters.get('direction') === 'asc' ? 'asc' : 'desc';
   const isFiltered = [...parameters.keys()].some((key) => key === 'search' || key === 'state' || key.startsWith('filter['));
@@ -93,7 +95,19 @@ export const CollectionPage = () => {
       </PageTop>
       <PageSlot name="collection.top" collection={summary.name} wrap={(content) => <ListTopArea>{content}</ListTopArea>} />
 
-      {entries.data.entries.length === 0 ? (
+      {!list ? (
+        isPhone ? (
+          <Loading />
+        ) : (
+          <TableFrame>
+            <Table aria-busy aria-label={__('Loading entries', 'collections-dashboard')}>
+              <TableBody>
+                <SkeletonRows columnCount={columns.length + 3} />
+              </TableBody>
+            </Table>
+          </TableFrame>
+        )
+      ) : list.entries.length === 0 ? (
         <Empty
           title={isFiltered ? __('Nothing found', 'collections-dashboard') : sprintf(/* translators: %s: name of the collection, in lower case */ __('No %s yet', 'collections-dashboard'), summary.label.toLowerCase())}
           text={isFiltered ? __('Try another search, or clear the filters.', 'collections-dashboard') : undefined}
@@ -101,7 +115,7 @@ export const CollectionPage = () => {
         />
       ) : isPhone ? (
         <PhoneList>
-          {entries.data.entries.map((entry) => (
+          {list.entries.map((entry) => (
             <li key={entry.id}>
               <PhoneRow to={path(entry)}>
                 {hasImages && <EntryImage entry={entry} />}
@@ -134,14 +148,15 @@ export const CollectionPage = () => {
                   </TableCell>
                 ))}
                 <TableCell sortDirection={sort === 'modified' ? direction : false}>{sortHeader('modified', __('Last edited', 'collections-dashboard'), 'desc')}</TableCell>
+                <TableCell aria-label={__('Actions', 'collections-dashboard')} />
               </TableRow>
             </TableHead>
             <TableBody>
-              {entries.data.entries.map((entry) => (
+              {list.entries.map((entry) => (
                 <TableRow
                   key={entry.id}
                   onClick={(event) => {
-                    if (!(event.target as HTMLElement).closest('a')) {
+                    if (!(event.target as HTMLElement).closest('a, button, [role="menu"]')) {
                       void navigate(path(entry));
                     }
                   }}
@@ -160,19 +175,19 @@ export const CollectionPage = () => {
                       </NameText>
                     </NameCell>
                   </TableCell>
-                  {columns.map((field) => {
-                    const text = formatValue(field, entry.values[field.id], references);
-                    return (
-                      <TableCell key={field.id} align={isNumeric(field) ? 'right' : 'left'}>
-                        <CellText title={text}>{text}</CellText>
-                      </TableCell>
-                    );
-                  })}
+                  {columns.map((field) => (
+                    <TableCell key={field.id} align={isNumeric(field) ? 'right' : 'left'}>
+                      <ValueCell field={field} value={entry.values[field.id]} references={references} />
+                    </TableCell>
+                  ))}
                   <TableCell>
                     <Typography color="textSecondary" noWrap>
                       {formatMoment(entry.modified)}
                     </Typography>
                   </TableCell>
+                  <RowMenuCell>
+                    <RowMenu entry={entry} path={path(entry)} />
+                  </RowMenuCell>
                 </TableRow>
               ))}
             </TableBody>

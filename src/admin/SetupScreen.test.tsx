@@ -182,8 +182,7 @@ describe('SetupScreen', () => {
     it('shows the form of one entry with only the fields it gets', async () => {
       api.answer('GET /admin/setup/event/entries/2', 200, { id: 2, fields: ['core:post_title', 'acf:poster'] });
       const { user } = await openSetup();
-      await user.click(screen.getByRole('combobox', { name: 'Form of' }));
-      await user.click(screen.getByRole('option', { name: 'Lecture' }));
+      await user.click(screen.getByRole('button', { name: 'Lecture' }));
 
       await waitFor(() => expect(screen.queryByRole('button', { name: 'Rename Venue' })).not.toBeInTheDocument());
       expect(screen.getByRole('button', { name: 'Rename Poster' })).toBeInTheDocument();

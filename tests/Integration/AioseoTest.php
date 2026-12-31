@@ -14,7 +14,7 @@ final class AioseoTest extends RestTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		if ( AioseoSource::class !== SeoPlugins::chosen() ) {
+		if ( ! SeoPlugins::fills_the_tab( AioseoSource::class ) ) {
 			$this->markTestSkipped( 'All in One SEO is not loaded, or another SEO plugin goes first.' );
 		}
 		$this->page = self::factory()->post->create(
@@ -156,7 +156,7 @@ final class AioseoTest extends RestTestCase {
 
 		$setup = $this->call( 'GET', '/admin/setup/page' )->get_data();
 		$this->assertTrue( $setup['seo'] );
-		$this->assertSame( 'All in One SEO', $setup['seoPlugin'] );
+		$this->assertStringContainsString( 'All in One SEO', $setup['seoPlugin'] );
 		$fields = array_column( $setup['fields'], null, 'id' );
 		$this->assertSame( 'seo', $fields['aioseo:title']['place'] );
 		$this->assertFalse( $fields['aioseo:canonical_url']['inForm'] );
@@ -175,6 +175,9 @@ final class AioseoTest extends RestTestCase {
 	}
 
 	public function test_no_switch_where_aioseo_has_no_box(): void {
+		if ( count( SeoPlugins::active() ) > 1 ) {
+			$this->markTestSkipped( 'Another SEO plugin still has its box on pages.' );
+		}
 		aioseo()->dynamicOptions->searchAppearance->postTypes->page->advanced->showMetaBox = false;
 		$this->person( 'administrator' );
 

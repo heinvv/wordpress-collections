@@ -40,7 +40,7 @@ final class AioseoSource implements FieldSource {
 	}
 
 	public function fields( string $post_type, int $post_id = 0 ): array {
-		if ( SeoPlugins::chosen() !== self::class || ! self::is_available( $post_type ) || ! ( $this->settings ?? new Settings() )->has_seo_tab( $post_type ) ) {
+		if ( ! SeoPlugins::fills_the_tab( self::class ) || ! self::is_available( $post_type ) || ! ( $this->settings ?? new Settings() )->has_seo_tab( $post_type ) ) {
 			return array();
 		}
 		$robots = self::collection_robots( $post_type );
@@ -119,6 +119,7 @@ final class AioseoSource implements FieldSource {
 				'tab'            => YoastSource::TAB,
 				'placement'      => 'main',
 				'listPreference' => null,
+				'section'        => SeoPlugins::section( self::LABEL, (string) ( $extra['section'] ?? '' ) ),
 			) + $extra
 		);
 	}

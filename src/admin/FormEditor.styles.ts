@@ -199,3 +199,57 @@ export const Details = styled('dl')(({ theme }) => ({
 export const Key = styled('code')(({ theme }) => ({ ...theme.typography.code, wordBreak: 'break-all' }));
 
 export const LiveRegion = styled('div')({ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' });
+
+export const EntryPills = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing(1) }));
+
+export const EntryFrame = styled('section')(({ theme }) => ({
+  margin: theme.spacing(3, 3, 0),
+  border: `1px solid ${color.lineStrong}`,
+  borderRadius: radius.panel,
+  overflow: 'hidden',
+  backgroundColor: color.background,
+  [theme.breakpoints.down('md')]: { margin: theme.spacing(2, 2, 0) },
+}));
+
+export const EntryFrameTop = styled('div')(({ theme }) => ({
+  ...theme.typography.body2,
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  padding: theme.spacing(1.25, 2),
+  borderBottom: `1px solid ${color.line}`,
+  '& > span:last-of-type': { marginLeft: 'auto', color: color.textSecondary },
+}));
+
+export const Crumb = styled('span')({ color: color.textSecondary });
+
+export const NotOnThisEntry = styled('p')(({ theme }) => ({ ...theme.typography.body2, margin: theme.spacing(1.5, 3, 0), color: color.textSecondary }));
+
+export const ListPreview = styled('section')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(1.25),
+  padding: theme.spacing(2, 3),
+  borderBottom: `1px solid ${color.line}`,
+  backgroundColor: color.selected,
+  [theme.breakpoints.down('md')]: { padding: theme.spacing(2) },
+}));
+
+export const ListPreviewTop = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing(0.5, 1.5), '& > button': { marginLeft: 'auto' } }));
+
+export const PreviewFrame = styled('div')({ overflowX: 'auto', border: `1px solid ${color.line}`, borderRadius: radius.item, backgroundColor: color.background });
+
+export const PreviewTable = styled('table')(({ theme }) => ({
+  ...theme.typography.body2,
+  width: '100%',
+  borderCollapse: 'collapse',
+  '& th, & td': { padding: theme.spacing(1, 1.75), textAlign: 'left', whiteSpace: 'nowrap', maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis' },
+  '& thead th': { fontWeight: 500, color: color.textSecondary, backgroundColor: color.selected },
+  '& tbody tr': { borderTop: `1px solid ${color.line}` },
+  '& tbody th': { fontWeight: 500 },
+}));
+
+export const ColumnHead = styled('span')(({ theme }) => ({ display: 'inline-flex', alignItems: 'center', gap: theme.spacing(0.25) }));
+
+export const EmptyValue = styled('span')({ color: color.textSecondary });

@@ -2,6 +2,7 @@ import FormHelperText from '@mui/material/FormHelperText';
 import Typography from '@mui/material/Typography';
 import { __ } from '@wordpress/i18n';
 import { useId } from 'react';
+import { CopyKey } from '../components/CopyKey';
 import type { Field, SubField } from '../types';
 import { hasOwnInput, isSmallField } from './controlTypes';
 import { FieldControl } from './FieldControl';
@@ -52,11 +53,7 @@ export const FieldFrame = ({ field, value, onChange, problem, website, isCurrent
         ) : (
           labelText
         )}
-        {showsKeys && (
-          <Typography variant="code" color="textSecondary">
-            {field.name}
-          </Typography>
-        )}
+        {showsKeys && <CopyKey text={field.name} />}
       </LabelRow>
       {field.instructions && (
         <Typography variant="body2" color="textSecondary">

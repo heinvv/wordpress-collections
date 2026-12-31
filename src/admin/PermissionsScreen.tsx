@@ -13,9 +13,10 @@ import Typography from '@mui/material/Typography';
 import { __, _x, sprintf } from '@wordpress/i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { Tag } from '../components/StateTag.styles';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
-import { adminConfig, adminRequest, useAdminChange, usePermissions, type AdminRole, type Candidate, type PermissionsOverview, type Person, type Told } from './adminApi';
+import { adminConfig, adminRequest, useAdminChange, usePermissions, type AdminRole, type Candidate, type PermissionsOverview, type Person, type Told, type WhereRoleWorks } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row, TableFrame } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
@@ -26,6 +27,10 @@ const useToldHandlers = () => {
   const { tell, tellProblem } = useMessages();
   return { onSuccess: (answer: Told) => tell(answer.message), onError: tellProblem };
 };
+
+const whereRoleWorks = (role: AdminRole): WhereRoleWorks => (!role.access ? 'none' : role.dashboard === 'open' ? 'both' : 'collections');
+
+const roleAsItComes = (role: AdminRole): AdminRole => (role.byDefault ? { ...role, access: role.byDefault !== 'none', dashboard: role.byDefault === 'both' ? 'open' : 'closed' } : role);
 
 const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
   const told = useToldHandlers();
@@ -43,6 +48,12 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
     setIsDirty(true);
   };
   const canChange = overview.canChangeRoles;
+  const rolesInTheTable = roles.filter((role) => !role.fixed);
+  const isChangedFromTheDefault = (role: AdminRole) => role.byDefault !== undefined && whereRoleWorks(role) !== role.byDefault;
+  const backToTheDefault = () => {
+    setRoles((current) => current.map(roleAsItComes));
+    setIsDirty(true);
+  };
   useHeaderSave(
     canChange
       ? { changes: isDirty, isSaving: save.isPending, save: () => save.mutate(undefined, { ...told, onSuccess: (answer) => (setIsDirty(false), told.onSuccess(answer)) }), discard: () => (setRoles(overview.roles), setIsDirty(false)), label: __('Save roles', 'collections-dashboard') }
@@ -64,10 +75,11 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
               <TableCell align="center">{__('Uses Collections', 'collections-dashboard')}</TableCell>
               <TableCell>{__('WordPress dashboard', 'collections-dashboard')}</TableCell>
               <TableCell />
+              <TableCell />
             </TableRow>
           </TableHead>
           <TableBody>
-            {roles.map((role) => (
+            {rolesInTheTable.map((role) => (
               <TableRow key={role.name}>
                 <TableCell component="th" scope="row">
                   <Typography variant="subtitle2">{role.label}</Typography>
@@ -94,6 +106,13 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
                     <MenuItem value="open">{_x('Open', 'the WordPress dashboard', 'collections-dashboard')}</MenuItem>
                   </Select>
                 </TableCell>
+                <TableCell>
+                  {isChangedFromTheDefault(role) ? (
+                    <Tag isWaiting>{_x('Changed', 'a setting changed from the default', 'collections-dashboard')}</Tag>
+                  ) : (
+                    <Tag isWaiting={false}>{_x('Default', 'a setting as it comes', 'collections-dashboard')}</Tag>
+                  )}
+                </TableCell>
                 <TableCell align="right">{!role.fixed && canChange && <a href={roleUrl(role.name)}>{__('What it may do', 'collections-dashboard')}</a>}</TableCell>
               </TableRow>
             ))}
@@ -105,6 +124,14 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
           {__('Only people who may change roles in WordPress can change these.', 'collections-dashboard')}
         </Typography>
       )}
+      <Row>
+        {canChange && rolesInTheTable.some(isChangedFromTheDefault) && (
+          <Button variant="outlined" onClick={backToTheDefault}>
+            {__('Back to the default', 'collections-dashboard')}
+          </Button>
+        )}
+        {overview.guideUrl && <a href={overview.guideUrl}>{__('Open the setup guide', 'collections-dashboard')}</a>}
+      </Row>
       {canChange && <AddRole roles={overview.roles} />}
     </AdminSection>
   );

@@ -6,6 +6,7 @@ use CollectionsDashboard\AdminScreen;
 use CollectionsDashboard\Appearance;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Roles;
+use CollectionsDashboard\SetupListPreview;
 
 final class AdminRoutesTest extends RestTestCase {
 
@@ -30,6 +31,9 @@ final class AdminRoutesTest extends RestTestCase {
 			array( 'POST', '/admin/invitations' ),
 			array( 'GET', '/admin/appearance' ),
 			array( 'PUT', '/admin/appearance' ),
+			array( 'GET', '/admin/guide' ),
+			array( 'PUT', '/admin/guide' ),
+			array( 'PUT', '/admin/guide/people' ),
 		);
 	}
 
@@ -45,7 +49,30 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertSame( 'permissions', AdminScreen::screen_of( 'toplevel_page_collections-dashboard' ) );
 		$this->assertSame( 'appearance', AdminScreen::screen_of( 'collections_page_collections-dashboard-appearance' ) );
 		$this->assertSame( 'sign-in', AdminScreen::screen_of( 'collections_page_collections-dashboard-sign-in' ) );
+		$this->assertSame( 'guide', AdminScreen::screen_of( 'admin_page_collections-dashboard-guide' ) );
 		$this->assertNull( AdminScreen::screen_of( 'edit.php' ) );
+	}
+
+	public function test_setup_shows_sample_rows_of_the_list_with_short_texts(): void {
+		$this->person( 'administrator' );
+		self::factory()->post->create(
+			array(
+				'post_title'   => 'Spring menu',
+				'post_excerpt' => str_repeat( 'Fresh asparagus and new potatoes ', 3 ),
+			)
+		);
+
+		$sample = $this->call( 'GET', '/admin/setup/post' )->get_data()['sample'];
+
+		$this->assertLessThanOrEqual( 3, count( $sample ) );
+		$this->assertSame( 'Spring menu', $sample[0]['title'] );
+		$this->assertStringEndsWith( 'ago', $sample[0]['edited'] );
+		$this->assertIsObject( $sample[0]['values'] );
+		$this->assertSame( 'Yes', SetupListPreview::sample_text( true ) );
+		$this->assertSame( '', SetupListPreview::sample_text( null ) );
+		$this->assertSame( '3 items', SetupListPreview::sample_text( array( 4, 5, 6 ) ) );
+		$this->assertSame( 'red, green', SetupListPreview::sample_text( array( 'red', 'green' ) ) );
+		$this->assertSame( 40, mb_strlen( SetupListPreview::sample_text( str_repeat( 'long words ', 10 ) ) ) );
 	}
 
 	public function test_setup_lists_the_collections_and_changes_the_address(): void {
@@ -97,6 +124,14 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertContains( $author, array_column( $this->call( 'GET', '/admin/permissions' )->get_data()['people'], 'id' ) );
 		$this->assertSame( 200, $this->call( 'DELETE', '/admin/people/' . $author )->get_status() );
 		$this->assertNotContains( Role::NAME, get_userdata( $author )->roles );
+	}
+
+	public function test_role_errors_without_a_status_answer_422(): void {
+		$this->person( 'administrator' );
+		$answer = $this->call( 'POST', '/admin/roles', array( 'label' => '', 'basedOn' => 'author' ) );
+
+		$this->assertSame( 422, $answer->get_status() );
+		$this->assertSame( 'Give the role a name.', $answer->get_data()['message'] );
 	}
 
 	public function test_appearance_is_saved_and_custom_css_needs_its_capability(): void {

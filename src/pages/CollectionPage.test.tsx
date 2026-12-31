@@ -64,6 +64,40 @@ describe('CollectionPage', () => {
     expect(screen.getByText('1–2 of 2')).toBeInTheDocument();
   });
 
+  it('shows several values as chips, with the rest as a count', async () => {
+    const tags = makeField({ type: 'checkbox', name: 'tags', label: 'Tags', choices: [{ value: 'a', label: 'Jazz' }, { value: 'b', label: 'Folk' }, { value: 'c', label: 'Choir' }, { value: 'd', label: 'Brass' }] });
+    api.answer('GET /collections/event', 200, { ...schema, fields: [tags], columns: [tags] });
+    api.answer(entriesRoute(), 200, makeList([makeEntry({ values: { 'acf:tags': ['a', 'b', 'c', 'd'] } }), makeEntry({ id: 6, title: 'Festival', values: { 'acf:tags': ['a'] } })]));
+    renderCollection();
+    const concertRow = await screen.findByRole('row', { name: /Concert/ });
+
+    expect(within(concertRow).getByText('Jazz')).toBeInTheDocument();
+    expect(within(concertRow).getByText('Folk')).toBeInTheDocument();
+    expect(within(concertRow).queryByText('Choir')).not.toBeInTheDocument();
+    expect(within(concertRow).getByLabelText('and 2 more')).toHaveTextContent('+2');
+    expect(within(concertRow).getByTitle('Jazz, Folk, Choir, Brass')).toBeInTheDocument();
+    expect(within(screen.getByRole('row', { name: /Festival/ })).getByText('Jazz')).toBeInTheDocument();
+  });
+
+  it('has a menu on each row to open the entry or see it on the website', async () => {
+    api.answer(entriesRoute(), 200, makeList([makeEntry({ link: 'https://example.test/concert/' })]));
+    const { user } = renderCollection();
+    await user.click(await screen.findByRole('button', { name: 'More for Concert' }));
+
+    expect(screen.getByRole('menuitem', { name: 'View on the website' })).toHaveAttribute('href', 'https://example.test/concert/');
+    await user.click(screen.getByRole('menuitem', { name: 'Open' }));
+    await waitFor(() => expect(address()).toHaveTextContent('/content/event/5'));
+  });
+
+  it('shows the shape of the list while the entries load', async () => {
+    const pending = new Promise<Response>(() => undefined);
+    vi.mocked(fetch).mockImplementation(async (url) => (String(url).includes('/entries') ? pending : new Response(JSON.stringify(schema), { status: 200 })));
+    renderCollection();
+
+    expect(await screen.findByRole('table', { name: 'Loading entries' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('heading', { name: 'Events' })).toBeInTheDocument();
+  });
+
   it('opens an entry by clicking anywhere on its row', async () => {
     api.answer(entriesRoute(), 200, makeList([makeEntry()]));
     const { user } = renderCollection();

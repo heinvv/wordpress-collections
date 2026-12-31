@@ -4,11 +4,11 @@ namespace CollectionsDashboard\Http;
 
 use WP_Error;
 use WP_REST_Request;
-use CollectionsDashboard\AdminMenu;
 use CollectionsDashboard\People;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Roles;
 use CollectionsDashboard\Settings;
+use CollectionsDashboard\SetupGuide;
 
 final class PermissionsRoutes extends AdminRoutes {
 
@@ -43,6 +43,7 @@ final class PermissionsRoutes extends AdminRoutes {
 					'dashboard' => $role['dashboard'],
 					'fixed'     => $role['fixed'],
 					'custom'    => $role['custom'],
+					'byDefault' => SetupGuide::where_role_works_by_default( $role['name'] ),
 				),
 				$this->roles->all()
 			)
@@ -74,6 +75,7 @@ final class PermissionsRoutes extends AdminRoutes {
 			'candidates'     => $candidates,
 			'canChangeRoles' => current_user_can( 'promote_users' ),
 			'canCreateUsers' => current_user_can( 'create_users' ),
+			'guideUrl'       => SetupGuide::url(),
 		);
 	}
 
@@ -82,12 +84,12 @@ final class PermissionsRoutes extends AdminRoutes {
 			array_map( 'sanitize_key', (array) ( $request['access'] ?? array() ) ),
 			array_map( 'sanitize_key', (array) ( $request['open'] ?? array() ) )
 		);
-		return self::told( AdminMenu::notice( 'roles', $result ) );
+		return self::told_about( 'roles', $result );
 	}
 
 	public function add_role( WP_REST_Request $request ): array|WP_Error {
 		$result = $this->roles->create( sanitize_text_field( (string) $request['label'] ), sanitize_key( (string) $request['basedOn'] ) );
-		return self::told( AdminMenu::notice( 'add_role', $result ), is_string( $result ) ? array( 'role' => $result ) : array() );
+		return self::told_about( 'add_role', $result, is_string( $result ) ? array( 'role' => $result ) : array() );
 	}
 
 	public function role( WP_REST_Request $request ): array|WP_Error {
@@ -123,15 +125,15 @@ final class PermissionsRoutes extends AdminRoutes {
 
 	public function save_role( WP_REST_Request $request ): array|WP_Error {
 		$result = $this->roles->set_capabilities( (string) $request['role'], array_map( 'sanitize_key', (array) ( $request['capabilities'] ?? array() ) ) );
-		return self::told( AdminMenu::notice( 'role_caps', $result ) );
+		return self::told_about( 'role_caps', $result );
 	}
 
 	public function delete_role( WP_REST_Request $request ): array|WP_Error {
-		return self::told( AdminMenu::notice( 'delete_role', $this->roles->delete( (string) $request['role'] ) ) );
+		return self::told_about( 'delete_role', $this->roles->delete( (string) $request['role'] ) );
 	}
 
 	public function connect( WP_REST_Request $request ): array|WP_Error {
-		return self::told( AdminMenu::notice( 'connect', $this->people->connect( absint( $request['user'] ) ) ) );
+		return self::told_about( 'connect', $this->people->connect( absint( $request['user'] ) ) );
 	}
 
 	public function invite( WP_REST_Request $request ): array|WP_Error {
@@ -139,10 +141,10 @@ final class PermissionsRoutes extends AdminRoutes {
 			return new WP_Error( 'wpcollections_admin', __( 'You cannot add people to this site.', 'collections-dashboard' ), array( 'status' => 403 ) );
 		}
 		$result = $this->people->invite( sanitize_text_field( (string) $request['name'] ), sanitize_email( (string) $request['email'] ) );
-		return self::told( AdminMenu::notice( 'invite', $result ) );
+		return self::told_about( 'invite', $result );
 	}
 
 	public function disconnect( WP_REST_Request $request ): array|WP_Error {
-		return self::told( AdminMenu::notice( 'disconnect', $this->people->disconnect( absint( $request['user'] ) ) ) );
+		return self::told_about( 'disconnect', $this->people->disconnect( absint( $request['user'] ) ) );
 	}
 }

@@ -23,11 +23,13 @@ final class Plugin {
 		$appearance = new AppearanceAdmin( $settings );
 		( new AdminMenu( $settings ) )->register();
 		$setup->register();
+		( new SetupGuide() )->register();
 		$appearance->register();
 		( new AdminScreen( $settings ) )->register();
 		$admin_routes = array(
-			new Http\SetupRoutes( $settings, $field_detector, $setup ),
+			new Http\SetupRoutes( $settings, $field_detector, $setup, new SetupListPreview( $field_values ) ),
 			new Http\PermissionsRoutes( $settings, $people, new Roles() ),
+			new Http\SetupGuideRoutes( $settings, $setup, new Roles() ),
 			new Http\AppearanceRoutes( $settings, $field_detector, $appearance ),
 		);
 		( new RestController( $settings, $field_detector, $entries, $permissions, new Media( $permissions, $field_detector, $staged_changes ), $admin_routes ) )->register();
