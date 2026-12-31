@@ -75,7 +75,7 @@ export const muiColorAliases = {
 
 export const font = {
   text: '"Geist Variable", Inter, system-ui, sans-serif',
-  code: '"Geist Mono", ui-monospace, monospace',
+  code: 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
 } as const;
 
 export const radiusDefaults = {
