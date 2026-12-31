@@ -45,9 +45,24 @@ describe('PermissionsScreen', () => {
       ]);
     });
 
-    it('keeps administrators as they are', async () => {
+    it('leaves the fixed role out of the roles table', async () => {
       await open();
-      expect(screen.getByRole('checkbox', { name: 'Administrator uses Collections' })).toBeDisabled();
+      expect(screen.queryByRole('checkbox', { name: 'Administrator uses Collections' })).not.toBeInTheDocument();
+    });
+
+    it('marks roles changed from the default and puts them back', async () => {
+      const roles = makePermissions().roles.map((role) => ({ ...role, byDefault: role.name === 'author' ? ('collections' as const) : ('none' as const) }));
+      const { user } = await open(makePermissions({ roles, guideUrl: 'https://example.test/guide' }));
+      const table = within(region('Roles'));
+      expect(table.getAllByText('Changed')).toHaveLength(2);
+      expect(table.getByRole('link', { name: 'Open the setup guide' })).toHaveAttribute('href', 'https://example.test/guide');
+
+      await user.click(table.getByRole('button', { name: 'Back to the default' }));
+
+      expect(table.queryByText('Changed')).not.toBeInTheDocument();
+      expect(screen.getByRole('checkbox', { name: 'Author uses Collections' })).toBeChecked();
+      expect(screen.getByRole('checkbox', { name: 'Shop uses Collections' })).not.toBeChecked();
+      expect(screen.getByRole('status')).toHaveTextContent('Changes not saved');
     });
 
     it('saves which roles use Collections and have the dashboard open', async () => {
