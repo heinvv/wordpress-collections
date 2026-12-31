@@ -13,6 +13,7 @@ export default mergeConfig(
         provider: 'v8',
         include: ['src/**/*.{ts,tsx}'],
         exclude: ['src/**/*.stories.tsx', 'src/**/*.test.{ts,tsx}', 'src/test/**', 'src/main.tsx', 'src/vite-env.d.ts'],
+        thresholds: { lines: 97, statements: 96, branches: 92, functions: 95 },
       },
       projects: [
         {

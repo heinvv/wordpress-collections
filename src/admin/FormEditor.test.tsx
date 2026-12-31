@@ -1,0 +1,271 @@
+import { createEvent, fireEvent, screen, within } from '@testing-library/react';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { makeSetupField } from '../test/adminFixtures';
+import { renderWithApp } from '../test/render';
+import type { SetupField } from './adminApi';
+import { FormEditor } from './FormEditor';
+
+const fields = [
+  makeSetupField('core:post_title', 'Title', { fixed: true, listable: false, source: 'WordPress' }),
+  makeSetupField('acf:price', 'Price', { type: 'number', inList: true, group: 'Product details' }),
+  makeSetupField('acf:origin', 'Origin', { custom: 'Country of origin', group: 'Product details' }),
+  makeSetupField('acf:care', 'Care', { type: 'textarea', inForm: false, group: 'Home page', where: 'Page is Home' }),
+  makeSetupField('acf:story', 'Story', { type: 'wysiwyg', group: 'Home page', where: 'Page is Home', readOnly: true }),
+  makeSetupField('core:featured_image', 'Featured image', { type: 'image', place: 'aside', listable: false }),
+  makeSetupField('acf:sale', 'On sale', { type: 'true false', place: 'aside' }),
+];
+
+const seoFields = [makeSetupField('yoast:title', 'SEO title', { place: 'seo', source: 'Yoast SEO' }), makeSetupField('yoast:metadesc', 'Meta description', { place: 'seo', type: 'textarea' })];
+
+const entries = [
+  { id: 1, title: 'Home' },
+  { id: 2, title: 'About us' },
+];
+
+const Editor = ({
+  start = fields,
+  hasAside = true,
+  showsTabs,
+  onFields = () => undefined,
+  withEntries = false,
+  only,
+}: {
+  start?: SetupField[];
+  hasAside?: boolean;
+  showsTabs?: boolean;
+  onFields?: (fields: SetupField[]) => void;
+  withEntries?: boolean;
+  only?: string[] | null;
+}) => {
+  const [shown, setShown] = useState(start);
+  const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
+  const change = (next: SetupField[]) => (setShown(next), onFields(next));
+  return withEntries ? (
+    <FormEditor fields={shown} hasAside={hasAside} showsTabs={showsTabs} onChange={change} entries={entries} entry={entry} onEntry={setEntry} only={entry ? (only ?? null) : null} />
+  ) : (
+    <FormEditor fields={shown} hasAside={hasAside} showsTabs={showsTabs} onChange={change} />
+  );
+};
+
+const column = (name: string) => within(screen.getByRole('list', { name }));
+const namesIn = (name: string) => column(name).queryAllByRole('listitem').map((item) => within(item).getAllByRole('button')[0].textContent);
+const button = (name: string) => screen.getByRole('button', { name });
+
+describe('FormEditor', () => {
+  it('shows the form and the side column, with the hidden fields apart', () => {
+    renderWithApp(<Editor />);
+    expect(namesIn('Form')).toEqual(['Title', 'Price', 'Country of origin', 'Story']);
+    expect(namesIn('Side column')).toEqual(['Featured image', 'On sale']);
+    expect(button('Show Care in the form')).toBeInTheDocument();
+  });
+
+  it('keeps everything in one column without a side column', () => {
+    renderWithApp(<Editor start={fields.map((field) => ({ ...field, place: 'main' }))} hasAside={false} />);
+    expect(screen.queryByRole('list', { name: 'Side column' })).not.toBeInTheDocument();
+    expect(screen.queryByText('List columns')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^In list/ })).not.toBeInTheDocument();
+    expect(button('Show Care in the form')).toBeInTheDocument();
+  });
+
+  it('says a field is renamed, and is read-only', () => {
+    renderWithApp(<Editor />);
+    expect(screen.getByText('was Origin')).toBeInTheDocument();
+    const story = column('Form').getAllByRole('listitem')[3];
+    expect(story).toHaveTextContent('Read-only here');
+  });
+
+  it('says which field group a field comes from when there are several', () => {
+    renderWithApp(<Editor />);
+    const [, price, , story] = column('Form').getAllByRole('listitem');
+    expect(price).toHaveTextContent('Product details');
+    expect(story).toHaveTextContent('Home page, only where Page is Home');
+  });
+
+  it('leaves out the field group when there is only one', () => {
+    renderWithApp(<Editor start={[makeSetupField('acf:price', 'Price', { group: 'Product details' })]} />);
+    expect(screen.queryByText('Product details')).not.toBeInTheDocument();
+  });
+
+  describe('moving', () => {
+    it('moves a field down and up, and says where it is', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Move Price down'));
+      expect(namesIn('Form')).toEqual(['Title', 'Country of origin', 'Price', 'Story']);
+      expect(screen.getByText('Price: Form, 3 of 5')).toBeInTheDocument();
+      await user.click(button('Move Price up'));
+      expect(namesIn('Form')).toEqual(['Title', 'Price', 'Country of origin', 'Story']);
+    });
+
+    it('moves the last field of the form into the side column, and back', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Move Story down'));
+      expect(namesIn('Side column')).toEqual(['Story', 'Featured image', 'On sale']);
+      expect(screen.getByText('Story: Side column, 1 of 3')).toBeInTheDocument();
+      await user.click(button('Move Story up'));
+      expect(namesIn('Form')).toContain('Story');
+    });
+
+    it('steps past a hidden field', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Move Story up'));
+      expect(namesIn('Form')).toEqual(['Title', 'Price', 'Story', 'Country of origin']);
+    });
+
+    it('keeps tab fields on their tab', async () => {
+      const { user } = renderWithApp(<Editor start={[...fields, ...seoFields]} />);
+      await user.click(button('Move SEO title up'));
+      expect(namesIn('SEO tab')).toEqual(['SEO title', 'Meta description']);
+      await user.click(button('Move SEO title down'));
+      expect(namesIn('SEO tab')).toEqual(['Meta description', 'SEO title']);
+    });
+
+    it('leaves out tab fields when tabs are not shown', () => {
+      renderWithApp(<Editor start={[...fields, ...seoFields]} showsTabs={false} />);
+      expect(screen.queryByRole('list', { name: 'SEO tab' })).not.toBeInTheDocument();
+    });
+
+    it('drags a field by its handle onto another one', () => {
+      const onFields = vi.fn();
+      renderWithApp(<Editor onFields={onFields} />);
+      const [, price, , story] = column('Form').getAllByRole('listitem');
+      const handle = price.querySelector('[aria-hidden]') as HTMLElement;
+      fireEvent.pointerDown(handle);
+      expect(price).toHaveAttribute('draggable', 'true');
+      fireEvent.dragStart(price, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
+      vi.spyOn(story, 'getBoundingClientRect').mockReturnValue({ top: 0, height: 100 } as DOMRect);
+      fireEvent(story, Object.assign(createEvent.dragOver(story), { clientY: 80 }));
+      fireEvent.drop(screen.getByRole('list', { name: 'Form' }));
+
+      expect(namesIn('Form')).toEqual(['Title', 'Country of origin', 'Story', 'Price']);
+      expect(screen.getByText('Price: Form, 5 of 5')).toBeInTheDocument();
+    });
+
+    it('drags a field onto an empty column', () => {
+      renderWithApp(<Editor start={fields.filter((field) => field.place === 'main')} />);
+      const price = column('Form').getAllByRole('listitem')[1];
+      fireEvent.pointerDown(price.querySelector('[aria-hidden]') as HTMLElement);
+      fireEvent.dragStart(price, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
+      fireEvent.dragOver(screen.getByText('Drag a field here'));
+      fireEvent.dragEnd(column('Side column').getByRole('listitem'));
+
+      expect(namesIn('Side column')).toEqual(['Price']);
+      expect(screen.getByText('Price: Side column, 1 of 1')).toBeInTheDocument();
+    });
+
+    it('ignores dragging over a field when nothing is dragged', () => {
+      const onFields = vi.fn();
+      renderWithApp(<Editor onFields={onFields} />);
+      fireEvent.dragOver(column('Form').getAllByRole('listitem')[1]);
+      fireEvent.dragOver(screen.getByText('Side column'));
+      expect(onFields).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('showing and naming', () => {
+    it('hides a field and shows it again, but never the title', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Hide Price from the form'));
+      expect(namesIn('Form')).not.toContain('Price');
+      expect(screen.getByText('Price is hidden from the form')).toBeInTheDocument();
+      await user.click(button('Show Price in the form'));
+      expect(namesIn('Form')).toContain('Price');
+      expect(screen.queryByRole('button', { name: 'Hide Title from the form' })).not.toBeInTheDocument();
+    });
+
+    it('renames a field for data managers', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor onFields={onFields} />);
+      await user.click(button('Rename Price'));
+      await user.type(screen.getByRole('textbox', { name: 'Label of Price for data managers' }), 'Price in euros{Enter}');
+      expect(button('Rename Price in euros')).toBeInTheDocument();
+      expect(screen.getByText('was Price')).toBeInTheDocument();
+      expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:price').custom).toBe('Price in euros');
+    });
+
+    it('stops renaming on Escape or when leaving the field', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Rename Price'));
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+      await user.click(button('Rename Price'));
+      await user.tab();
+      expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    });
+
+    it('shows where a field comes from', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Details of Story'));
+      const details = screen.getByRole('presentation');
+      expect(details).toHaveTextContent('Story');
+      expect(details).toHaveTextContent('story');
+      expect(details).toHaveTextContent('wysiwyg');
+      expect(details).toHaveTextContent('Home page, only where Page is Home');
+    });
+  });
+
+  describe('list columns', () => {
+    it('adds a field to the list and takes it out again', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('In list: Story'));
+      expect(button('In list: Story')).toHaveAttribute('aria-pressed', 'true');
+      await user.click(screen.getByTitle('Take Price out of the list'));
+      expect(button('In list: Price')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('adds a column from the menu', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Add column'));
+      await user.click(screen.getByRole('menuitem', { name: 'Country of origin' }));
+      expect(button('In list: Country of origin')).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByTitle('Take Country of origin out of the list')).toBeInTheDocument();
+    });
+
+    it('offers no column to add when all are in the list', () => {
+      renderWithApp(<Editor start={[makeSetupField('acf:price', 'Price', { inList: true })]} />);
+      expect(screen.queryByRole('button', { name: 'Add column' })).not.toBeInTheDocument();
+    });
+  });
+
+  describe('the form of one entry', () => {
+    it('shows only the fields the chosen entry gets', async () => {
+      const { user } = renderWithApp(<Editor withEntries only={fields.map((field) => field.id).filter((id) => id !== 'acf:story' && id !== 'acf:care')} />);
+      expect(screen.getByText('Every field, of all entries. Pick one to see only the fields it gets.')).toBeInTheDocument();
+      await user.click(screen.getByRole('combobox', { name: 'Form of' }));
+      await user.click(screen.getByRole('option', { name: 'About us' }));
+
+      expect(namesIn('Form')).toEqual(['Title', 'Price', 'Country of origin']);
+      expect(screen.queryByRole('button', { name: 'Show Care in the form' })).not.toBeInTheDocument();
+      expect(screen.getByText(/The fields About us gets/)).toBeInTheDocument();
+    });
+  });
+
+  describe('fields with fields inside', () => {
+    it('draws a group, a repeater and flexible content as the form does', () => {
+      renderWithApp(
+        <Editor
+          start={[
+            makeSetupField('acf:address', 'Address', {
+              type: 'group',
+              subFields: [
+                { label: 'Street', type: 'text' },
+                { label: 'Location', type: 'group', subFields: [{ label: 'Lat', type: 'number' }] },
+              ],
+            }),
+            makeSetupField('acf:openings', 'Opening hours', { type: 'repeater', subFields: [{ label: 'Day', type: 'select' }] }),
+            makeSetupField('acf:sections', 'Sections', {
+              type: 'flexible content',
+              layouts: [{ label: 'Photo', subFields: [{ label: 'Image', type: 'image' }] }],
+            }),
+          ]}
+        />,
+      );
+      expect(screen.getByRole('group', { name: 'Fields inside Address' })).toHaveTextContent('Street');
+      expect(screen.getByRole('group', { name: 'Fields inside Address' })).not.toHaveTextContent('Add row');
+      expect(screen.getByRole('group', { name: 'Fields inside Location' })).toHaveTextContent('Lat');
+      expect(screen.getByRole('group', { name: 'Fields inside Opening hours' })).toHaveTextContent('Add row');
+      expect(screen.getByRole('group', { name: 'Fields inside Sections' })).toHaveTextContent('Photo');
+      expect(screen.getByRole('group', { name: 'Fields inside Sections' })).toHaveTextContent('Add row');
+    });
+  });
+});

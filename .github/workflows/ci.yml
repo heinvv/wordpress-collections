@@ -49,12 +49,10 @@ jobs:
         run: npm run build
       - name: Example add-on, without a React of its own
         run: npm run example:check
-      - name: Unit tests
-        run: npm run test:unit
       - name: Install Chromium for the stories
         run: npx playwright install --with-deps chromium
-      - name: Story tests
-        run: npm run test:stories
+      - name: Unit and story tests, with line coverage (minimum in vitest.config.ts)
+        run: npm run test:coverage
 
   website:
     name: Website
@@ -136,8 +134,8 @@ jobs:
             sleep 2
           done
           docker compose run --rm --no-deps cli sh /setup.sh
-      - name: Integration tests
-        run: composer test:integration
+      - name: Integration tests, and line coverage of unit and integration tests together
+        run: composer test:coverage
       - name: Show the WordPress log when something failed
         if: failure()
         run: |
