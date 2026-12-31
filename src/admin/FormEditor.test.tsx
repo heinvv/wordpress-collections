@@ -23,6 +23,11 @@ const entries = [
   { id: 2, title: 'About us' },
 ];
 
+const sample = [
+  { id: 1, title: 'Home', edited: '2 days ago', values: { 'acf:price': '12', 'acf:origin': 'Kenya' } },
+  { id: 2, title: 'About us', edited: '1 hour ago', values: { 'acf:price': '', 'acf:origin': '' } },
+];
+
 const Editor = ({
   start = fields,
   hasAside = true,
@@ -42,9 +47,9 @@ const Editor = ({
   const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
   const change = (next: SetupField[]) => (setShown(next), onFields(next));
   return withEntries ? (
-    <FormEditor fields={shown} hasAside={hasAside} showsTabs={showsTabs} onChange={change} entries={entries} entry={entry} onEntry={setEntry} only={entry ? (only ?? null) : null} />
+    <FormEditor fields={shown} hasAside={hasAside} showsTabs={showsTabs} onChange={change} entries={entries} entry={entry} onEntry={setEntry} only={entry ? (only ?? null) : null} collectionLabel="Pages" sample={sample} />
   ) : (
-    <FormEditor fields={shown} hasAside={hasAside} showsTabs={showsTabs} onChange={change} />
+    <FormEditor fields={shown} hasAside={hasAside} showsTabs={showsTabs} onChange={change} collectionLabel="Pages" sample={sample} />
   );
 };
 
@@ -63,7 +68,7 @@ describe('FormEditor', () => {
   it('keeps everything in one column without a side column', () => {
     renderWithApp(<Editor start={fields.map((field) => ({ ...field, place: 'main' }))} hasAside={false} />);
     expect(screen.queryByRole('list', { name: 'Side column' })).not.toBeInTheDocument();
-    expect(screen.queryByText('List columns')).not.toBeInTheDocument();
+    expect(screen.queryByText('The list of Pages')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^In list/ })).not.toBeInTheDocument();
     expect(button('Show Care in the form')).toBeInTheDocument();
   });
@@ -209,7 +214,7 @@ describe('FormEditor', () => {
       const { user } = renderWithApp(<Editor />);
       await user.click(button('In list: Story'));
       expect(button('In list: Story')).toHaveAttribute('aria-pressed', 'true');
-      await user.click(screen.getByTitle('Take Price out of the list'));
+      await user.click(button('Take Price out of the list'));
       expect(button('In list: Price')).toHaveAttribute('aria-pressed', 'false');
     });
 
@@ -218,7 +223,20 @@ describe('FormEditor', () => {
       await user.click(button('Add column'));
       await user.click(screen.getByRole('menuitem', { name: 'Country of origin' }));
       expect(button('In list: Country of origin')).toHaveAttribute('aria-pressed', 'true');
-      expect(screen.getByTitle('Take Country of origin out of the list')).toBeInTheDocument();
+      expect(button('Take Country of origin out of the list')).toBeInTheDocument();
+    });
+
+    it('shows the list as data managers see it, with sample rows', async () => {
+      const { user } = renderWithApp(<Editor />);
+      const list = within(screen.getByRole('table', { name: 'The list of Pages' }));
+      expect(list.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Name', 'Price', 'Last edited']);
+      expect(list.getByRole('rowheader', { name: 'Home' }).closest('tr')).toHaveTextContent('Home122 days ago');
+      expect(list.getByRole('rowheader', { name: 'About us' }).closest('tr')).toHaveTextContent('About us—1 hour ago');
+
+      await user.click(button('In list: Country of origin'));
+
+      expect(list.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Name', 'Price', 'Country of origin', 'Last edited']);
+      expect(list.getByRole('rowheader', { name: 'Home' }).closest('tr')).toHaveTextContent('Kenya');
     });
 
     it('offers no column to add when all are in the list', () => {
@@ -230,13 +248,18 @@ describe('FormEditor', () => {
   describe('the form of one entry', () => {
     it('shows only the fields the chosen entry gets', async () => {
       const { user } = renderWithApp(<Editor withEntries only={fields.map((field) => field.id).filter((id) => id !== 'acf:story' && id !== 'acf:care')} />);
-      expect(screen.getByText('Every field, of all entries. Pick one to see only the fields it gets.')).toBeInTheDocument();
-      await user.click(screen.getByRole('combobox', { name: 'Form of' }));
-      await user.click(screen.getByRole('option', { name: 'About us' }));
+      expect(button('All pages')).toHaveAttribute('aria-pressed', 'true');
+      await user.click(button('About us'));
 
+      expect(button('About us')).toHaveAttribute('aria-pressed', 'true');
       expect(namesIn('Form')).toEqual(['Title', 'Price', 'Country of origin']);
       expect(screen.queryByRole('button', { name: 'Show Care in the form' })).not.toBeInTheDocument();
-      expect(screen.getByText(/The fields About us gets/)).toBeInTheDocument();
+      const frame = screen.getByRole('region', { name: 'The form of About us' });
+      expect(frame).toHaveTextContent('Pages›About usAs a data manager sees it when editing About us');
+      expect(screen.getByText('Not on About us: Story. Pick All pages to arrange every field. The order and labels are the same for all.')).toBeInTheDocument();
+
+      await user.click(button('All pages'));
+      expect(screen.queryByRole('region', { name: 'The form of About us' })).not.toBeInTheDocument();
     });
   });
 

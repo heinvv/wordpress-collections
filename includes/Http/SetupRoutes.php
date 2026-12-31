@@ -7,6 +7,7 @@ use WP_REST_Request;
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\SetupAdmin;
+use CollectionsDashboard\SetupListPreview;
 use CollectionsDashboard\Sources\SeoPlugins;
 
 final class SetupRoutes extends AdminRoutes {
@@ -18,7 +19,8 @@ final class SetupRoutes extends AdminRoutes {
 	public function __construct(
 		private Settings $settings,
 		private FieldDetector $detector,
-		private SetupAdmin $setup
+		private SetupAdmin $setup,
+		private SetupListPreview $list_preview
 	) {}
 
 	public function register(): void {
@@ -99,6 +101,7 @@ final class SetupRoutes extends AdminRoutes {
 			'seoPlugin' => SeoPlugins::label(),
 			'fields'    => $fields,
 			'entries'   => str_starts_with( $name, 'options:' ) ? array() : $this->entries_to_show_the_form_of( $name ),
+			'sample'    => str_starts_with( $name, 'options:' ) ? array() : $this->list_preview->rows( $name, $this->setup->fields_of( $name ) ),
 		);
 	}
 

@@ -164,9 +164,9 @@ export const ListColumns: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'In list: Story' }));
     await expect(canvas.getByRole('button', { name: 'In list: Story' })).toHaveAttribute('aria-pressed', 'true');
-    const chipOfStoryInTheListStrip = canvas.getByTitle('Take Story out of the list');
-    await expect(chipOfStoryInTheListStrip).toBeInTheDocument();
-    await userEvent.click(canvas.getByTitle('Take Price out of the list'));
+    const columnOfStoryInTheListPreview = canvas.getByRole('button', { name: 'Take Story out of the list' });
+    await expect(columnOfStoryInTheListPreview).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Take Price out of the list' }));
     await expect(canvas.getByRole('button', { name: 'In list: Price' })).toHaveAttribute('aria-pressed', 'false');
   },
 };
@@ -176,8 +176,7 @@ export const FormOfOneEntry: Story = {
   parameters: { docs: { description: { story: 'Field groups can be for some entries only, such as one page. Picking an entry shows only the fields it gets; the order and labels stay the same for all.' } } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Rename Story' })).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('combobox', { name: 'Form of' }));
-    await userEvent.click(within(document.body).getByRole('option', { name: 'About us' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'About us' }));
     await expect(canvas.queryByRole('button', { name: 'Rename Story' })).not.toBeInTheDocument();
     const showCareButton = canvas.queryByRole('button', { name: 'Show Care in the form' });
     await expect(showCareButton).not.toBeInTheDocument();
