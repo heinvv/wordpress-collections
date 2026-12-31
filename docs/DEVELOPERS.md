@@ -195,6 +195,24 @@ add_filter( 'wpcollections_read_only_reason', function ( string $reason, array $
 }, 10, 3 );
 ```
 
+### Registered post meta
+
+Keys registered with `register_post_meta()` show with their label, description, default and REST schema `enum`. A key that is not `single`, of strings or numbers, is a list of values. Whoever may change a key is decided as in WordPress: `edit_post_meta`, which runs the key's `auth_callback`. Data managers cannot edit posts in WordPress, so for them only an `auth_callback` of your own is asked.
+
+An array of integers can hold anything, so it stays read-only until you say which entries the ids point to:
+
+```php
+register_post_meta( 'post', 'related_ids', array(
+	'type'         => 'array',
+	'single'       => true,
+	'show_in_rest' => array( 'schema' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ) ),
+) );
+// Collections shows it as a list of posts to pick from.
+add_filter( 'wpcollections_meta_relation', function ( array $post_types, string $meta_key ): array {
+	return 'related_ids' === $meta_key ? array( 'post' ) : $post_types;
+}, 10, 2 );
+```
+
 ### Check several fields together
 
 Single fields are checked by their type and settings. For a rule about more than one field, add a message by field id; it shows under that field and nothing is saved.
@@ -431,6 +449,7 @@ add_filter( 'wpcollections_translation_directories', function ( array $directori
 | Filter `wpcollections_read_value` | `$value, $field, $object_id` | The value of a field added with `wpcollections_fields` and a `source` of its own |
 | Action `wpcollections_write_value` | `$field, $object_id, $value` | Store the value of such a field when it is published |
 | Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | A reason to make a field read-only for one entry |
+| Filter `wpcollections_meta_relation` | `$post_types, $meta_key, $post_type, $arguments` | The post types a registered array of integers points to, so it can be changed as a list of entries |
 | Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Checks that look at several fields; messages by field id |
 | Filter `wpcollections_can` | `$allowed, $action, $kind, $id` | Allow or refuse `read`, `edit`, `publish` or `remove` for one entry or options page |
 | Action `wpcollections_saved` | `$kind, $object_id, $values` | After a change was saved; it waits |
