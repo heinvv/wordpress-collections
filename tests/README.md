@@ -14,6 +14,19 @@ composer test:integration       # integration tests; the Docker site must be run
 composer test                   # both
 ```
 
+### Coverage
+
+```sh
+composer test:coverage    # PHP: unit and integration tests together, in the Docker site
+npm run test:coverage     # the app: unit tests and stories together
+```
+
+Both fail below a minimum: `bin/php-coverage-minimum.txt` for PHP (line coverage), `thresholds` in `vitest.config.ts` for the app. CI runs both. Raise the minimum when coverage goes up; don't lower it to make a pull request pass, add tests instead. Rank Math, AIOSEO, Meta Box and Pods count as uncovered here, because their tests need their own plugin (see below and `docker/checks`).
+
+### Architecture tests
+
+`tests/Unit/ArchitectureTest.php` and `src/architecture.test.ts` check the layers of [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md): which classes and folders may use which, that only `StagedChanges` knows where waiting changes are stored, that services are created in `Plugin::start()`, that classes are final unless made to be extended, and that every route class is registered. A known exception is listed by name in the test, and the test fails once it is gone, so the list only gets shorter.
+
 ### SEO plugins
 
 Yoast SEO, Rank Math and All in One SEO are optional: `npm run env:start` installs them without turning them on, and the tests load them themselves. Only one SEO plugin fills the SEO tab (Yoast SEO, then Rank Math, then AIOSEO), so a run loads the ones named in `WPC_SEO_PLUGINS`, Yoast SEO by default, and the tests of the others are skipped. Run each once when changing the SEO tab:

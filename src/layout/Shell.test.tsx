@@ -1,0 +1,89 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { config } from '../api';
+import { fakeApi, type FakeApi } from '../test/fakeApi';
+import { makeStart } from '../test/layoutFixtures';
+import { renderWithApp } from '../test/render';
+import { useStartData } from './useStartData';
+import { Shell } from './Shell';
+
+const PageShowingSite = () => <p>Page of {useStartData().siteName}</p>;
+
+let api: FakeApi;
+
+beforeEach(() => {
+  api = fakeApi();
+  vi.stubGlobal('scrollTo', vi.fn());
+});
+
+afterEach(() => {
+  config.slots = undefined;
+});
+
+const renderShell = (path = '/') => {
+  const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }, { index: true, element: <PageShowingSite /> }] }], { initialEntries: [path] });
+  return { router, ...renderWithApp(<RouterProvider router={router} />) };
+};
+
+describe('Shell', () => {
+  it('waits for the start data, then shows the sidebar and the page with it', async () => {
+    api.answer('GET /start', 200, makeStart());
+    renderShell();
+    expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeInTheDocument();
+    expect(await screen.findByText('Page of Harbour Festival')).toBeInTheDocument();
+    expect(screen.getAllByRole('navigation', { name: 'Content' }).length).toBeGreaterThan(0);
+  });
+
+  it('says what went wrong and tries again', async () => {
+    api.answer('GET /start', 500, { message: 'The database is away.' });
+    const { user } = renderShell();
+    expect(await screen.findByRole('alert')).toHaveTextContent('The database is away.');
+    api.answer('GET /start', 200, makeStart());
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Page of Harbour Festival')).toBeInTheDocument();
+  });
+
+  it('points to waiting changes on the overview pages', async () => {
+    api.answer('GET /start', 200, makeStart({ waiting: 3 }));
+    renderShell('/content/event');
+    expect(await screen.findByText('3 changes')).toBeInTheDocument();
+    expect(screen.getByText('not on the website yet')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Review and publish' })).toHaveAttribute('href', '/changes');
+  });
+
+  it.each(['/content/event/5', '/single/settings', '/changes'])('leaves out the waiting bar on %s', async (path) => {
+    api.answer('GET /start', 200, makeStart({ waiting: 3 }));
+    renderShell(path);
+    await screen.findByText('Page of Harbour Festival');
+    expect(screen.queryByText('not on the website yet')).not.toBeInTheDocument();
+  });
+
+  it('opens the menu on a phone and closes it on the next page', async () => {
+    api.answer('GET /start', 200, makeStart());
+    const { user, router } = renderShell();
+    const phoneMenuButton = await screen.findByRole('button', { name: 'Show menu', hidden: true });
+    await user.click(phoneMenuButton);
+    const drawer = await screen.findByRole('presentation');
+    expect(within(drawer).getByRole('navigation', { name: 'Content' })).toBeInTheDocument();
+    await router.navigate('/media');
+    await waitFor(() => expect(screen.queryByRole('presentation')).not.toBeInTheDocument());
+  });
+
+  it('closes the phone menu with Escape', async () => {
+    api.answer('GET /start', 200, makeStart());
+    const { user } = renderShell();
+    await user.click(await screen.findByRole('button', { name: 'Show menu', hidden: true }));
+    await screen.findByRole('presentation');
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('presentation')).not.toBeInTheDocument());
+  });
+
+  it('shows what the site added above and below every page', async () => {
+    config.slots = { header: ['<p>Festival week</p>'], footer: ['<p>Made by the crew</p>'] };
+    api.answer('GET /start', 200, makeStart());
+    renderShell();
+    expect(await screen.findByText('Festival week')).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toHaveTextContent('Made by the crew');
+  });
+});

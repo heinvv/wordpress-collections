@@ -1,0 +1,176 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { adminUrls, makePermissions, renderAdmin, stubNavigation, withAdminConfig } from '../test/adminFixtures';
+import { fakeApi, type FakeApi } from '../test/fakeApi';
+import { PermissionsScreen } from './PermissionsScreen';
+
+let api: FakeApi;
+
+beforeEach(() => {
+  api = fakeApi();
+});
+
+const told = { message: 'Done.', kind: 'success' };
+const open = async (overview = makePermissions()) => {
+  api.answer('GET /admin/permissions', 200, overview);
+  const rendered = renderAdmin(<PermissionsScreen />);
+  await screen.findByRole('heading', { level: 1, name: 'Permissions & Login' });
+  return rendered;
+};
+const region = (name: string) => screen.getByRole('region', { name });
+
+describe('PermissionsScreen', () => {
+  withAdminConfig('permissions');
+
+  it('says where Collections is and links to Setup', async () => {
+    await open();
+    expect(screen.getByRole('link', { name: 'example.test/data' })).toHaveAttribute('href', 'https://example.test/data/');
+    expect(screen.getByRole('link', { name: 'Setup' })).toHaveAttribute('href', adminUrls.setup);
+  });
+
+  it('says when the overview did not load', async () => {
+    api.answer('GET /admin/permissions', 500, { code: 'error', message: 'Broken.' });
+    renderAdmin(<PermissionsScreen />);
+    expect(await screen.findByText('Broken.')).toBeInTheDocument();
+  });
+
+  describe('roles', () => {
+    it('lists each role with its people and what it may do', async () => {
+      await open();
+      const roles = region('Roles');
+      expect(within(roles).getByRole('link', { name: '3' })).toHaveAttribute('href', `${adminUrls.users}?role=author`);
+      expect(within(roles).getAllByRole('link', { name: 'What it may do' }).map((link) => link.getAttribute('href'))).toEqual([
+        `${adminUrls.permissions}&role=author`,
+        `${adminUrls.permissions}&role=shop`,
+      ]);
+    });
+
+    it('keeps administrators as they are', async () => {
+      await open();
+      expect(screen.getByRole('checkbox', { name: 'Administrator uses Collections' })).toBeDisabled();
+    });
+
+    it('saves which roles use Collections and have the dashboard open', async () => {
+      api.answer('PUT /admin/roles', 200, { message: 'Roles saved.', kind: 'success' });
+      const { user } = await open();
+      await user.click(screen.getByRole('checkbox', { name: 'Author uses Collections' }));
+      await user.click(screen.getByRole('combobox', { name: 'WordPress dashboard for Shop' }));
+      await user.click(screen.getByRole('option', { name: 'Open' }));
+      expect(screen.getByRole('status')).toHaveTextContent('Changes not saved');
+      await user.click(screen.getByRole('button', { name: 'Save roles' }));
+
+      expect(await screen.findByText('Roles saved.')).toBeInTheDocument();
+      expect(api.sent('PUT /admin/roles')).toEqual([{ access: ['administrator', 'author', 'shop'], open: ['administrator', 'shop'] }]);
+    });
+
+    it('puts the roles back on Discard', async () => {
+      const { user } = await open();
+      await user.click(screen.getByRole('checkbox', { name: 'Author uses Collections' }));
+      await user.click(screen.getByRole('button', { name: 'Discard' }));
+      expect(screen.getByRole('checkbox', { name: 'Author uses Collections' })).not.toBeChecked();
+      expect(screen.getByRole('status')).toHaveTextContent('All changes saved');
+    });
+
+    it('only shows the roles to someone who may not change them', async () => {
+      await open(makePermissions({ canChangeRoles: false }));
+      expect(screen.getByRole('checkbox', { name: 'Author uses Collections' })).toBeDisabled();
+      expect(screen.getByText('Only people who may change roles in WordPress can change these.')).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Save roles' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'What it may do' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Add role' })).not.toBeInTheDocument();
+    });
+
+    it('adds a role based on Author by default, and opens it', async () => {
+      const assign = stubNavigation();
+      api.answer('POST /admin/roles', 200, { ...told, role: 'shop_manager' });
+      const { user } = await open();
+      expect(screen.getByRole('button', { name: 'Add role' })).toBeDisabled();
+      await user.type(within(region('Roles')).getByRole('textbox', { name: 'Name' }), 'Shop manager');
+      await user.click(screen.getByRole('button', { name: 'Add role' }));
+
+      await waitFor(() => expect(assign).toHaveBeenCalledWith(`${adminUrls.permissions}&role=shop_manager`));
+      expect(api.sent('POST /admin/roles')).toEqual([{ label: 'Shop manager', basedOn: 'author' }]);
+    });
+
+    it('adds a role based on another one, and tells why it could not', async () => {
+      api.answer('POST /admin/roles', 400, { code: 'exists', message: 'That role exists.' });
+      const { user } = await open();
+      await user.type(within(region('Roles')).getByRole('textbox', { name: 'Name' }), 'Shop');
+      await user.click(screen.getByRole('combobox', { name: 'Starts with what this role may do' }));
+      await user.click(screen.getByRole('option', { name: 'Shop' }));
+      await user.click(screen.getByRole('button', { name: 'Add role' }));
+
+      expect(await screen.findByText('That role exists.')).toBeInTheDocument();
+      expect(api.sent('POST /admin/roles')).toEqual([{ label: 'Shop', basedOn: 'shop' }]);
+    });
+
+    it('bases a new role on the first one when there is no Author', async () => {
+      api.answer('POST /admin/roles', 200, told);
+      const { user } = await open(makePermissions({ roles: makePermissions().roles.filter((role) => role.name !== 'author') }));
+      await user.type(within(region('Roles')).getByRole('textbox', { name: 'Name' }), 'Shop manager');
+      await user.click(screen.getByRole('button', { name: 'Add role' }));
+      await screen.findByText('Done.');
+      expect(api.sent('POST /admin/roles')).toEqual([{ label: 'Shop manager', basedOn: 'administrator' }]);
+    });
+  });
+
+  describe('data managers', () => {
+    it('lists them, or says there are none', async () => {
+      await open(makePermissions({ people: [] }));
+      expect(within(region('Data managers')).getByText('No data managers yet. Give access to someone below.')).toBeInTheDocument();
+    });
+
+    it('takes away access after asking', async () => {
+      api.answer('DELETE /admin/people/7', 200, { message: 'Nora no longer has access.', kind: 'success' });
+      const { user } = await open();
+      expect(within(region('Data managers')).getByRole('link', { name: 'Nora' })).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Take away access' }));
+      const dialog = screen.getByRole('dialog', { name: 'Take away access for Nora?' });
+      await user.click(within(dialog).getByRole('button', { name: 'Take away access' }));
+
+      expect(await screen.findByText('Nora no longer has access.')).toBeInTheDocument();
+      expect(api.routes()).toContain('DELETE /admin/people/7');
+    });
+
+    it('keeps access when the question is cancelled', async () => {
+      const { user } = await open();
+      await user.click(screen.getByRole('button', { name: 'Take away access' }));
+      await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }));
+      expect(api.routes()).not.toContain('DELETE /admin/people/7');
+    });
+  });
+
+  describe('giving access', () => {
+    it('makes someone with an account a data manager', async () => {
+      api.answer('POST /admin/people', 200, { message: 'Sam is a data manager now.', kind: 'success' });
+      const { user } = await open();
+      expect(screen.getByRole('button', { name: 'Make data manager' })).toBeDisabled();
+      await user.click(screen.getByRole('combobox', { name: 'Someone with an account' }));
+      await user.click(screen.getByRole('option', { name: 'Sam (sam)' }));
+      await user.click(screen.getByRole('button', { name: 'Make data manager' }));
+
+      expect(await screen.findByText('Sam is a data manager now.')).toBeInTheDocument();
+      expect(api.sent('POST /admin/people')).toEqual([{ user: 8 }]);
+      expect(screen.getByRole('combobox', { name: 'Someone with an account' })).toHaveValue('');
+    });
+
+    it('invites someone new by email, and empties the form', async () => {
+      api.answer('POST /admin/invitations', 200, { message: 'Invitation sent.', kind: 'success' });
+      const { user } = await open();
+      const access = region('Give access');
+      expect(within(access).getByRole('button', { name: 'Send invitation' })).toBeDisabled();
+      await user.type(within(access).getByRole('textbox', { name: 'Name' }), 'Ada');
+      await user.type(within(access).getByRole('textbox', { name: 'Email' }), 'ada@example.test');
+      await user.click(within(access).getByRole('button', { name: 'Send invitation' }));
+
+      expect(await screen.findByText('Invitation sent.')).toBeInTheDocument();
+      expect(api.sent('POST /admin/invitations')).toEqual([{ name: 'Ada', email: 'ada@example.test' }]);
+      expect(within(access).getByRole('textbox', { name: 'Email' })).toHaveValue('');
+    });
+
+    it('offers no invitation to someone who may not add people', async () => {
+      await open(makePermissions({ canCreateUsers: false }));
+      expect(screen.queryByRole('button', { name: 'Send invitation' })).not.toBeInTheDocument();
+    });
+  });
+});
