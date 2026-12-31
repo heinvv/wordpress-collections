@@ -42,7 +42,7 @@ describe('ItemPage', () => {
     api.answer('GET /items/entry/5', 200, concert);
     renderEntry('5');
     expect(await screen.findByLabelText('Venue')).toHaveValue('Church');
-    expect(api.routes()).toEqual(['GET /items/entry/5']);
+    expect(api.routes().filter((route) => !route.endsWith('/editing'))).toEqual(['GET /items/entry/5']);
   });
 
   it('starts a new entry with the default values of the fields', async () => {

@@ -69,9 +69,35 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
     }
   };
 
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+
+  const saveQuietly = async () => {
+    if (isNew || !form.isDirty) {
+      return;
+    }
+    const problems = runChecks(form.values, { kind: detail.kind, id, collection: detail.collection, isNew });
+    if (Object.keys(problems).length > 0) {
+      form.setProblems(problems);
+      return;
+    }
+    const sent = form.edits;
+    try {
+      await saveItem.mutateAsync({ kind: detail.kind, id, values: sent });
+      form.acceptSaved(sent);
+      setSavedAt(new Date().toISOString());
+    } catch (problem) {
+      if (problem instanceof ApiError && Object.keys(problem.fields).length > 0) {
+        form.setProblems(problem.fields);
+      } else {
+        tellProblem(problem);
+      }
+    }
+  };
+
   const save = async () => {
     const savedId = await saveAndReturnSavedId();
     if (savedId) {
+      setSavedAt(new Date().toISOString());
       tell(__('Saved. It is not on the website yet.', 'collections-dashboard'));
       openSaved(savedId);
     }
@@ -138,6 +164,8 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
 
   return {
     save,
+    saveQuietly,
+    savedAt,
     publish,
     discard,
     trash,

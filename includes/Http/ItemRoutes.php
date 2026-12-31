@@ -14,6 +14,7 @@ final class ItemRoutes extends Routes {
 		$this->route( 'GET', '/items/' . self::ITEM, array( $this, 'read_item' ) );
 		$this->route( 'PUT', '/items/' . self::ITEM, array( $this, 'save_item' ) );
 		$this->route( 'DELETE', '/items/' . self::ITEM, array( $this, 'trash_item' ) );
+		$this->route( 'POST', '/items/entry/(?P<id>\d+)/editing', array( $this, 'hold_while_editing' ) );
 	}
 
 	public function read_item( WP_REST_Request $request ): array|WP_Error {
@@ -33,5 +34,12 @@ final class ItemRoutes extends Routes {
 			return self::not_found();
 		}
 		return self::done( $this->entries->trash( (int) $request['id'] ) );
+	}
+
+	public function hold_while_editing( WP_REST_Request $request ): array|WP_Error {
+		if ( ! $this->entries->is_available( 'entry', (string) $request['id'] ) ) {
+			return self::not_found();
+		}
+		return $this->entries->hold_while_editing( (int) $request['id'], (bool) $request['takeOver'] );
 	}
 }

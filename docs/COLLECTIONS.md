@@ -45,6 +45,14 @@ An admin turns the others on in Setup. Lists can be sorted by publish date, slug
 
 Not supported yet: the author, a password, post formats and pingbacks.
 
+### Saving, publishing and tabs
+
+- **Saving by itself.** A change to an entry is saved by itself two seconds after the last keystroke. It is not on the website until someone publishes it. A new entry is only saved when someone clicks Save, so nobody creates entries by accident.
+- **The bar at the bottom.** It says where the entry stands ("Changes not on the website yet. Saved 2 min ago."), with Publish (or Send for review) as the one main button. Discard changes and Remove entry are under ⋯.
+- **To fix.** When a field has a problem, "N to fix" appears beside Publish. Its list goes to each field, in another tab too.
+- **Someone else editing.** The entry is held with WordPress's own post lock while it is open, and the lock is renewed every minute. Someone who opens it meanwhile, here or in the WordPress editor, sees who is editing. They can take it over or go back to the list.
+- **Tabs for long forms.** A form with 8 fields or more and more than one part (ACF field groups or tabs) shows each part as a tab. Shorter forms stay on one page.
+
 ## WooCommerce
 
 With WooCommerce active, Products is a collection like any other (it has website pages, so it is on by default).

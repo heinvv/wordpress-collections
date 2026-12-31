@@ -85,6 +85,11 @@ const renderEditor = (detail: ItemDetail) => {
 };
 
 const button = (name: string) => screen.getByRole('button', { name });
+const savingCalls = () => calls.filter(({ route }) => !route.endsWith('/editing'));
+const chooseFromMore = async (user: ReturnType<typeof renderEditor>['user'], name: string) => {
+  await user.click(button('More actions'));
+  await user.click(await screen.findByRole('menuitem', { name }));
+};
 const retype = async (user: ReturnType<typeof renderEditor>['user'], label: string, text: string) => {
   await user.clear(screen.getByLabelText(label));
   await user.type(screen.getByLabelText(label), text);
@@ -93,16 +98,17 @@ const retype = async (user: ReturnType<typeof renderEditor>['user'], label: stri
 describe('ItemEditor', () => {
   it('has nothing to save, publish or discard until something changes', async () => {
     const { user } = renderEditor(makeDetail());
-    expect(button('Save')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
     expect(button('Publish')).toBeDisabled();
-    expect(screen.queryByRole('button', { name: 'Discard' })).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('The same as on the website.');
 
     await retype(user, 'Venue', 'Barn');
     expect(button('Save')).toBeEnabled();
     expect(button('Publish')).toBeEnabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Changes not saved yet.');
 
     await retype(user, 'Venue', 'Church');
-    expect(button('Save')).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
   });
 
   it('saves only what changed', async () => {
@@ -112,8 +118,8 @@ describe('ItemEditor', () => {
     await user.click(button('Save'));
 
     expect(await screen.findByText('Saved. It is not on the website yet.')).toBeInTheDocument();
-    expect(calls[0]).toEqual({ route: 'PUT /items/entry/5', body: { values: { 'acf:venue': 'Barn' } } });
-    expect(button('Save')).toBeDisabled();
+    expect(savingCalls()[0]).toEqual({ route: 'PUT /items/entry/5', body: { values: { 'acf:venue': 'Barn' } } });
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
   });
 
   it('shows a field when the value it depends on is filled in', async () => {
@@ -145,7 +151,7 @@ describe('ItemEditor', () => {
     stop();
 
     expect(await screen.findByText('We no longer play there.')).toBeInTheDocument();
-    expect(calls).toEqual([]);
+    expect(savingCalls()).toEqual([]);
   });
 
   it('tells add-ons what was saved', async () => {
@@ -169,7 +175,7 @@ describe('ItemEditor', () => {
     await user.click(button('Publish'));
 
     expect(await screen.findByText('On the website now.')).toBeInTheDocument();
-    expect(calls.map(({ route }) => route).slice(0, 2)).toEqual(['PUT /items/entry/5', 'POST /changes/publish']);
+    expect(savingCalls().map(({ route }) => route).slice(0, 2)).toEqual(['PUT /items/entry/5', 'POST /changes/publish']);
   });
 
   it('asks before it replaces a change made in WordPress', async () => {
@@ -235,7 +241,7 @@ describe('ItemEditor', () => {
       expect(onWebsite('Venue')).toBeInTheDocument();
       await waitFor(() => expect(screen.getByLabelText('Title').closest('[data-field-id]')).toHaveFocus());
       await user.click(button('Save'));
-      expect(calls[0].body).toEqual({ values: { 'core:post_title': 'Concert' } });
+      expect(savingCalls()[0].body).toEqual({ values: { 'core:post_title': 'Concert' } });
     });
 
     it('steps through the changes, around and around', async () => {
@@ -277,16 +283,16 @@ describe('ItemEditor', () => {
   it('forgets unsaved changes without asking the website', async () => {
     const { user } = renderEditor(makeDetail());
     await retype(user, 'Venue', 'Barn');
-    await user.click(button('Discard'));
+    await chooseFromMore(user, 'Discard changes');
     await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
     await waitFor(() => expect(screen.getByLabelText('Venue')).toHaveValue('Church'));
-    expect(calls).toEqual([]);
+    expect(savingCalls()).toEqual([]);
   });
 
   it('discards saved changes and goes back to the collection', async () => {
     answers.set('DELETE /changes/entry/5', [200, { done: true }]);
     const { user, router } = renderEditor(makeDetail({ state: 'edited' }));
-    await user.click(button('Discard'));
+    await chooseFromMore(user, 'Discard changes');
     await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/content/event'));
   });
@@ -294,7 +300,7 @@ describe('ItemEditor', () => {
   it('removes an entry after asking', async () => {
     answers.set('DELETE /items/entry/5', [200, { done: true }]);
     const { user, router } = renderEditor(makeDetail());
-    await user.click(button('Remove entry'));
+    await chooseFromMore(user, 'Remove entry');
     await user.click(within(await screen.findByRole('dialog', { name: 'Remove Concert?' })).getByRole('button', { name: 'Remove entry' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/content/event'));
   });
@@ -314,5 +320,82 @@ describe('ItemEditor', () => {
     expect(screen.getByText('An editor can change it.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Venue')).toBeDisabled();
+  });
+
+  describe('the bar at the bottom', () => {
+    it('saves by itself shortly after the last change, without a message', async () => {
+      answers.set('PUT /items/entry/5', [200, makeDetail({ state: 'edited' })]);
+      const { user } = renderEditor(makeDetail({ state: 'edited' }));
+      await retype(user, 'Venue', 'Barn');
+
+      await waitFor(() => expect(savingCalls()).toEqual([{ route: 'PUT /items/entry/5', body: { values: { 'acf:venue': 'Barn' } } }]), { timeout: 4000 });
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Changes not on the website yet. Saved just now.'));
+      expect(screen.queryByText('Saved. It is not on the website yet.')).not.toBeInTheDocument();
+    });
+
+    it('does not save a new entry by itself', async () => {
+      const { user } = renderEditor(makeDetail({ id: 'new', state: 'new' }));
+      await retype(user, 'Venue', 'Barn');
+      await new Promise((resolve) => window.setTimeout(resolve, 2500));
+
+      expect(savingCalls()).toEqual([]);
+      expect(screen.getByRole('status')).toHaveTextContent('New entry. Not saved yet.');
+    });
+
+    it('lists what to fix, and goes to the field', async () => {
+      window.HTMLElement.prototype.scrollIntoView = vi.fn();
+      answers.set('PUT /items/entry/5', [422, { code: 'wpcollections_invalid', message: 'Some fields need your attention.', data: { fields: { 'acf:venue': 'Too short.' } } }]);
+      const { user } = renderEditor(makeDetail());
+      await retype(user, 'Venue', 'B');
+      await user.click(button('Save'));
+      await user.click(await screen.findByRole('button', { name: '1 to fix' }));
+      await user.click(within(screen.getByRole('list', { name: 'Fields to fix' })).getByRole('button', { name: 'Venue Too short.' }));
+
+      await waitFor(() => expect(screen.getByLabelText('Venue')).toHaveFocus());
+    });
+  });
+
+  describe('someone else editing', () => {
+    const editingCalls = () => calls.filter(({ route }) => route.endsWith('/editing'));
+
+    it('says who else is editing, and lets you take over', async () => {
+      answers.set('POST /items/entry/5/editing', [200, { editing: { id: 3, name: 'Rita' } }]);
+      const { user } = renderEditor(makeDetail());
+      expect(await screen.findByText('Rita is editing this entry. Your changes could overwrite theirs.')).toBeInTheDocument();
+
+      answers.set('POST /items/entry/5/editing', [200, { editing: null }]);
+      await user.click(button('Take over'));
+      await waitFor(() => expect(screen.queryByText(/Rita is editing/)).not.toBeInTheDocument());
+      expect(editingCalls().map(({ body }) => body)).toEqual([{ takeOver: false }, { takeOver: true }]);
+    });
+
+    it('holds nothing for someone who may only look, or for a new entry', async () => {
+      renderEditor(makeDetail({ can: { read: true, edit: false, publish: false, remove: false } }));
+      renderEditor(makeDetail({ id: 'new', state: 'new' }));
+      await new Promise((resolve) => window.setTimeout(resolve, 50));
+      expect(editingCalls()).toEqual([]);
+    });
+  });
+
+  describe('tabs for long forms', () => {
+    const inGroup = (group: string, names: string[]) => names.map((name) => makeField({ type: 'text', name, label: name.charAt(0).toUpperCase() + name.slice(1), group }));
+    const longForm = [fields[0], ...inGroup('Event', ['venue', 'capacity', 'date', 'website', 'contact']), ...inGroup('Media', ['poster', 'video', 'gallery'])];
+
+    it('puts each part of a long form in its own tab', async () => {
+      const { user } = renderEditor(makeDetail({ fields: longForm }));
+      const tabs = within(screen.getByRole('tablist', { name: 'Parts of the form' })).getAllByRole('tab');
+      expect(tabs.map((tab) => tab.textContent)).toEqual(['Event', 'Media']);
+      expect(screen.getByLabelText('Title')).toBeVisible();
+
+      await user.click(screen.getByRole('tab', { name: 'Media' }));
+      expect(screen.getByLabelText('Poster')).toBeVisible();
+      expect(screen.queryByLabelText('Venue')).not.toBeVisible();
+      expect(screen.getByLabelText('Title')).toBeVisible();
+    });
+
+    it('keeps a short form on one page', () => {
+      renderEditor(makeDetail());
+      expect(screen.queryByRole('tablist')).not.toBeInTheDocument();
+    });
   });
 });

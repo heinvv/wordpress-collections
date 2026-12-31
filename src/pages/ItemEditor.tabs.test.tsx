@@ -22,6 +22,11 @@ const seoTitle = makeField({
 const seoDescription = makeField({ type: 'textarea', id: 'seo:description', key: 'seo:description', name: 'seo_description', label: 'Meta description', source: 'seo', tab: 'seo' });
 const extra = makeField({ type: 'text', name: 'notes', label: 'Notes', tab: 'extra' });
 
+const chooseFromMore = async (user: { click: (element: Element) => Promise<void> }, name: string) => {
+  await user.click(screen.getByRole('button', { name: 'More actions' }));
+  await user.click(await screen.findByRole('menuitem', { name }));
+};
+
 const makeDetail = (overrides: Partial<ItemDetail> = {}): ItemDetail => ({
   kind: 'entry',
   id: 5,
@@ -144,7 +149,7 @@ describe('ItemEditor actions', () => {
   it('tells when discarding fails and stays', async () => {
     api.answer('DELETE /changes/entry/5', 500, { message: 'Discarding is down.' });
     const { user } = renderEditor(edited());
-    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    await chooseFromMore(user, 'Discard changes');
     await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
     expect(await screen.findByText('Discarding is down.')).toBeInTheDocument();
     expect(address()).toHaveTextContent('/content/event/edit');
@@ -153,7 +158,7 @@ describe('ItemEditor actions', () => {
   it('goes home after discarding the changes to a page of settings', async () => {
     api.answer('DELETE /changes/single/footer', 200, { done: true });
     const { user } = renderEditor(makeDetail({ kind: 'single', id: 'footer', collection: null, state: 'edited', fields: [venue], values: { 'acf:venue': 'Church' } }));
-    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    await chooseFromMore(user, 'Discard changes');
     await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
     await waitFor(() => expect(address()).toHaveTextContent(/^\/$/));
     expect(await screen.findByText('Changes discarded.')).toBeInTheDocument();
@@ -162,7 +167,7 @@ describe('ItemEditor actions', () => {
   it('removes a new entry that was saved but never published', async () => {
     api.answer('DELETE /changes/entry/5', 200, { done: true });
     const { user } = renderEditor(makeDetail({ state: 'new' }));
-    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    await chooseFromMore(user, 'Remove this new entry');
     await user.click(within(await screen.findByRole('dialog', { name: 'Remove this new entry?' })).getByRole('button', { name: 'Remove entry' }));
     await waitFor(() => expect(address()).toHaveTextContent('/content/event'));
     expect(await screen.findByText('Entry removed.')).toBeInTheDocument();
@@ -171,7 +176,7 @@ describe('ItemEditor actions', () => {
   it('tells when removing fails', async () => {
     api.answer('DELETE /items/entry/5', 403, { message: 'You may not remove it.' });
     const { user } = renderEditor(makeDetail());
-    await user.click(screen.getByRole('button', { name: 'Remove entry' }));
+    await chooseFromMore(user, 'Remove entry');
     await user.click(within(await screen.findByRole('dialog', { name: 'Remove Concert?' })).getByRole('button', { name: 'Remove entry' }));
     expect(await screen.findByText('You may not remove it.')).toBeInTheDocument();
   });

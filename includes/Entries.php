@@ -3,6 +3,7 @@
 namespace CollectionsDashboard;
 
 use CollectionsDashboard\Entries\DiscardChanges;
+use CollectionsDashboard\Entries\EditLock;
 use CollectionsDashboard\Entries\EntryForm;
 use CollectionsDashboard\Entries\EntryQuery;
 use CollectionsDashboard\Entries\Items;
@@ -25,8 +26,9 @@ final class Entries {
 	private PublishChanges $publish_changes;
 	private DiscardChanges $discard_changes;
 	private TrashEntry $trash_entry;
+	private EditLock $edit_lock;
 
-	public function __construct( FieldDetector $detector, FieldValues $values, StagedChanges $staged_changes, Permissions $permissions ) {
+	public function __construct( FieldDetector $detector, FieldValues $values, StagedChanges $staged_changes, private Permissions $permissions ) {
 		$form                  = new EntryForm( $values );
 		$this->items           = new Items( $detector, $staged_changes, $permissions );
 		$this->list_entries    = new ListEntries( $this->items, new EntryQuery( $permissions ), $detector, $values );
@@ -36,6 +38,7 @@ final class Entries {
 		$this->publish_changes = new PublishChanges( $this->items, $form, $values, $staged_changes, $permissions );
 		$this->discard_changes = new DiscardChanges( $this->items, $staged_changes, $permissions );
 		$this->trash_entry     = new TrashEntry( $staged_changes, $permissions );
+		$this->edit_lock       = new EditLock();
 	}
 
 	public function enabled_post_types(): array {
@@ -82,6 +85,13 @@ final class Entries {
 
 	public function discard( string $kind, string $id ): bool|\WP_Error {
 		return $this->discard_changes->discard( $this->items->get( $kind, $id ) ) ?? true;
+	}
+
+	public function hold_while_editing( int $post_id, bool $takes_over ): array|\WP_Error {
+		if ( ! $this->permissions->can( 'edit', 'entry', (string) $post_id ) ) {
+			return new \WP_Error( 'wpcollections_forbidden', __( 'You cannot change this entry.', 'collections-dashboard' ), array( 'status' => 403 ) );
+		}
+		return array( 'editing' => $this->edit_lock->hold( $post_id, $takes_over ) );
 	}
 
 	public function trash( int $post_id ): bool|\WP_Error {

@@ -323,7 +323,7 @@ on( 'saved', ( { collection, values } ) => {
 
 | Event | Gets |
 |---|---|
-| `saved` | `kind`, `id`, `collection`, `values` (all values as they will be after publishing) |
+| `saved` | `kind`, `id`, `collection`, `values` (all values as they will be after publishing). The entry page saves by itself after each pause in typing, so this fires more often than people click Save |
 | `created` | `kind`, `id`, `collection`, `values`, after a new entry was saved the first time (`saved` follows) |
 | `published` | `kind`, `id`, `status` (`published`, or `sent` when it went for review), once per entry |
 | `discarded` | `kind`, `id` |

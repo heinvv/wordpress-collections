@@ -27,6 +27,7 @@ export interface EntryForm {
   fieldVersions: Record<string, number>;
   setProblems: (problems: Record<string, string>) => void;
   accept: () => void;
+  acceptSaved: (sent: Values) => void;
   reset: () => void;
   fieldContext: ContextType<typeof FieldContext>;
   entryContext: ContextType<typeof EntryContext>;
@@ -93,6 +94,11 @@ export const useEntryForm = (detail: ItemDetail, { isReadOnly, showsKeys }: { is
     fieldVersions,
     setProblems,
     accept,
+    acceptSaved: (sent) => {
+      const isStillAsSent = ([fieldId, value]: [string, unknown]) => fieldId in sent && isSame(value, sent[fieldId]);
+      setEdits((current) => Object.fromEntries(Object.entries(current).filter((edit) => !isStillAsSent(edit))));
+      setProblems((current) => Object.fromEntries(Object.entries(current).filter(([fieldId]) => !(fieldId in sent))));
+    },
     reset: () => {
       accept();
       setVersion((current) => current + 1);
