@@ -2,11 +2,17 @@
 
 namespace CollectionsDashboard\Sources;
 
+use CollectionsDashboard\Permissions;
+
 /**
  * Custom fields ("post meta") that a post type uses without ACF looking after them:
  * keys found in the database, and keys registered with register_post_meta(). The type
- * of each is guessed from its registration or its values. Values that hold lists or
- * objects are shown but cannot be changed.
+ * of each is guessed from its registration or its values.
+ *
+ * A registered key that is not single (several rows per entry) of strings or numbers is a
+ * list. A registered array of integers is a relationship when a plugin says which post
+ * types the ids point to (`wpcollections_meta_relation`). Other lists and objects are
+ * shown but cannot be changed.
  */
 final class MetaSource implements FieldSource {
 
@@ -29,11 +35,33 @@ final class MetaSource implements FieldSource {
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {
-		return 'structured' === $field['type'] ? null : get_post_meta( (int) $object_id, $field['name'], true );
+		if ( 'structured' === $field['type'] ) {
+			return null;
+		}
+		if ( 'repeater' === $field['type'] ) {
+			return array_map( static fn( $item ) => array( 'value' => $item ), (array) get_post_meta( (int) $object_id, $field['name'], false ) );
+		}
+		return get_post_meta( (int) $object_id, $field['name'], true );
 	}
 
 	public function write( array $field, int|string $object_id, mixed $value ): void {
 		$post_id = (int) $object_id;
+		if ( 'repeater' === $field['type'] ) {
+			// The rows of a key have no order of their own, so the list is written again as a whole.
+			delete_post_meta( $post_id, $field['name'] );
+			foreach ( (array) $value as $row ) {
+				$item = is_array( $row ) ? ( $row['value'] ?? null ) : null;
+				if ( null !== $item && '' !== $item ) {
+					add_post_meta( $post_id, $field['name'], wp_slash( (string) $item ) );
+				}
+			}
+			return;
+		}
+		if ( 'relationship' === $field['type'] ) {
+			$ids = array_values( array_filter( array_map( 'intval', (array) $value ) ) );
+			$ids ? update_post_meta( $post_id, $field['name'], $ids ) : delete_post_meta( $post_id, $field['name'] );
+			return;
+		}
 		if ( null === $value && 'true_false' !== $field['type'] && self::is_registered( $field['name'], $post_id ) ) {
 			// Without a row, WordPress falls back to the registered default again.
 			delete_post_meta( $post_id, $field['name'] );
@@ -48,6 +76,33 @@ final class MetaSource implements FieldSource {
 
 	private static function is_registered( string $meta_key, int $post_id ): bool {
 		return registered_meta_key_exists( 'post', $meta_key ) || registered_meta_key_exists( 'post', $meta_key, (string) get_post_type( $post_id ) );
+	}
+
+	/**
+	 * Why the current person may not change a meta field, or '' when they may.
+	 *
+	 * People with a WordPress role are asked as WordPress asks them: edit_post_meta, which
+	 * runs the key's auth_callback. Data managers cannot edit posts in WordPress, so that
+	 * would always refuse them; for them, and for an entry that is not saved yet, only an
+	 * auth_callback the plugin wrote itself is asked. WordPress's default one (allow keys
+	 * without "_", refuse the others) is not, so registered "_" keys stay editable.
+	 */
+	public static function read_only_reason( array $field, int|string $object_id, string $post_type ): string {
+		$post_id  = (int) $object_id;
+		$meta_key = (string) $field['name'];
+		if ( $post_id > 0 && ! Permissions::has_full_access() ) {
+			$allowed = current_user_can( 'edit_post_meta', $post_id, $meta_key );
+		} else {
+			$callback = self::own_auth_callback( $meta_key, $post_type );
+			$allowed  = null === $callback || (bool) call_user_func( $callback, ! is_protected_meta( $meta_key, 'post' ), $meta_key, $post_id, get_current_user_id(), 'edit_post_meta', array( 'edit_post_meta' ) );
+		}
+		return $allowed ? '' : __( 'The plugin or theme that added this field does not let you change it.', 'collections-dashboard' );
+	}
+
+	private static function own_auth_callback( string $meta_key, string $post_type ): ?callable {
+		$arguments = get_registered_meta_keys( 'post', $post_type )[ $meta_key ] ?? get_registered_meta_keys( 'post' )[ $meta_key ] ?? array();
+		$callback  = $arguments['auth_callback'] ?? null;
+		return is_callable( $callback ) && ! in_array( $callback, array( '__return_true', '__return_false' ), true ) ? $callback : null;
 	}
 
 	/**
@@ -68,7 +123,7 @@ final class MetaSource implements FieldSource {
 					'shownByDefault' => 'structured' !== $detected['type'] && ( $detected['inRest'] || ! is_protected_meta( $meta_key, 'post' ) ),
 					'storageFormat'  => $detected['format'] ?? '',
 					'instructions'   => $detected['description'],
-				) + array_intersect_key( $detected, array_flip( array( 'choices', 'default_value' ) ) )
+				) + array_intersect_key( $detected, array_flip( array( 'choices', 'default_value', 'subFields', 'isOrdered', 'buttonLabel', 'postTypes', 'max' ) ) )
 			);
 		}
 		return $fields;
@@ -107,16 +162,69 @@ final class MetaSource implements FieldSource {
 			if ( $this->belongs_to_acf( $post_type, $meta_key, $in_use ) ) {
 				continue;
 			}
-			$detected[ $meta_key ] = $has_several_rows
-				? array( 'type' => 'structured' )
-				: $this->guess_meta_type( $registered[ $meta_key ]['type'] ?? '', $this->sample_values( $post_type, $meta_key ) );
-			$detected[ $meta_key ]['label'] = ! empty( $registered[ $meta_key ]['label'] )
+			$label = ! empty( $registered[ $meta_key ]['label'] )
 				? $registered[ $meta_key ]['label']
 				: ucfirst( trim( str_replace( array( '_', '-' ), ' ', $meta_key ) ) );
+			$detected[ $meta_key ] = match ( true ) {
+				$has_several_rows => self::list_of( $registered[ $meta_key ] ?? null, $label ),
+				default => self::relationship_of( $registered[ $meta_key ] ?? null, $meta_key, $post_type )
+					?? $this->guess_meta_type( $registered[ $meta_key ]['type'] ?? '', $this->sample_values( $post_type, $meta_key ) ),
+			};
+			$detected[ $meta_key ]['label'] = $label;
 			$detected[ $meta_key ] = array_merge( $detected[ $meta_key ], $this->registered_details( $registered[ $meta_key ] ?? array(), $detected[ $meta_key ]['type'] ) );
 		}
 		$this->cache[ $post_type ] = $detected;
 		return $detected;
+	}
+
+	/**
+	 * A registered key that is not single, of strings or numbers, is a list: one row per value.
+	 * Rows of a key that is not registered could mean anything, so they stay read-only.
+	 */
+	private static function list_of( ?array $arguments, string $label ): array {
+		$type = $arguments['type'] ?? '';
+		if ( null === $arguments || ! empty( $arguments['single'] ) || ! in_array( $type, array( 'string', 'integer', 'number' ), true ) ) {
+			return array( 'type' => 'structured' );
+		}
+		return array(
+			'type'        => 'repeater',
+			'isOrdered'   => false,
+			'buttonLabel' => __( 'Add value', 'collections-dashboard' ),
+			'subFields'   => array( Field::describe( 'value', self::NAME, 'string' === $type ? 'text' : 'number', $label, 'value' ) ),
+		);
+	}
+
+	/**
+	 * A registered array of integers is a list of entries, when a plugin says which post types
+	 * the ids point to. Nothing in the registration itself tells ids from other numbers.
+	 */
+	private static function relationship_of( ?array $arguments, string $meta_key, string $post_type ): ?array {
+		$schema = is_array( $arguments['show_in_rest'] ?? null ) ? (array) ( $arguments['show_in_rest']['schema'] ?? array() ) : array();
+		if ( null === $arguments || 'array' !== ( $arguments['type'] ?? '' ) || 'integer' !== ( $schema['items']['type'] ?? '' ) ) {
+			return null;
+		}
+		/**
+		 * Says which post types a registered meta key of integers (type array, single) points to,
+		 * so it can be changed as a list of entries. Leave it empty to keep the key read-only.
+		 *
+		 * @since 0.1.0
+		 *
+		 * @param string[] $post_types The post types the ids are entries of.
+		 * @param string   $meta_key   The meta key.
+		 * @param string   $post_type  The post type the key is on.
+		 * @param array    $arguments  What the key was registered with.
+		 */
+		$post_types = array_values( array_filter( (array) apply_filters( 'wpcollections_meta_relation', array(), $meta_key, $post_type, $arguments ), 'post_type_exists' ) );
+		if ( ! $post_types ) {
+			return null;
+		}
+		return array_filter(
+			array(
+				'type'      => 'relationship',
+				'postTypes' => $post_types,
+				'max'       => (int) ( $schema['maxItems'] ?? 0 ),
+			)
+		);
 	}
 
 	/**
@@ -129,7 +237,7 @@ final class MetaSource implements FieldSource {
 			'description' => wp_strip_all_tags( (string) ( $arguments['description'] ?? '' ) ),
 			'inRest'      => ! empty( $arguments['show_in_rest'] ),
 		);
-		if ( 'structured' === $type ) {
+		if ( in_array( $type, array( 'structured', 'repeater', 'relationship' ), true ) ) {
 			return $details;
 		}
 		if ( ! empty( $schema['enum'] ) && is_array( $schema['enum'] ) ) {

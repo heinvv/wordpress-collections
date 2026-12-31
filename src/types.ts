@@ -46,6 +46,8 @@ export interface SubField {
   subFields?: SubField[];
   layouts?: Layout[];
   buttonLabel?: string;
+  /** Repeaters: false when the order of the rows is not kept, so rows cannot be moved. */
+  isOrdered?: boolean;
   /** Entry fields: entries that cannot be chosen, such as the entry itself as its own parent. */
   excluded?: number[];
 }

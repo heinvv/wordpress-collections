@@ -27,6 +27,7 @@ export const RepeaterControl = ({ field, value, onChange, controlId }: ControlPr
             isFirst={index === 0}
             isLast={index === rows.length - 1}
             canRemove={rows.length > minimum}
+            canMove={field.isOrdered !== false}
             onMove={(distance) => move(index, distance)}
             onRemove={() => remove(index)}
           />

@@ -4,6 +4,7 @@ namespace CollectionsDashboard\Entries;
 
 use CollectionsDashboard\Conditions;
 use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Sources\MetaSource;
 
 /** The fields someone may see and change, with the reason when a field is read-only. */
 final class EntryForm {
@@ -15,7 +16,7 @@ final class EntryForm {
 		$fields    = $this->with_known_terms( $item, array_values( array_filter( $item->fields(), static fn( array $field ) => $field['inForm'] ) ) );
 		foreach ( $fields as &$field ) {
 			$field['notice'] = $field['supported']
-				? $this->read_only_reason( $field, $object_id )
+				? $this->read_only_reason( $field, $object_id, (string) $item->collection() )
 				: ( $field['notice'] ?? __( 'This kind of field can only be changed in WordPress.', 'collections-dashboard' ) );
 			if ( $field['notice'] ) {
 				$field['supported'] = false;
@@ -41,16 +42,22 @@ final class EntryForm {
 		return Conditions::settle_fields( $fields, $known );
 	}
 
-	private function read_only_reason( array $field, int|string $object_id ): string {
+	private function read_only_reason( array $field, int|string $object_id, string $post_type ): string {
 		/**
 		 * Lets a plugin make a field read-only for one entry. Return the reason, or '' to leave it editable.
 		 *
 		 * @since 0.1.0
 		 */
-		return (string) apply_filters( 'wpcollections_read_only_reason', $this->own_read_only_reason( $field, $object_id ), $field, $object_id );
+		return (string) apply_filters( 'wpcollections_read_only_reason', $this->own_read_only_reason( $field, $object_id, $post_type ), $field, $object_id );
 	}
 
-	private function own_read_only_reason( array $field, int|string $object_id ): string {
+	private function own_read_only_reason( array $field, int|string $object_id, string $post_type ): string {
+		if ( MetaSource::NAME === $field['source'] ) {
+			$reason = MetaSource::read_only_reason( $field, $object_id, $post_type );
+			if ( '' !== $reason ) {
+				return $reason;
+			}
+		}
 		if ( 'core:post_content' === $field['id'] ) {
 			if ( 'builder' === get_post_meta( (int) $object_id, '_elementor_edit_mode', true ) ) {
 				return __( 'This page is designed in Elementor. Anything without a field here can only be changed there.', 'collections-dashboard' );
