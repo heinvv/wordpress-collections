@@ -6,10 +6,6 @@ use CollectionsDashboard\Role;
 use CollectionsDashboard\Sources\SeoPlugins;
 use CollectionsDashboard\Sources\YoastSource;
 
-/**
- * Several SEO plugins at once: one SEO tab, with the fields of the first one. Runs with
- * `WPC_SEO_PLUGINS=all`; see tests/README.md.
- */
 final class SeoPluginsTest extends RestTestCase {
 
 	public function set_up(): void {

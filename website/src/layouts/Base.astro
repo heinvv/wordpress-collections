@@ -11,9 +11,7 @@ import { site } from '../site';
 interface Props {
 	title?: string;
 	description?: string;
-	/** Leave this page out of search engines. */
 	hidden?: boolean;
-	/** What this page is about, for search engines. */
 	data?: Array<Record<string, unknown>>;
 }
 const { title, description = site.tagline, hidden = false, data = [] } = Astro.props;

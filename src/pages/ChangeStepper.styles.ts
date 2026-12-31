@@ -14,5 +14,4 @@ export const Stepper = styled('div')(({ theme }) => ({
   '& > span + span': { marginInline: theme.spacing(0.5) },
 }));
 
-/** For screen readers only. */
 export const HiddenText = styled('span')({ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clipPath: 'inset(50%)', whiteSpace: 'nowrap' });

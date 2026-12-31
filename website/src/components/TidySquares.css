@@ -1,10 +1,3 @@
-/*
- * The squares move in a loop of 24 seconds: scattered, three tidy arrangements, scattered again.
- * TidySquares.tsx gives every square its places, as variables:
- *   --column, --row  its scattered place         --tone           its scattered tone
- *   --place-1 to 3   how far it moves            --tone-1 to 3    its tone there
- *   --shown-1 to 3   whether it is visible       --delay          when it starts to move
- */
 .tidy-squares {
 	display: grid;
 	flex: none;
@@ -15,7 +8,6 @@
 	@media (max-width: 1240px) { width: 260px; }
 }
 
-/* The box around a square is one step wide, so 100% is exactly one column or row. */
 .tidy-squares__square {
 	position: relative;
 	grid-area: var(--row) / var(--column);
@@ -34,7 +26,6 @@
 		animation: tidy-squares-tone 24s ease-in-out var(--delay) infinite backwards;
 	}
 
-	/* A square lights up under the mouse. */
 	&::after {
 		content: '';
 		position: absolute;

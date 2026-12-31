@@ -1,7 +1,7 @@
 <?php
 /**
- * Test fixture: a "Field test" post type with one ACF field group holding every field
- * type of free ACF. Used by docker/checks/acf-fields.php and for testing by hand.
+ * Plugin Name: Fixture: ACF fields
+ * Description: A "Field test" post type with one ACF field group holding every field type of free ACF. Used by docker/checks/acf-fields.php and for testing by hand.
  */
 
 add_action(

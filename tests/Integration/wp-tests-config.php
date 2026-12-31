@@ -1,10 +1,4 @@
 <?php
-/**
- * The WordPress test library's settings for the Docker site (see docker-compose.yml).
- *
- * The tests install WordPress into their own database, `wordpress_test`, and empty it on every run.
- * The site at localhost:8891 and its `wordpress` database are never touched.
- */
 
 define( 'ABSPATH', '/var/www/html/' );
 

@@ -5,8 +5,7 @@ import { cleanThemeSettings, resolveTheme, type ThemeSettings } from './themes';
 
 const customCssId = 'wpcollections-custom-css';
 
-/** Shows custom CSS on the page while it is tried; the saved CSS comes from PHP on the next load. */
-const showCss = (css: string) => {
+const showCustomCssWhileTried = (css: string) => {
   let element = document.getElementById(customCssId);
   if (!element) {
     element = document.createElement('style');
@@ -16,14 +15,8 @@ const showCss = (css: string) => {
   element.textContent = css;
 };
 
-// Read once when the app loads: the router drops the query argument when it moves on to a collection.
 const isPreviewFrame = typeof window !== 'undefined' && window.parent !== window && new URLSearchParams(window.location.search).has('wpcollections_preview');
 
-/**
- * Collections → Appearance in wp-admin shows the app in a frame, opened with
- * ?wpcollections_preview, and sends it the theme and CSS being chosen, and the mode whose colours are being changed. Only that page, on the
- * same site, can do so; it changes nothing but what this one frame shows.
- */
 const usePreviewFromAppearancePage = (setPreview: (settings: ThemeSettings | null) => void) => {
   useEffect(() => {
     if (!isPreviewFrame) {
@@ -36,9 +29,8 @@ const usePreviewFromAppearancePage = (setPreview: (settings: ThemeSettings | nul
       }
       setPreview(cleanThemeSettings(data.theme));
       if (typeof data.css === 'string') {
-        showCss(data.css);
+        showCustomCssWhileTried(data.css);
       }
-      // Only on the page, not saved: the frame shares the app's stored mode.
       if (data.mode === 'light' || data.mode === 'dark') {
         document.documentElement.setAttribute('data-color-scheme', data.mode);
       }
@@ -49,7 +41,6 @@ const usePreviewFromAppearancePage = (setPreview: (settings: ThemeSettings | nul
   }, [setPreview]);
 };
 
-/** The app's theme provider: the saved theme, or the one being tried on the Appearance page in wp-admin. */
 export const AppThemeProvider = ({ children }: { children: ReactNode }) => {
   const [saved] = useState(savedThemeSettings);
   const [preview, setPreview] = useState<ThemeSettings | null>(null);

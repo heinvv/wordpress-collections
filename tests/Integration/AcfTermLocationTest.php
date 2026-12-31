@@ -5,10 +5,6 @@ namespace CollectionsDashboard\Tests\Integration;
 use CollectionsDashboard\Conditions;
 use CollectionsDashboard\Role;
 
-/**
- * An ACF field group that only applies to posts in a category, as its location rules say.
- * The form shows it as soon as someone picks that category, also before saving.
- */
 final class AcfTermLocationTest extends RestTestCase {
 
 	private int $news;
@@ -20,9 +16,9 @@ final class AcfTermLocationTest extends RestTestCase {
 		parent::set_up();
 		$this->news   = self::factory()->category->create( array( 'slug' => 'news-' . strtolower( $this->name() ) ) );
 		$this->events = self::factory()->category->create( array( 'slug' => 'events-' . strtolower( $this->name() ) ) );
-		// ACF remembers a group by its key for the whole run, so each test has its own.
-		$this->group = 'group_news_' . $this->name();
-		$this->field = 'field_source_' . $this->name();
+		$unique_key   = $this->name();
+		$this->group  = 'group_news_' . $unique_key;
+		$this->field  = 'field_source_' . $unique_key;
 		acf_add_local_field_group(
 			array(
 				'key'      => $this->group,

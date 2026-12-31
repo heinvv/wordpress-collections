@@ -4,29 +4,26 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Role;
 
-/** Searching, filtering and sorting a collection. */
 final class ListTest extends RestTestCase {
 
-	/** @var array<string, int> */
-	private array $posts = array();
+	private array $post_ids_by_title = array();
 	private int $category;
 
 	public function set_up(): void {
 		parent::set_up();
 		$this->category = self::factory()->category->create( array( 'name' => 'News' ) );
 		foreach ( array( 'Banana' => 'publish', 'Apple' => 'draft', 'Cherry' => 'private' ) as $title => $status ) {
-			$this->posts[ $title ] = self::factory()->post->create(
+			$this->post_ids_by_title[ $title ] = self::factory()->post->create(
 				array(
 					'post_title'  => $title,
 					'post_status' => $status,
 				)
 			);
 		}
-		wp_set_post_categories( $this->posts['Cherry'], array( $this->category ) );
+		wp_set_post_categories( $this->post_ids_by_title['Cherry'], array( $this->category ) );
 		$this->person( Role::NAME );
 	}
 
-	/** @return string[] */
 	private function titles( array $query ): array {
 		$request = new \WP_REST_Request( 'GET', self::ROUTES . '/collections/post/entries' );
 		$request->set_query_params( $query );
@@ -41,8 +38,8 @@ final class ListTest extends RestTestCase {
 	}
 
 	public function test_an_entry_with_a_newer_waiting_change_comes_first(): void {
-		$this->call( 'PUT', '/items/entry/' . $this->posts['Banana'], array( 'values' => array( 'core:post_title' => 'Blueberry' ) ) );
-		update_post_meta( $this->posts['Banana'], '_wpcollections_staged_at', gmdate( 'Y-m-d H:i:s', time() + HOUR_IN_SECONDS ) );
+		$this->call( 'PUT', '/items/entry/' . $this->post_ids_by_title['Banana'], array( 'values' => array( 'core:post_title' => 'Blueberry' ) ) );
+		update_post_meta( $this->post_ids_by_title['Banana'], '_wpcollections_staged_at', gmdate( 'Y-m-d H:i:s', time() + HOUR_IN_SECONDS ) );
 
 		$this->assertSame( 'Blueberry', $this->titles( array() )[0] );
 		$this->assertSame( array( 'Blueberry' ), $this->titles( array( 'state' => 'changed' ) ) );

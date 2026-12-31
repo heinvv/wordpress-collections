@@ -45,6 +45,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: No comments in the code (CLAUDE.md)
+        run: npm run lint:comments
       - name: Build, with the typecheck
         run: npm run build
       - name: Example add-on, without a React of its own
@@ -99,6 +101,8 @@ jobs:
       - uses: ramsey/composer-install@v3
       - name: Coding standard
         run: composer lint
+      - name: No comments in the code (CLAUDE.md)
+        run: composer lint:comments
       - run: composer test:unit
 
   php-oldest:

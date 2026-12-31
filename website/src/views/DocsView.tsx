@@ -4,7 +4,6 @@ import './DocsView.css';
 
 interface Props { title: string; description: string; groups: DocsGroup[] }
 
-/** The first page of the documentation. */
 export default function DocsView( { title, description, groups }: Props ) {
 	return (
 		<div className="wrap docs">

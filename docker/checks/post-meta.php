@@ -1,8 +1,4 @@
 <?php
-/**
- * Checks how registered post meta (docker/mu-plugins/fixture-post-meta.php) is picked up.
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/post-meta.php
- */
 
 $detector = new CollectionsDashboard\FieldDetector( new CollectionsDashboard\Settings() );
 $values   = new CollectionsDashboard\FieldValues();

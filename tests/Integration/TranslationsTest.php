@@ -4,9 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Translations;
 
-/**
- * The app's texts reach wp.i18n in the site's language, from every JSON file of the plugin.
- */
 final class TranslationsTest extends \WP_UnitTestCase {
 
 	private string $first;

@@ -19,8 +19,7 @@ final class RoleTest extends TestCase {
 		return $user;
 	}
 
-	/** Roles that use Collections, and roles whose dashboard an administrator left open. */
-	private static function site( array $roles_with_access, array $open_dashboards = array(), string $own_choice = '' ): void {
+	private static function site_with_roles( array $roles_with_access, array $open_dashboards = array(), string $users_own_dashboard_choice = '' ): void {
 		Functions\when( 'get_role' )->alias(
 			static function ( string $name ) use ( $roles_with_access ) {
 				$role = Mockery::mock( 'WP_Role' );
@@ -29,7 +28,7 @@ final class RoleTest extends TestCase {
 			}
 		);
 		Functions\when( 'get_option' )->justReturn( array_fill_keys( $open_dashboards, 'open' ) );
-		Functions\when( 'get_user_meta' )->justReturn( $own_choice );
+		Functions\when( 'get_user_meta' )->justReturn( $users_own_dashboard_choice );
 	}
 
 	public function test_the_role_gets_only_reading_and_this_plugin(): void {
@@ -39,7 +38,8 @@ final class RoleTest extends TestCase {
 
 		Functions\expect( 'add_role' )->once()->with( Role::NAME, 'Data manager', array( 'read' => true, Role::ACCESS => true ) );
 		Functions\when( 'get_role' )->justReturn( $administrator );
-		Functions\when( 'get_option' )->justReturn( '1' ); // The default roles had their access before (see RolesTest).
+		$default_access_role_version = '1';
+		Functions\when( 'get_option' )->justReturn( $default_access_role_version );
 		Functions\expect( 'update_option' )->once()->with( 'wpcollections_role_version', '1' );
 
 		Role::install();
@@ -53,42 +53,42 @@ final class RoleTest extends TestCase {
 	}
 
 	public function test_a_data_manager_is_kept_out_of_wordpress(): void {
-		self::site( array( 'data_manager' ), array( 'data_manager' ) );
+		self::site_with_roles( array( 'data_manager' ), array( 'data_manager' ) );
 
 		$this->assertTrue( Role::is_locked_out_of_wordpress( self::user( array( 'data_manager' ) ) ), 'The data manager dashboard cannot be opened per role.' );
 	}
 
 	public function test_an_administrator_is_never_locked_out(): void {
-		self::site( array( 'data_manager' ), array(), 'closed' );
+		self::site_with_roles( array( 'data_manager' ), array(), 'closed' );
 
 		$this->assertFalse( Role::is_locked_out_of_wordpress( self::user( array( 'administrator', 'data_manager' ), true ) ) );
 	}
 
 	public function test_someone_without_access_keeps_wordpress(): void {
-		self::site( array() );
+		self::site_with_roles( array() );
 
 		$this->assertFalse( Role::is_locked_out_of_wordpress( self::user( array( 'editor' ), false, false ) ) );
 	}
 
 	public function test_a_role_that_uses_collections_closes_the_dashboard_unless_opened(): void {
-		self::site( array( 'editor' ) );
+		self::site_with_roles( array( 'editor' ) );
 		$this->assertTrue( Role::is_locked_out_of_wordpress( self::user( array( 'editor' ) ) ) );
 
-		self::site( array( 'editor' ), array( 'editor' ) );
+		self::site_with_roles( array( 'editor' ), array( 'editor' ) );
 		$this->assertFalse( Role::is_locked_out_of_wordpress( self::user( array( 'editor' ) ) ) );
 	}
 
 	public function test_an_editor_who_is_also_a_data_manager_is_closed_out(): void {
-		self::site( array( 'editor', 'data_manager' ), array( 'editor' ) );
+		self::site_with_roles( array( 'editor', 'data_manager' ), array( 'editor' ) );
 
 		$this->assertTrue( Role::is_locked_out_of_wordpress( self::user( array( 'editor', 'data_manager' ) ) ) );
 	}
 
 	public function test_a_persons_own_choice_comes_first(): void {
-		self::site( array( 'editor' ), array(), 'open' );
+		self::site_with_roles( array( 'editor' ), array(), 'open' );
 		$this->assertFalse( Role::is_locked_out_of_wordpress( self::user( array( 'editor' ) ) ) );
 
-		self::site( array( 'editor' ), array( 'editor' ), 'closed' );
+		self::site_with_roles( array( 'editor' ), array( 'editor' ), 'closed' );
 		$this->assertTrue( Role::is_locked_out_of_wordpress( self::user( array( 'editor' ) ) ) );
 	}
 }

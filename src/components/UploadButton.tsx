@@ -9,7 +9,6 @@ interface UploadButtonProps {
   kind: 'image' | 'all';
   isMultiple: boolean;
   onUploaded?: (files: MediaFile[]) => void;
-  /** The folder of a media folder plugin to upload into. */
   folder?: number;
 }
 

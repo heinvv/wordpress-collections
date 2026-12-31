@@ -15,8 +15,6 @@ const SlotBox = styled('div', { shouldForwardProp: (prop) => prop !== 'isInline'
   '& a': { color: 'inherit' },
   '& img': { maxWidth: '100%', height: 'auto' },
   '& p': { margin: 0 },
-  // Class names for slot HTML, so it follows light and dark mode without inline colours,
-  // which wp_kses_post() partly removes anyway. See docs/SLOTS.md.
   '& .wpc-card': {
     display: 'flex',
     alignItems: 'center',
@@ -48,10 +46,6 @@ const SlotBox = styled('div', { shouldForwardProp: (prop) => prop !== 'isInline'
   },
 }));
 
-/**
- * A place where a site or agency adds content: HTML from PHP (wpcollections_add_to_slot)
- * and components from JavaScript (wpCollections.registerSlot). Renders nothing when empty.
- */
 export const Slot = ({
   name,
   start,
@@ -65,7 +59,6 @@ export const Slot = ({
   wrap?: (children: ReactNode) => ReactNode;
   collection?: string | null;
   entry?: SlotEntry;
-  /** Pieces in a row, as in a toolbar. */
   isInline?: boolean;
 }) => {
   const registered = useRegisteredSlots().filter((item) => item.slot === name);
@@ -74,7 +67,6 @@ export const Slot = ({
     return null;
   }
   const pieces = [
-    // HTML from PHP was cleaned on the server with wp_kses_post().
     ...html.map((piece, index) => ({ key: `html-${index}`, priority: 10, node: <div dangerouslySetInnerHTML={{ __html: piece }} /> })),
     ...registered.map((item, index) => {
       const Render = item.render;
@@ -95,12 +87,10 @@ export const Slot = ({
   return <>{wrap ? wrap(content) : content}</>;
 };
 
-/** A slot inside a page, with the start data the shell hands to its pages. */
 export const PageSlot = (props: Omit<Parameters<typeof Slot>[0], 'start'>) => <Slot {...props} start={useStartData()} />;
 
 export const ListTopArea = styled('div')(({ theme }) => ({ marginBottom: theme.spacing(2) }));
 
-/** The bottom of the sidebar, above the person: pushed down, and the person row right under it. */
 export const SidebarBottomArea = styled('div')(({ theme }) => ({
   marginTop: 'auto',
   padding: theme.spacing(0, 1.25),

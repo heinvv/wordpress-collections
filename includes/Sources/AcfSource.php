@@ -5,20 +5,16 @@ namespace CollectionsDashboard\Sources;
 use CollectionsDashboard\Conditions;
 use CollectionsDashboard\FieldTypes\FieldTypes;
 
-/**
- * Advanced Custom Fields (or Secure Custom Fields): the field groups that apply to a post
- * type or entry, and the options pages ("singles") with theirs. Values are read and
- * written through ACF, so its own formatting and hooks still run.
- */
 final class AcfSource implements FieldSource {
 
 	public const NAME = 'acf';
 
-	/** The app edits an ACF field when it has a type for it. */
-	private FieldTypes $types;
+	private const PAGINATION_OFF = 0;
+
+	private FieldTypes $field_types_the_app_can_edit;
 
 	public function __construct( ?FieldTypes $types = null ) {
-		$this->types = $types ?? FieldTypes::built_in();
+		$this->field_types_the_app_can_edit = $types ?? FieldTypes::built_in();
 	}
 
 	public function name(): string {
@@ -33,38 +29,26 @@ final class AcfSource implements FieldSource {
 		return function_exists( 'acf_get_field_groups' );
 	}
 
-	/**
-	 * The fields of every group that can apply. A group that only applies with some categories
-	 * or terms gets that as a condition on the taxonomy field, so the form shows it as soon as
-	 * someone picks one, also before saving and on a new entry. With an entry, ACF decides its
-	 * other rules, such as the template, the way the WordPress editor does.
-	 */
 	public function fields( string $post_type, int $post_id = 0 ): array {
 		if ( ! self::is_active() ) {
 			return array();
 		}
 		$fields = array();
 		foreach ( acf_get_field_groups() as $group ) {
-			$location = empty( $group['active'] ) ? null : $this->location( $group, $post_type, $post_id );
-			if ( null === $location ) {
+			$conditions_if_group_applies = empty( $group['active'] ) ? null : $this->conditions_if_group_applies( $group, $post_type, $post_id );
+			if ( null === $conditions_if_group_applies ) {
 				continue;
 			}
-			$where = $this->where( $group, $post_type );
+			$which_entries_in_acf_words = $this->where( $group, $post_type );
 			foreach ( $this->group_fields( $group ) as $field ) {
-				$field['conditions'] = Conditions::all_of( $location, $field['conditions'] );
-				$field['groupWhere'] = $where;
+				$field['conditions'] = Conditions::all_of( $conditions_if_group_applies, $field['conditions'] );
+				$field['groupWhere'] = $which_entries_in_acf_words;
 				$fields[]            = $field;
 			}
 		}
 		return $fields;
 	}
 
-	/**
-	 * What the first field group hides on the edit screen, such as "the_content" or "excerpt",
-	 * as ACF's "Hide on screen" setting does in WordPress.
-	 *
-	 * @return string[]
-	 */
 	public function hidden_on_screen( string $post_type, int $post_id = 0 ): array {
 		$groups = $this->groups( $post_type, $post_id );
 		return $groups && is_array( $groups[0]['hide_on_screen'] ?? null ) ? $groups[0]['hide_on_screen'] : array();
@@ -84,11 +68,6 @@ final class AcfSource implements FieldSource {
 			: $this->groups_for_post_type( $post_type );
 	}
 
-	/**
-	 * Options pages that hold fields, whether they are on in Setup or not.
-	 *
-	 * @return array<int, array{name: string, label: string, postId: string, capability: string}>
-	 */
 	public function options_pages(): array {
 		if ( ! function_exists( 'acf_get_options_pages' ) ) {
 			return array();
@@ -123,21 +102,17 @@ final class AcfSource implements FieldSource {
 	}
 
 	public function write( array $field, int|string $object_id, mixed $value ): void {
-		$stored = self::for_storage( $field, $value );
+		$stored = self::value_in_the_shape_acf_stores( $field, $value );
 		if ( empty( $field['cloneOf'] ) ) {
-			$acf_field = acf_get_field( $field['key'] );
-			// A paginated repeater treats what it gets as one page of edits once acf/save_post
-			// has run in this request (publishing several entries at once). This app always
-			// sends every row, so save it as a whole list.
-			$acf_field['pagination'] = 0;
+			$acf_field               = acf_get_field( $field['key'] );
+			$acf_field['pagination'] = self::PAGINATION_OFF;
 			acf_update_value( wp_slash( $stored ), acf_get_valid_post_id( $object_id ), $acf_field );
 		} else {
-			// The clone saves only the fields it is given.
-			update_field( $field['cloneOf'], wp_slash( array( $field['key'] => $stored ) ), $object_id );
+			$only_this_field_of_the_clone = array( $field['key'] => $stored );
+			update_field( $field['cloneOf'], wp_slash( $only_this_field_of_the_clone ), $object_id );
 		}
 	}
 
-	/** ACF's own settings for a field, also for one that comes from a seamless clone. */
 	public static function settings_of( array $field ): array|false {
 		if ( empty( $field['cloneOf'] ) ) {
 			return acf_get_field( $field['key'] );
@@ -150,11 +125,10 @@ final class AcfSource implements FieldSource {
 		return false;
 	}
 
-	/** The app's value in the shape ACF stores: 1 or 0 for switches, rows keyed by field key. */
-	private static function for_storage( array $field, mixed $value ): mixed {
-		$for_row = static function ( array $sub_fields, array $row ): array {
+	private static function value_in_the_shape_acf_stores( array $field, mixed $value ): mixed {
+		$for_row       = static function ( array $sub_fields, array $row ): array {
 			foreach ( $sub_fields as $sub_field ) {
-				$row[ $sub_field['key'] ] = self::for_storage( $sub_field, $row[ $sub_field['key'] ] ?? null );
+				$row[ $sub_field['key'] ] = self::value_in_the_shape_acf_stores( $sub_field, $row[ $sub_field['key'] ] ?? null );
 			}
 			return $row;
 		};
@@ -178,14 +152,8 @@ final class AcfSource implements FieldSource {
 		};
 	}
 
-	/**
-	 * An ACF image or file field's limits: width and height in pixels, size in bytes.
-	 * ACF keeps sizes in megabytes. Limits that are not set are left out.
-	 *
-	 * @return array<string, int>
-	 */
 	public static function media_limits( array $acf_field ): array {
-		$limits = array(
+		$limits_in_pixels_and_bytes = array(
 			'minWidth'  => (int) ( $acf_field['min_width'] ?? 0 ),
 			'minHeight' => (int) ( $acf_field['min_height'] ?? 0 ),
 			'maxWidth'  => (int) ( $acf_field['max_width'] ?? 0 ),
@@ -193,7 +161,7 @@ final class AcfSource implements FieldSource {
 			'minSize'   => (int) round( (float) ( $acf_field['min_size'] ?? 0 ) * MB_IN_BYTES ),
 			'maxSize'   => (int) round( (float) ( $acf_field['max_size'] ?? 0 ) * MB_IN_BYTES ),
 		);
-		return array_filter( $limits, static fn( int $limit ) => $limit > 0 );
+		return array_filter( $limits_in_pixels_and_bytes, static fn( int $limit ) => $limit > 0 );
 	}
 
 	private function groups_for_post_type( string $post_type ): array {
@@ -205,66 +173,57 @@ final class AcfSource implements FieldSource {
 		);
 	}
 
-	/** The rules that ACF's term rules become: about the form's taxonomy fields. */
-	private const TERM_RULES = array( 'post_category', 'post_taxonomy' );
+	private const ACF_TERM_RULES = array( 'post_category', 'post_taxonomy' );
 
 	private function group_can_apply( array $group, string $post_type ): bool {
-		return null !== $this->location( $group, $post_type, 0 );
+		return null !== $this->conditions_if_group_applies( $group, $post_type, 0 );
 	}
 
-	/**
-	 * When a group applies, as conditions on the taxonomy fields: an empty list when it always
-	 * does, null when it never does. ACF's rules inside a group must all match, one group of
-	 * rules is enough, the same as conditional logic, so they combine the same way.
-	 */
-	private function location( array $group, string $post_type, int $post_id ): ?array {
+	private function conditions_if_group_applies( array $group, string $post_type, int $post_id ): ?array {
 		$screen       = $post_id ? acf_get_location_screen( array( 'post_id' => $post_id, 'post_type' => $post_type ) ) : array();
 		$alternatives = array();
 		foreach ( (array) ( $group['location'] ?? array() ) as $rules ) {
-			$about_entries = (bool) $post_id;
-			$conditions    = array( array() );
+			$rules_are_about_entries = (bool) $post_id;
+			$conditions              = array( array() );
 			foreach ( (array) $rules as $rule ) {
-				if ( in_array( $rule['param'] ?? '', self::TERM_RULES, true ) ) {
-					$about_entries = true;
-					$conditions    = self::both( $conditions, $this->term_rule( $rule, $post_type ) );
+				if ( in_array( $rule['param'] ?? '', self::ACF_TERM_RULES, true ) ) {
+					$rules_are_about_entries = true;
+					$conditions              = self::both_must_match( $conditions, $this->term_rule_conditions( $rule, $post_type ) );
 					continue;
 				}
-				$matches = $post_id ? acf_match_location_rule( $rule, $screen, $group ) : $this->can_match( $rule, $post_type );
+				$matches = $post_id ? acf_match_location_rule( $rule, $screen, $group ) : $this->can_match_some_entry( $rule, $post_type );
 				if ( null === $matches ) {
 					continue;
 				}
-				$about_entries = true;
+				$rules_are_about_entries = true;
 				if ( ! $matches ) {
 					$conditions = array();
 				}
 			}
-			if ( $about_entries ) {
+			if ( $rules_are_about_entries ) {
 				array_push( $alternatives, ...$conditions );
 			}
 		}
 		if ( ! $alternatives ) {
 			return null;
 		}
-		return in_array( array(), $alternatives, true ) ? array() : array_values( $alternatives );
+		$applies_always = in_array( array(), $alternatives, true );
+		return $applies_always ? array() : array_values( $alternatives );
 	}
 
-	/**
-	 * Which entries of a post type a field group is for, in ACF's own words, such as
-	 * "Page is Home or Page Template is Contact". Empty when it is for all of them.
-	 */
 	public function where( array $group, string $post_type ): string {
 		$alternatives = array();
 		foreach ( (array) ( $group['location'] ?? array() ) as $rules ) {
 			$parts = array();
 			foreach ( (array) $rules as $rule ) {
-				$param   = (string) ( $rule['param'] ?? '' );
-				$matches = in_array( $param, self::TERM_RULES, true ) ? true : $this->can_match( $rule, $post_type );
-				if ( false === $matches ) {
-					// This set of rules is for other entries.
+				$param                       = (string) ( $rule['param'] ?? '' );
+				$matches                     = in_array( $param, self::ACF_TERM_RULES, true ) ? true : $this->can_match_some_entry( $rule, $post_type );
+				$rules_are_for_other_entries = false === $matches;
+				if ( $rules_are_for_other_entries ) {
 					continue 2;
 				}
-				// The post type is the collection itself, and rules such as the user's role are not about entries.
-				if ( null !== $matches && 'post_type' !== $param ) {
+				$is_about_entries = null !== $matches && 'post_type' !== $param;
+				if ( $is_about_entries ) {
 					$parts[] = self::rule_in_words( $rule );
 				}
 			}
@@ -276,12 +235,11 @@ final class AcfSource implements FieldSource {
 		return implode( ' ' . __( 'or', 'collections-dashboard' ) . ' ', array_unique( $alternatives ) );
 	}
 
-	/** One location rule as ACF shows it, such as "Page is Home". */
 	private static function rule_in_words( array $rule ): string {
 		$type   = function_exists( 'acf_get_location_type' ) ? acf_get_location_type( (string) $rule['param'] ) : null;
 		$label  = $type && ! empty( $type->label ) ? (string) $type->label : (string) $rule['param'];
 		$value  = (string) ( $rule['value'] ?? '' );
-		$values = $type ? self::flat_values( (array) $type->get_values( $rule ) ) : array();
+		$values = $type ? self::values_with_optgroups_flattened( (array) $type->get_values( $rule ) ) : array();
 		$value  = isset( $values[ $value ] ) ? wp_strip_all_tags( (string) $values[ $value ] ) : $value;
 		return '!=' === ( $rule['operator'] ?? '==' )
 			/* translators: 1: what a rule is about, such as "Page", 2: its value, such as "Home" */
@@ -290,12 +248,11 @@ final class AcfSource implements FieldSource {
 			: sprintf( __( '%1$s is %2$s', 'collections-dashboard' ), $label, $value );
 	}
 
-	/** Choices with groups of choices (optgroups) flattened. */
-	private static function flat_values( array $values ): array {
+	private static function values_with_optgroups_flattened( array $values ): array {
 		$flat = array();
 		foreach ( $values as $key => $value ) {
 			if ( is_array( $value ) ) {
-				$flat += self::flat_values( $value );
+				$flat += self::values_with_optgroups_flattened( $value );
 			} else {
 				$flat[ $key ] = $value;
 			}
@@ -303,28 +260,23 @@ final class AcfSource implements FieldSource {
 		return $flat;
 	}
 
-	/**
-	 * Lists of rules of which one must match, where both must: every pair joined.
-	 * Here an empty list never matches, and a list with an empty list of rules always does.
-	 */
-	private static function both( array $first, array $second ): array {
+	private static function both_must_match( array $first_rule_alternatives, array $second_rule_alternatives ): array {
 		$joined = array();
-		foreach ( $first as $rules ) {
-			foreach ( $second as $more ) {
+		foreach ( $first_rule_alternatives as $rules ) {
+			foreach ( $second_rule_alternatives as $more ) {
 				$joined[] = array_merge( $rules, $more );
 			}
 		}
 		return $joined;
 	}
 
-	/** Whether a rule that is not about terms can match some entry of a post type. Null: not about entries. */
-	private function can_match( array $rule, string $post_type ): ?bool {
-		$is    = '!=' !== ( $rule['operator'] ?? '==' );
-		$value = (string) ( $rule['value'] ?? '' );
+	private function can_match_some_entry( array $rule, string $post_type ): ?bool {
+		$operator_is_equals = '!=' !== ( $rule['operator'] ?? '==' );
+		$value              = (string) ( $rule['value'] ?? '' );
 		return match ( $rule['param'] ?? '' ) {
-			'post_type' => ( 'all' === $value || $post_type === $value ) === $is,
+			'post_type' => ( 'all' === $value || $post_type === $value ) === $operator_is_equals,
 			'page', 'page_type', 'page_parent', 'page_template' => 'page' === $post_type,
-			'post' => ! $is || get_post_type( (int) $value ) === $post_type,
+			'post' => ! $operator_is_equals || get_post_type( (int) $value ) === $post_type,
 			'post_template', 'post_status' => true,
 			'post_format' => post_type_supports( $post_type, 'post-formats' ),
 			'current_user', 'current_user_role' => null,
@@ -332,31 +284,27 @@ final class AcfSource implements FieldSource {
 		};
 	}
 
-	/**
-	 * A category or term rule as conditions on the taxonomy field: one list of rules that must
-	 * all match, or several of which one is enough. An empty list never matches.
-	 * Like ACF, an entry without a category counts as in the first one, Uncategorized.
-	 */
-	private function term_rule( array $rule, string $post_type ): array {
+	private function term_rule_conditions( array $rule, string $post_type ): array {
 		$term = acf_get_term( (string) ( $rule['value'] ?? '' ) );
 		if ( ! $term instanceof \WP_Term ) {
 			return array();
 		}
-		$is = '!=' !== ( $rule['operator'] ?? '==' );
-		if ( ! is_object_in_taxonomy( $post_type, $term->taxonomy ) ) {
-			// Its entries have no such terms.
-			return $is ? array() : array( array() );
+		$operator_is_equals          = '!=' !== ( $rule['operator'] ?? '==' );
+		$entries_can_have_such_terms = is_object_in_taxonomy( $post_type, $term->taxonomy );
+		if ( ! $entries_can_have_such_terms ) {
+			return $operator_is_equals ? array() : array( array() );
 		}
-		$field       = 'taxonomy:' . $term->taxonomy;
-		$id          = (string) $term->term_id;
-		$is_fallback = 'category' === $term->taxonomy && 1 === $term->term_id;
-		$has         = array( 'field' => $field, 'operator' => '==', 'value' => $id );
-		$empty       = array( 'field' => $field, 'operator' => '==empty', 'value' => '' );
-		if ( $is ) {
-			return $is_fallback ? array( array( $has ), array( $empty ) ) : array( array( $has ) );
+		$is_uncategorized = 'category' === $term->taxonomy && 1 === $term->term_id;
+
+		$field = 'taxonomy:' . $term->taxonomy;
+		$id    = (string) $term->term_id;
+		$has   = array( 'field' => $field, 'operator' => '==', 'value' => $id );
+		$empty = array( 'field' => $field, 'operator' => '==empty', 'value' => '' );
+		if ( $operator_is_equals ) {
+			return $is_uncategorized ? array( array( $has ), array( $empty ) ) : array( array( $has ) );
 		}
 		$has_not = array( 'field' => $field, 'operator' => '!=', 'value' => $id );
-		return array( $is_fallback ? array( $has_not, array( 'field' => $field, 'operator' => '!=empty', 'value' => '' ) ) : array( $has_not ) );
+		return array( $is_uncategorized ? array( $has_not, array( 'field' => $field, 'operator' => '!=empty', 'value' => '' ) ) : array( $has_not ) );
 	}
 
 	private function group_fields( array $group ): array {
@@ -370,9 +318,9 @@ final class AcfSource implements FieldSource {
 			if ( in_array( $acf_field['type'], array( 'message', 'separator' ), true ) ) {
 				continue;
 			}
-			$field = $this->describe_acf_field( $acf_field );
-			// A field from a seamless clone only exists inside that clone, so it is read and saved through it.
-			if ( ! empty( $acf_field['_clone'] ) ) {
+			$field                = $this->describe_acf_field( $acf_field );
+			$is_in_seamless_clone = ! empty( $acf_field['_clone'] );
+			if ( $is_in_seamless_clone ) {
 				$field['cloneOf'] = $acf_field['_clone'];
 			}
 			$field['id']      = 'acf:' . $acf_field['key'];
@@ -385,9 +333,9 @@ final class AcfSource implements FieldSource {
 	}
 
 	public function describe_acf_field( array $acf_field ): array {
-		$type = $acf_field['type'];
-		// A clone shown as a group is read and saved by ACF just like a group. (Seamless clones are already replaced by their fields.)
-		if ( 'clone' === $type && 'group' === ( $acf_field['display'] ?? '' ) && ! empty( $acf_field['sub_fields'] ) ) {
+		$type              = $acf_field['type'];
+		$is_clone_as_group = 'clone' === $type && 'group' === ( $acf_field['display'] ?? '' ) && ! empty( $acf_field['sub_fields'] );
+		if ( $is_clone_as_group ) {
 			$type = 'group';
 		}
 		$field = array(
@@ -397,7 +345,7 @@ final class AcfSource implements FieldSource {
 			'type'           => $type,
 			'instructions'   => wp_strip_all_tags( $acf_field['instructions'] ?? '' ),
 			'required'       => ! empty( $acf_field['required'] ),
-			'supported'      => $this->types->has( $type ) && (bool) acf_get_field_type( $type ),
+			'supported'      => $this->field_types_the_app_can_edit->has( $type ) && (bool) acf_get_field_type( $type ),
 			'shownByDefault' => true,
 			'conditions'     => is_array( $acf_field['conditional_logic'] ?? null ) ? array_values( $acf_field['conditional_logic'] ) : array(),
 		);
@@ -411,9 +359,9 @@ final class AcfSource implements FieldSource {
 			$field['default_value'] = (array) $acf_field['default_value'];
 		}
 		if ( is_array( $acf_field['choices'] ?? null ) ) {
-			$field['choices']       = Field::choices( $acf_field['choices'] );
-			$field['allowCustom']   = ! empty( $acf_field['allow_custom'] ) || ! empty( $acf_field['other_choice'] ) || ! empty( $acf_field['create_options'] );
-			$field['allowNothing']  = ! empty( $acf_field['allow_null'] );
+			$field['choices']      = Field::choices( $acf_field['choices'] );
+			$field['allowCustom']  = ! empty( $acf_field['allow_custom'] ) || ! empty( $acf_field['other_choice'] ) || ! empty( $acf_field['create_options'] );
+			$field['allowNothing'] = ! empty( $acf_field['allow_null'] );
 		}
 		$field['multiple'] = match ( $type ) {
 			'checkbox', 'relationship', 'gallery' => true,
@@ -438,7 +386,7 @@ final class AcfSource implements FieldSource {
 			$field['limits']    = self::media_limits( $acf_field );
 		}
 		if ( ! empty( $acf_field['sub_fields'] ) ) {
-			$field['subFields'] = $this->describe_sub_fields( $acf_field['sub_fields'] );
+			$field['subFields']   = $this->describe_sub_fields( $acf_field['sub_fields'] );
 			$field['buttonLabel'] = (string) ( $acf_field['button_label'] ?? '' );
 		}
 		if ( 'flexible_content' === $type ) {

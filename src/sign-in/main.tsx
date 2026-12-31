@@ -1,8 +1,3 @@
-/**
- * The sign-in page (includes/SignInPage.php, templates/sign-in.php): the form in the app's
- * theme. Opened in the Appearance page's preview, it also shows the page's settings as they
- * are being chosen.
- */
 import '@fontsource-variable/geist';
 import CssBaseline from '@mui/material/CssBaseline';
 import { useTheme } from '@mui/material/styles';
@@ -14,8 +9,7 @@ import { SignInPage } from './SignInPage';
 
 const isPreviewFrame = window.parent !== window && new URLSearchParams(window.location.search).has('wpcollections_preview');
 
-/** The page's data, and in the preview the settings the Appearance page sends with each change. */
-const usePage = (saved: SignInPageData) => {
+const usePreviewPageData = (saved: SignInPageData) => {
   const [page, setPage] = useState(saved);
   useEffect(() => {
     if (!isPreviewFrame) {
@@ -40,7 +34,7 @@ const usePage = (saved: SignInPageData) => {
 };
 
 const Root = ({ saved }: { saved: SignInPageData }) => {
-  const page = usePage(saved);
+  const page = usePreviewPageData(saved);
   const theme = useTheme();
   return <SignInPage page={page} fontFamily={theme.typography.fontFamily ?? ''} />;
 };

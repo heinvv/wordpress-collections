@@ -11,7 +11,6 @@ const Providers = ({ children }: { children: ReactNode }) => (
   </QueryClientProvider>
 );
 
-/** Renders with the app's theme and a fresh query client, and returns a user to click and type with. */
 export const renderWithApp = (ui: ReactElement, options?: Omit<RenderOptions, 'wrapper'>) => ({
   user: userEvent.setup(),
   ...render(ui, { wrapper: Providers, ...options }),

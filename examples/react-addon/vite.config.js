@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite';
 
-// React comes from the app, so the build leaves it out.
-const shared = {
+const reactFromTheApp = {
 	react: 'wpCollections.React',
 	'react/jsx-runtime': 'wpCollections.ReactJSXRuntime',
 	'react-dom': 'wpCollections.ReactDOM',
@@ -12,6 +11,6 @@ export default defineConfig( {
 	build: {
 		outDir: 'build',
 		lib: { entry: 'src/index.jsx', formats: [ 'iife' ], name: 'collectionsReactAddon', fileName: () => 'index.js' },
-		rollupOptions: { external: Object.keys( shared ), output: { globals: shared } },
+		rollupOptions: { external: Object.keys( reactFromTheApp ), output: { globals: reactFromTheApp } },
 	},
 } );

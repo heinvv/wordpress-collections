@@ -1,9 +1,4 @@
 <?php
-/**
- * Sample content for the local site, run by setup.sh: a "Field test" entry with a value in
- * most fields, so its page on the website (see mu-plugins/fixture-frontend.php) shows something
- * from the start. Does nothing when a Field test entry already exists.
- */
 
 if ( ! function_exists( 'update_field' ) || get_posts( array( 'post_type' => 'field_test', 'post_status' => 'any', 'numberposts' => 1 ) ) ) {
 	return;
@@ -11,12 +6,11 @@ if ( ! function_exists( 'update_field' ) || get_posts( array( 'post_type' => 'fi
 
 require_once ABSPATH . 'wp-admin/includes/image.php';
 
-// A small image to point image fields at.
-$canvas = imagecreatetruecolor( 640, 400 );
-imagefill( $canvas, 0, 0, imagecolorallocate( $canvas, 46, 94, 170 ) );
-imagefilledellipse( $canvas, 470, 140, 220, 220, imagecolorallocate( $canvas, 240, 190, 60 ) );
+$small_image_for_image_fields = imagecreatetruecolor( 640, 400 );
+imagefill( $small_image_for_image_fields, 0, 0, imagecolorallocate( $small_image_for_image_fields, 46, 94, 170 ) );
+imagefilledellipse( $small_image_for_image_fields, 470, 140, 220, 220, imagecolorallocate( $small_image_for_image_fields, 240, 190, 60 ) );
 ob_start();
-imagepng( $canvas );
+imagepng( $small_image_for_image_fields );
 $upload = wp_upload_bits( 'sample-photo.png', null, (string) ob_get_clean() );
 $image  = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'Sample photo' ), $upload['file'] );
 wp_update_attachment_metadata( $image, wp_generate_attachment_metadata( $image, $upload['file'] ) );

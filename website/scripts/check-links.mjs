@@ -1,7 +1,3 @@
-/**
- * After a build: does every internal link, image, download and #part on every page exist? And is every page complete
- * for search engines? Uses the same SITE_URL as the build.
- */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 

@@ -6,10 +6,6 @@ use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\SetupAdmin;
 
-/**
- * Custom post types become collections by themselves. Those with pages on the website
- * start on; internal ones (orders, form entries, logs) start off until an admin turns them on.
- */
 final class CustomPostTypesTest extends RestTestCase {
 
 	public function set_up(): void {

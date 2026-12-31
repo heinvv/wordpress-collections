@@ -1,7 +1,6 @@
 import { styled } from '@mui/material/styles';
 import { color, radius, shadow } from '../design/tokens';
 
-/** Fields side by side as space allows; a field with data-width="full" takes a whole row. */
 export const FieldGrid = styled('div')(({ theme }) => ({
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fit, minmax(min(200px, 100%), 1fr))',
@@ -10,10 +9,6 @@ export const FieldGrid = styled('div')(({ theme }) => ({
   '& > [data-width="full"]': { gridColumn: '1 / -1' },
 }));
 
-/**
- * The main form: six columns, so fields can be a third, a half or the full width.
- * Small fields are a third. On a narrow form they grow to a half, and then to the full width.
- */
 export const FormGrid = styled('div')(({ theme }) => ({
   containerType: 'inline-size',
   '& > div': {
@@ -39,7 +34,6 @@ export const FieldBox = styled('div')(({ theme }) => ({
 
 export const MarkedLabel = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'baseline', gap: theme.spacing(1), minWidth: 0 }));
 
-/** The amber square of a waiting change, as in the bar at the top. */
 export const ChangedMark = styled('span')({ width: 7, height: 7, flex: 'none', alignSelf: 'center', borderRadius: 2, backgroundColor: color.waiting });
 
 export const WebsiteBar = styled('div')(({ theme }) => ({

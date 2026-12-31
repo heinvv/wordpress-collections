@@ -12,22 +12,17 @@ import { color } from '../design/tokens';
 import type { SignInPageData } from './signInConfig';
 import { Between, Brand, Form, Heading, Page, Panel, Picture, Titles, type Fill } from './SignInPage.styles';
 
-/** The colour or picture behind the form. */
-const fillOf = ({ settings, image }: Pick<SignInPageData, 'settings' | 'image'>): Fill => {
+const colourOrPictureBehindTheForm = ({ settings, image }: Pick<SignInPageData, 'settings' | 'image'>): Fill => {
   if (settings.background === 'image' && image) {
     return { backgroundColor: color.sidebar, backgroundImage: `url("${encodeURI(image)}")` };
   }
   return { backgroundColor: settings.background === 'color' && settings.backgroundColor ? settings.backgroundColor : color.sidebar };
 };
 
-/**
- * The sign-in page (includes/SignInPage.php): a plain form that posts to wp-login.php, in the
- * app's theme. `fontFamily` is the theme's font, for when the page has none of its own.
- */
 export const SignInPage = ({ page, fontFamily }: { page: SignInPageData; fontFamily: string }) => {
   const { settings, site } = page;
   const split = settings.layout === 'split';
-  const fill = fillOf(page);
+  const fill = colourOrPictureBehindTheForm(page);
   const preview = (event: FormEvent) => page.preview && event.preventDefault();
 
   return (

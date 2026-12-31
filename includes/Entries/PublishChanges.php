@@ -8,10 +8,6 @@ use CollectionsDashboard\Permissions;
 use CollectionsDashboard\Sources\WordPressSource;
 use CollectionsDashboard\StagedChanges;
 
-/**
- * Puts saved changes on the website. Someone who may not publish, such as a contributor,
- * sends a new entry for review instead: it becomes Pending, as in WordPress.
- */
 final class PublishChanges {
 
 	public function __construct(
@@ -22,10 +18,6 @@ final class PublishChanges {
 		private Permissions $permissions
 	) {}
 
-	/**
-	 * @param bool $overwrite Whether to replace what someone changed in WordPress in the meantime.
-	 * @return array{status: string, message?: string} published, sent, unchanged, conflict or failed.
-	 */
 	public function publish( Item $item, bool $overwrite ): array {
 		if ( ! $this->permissions->can( 'edit', $item->kind(), $item->id() ) ) {
 			return self::failed( Permissions::forbidden() );
@@ -34,22 +26,22 @@ final class PublishChanges {
 		if ( $change->is_empty() ) {
 			return array( 'status' => 'unchanged' );
 		}
-		$refused = $this->refusal( $item, $change ) ?? $this->stopped( $item, $change );
+		$refused = $this->refusal_by_current_rules( $item, $change ) ?? $this->stopped_by_a_plugin( $item, $change );
 		if ( $refused ) {
 			return self::failed( $refused );
 		}
 		$is_sent_for_review = $item->can_be_reviewed()
 			&& ! $this->permissions->can( 'publish', $item->kind(), $item->id() )
-			&& self::send_for_review( $item, $change );
+			&& self::make_pending_for_review( $item, $change );
 		$object_id          = $item->object_id();
-		$fields             = self::changed_fields( $item, $change );
+		$fields             = self::changed_fields_by_id( $item, $change );
 
-		$overwritten = $this->overwritten( $fields, $change, $object_id );
-		if ( $overwritten && ! $overwrite ) {
+		$labels_changed_in_wordpress = $this->labels_changed_in_wordpress( $fields, $change, $object_id );
+		if ( $labels_changed_in_wordpress && ! $overwrite ) {
 			return array(
 				'status'  => 'conflict',
 				/* translators: %s: field names */
-				'message' => sprintf( __( 'Changed in WordPress in the meantime: %s.', 'collections-dashboard' ), implode( ', ', $overwritten ) ),
+				'message' => sprintf( __( 'Changed in WordPress in the meantime: %s.', 'collections-dashboard' ), implode( ', ', $labels_changed_in_wordpress ) ),
 			);
 		}
 
@@ -63,25 +55,11 @@ final class PublishChanges {
 		$status = $is_sent_for_review ? 'sent' : 'published';
 		$this->staged_changes->clear( $item->kind(), $item->id() );
 		$this->staged_changes->add_history( $item->kind(), $item->id(), $status, array_column( $fields, 'label' ) );
-		/**
-		 * Fires after a change went live, or was sent for review. Lets a site clear its cache or rebuild.
-		 *
-		 * @since 0.1.0
-		 *
-		 * @param string     $kind      entry or single.
-		 * @param int|string $object_id The post id, or the options page's post id such as "options".
-		 */
 		do_action( 'wpcollections_published', $item->kind(), $object_id );
 		return array( 'status' => $status );
 	}
 
-	/**
-	 * A change waits between saving and publishing, and the entry can change meanwhile.
-	 * Ask again what saving asked: whether each changed field may still be changed
-	 * (`wpcollections_read_only_reason`), and whether the fields still fit together
-	 * (`wpcollections_entry_problems`).
-	 */
-	private function refusal( Item $item, Change $change ): ?\WP_Error {
+	private function refusal_by_current_rules( Item $item, Change $change ): ?\WP_Error {
 		$editable  = array_column( $item->fields(), 'supported', 'id' );
 		$form      = $this->form->fields( $item );
 		$object_id = $item->object_id();
@@ -97,7 +75,6 @@ final class PublishChanges {
 			foreach ( $form as $field ) {
 				$after_publishing[ $field['key'] ] = $change->value( $field['id'], fn() => $this->values->read( $field, $object_id ) );
 			}
-			/** This filter is documented in includes/Entries/SaveEntry.php. */
 			$problems = (array) apply_filters( 'wpcollections_entry_problems', array(), $form, $after_publishing, $item->kind(), $object_id );
 		}
 		if ( ! $problems ) {
@@ -113,25 +90,12 @@ final class PublishChanges {
 		);
 	}
 
-	/** Lets a plugin stop a publish, for example until someone approved it. */
-	private function stopped( Item $item, Change $change ): ?\WP_Error {
-		/**
-		 * Lets a plugin stop a change from going live. Return a WP_Error to stop it: its message
-		 * is shown to the person, and the change keeps waiting.
-		 *
-		 * @since 0.1.0
-		 *
-		 * @param \WP_Error|null       $error     Null to let it go live.
-		 * @param string               $kind      entry or single.
-		 * @param int|string           $object_id The post id, or the options page's post id.
-		 * @param array<string, mixed> $values    The new values by field id.
-		 */
+	private function stopped_by_a_plugin( Item $item, Change $change ): ?\WP_Error {
 		$error = apply_filters( 'wpcollections_before_publish', null, $item->kind(), $item->object_id(), $change->values );
 		return is_wp_error( $error ) ? $error : null;
 	}
 
-	/** Turns "live" into "pending". Returns whether the entry will be waiting for review. */
-	private static function send_for_review( Item $item, Change $change ): bool {
+	private static function make_pending_for_review( Item $item, Change $change ): bool {
 		$status = $change->value( 'core:post_status', static fn() => get_post_status( (int) $item->id() ) );
 		if ( in_array( $status, array( 'publish', 'future', 'private' ), true ) ) {
 			$status                             = 'pending';
@@ -140,8 +104,7 @@ final class PublishChanges {
 		return 'pending' === $status;
 	}
 
-	/** @return array<string, array> The fields to publish by id, in the order in which they were changed. */
-	private static function changed_fields( Item $item, Change $change ): array {
+	private static function changed_fields_by_id( Item $item, Change $change ): array {
 		$all    = array_column( $item->fields(), null, 'id' );
 		$fields = array();
 		foreach ( array_keys( $change->values ) as $field_id ) {
@@ -152,8 +115,7 @@ final class PublishChanges {
 		return $fields;
 	}
 
-	/** @return string[] The labels of the fields that someone changed in WordPress in the meantime. */
-	private function overwritten( array $fields, Change $change, int|string $object_id ): array {
+	private function labels_changed_in_wordpress( array $fields, Change $change, int|string $object_id ): array {
 		$labels = array();
 		foreach ( $fields as $field_id => $field ) {
 			if ( $change->is_overtaken_by( $field_id, $this->values->read( $field, $object_id ) ) ) {

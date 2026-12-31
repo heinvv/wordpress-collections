@@ -6,11 +6,9 @@ export interface FieldSection {
   fields: Field[];
 }
 
-/** Whether a field goes in the column beside the form. */
 export const isAsideField = (field: Field): boolean =>
   field.placement ? field.placement === 'aside' : field.id === 'core:post_status' || field.id === 'core:featured_image' || field.source === 'taxonomy';
 
-/** The form's sections, in the order in which their first field comes. */
 export const groupIntoSections = (fields: Field[]): FieldSection[] => {
   const sections: FieldSection[] = [];
   const hasSeveralGroups = new Set(fields.filter((field) => field.source === 'acf').map((field) => field.group)).size > 1;

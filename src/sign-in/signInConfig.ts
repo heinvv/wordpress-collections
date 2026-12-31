@@ -1,6 +1,5 @@
 import type { FontChoice } from '../design/themes';
 
-/** How the sign-in page looks on top of the theme; Appearance::clean_login() in PHP. */
 export interface SignInSettings {
   enabled: boolean;
   layout: 'centred' | 'split';
@@ -10,14 +9,12 @@ export interface SignInSettings {
   heading: string;
   text: string;
   headingSize: 22 | 28 | 36 | 44;
-  /** '' for the theme's font. */
   font: FontChoice | '';
   css: string;
 }
 
 export const headingSizes: SignInSettings['headingSize'][] = [22, 28, 36, 44];
 
-/** What includes/SignInPage.php gives the page. */
 export interface SignInPageData {
   action: string;
   field: string;

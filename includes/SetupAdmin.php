@@ -4,13 +4,15 @@ namespace CollectionsDashboard;
 
 use CollectionsDashboard\Sources\SeoPlugins;
 
-/**
- * Collections → Setup in wp-admin: the address of the app, which collections and single
- * entries it shows, and which fields are in their form and list.
- */
 final class SetupAdmin {
 
 	public const SLUG = 'collections-dashboard-setup';
+
+	private const MENU_PRIORITY_AFTER_ADMIN_MENU = 11;
+
+	private const SINGLE_NAME_PREFIX = 'options:';
+
+	private const FIELD_LABEL_MAX_LENGTH = 100;
 
 	public function __construct( private Settings $settings, private FieldDetector $detector ) {}
 
@@ -20,21 +22,20 @@ final class SetupAdmin {
 	}
 
 	public function register(): void {
-		// After AdminMenu, so Setup can take its place right under "Open Collections".
-		add_action( 'admin_menu', array( $this, 'add_menu' ), 11 );
+		add_action( 'admin_menu', array( $this, 'add_menu' ), self::MENU_PRIORITY_AFTER_ADMIN_MENU );
 	}
 
 	public function add_menu(): void {
 		global $submenu;
 		add_submenu_page( AdminMenu::SLUG, __( 'Setup', 'collections-dashboard' ), __( 'Setup', 'collections-dashboard' ), Role::ADMINISTER, self::SLUG, array( $this, 'render' ) );
-		$items = $submenu[ AdminMenu::SLUG ] ?? array();
-		$setup = array_filter( $items, static fn( array $item ) => self::SLUG === $item[2] );
-		$rest  = array_diff_key( $items, $setup );
+		$items                 = $submenu[ AdminMenu::SLUG ] ?? array();
+		$setup_items           = array_filter( $items, static fn( array $item ) => self::SLUG === $item[2] );
+		$other_items           = array_diff_key( $items, $setup_items );
+		$open_collections_item = array_slice( $other_items, 0, 1 );
 		// phpcs:ignore WordPress.WP.GlobalVariablesOverride
-		$submenu[ AdminMenu::SLUG ] = array_merge( array_slice( $rest, 0, 1 ), $setup, array_slice( $rest, 1 ) );
+		$submenu[ AdminMenu::SLUG ] = array_merge( $open_collections_item, $setup_items, array_slice( $other_items, 1 ) );
 	}
 
-	/** The collections and single entries that can be set up, by name. Singles are named "options:<slug>". */
 	public function items(): array {
 		$items = array();
 		foreach ( $this->detector->collections( true ) as $collection ) {
@@ -44,7 +45,7 @@ final class SetupAdmin {
 			);
 		}
 		foreach ( $this->detector->singles( true ) as $single ) {
-			$items[ 'options:' . $single['name'] ] = array(
+			$items[ self::SINGLE_NAME_PREFIX . $single['name'] ] = array(
 				'label'   => $single['label'],
 				'enabled' => $single['enabled'],
 			);
@@ -52,21 +53,15 @@ final class SetupAdmin {
 		return $items;
 	}
 
-	/** Whether the SEO tab can be turned on for a collection: an SEO plugin is active and has its box for it. */
 	public function offers_seo_tab( string $name ): bool {
-		return ! str_starts_with( $name, 'options:' ) && SeoPlugins::is_available( $name );
+		return ! str_starts_with( $name, self::SINGLE_NAME_PREFIX ) && SeoPlugins::is_available( $name );
 	}
 
 	public function fields_of( string $name ): array {
-		return str_starts_with( $name, 'options:' ) ? $this->detector->single_fields( substr( $name, 8 ) ) : $this->detector->fields( $name );
+		$is_single = str_starts_with( $name, self::SINGLE_NAME_PREFIX );
+		return $is_single ? $this->detector->single_fields( substr( $name, strlen( self::SINGLE_NAME_PREFIX ) ) ) : $this->detector->fields( $name );
 	}
 
-	/**
-	 * Saves the address (do: address) or one collection (do: collection), and returns the
-	 * notice to show: its kind and text. The Setup screen sends it through SetupRoutes.
-	 *
-	 * @param array $sent What to save, unslashed.
-	 */
 	public function save( array $sent ): array {
 		$do   = sanitize_key( $sent['do'] ?? '' );
 		$name = sanitize_text_field( $sent['collection'] ?? '' );
@@ -83,13 +78,13 @@ final class SetupAdmin {
 		$order  = array_values( array_intersect( array_map( 'strval', (array) ( $sent['order'] ?? array() ) ), $ids ) );
 		$choice = array();
 		foreach ( $fields as $field ) {
-			$sent_field = (array) ( $chosen[ $field['id'] ] ?? array() );
-			$label      = mb_substr( sanitize_text_field( (string) ( $sent_field['label'] ?? '' ) ), 0, 100 );
+			$sent_field             = (array) ( $chosen[ $field['id'] ] ?? array() );
+			$label                  = mb_substr( sanitize_text_field( (string) ( $sent_field['label'] ?? '' ) ), 0, self::FIELD_LABEL_MAX_LENGTH );
+			$custom_label           = ( $field['defaultLabel'] ?? $field['label'] ) === $label ? '' : $label;
 			$choice[ $field['id'] ] = array(
 				'form'  => 'core:post_title' === $field['id'] || ! empty( $sent_field['form'] ),
 				'list'  => ! empty( $sent_field['list'] ),
-				// The field's own name needs no saving: it is shown when there is no label.
-				'label' => ( $field['defaultLabel'] ?? $field['label'] ) === $label ? '' : $label,
+				'label' => $custom_label,
 				'place' => sanitize_key( (string) ( $sent_field['place'] ?? '' ) ),
 			);
 		}
@@ -98,12 +93,10 @@ final class SetupAdmin {
 		return array( 'success', __( 'Setup saved.', 'collections-dashboard' ) );
 	}
 
-	/** The collections and single entries that can be set up, with whether each is on, by name. */
 	public function switches(): array {
 		return array_map( static fn( array $item ) => $item['enabled'], $this->items() );
 	}
 
-	/** The Setup screen, made in src/admin. */
 	public function render(): void {
 		if ( ! current_user_can( Role::ADMINISTER ) ) {
 			wp_die( esc_html__( 'You cannot change the setup of Collections.', 'collections-dashboard' ), 403 );

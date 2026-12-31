@@ -6,9 +6,6 @@ use WP_REST_Request;
 use WP_REST_Response;
 use WP_UnitTestCase;
 
-/**
- * Calls the plugin's REST routes as a given person, the way the app does.
- */
 abstract class RestTestCase extends WP_UnitTestCase {
 
 	protected const ROUTES = '/collections-dashboard/v1';

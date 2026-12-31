@@ -20,8 +20,7 @@ import { arrange } from './fieldOrder';
 
 const collectionInUrl = () => new URLSearchParams(window.location.search).get('collection') ?? '';
 
-/** Keeps the chosen collection in the address, so a reload or a link opens it again. */
-const showInUrl = (name: string) => {
+const keepCollectionInAddress = (name: string) => {
   const url = new URL(window.location.href);
   url.searchParams.set('collection', name);
   window.history.replaceState(null, '', url);
@@ -41,7 +40,7 @@ const AddressSection = ({ overview }: { overview: SetupOverview }) => {
       labelId="wpc-address"
       text={
         <>
-          {/* translators: followed by the current address */ __('Now at', 'collections-dashboard')} <a href={overview.url}>{overview.url.replace(/^https?:\/\//, '')}</a>.{' '}
+          {/* translators: followed by the current address */ __('Now at', 'collections-dashboard')} <a href={overview.url}>{overview.url.replace(/^https?:\/{2}/, '')}</a>.{' '}
           {__('Links people saved to the old address stop working.', 'collections-dashboard')}
         </>
       }
@@ -173,7 +172,7 @@ export const SetupScreen = () => {
   const open = (next: string) => {
     setChosen(next);
     setIsDirty(false);
-    showInUrl(next);
+    keepCollectionInAddress(next);
   };
 
   return (

@@ -8,7 +8,6 @@
 	gap: 28px;
 	font-size: 15px;
 
-	/* On a small screen the text comes first, the menu after it. */
 	@media (max-width: 960px) {
 		position: static;
 		order: 1;

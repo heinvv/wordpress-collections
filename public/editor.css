@@ -21,7 +21,6 @@ body.mce-content-body blockquote {
 	color: #52525b;
 }
 
-/* Dark mode: the app adds this class while it is dark. Colours match darkColor in src/design/tokens.ts. */
 body.mce-content-body.wpc-dark {
 	color: #ececee;
 	background: #111113;

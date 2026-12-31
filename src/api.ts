@@ -7,9 +7,7 @@ interface AppConfig {
   nonceUrl: string;
   signOutUrl: string;
   editorCss: string;
-  /** The plugin version. Before 1.0 the sidebar shows a Beta tag. */
   version?: string;
-  /** HTML for each slot, added in PHP with wpcollections_add_to_slot(). */
   slots?: Record<string, string[]>;
 }
 
@@ -31,8 +29,8 @@ export class ApiError extends Error {
   }
 }
 
-// Pages without the app, such as the sign-in page, load this module in a shared chunk but have no config.
-let nonce = config?.nonce ?? '';
+const initialNonce = config?.nonce ?? '';
+let nonce = initialNonce;
 
 const refreshNonce = async (): Promise<boolean> => {
   const response = await fetch(config.nonceUrl, { credentials: 'same-origin' });

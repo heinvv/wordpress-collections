@@ -21,9 +21,7 @@ export interface MediaPickerProps {
   isOpen: boolean;
   kind: 'image' | 'all';
   isMultiple?: boolean;
-  /** The field's limits: files outside them are shown but cannot be picked. */
   limits?: MediaLimits;
-  /** The field's allowed file extensions, comma separated. */
   mimeTypes?: string;
   onClose: () => void;
   onPick: (files: MediaFile[]) => void;
@@ -45,8 +43,7 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
     }
   }, [isOpen]);
 
-  /** Uploaded files are picked, when they fit the field. */
-  const pickUploaded = (files: MediaFile[]) => {
+  const pickUploadedFilesThatFit = (files: MediaFile[]) => {
     const fitting = files.filter((file) => reasonNotToChoose(file) === null);
     const misfitting = files.find((file) => reasonNotToChoose(file) !== null);
     if (misfitting) {
@@ -89,10 +86,10 @@ export const MediaPickerDialog = ({ isOpen, kind, isMultiple = false, limits, mi
             <UploadButton
               kind={kind}
               isMultiple={isMultiple}
-              onUploaded={pickUploaded}
+              onUploaded={pickUploadedFilesThatFit}
             />
           </PageTop>
-          <DropZone kind={kind} isMultiple={isMultiple} onUploaded={pickUploaded}>
+          <DropZone kind={kind} isMultiple={isMultiple} onUploaded={pickUploadedFilesThatFit}>
             {media.isError ? (
               <Problem error={media.error} />
             ) : media.isPending ? (

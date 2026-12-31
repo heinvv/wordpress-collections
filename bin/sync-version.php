@@ -1,12 +1,4 @@
 <?php
-/**
- * Keeps the plugin's version the same everywhere. The `Version:` line in the plugin
- * header is the one to edit; this copies it to the version constant, readme.txt's
- * `Stable tag` and package.json's `version`.
- *
- *   php bin/sync-version.php           rewrite the copies
- *   php bin/sync-version.php --check   only report; exit 1 when a copy differs
- */
 
 $root  = dirname( __DIR__ );
 $check = in_array( '--check', $argv, true );

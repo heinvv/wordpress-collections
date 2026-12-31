@@ -1,8 +1,3 @@
-/*
- * The wp-admin pages of Collections (includes/AdminScreen.php). WordPress keeps its menu and
- * toolbar; the content area is the screen's own, in the app's colours (src/admin).
- */
-
 .wpcollections-admin-page #wpcontent {
 	padding-left: 0;
 	background: var(--wpc-background, #fff);
@@ -12,7 +7,6 @@
 	padding-bottom: 0;
 }
 
-/* Notices of other plugins still show, in line with the screen. */
 .wpcollections-admin-page #wpbody-content > .notice,
 .wpcollections-admin-page #wpbody-content > .error,
 .wpcollections-admin-page #wpbody-content > .updated {
@@ -30,7 +24,6 @@
 	-webkit-font-smoothing: antialiased;
 }
 
-/* wp-admin gives headings a colour of their own, which would stay dark in dark mode. */
 .wpcollections-admin h1,
 .wpcollections-admin h2,
 .wpcollections-admin h3,
@@ -39,7 +32,6 @@
 	color: inherit;
 }
 
-/* Until the screen runs, and for the links in its text. */
 .wpcollections-admin a {
 	color: inherit;
 	text-decoration-thickness: 1px;
@@ -56,10 +48,6 @@
 	}
 }
 
-/*
- * The screens' own styles come first (src/admin/scopedStyles.ts), except where wp-admin styles
- * an input in a state, such as input[type="text"]:focus. These put the screens' look back.
- */
 .wpcollections-admin-page input.MuiInputBase-input,
 .wpcollections-admin-page textarea.MuiInputBase-input,
 .wpcollections-admin-page input.MuiInputBase-input:focus,

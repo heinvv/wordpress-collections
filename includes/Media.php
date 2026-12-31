@@ -2,13 +2,9 @@
 
 namespace CollectionsDashboard;
 
-/**
- * Files in the media library: their details, where they are used, removing them
- * once nothing uses them, and replacing a file while keeping its ID.
- */
 final class Media {
 
-	private const USAGE_LIMIT = 10;
+	private const MOST_PLACES_OF_USE_LISTED = 10;
 
 	private FieldDetector $detector;
 
@@ -19,9 +15,8 @@ final class Media {
 		$this->staged   = $staged ?? new StagedChanges();
 	}
 
-	/** Changes the title, caption, description and alt text. Fields that are left out stay. */
 	public function update( int $attachment_id, array $input ): array|\WP_Error {
-		$found = $this->find( $attachment_id, 'edit' );
+		$found = $this->allowed_attachment_or_error( $attachment_id, 'edit' );
 		if ( is_wp_error( $found ) ) {
 			return $found;
 		}
@@ -47,66 +42,58 @@ final class Media {
 		return FieldValues::describe_media( $attachment_id );
 	}
 
-	/**
-	 * Entries, pages and settings that use a file: as featured or product image, in an image,
-	 * file or gallery field, or in text. Changes that are saved but not yet published count too,
-	 * marked as waiting, so a file is not removed from under them.
-	 *
-	 * @return array<int, array{kind: string, id: int|string, title: string, collection: ?string}>
-	 */
 	public function usage( int $attachment_id ): array {
 		global $wpdb;
-		$id       = (string) $attachment_id;
-		$quoted   = '%' . $wpdb->esc_like( '"' . $id . '"' ) . '%';
-		$file     = get_attached_file( $attachment_id );
-		$base     = $file ? pathinfo( wp_basename( $file ), PATHINFO_FILENAME ) : '';
-		$statuses = "'publish', 'draft', 'pending', 'private', 'future'";
-		$keys     = self::media_field_keys();
-		$in_keys  = $keys ? implode( ', ', array_map( static fn( string $key ) => $wpdb->prepare( '%s', $key ), $keys ) ) : "''";
+		$id                          = (string) $attachment_id;
+		$id_as_quoted_text_pattern   = '%' . $wpdb->esc_like( '"' . $id . '"' ) . '%';
+		$file                        = get_attached_file( $attachment_id );
+		$file_name_without_extension = $file ? pathinfo( wp_basename( $file ), PATHINFO_FILENAME ) : '';
+		$fixed_post_statuses_sql     = "'publish', 'draft', 'pending', 'private', 'future'";
+		$media_field_keys            = self::acf_media_field_keys();
+		$media_field_keys_sql        = $media_field_keys ? implode( ', ', array_map( static fn( string $key ) => $wpdb->prepare( '%s', $key ), $media_field_keys ) ) : "''";
 
-		// $statuses is a fixed list, and every key in $in_keys has been through $wpdb->prepare().
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- The statuses are a fixed list, and every media field key has been through $wpdb->prepare().
 		$post_ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT p.ID FROM {$wpdb->posts} p
 				INNER JOIN {$wpdb->postmeta} m ON m.post_id = p.ID
-				WHERE p.post_status IN ({$statuses}) AND p.post_type NOT IN ('revision', 'attachment')
+				WHERE p.post_status IN ({$fixed_post_statuses_sql}) AND p.post_type NOT IN ('revision', 'attachment')
 				AND (
 					( m.meta_key = '_thumbnail_id' AND m.meta_value = %s )
 					OR ( m.meta_key = '_product_image_gallery' AND FIND_IN_SET( %s, m.meta_value ) )
 					OR ( ( m.meta_value = %s OR m.meta_value LIKE %s ) AND EXISTS (
-						SELECT 1 FROM {$wpdb->postmeta} r WHERE r.post_id = m.post_id AND r.meta_key = CONCAT( '_', m.meta_key ) AND r.meta_value IN ({$in_keys})
+						SELECT 1 FROM {$wpdb->postmeta} r WHERE r.post_id = m.post_id AND r.meta_key = CONCAT( '_', m.meta_key ) AND r.meta_value IN ({$media_field_keys_sql})
 					) )
 				)
 				LIMIT %d",
 				$id,
 				$id,
 				$id,
-				$quoted,
-				self::USAGE_LIMIT
+				$id_as_quoted_text_pattern,
+				self::MOST_PLACES_OF_USE_LISTED
 			)
 		);
-		$in_text = $wpdb->get_col(
+		$in_text  = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT ID FROM {$wpdb->posts}
-				WHERE post_status IN ({$statuses}) AND post_type NOT IN ('revision', 'attachment')
+				WHERE post_status IN ({$fixed_post_statuses_sql}) AND post_type NOT IN ('revision', 'attachment')
 				AND ( post_content LIKE %s OR post_content LIKE %s OR ( %s <> '' AND post_content LIKE %s ) )
 				LIMIT %d",
 				'%' . $wpdb->esc_like( 'wp-image-' . $id . '"' ) . '%',
 				'%' . $wpdb->esc_like( '"id":' . $id . ',' ) . '%',
-				$base,
-				'%' . $wpdb->esc_like( '/' . $base . '.' ) . '%',
-				self::USAGE_LIMIT
+				$file_name_without_extension,
+				'%' . $wpdb->esc_like( '/' . $file_name_without_extension . '.' ) . '%',
+				self::MOST_PLACES_OF_USE_LISTED
 			)
 		);
-		$options = $wpdb->get_col(
+		$options  = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT o.option_name FROM {$wpdb->options} o
-				INNER JOIN {$wpdb->options} r ON r.option_name = CONCAT( '_', o.option_name ) AND r.option_value IN ({$in_keys})
+				INNER JOIN {$wpdb->options} r ON r.option_name = CONCAT( '_', o.option_name ) AND r.option_value IN ({$media_field_keys_sql})
 				WHERE ( o.option_value = %s OR o.option_value LIKE %s ) LIMIT %d",
 				$id,
-				$quoted,
-				self::USAGE_LIMIT
+				$id_as_quoted_text_pattern,
+				self::MOST_PLACES_OF_USE_LISTED
 			)
 		);
 		// phpcs:enable
@@ -134,39 +121,31 @@ final class Media {
 				'collection' => null,
 			);
 		}
-		/**
-		 * Lets a plugin add places that use a file, so it is not removed while in use.
-		 *
-		 * @since 0.1.0
-		 */
-		return array_slice( (array) apply_filters( 'wpcollections_media_usage', $used, $attachment_id ), 0, self::USAGE_LIMIT );
+		return array_slice( (array) apply_filters( 'wpcollections_media_usage', $used, $attachment_id ), 0, self::MOST_PLACES_OF_USE_LISTED );
 	}
 
-	/**
-	 * Entries and settings with saved changes, not yet published, that put the file in a field.
-	 *
-	 * @return array<int, array{kind: string, id: int|string, title: string, collection: ?string, waiting: bool}>
-	 */
 	private function staged_usage( int $attachment_id ): array {
 		global $wpdb;
-		$id = (string) $attachment_id;
-		// The changes are stored serialized: the ID as a number, as text, or in an image tag in text.
-		$post_ids = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$id                              = (string) $attachment_id;
+		$serialized_id_as_number_pattern = '%' . $wpdb->esc_like( 'i:' . $id . ';' ) . '%';
+		$serialized_id_as_text_pattern   = '%' . $wpdb->esc_like( '"' . $id . '"' ) . '%';
+		$image_tag_pattern               = '%' . $wpdb->esc_like( 'wp-image-' . $id ) . '%';
+		$post_ids                        = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			$wpdb->prepare(
 				"SELECT m.post_id FROM {$wpdb->postmeta} m INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id
 				WHERE m.meta_key = %s AND p.post_status <> 'trash' AND ( m.meta_value LIKE %s OR m.meta_value LIKE %s OR m.meta_value LIKE %s ) LIMIT %d",
 				StagedChanges::POST_META,
-				'%' . $wpdb->esc_like( 'i:' . $id . ';' ) . '%',
-				'%' . $wpdb->esc_like( '"' . $id . '"' ) . '%',
-				'%' . $wpdb->esc_like( 'wp-image-' . $id ) . '%',
-				self::USAGE_LIMIT
+				$serialized_id_as_number_pattern,
+				$serialized_id_as_text_pattern,
+				$image_tag_pattern,
+				self::MOST_PLACES_OF_USE_LISTED
 			)
 		);
-		$used = array();
+		$used                            = array();
 		foreach ( $post_ids as $post_id ) {
 			$post_id = (int) $post_id;
 			$fields  = $this->detector->fields( (string) get_post_type( $post_id ), $post_id );
-			if ( $this->stages( $fields, $this->staged->get( 'entry', (string) $post_id ), $attachment_id ) ) {
+			if ( $this->staged_values_use_file( $fields, $this->staged->get( 'entry', (string) $post_id ), $attachment_id ) ) {
 				$used[] = array(
 					'kind'       => 'entry',
 					'id'         => $post_id,
@@ -177,7 +156,7 @@ final class Media {
 			}
 		}
 		foreach ( $this->staged->singles() as $slug => $staged ) {
-			if ( $this->stages( $this->detector->single_fields( (string) $slug ), $staged, $attachment_id ) ) {
+			if ( $this->staged_values_use_file( $this->detector->single_fields( (string) $slug ), $staged, $attachment_id ) ) {
 				$used[] = array(
 					'kind'       => 'single',
 					'id'         => (string) $slug,
@@ -190,8 +169,7 @@ final class Media {
 		return $used;
 	}
 
-	/** Whether saved changes put the file in one of these fields. */
-	private function stages( array $fields, ?array $staged, int $attachment_id ): bool {
+	private function staged_values_use_file( array $fields, ?array $staged, int $attachment_id ): bool {
 		$fields = array_column( $fields, null, 'id' );
 		foreach ( (array) ( $staged['values'] ?? array() ) as $field_id => $value ) {
 			if ( isset( $fields[ $field_id ] ) && self::holds( $fields[ $field_id ], $value, $attachment_id ) ) {
@@ -201,9 +179,8 @@ final class Media {
 		return false;
 	}
 
-	/** Whether a value of a field holds the file: in a media field, in text, or in the fields of a group, row or block. */
 	public static function holds( array $field, mixed $value, int $attachment_id ): bool {
-		$inside = static function ( array $sub_fields, mixed $row ) use ( $attachment_id ): bool {
+		$sub_fields_hold_the_file = static function ( array $sub_fields, mixed $row ) use ( $attachment_id ): bool {
 			foreach ( $sub_fields as $sub_field ) {
 				if ( is_array( $row ) && self::holds( $sub_field, $row[ $sub_field['key'] ] ?? null, $attachment_id ) ) {
 					return true;
@@ -211,31 +188,25 @@ final class Media {
 			}
 			return false;
 		};
-		$rows = is_array( $value ) ? array_filter( $value, 'is_array' ) : array();
+		$rows                     = is_array( $value ) ? array_filter( $value, 'is_array' ) : array();
 		return match ( $field['type'] ?? '' ) {
 			'image', 'file' => is_scalar( $value ) && (string) $attachment_id === (string) $value,
 			'gallery' => is_array( $value ) && in_array( (string) $attachment_id, array_map( 'strval', array_filter( $value, 'is_scalar' ) ), true ),
 			'wysiwyg' => is_string( $value ) && str_contains( $value, 'wp-image-' . $attachment_id . '"' ),
-			'group' => $inside( (array) ( $field['subFields'] ?? array() ), $value ),
-			'repeater' => (bool) array_filter( $rows, static fn( array $row ) => $inside( (array) ( $field['subFields'] ?? array() ), $row ) ),
+			'group' => $sub_fields_hold_the_file( (array) ( $field['subFields'] ?? array() ), $value ),
+			'repeater' => (bool) array_filter( $rows, static fn( array $row ) => $sub_fields_hold_the_file( (array) ( $field['subFields'] ?? array() ), $row ) ),
 			'flexible_content' => (bool) array_filter(
 				$rows,
-				static function ( array $row ) use ( $field, $inside ): bool {
+				static function ( array $row ) use ( $field, $sub_fields_hold_the_file ): bool {
 					$layouts = array_column( (array) ( $field['layouts'] ?? array() ), null, 'name' );
-					return $inside( (array) ( $layouts[ $row['acf_fc_layout'] ?? '' ]['subFields'] ?? array() ), $row );
+					return $sub_fields_hold_the_file( (array) ( $layouts[ $row['acf_fc_layout'] ?? '' ]['subFields'] ?? array() ), $row );
 				}
 			),
 			default => false,
 		};
 	}
 
-	/**
-	 * Keys of ACF image, file and gallery fields, also inside repeaters, groups and layouts.
-	 * ACF saves next to each value a reference ("_name") that holds the field's key.
-	 *
-	 * @return string[]
-	 */
-	private static function media_field_keys(): array {
+	private static function acf_media_field_keys(): array {
 		if ( ! function_exists( 'acf_get_field_groups' ) ) {
 			return array();
 		}
@@ -257,9 +228,8 @@ final class Media {
 		return array_values( array_unique( $keys ) );
 	}
 
-	/** Removes a file for good, but only when nothing uses it. */
 	public function delete( int $attachment_id ): bool|\WP_Error {
-		$found = $this->find( $attachment_id, 'remove' );
+		$found = $this->allowed_attachment_or_error( $attachment_id, 'remove' );
 		if ( is_wp_error( $found ) ) {
 			return $found;
 		}
@@ -269,12 +239,6 @@ final class Media {
 		return wp_delete_attachment( $attachment_id, true ) ? true : new \WP_Error( 'wpcollections_media', __( 'The file could not be removed.', 'collections-dashboard' ), array( 'status' => 500 ) );
 	}
 
-	/**
-	 * Removes several files. Each that is still used, or that the person may not remove, is kept, with why.
-	 *
-	 * @param int[] $attachment_ids
-	 * @return array{removed: int[], kept: array<int, array{id: int, fileName: string, reason: string}>}
-	 */
 	public function delete_many( array $attachment_ids ): array {
 		$removed = array();
 		$kept    = array();
@@ -298,15 +262,8 @@ final class Media {
 		);
 	}
 
-	/**
-	 * Puts a new file in place of an old one. The ID stays, so every place that uses it shows
-	 * the new file. With the same extension the address stays too; otherwise it changes.
-	 *
-	 * @param array  $upload  One entry of $_FILES.
-	 * @param string $handler wp_handle_upload for a file sent with the request; tests use wp_handle_sideload.
-	 */
 	public function replace( int $attachment_id, array $upload, string $handler = 'wp_handle_upload' ): array|\WP_Error {
-		$found = $this->find( $attachment_id, 'edit' );
+		$found = $this->allowed_attachment_or_error( $attachment_id, 'edit' );
 		if ( is_wp_error( $found ) ) {
 			return $found;
 		}
@@ -333,16 +290,12 @@ final class Media {
 			return new \WP_Error( 'wpcollections_upload', $moved['error'], array( 'status' => 422 ) );
 		}
 
-		// Remove the old file and its sizes, keeping the attachment.
-		$metadata = wp_get_attachment_metadata( $attachment_id );
-		$backups  = get_post_meta( $attachment_id, '_wp_attachment_backup_sizes', true );
-		wp_delete_attachment_files( $attachment_id, is_array( $metadata ) ? $metadata : array(), is_array( $backups ) ? $backups : array(), $old_file );
-		delete_post_meta( $attachment_id, '_wp_attachment_backup_sizes' );
+		self::remove_old_file_and_sizes( $attachment_id, $old_file );
 
-		$new_file    = $moved['file'];
-		$same_ending = strtolower( pathinfo( $new_file, PATHINFO_EXTENSION ) ) === strtolower( pathinfo( $old_file, PATHINFO_EXTENSION ) );
-		$original    = wp_get_original_image_path( $attachment_id ) ?: $old_file;
-		if ( $same_ending && $original && ! file_exists( $original ) && @rename( $new_file, $original ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions.rename_rename
+		$new_file           = $moved['file'];
+		$has_same_extension = strtolower( pathinfo( $new_file, PATHINFO_EXTENSION ) ) === strtolower( pathinfo( $old_file, PATHINFO_EXTENSION ) );
+		$original           = wp_get_original_image_path( $attachment_id ) ?: $old_file;
+		if ( $has_same_extension && $original && ! file_exists( $original ) && @rename( $new_file, $original ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors, WordPress.WP.AlternativeFunctions.rename_rename
 			$new_file = $original;
 		}
 
@@ -358,7 +311,14 @@ final class Media {
 		return FieldValues::describe_media( $attachment_id );
 	}
 
-	private function find( int $attachment_id, string $action ): bool|\WP_Error {
+	private static function remove_old_file_and_sizes( int $attachment_id, string $old_file ): void {
+		$metadata = wp_get_attachment_metadata( $attachment_id );
+		$backups  = get_post_meta( $attachment_id, '_wp_attachment_backup_sizes', true );
+		wp_delete_attachment_files( $attachment_id, is_array( $metadata ) ? $metadata : array(), is_array( $backups ) ? $backups : array(), $old_file );
+		delete_post_meta( $attachment_id, '_wp_attachment_backup_sizes' );
+	}
+
+	private function allowed_attachment_or_error( int $attachment_id, string $action ): bool|\WP_Error {
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
 			return new \WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'collections-dashboard' ), array( 'status' => 404 ) );
 		}

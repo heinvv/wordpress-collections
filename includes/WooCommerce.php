@@ -2,24 +2,15 @@
 
 namespace CollectionsDashboard;
 
-/**
- * Basic WooCommerce support: products become a collection with their prices, SKU, stock and
- * gallery. Those fields are a source of their own (Sources\WooCommerceSource); this class
- * names the product's WordPress fields the way WooCommerce does, keeps WooCommerce's own meta
- * keys out of the loose meta fields, checks prices and SKUs, and syncs the product after publishing.
- *
- * Only simple and external products have their prices edited here. Variations, orders and
- * coupons stay in WooCommerce.
- */
 final class WooCommerce {
 
 	public const SOURCE = Sources\WooCommerceSource::NAME;
 
-	/** WooCommerce's own meta keys for products, kept out of the loose meta fields. */
-	private const OWN_META = '/^(_price|_regular_price|_sale_price|_sale_price_dates_(from|to)|_sku|_global_unique_id|_stock|_stock_status|_manage_stock|_backorders|_low_stock_amount|_sold_individually|_weight|_length|_width|_height|_tax_status|_tax_class|_virtual|_downloadable|_downloadable_files|_download_limit|_download_expiry|_product_image_gallery|_product_attributes|_default_attributes|_upsell_ids|_crosssell_ids|_purchase_note|_product_url|_button_text|_children|_product_version|_wc_.*|total_sales|_edit_lock)$/';
+	private const PRODUCT_META_KEYS_PATTERN = '/^(_price|_regular_price|_sale_price|_sale_price_dates_(from|to)|_sku|_global_unique_id|_stock|_stock_status|_manage_stock|_backorders|_low_stock_amount|_sold_individually|_weight|_length|_width|_height|_tax_status|_tax_class|_virtual|_downloadable|_downloadable_files|_download_limit|_download_expiry|_product_image_gallery|_product_attributes|_default_attributes|_upsell_ids|_crosssell_ids|_purchase_note|_product_url|_button_text|_children|_product_version|_wc_.*|total_sales|_edit_lock)$/';
 
-	/** Fields whose value is a price, read-only for products that keep prices on their variations. */
 	private const PRICE_FIELDS = array( 'woo:regular_price', 'woo:sale_price' );
+
+	private const PRODUCT_TYPES_WITH_OWN_PRICES = array( 'simple', 'external' );
 
 	public static function is_active(): bool {
 		return class_exists( 'WooCommerce' ) && function_exists( 'wc_get_product' );
@@ -36,7 +27,6 @@ final class WooCommerce {
 		add_action( 'wpcollections_published', array( $this, 'sync' ), 10, 2 );
 	}
 
-	/** This plugin never touches orders, so it works with WooCommerce's order tables. */
 	public function declare_compatibility(): void {
 		if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
 			\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', COLLECTIONS_DASHBOARD_FILE, true );
@@ -47,7 +37,7 @@ final class WooCommerce {
 		if ( 'product' !== $post_type ) {
 			return $fields;
 		}
-		$fields = array_values( array_filter( $fields, static fn( array $field ) => 'meta' !== $field['source'] || ! preg_match( self::OWN_META, $field['name'] ) ) );
+		$fields = array_values( array_filter( $fields, static fn( array $field ) => 'meta' !== $field['source'] || ! preg_match( self::PRODUCT_META_KEYS_PATTERN, $field['name'] ) ) );
 		foreach ( $fields as &$field ) {
 			if ( 'core:post_content' === $field['id'] ) {
 				$field['label'] = __( 'Description', 'collections-dashboard' );
@@ -66,25 +56,18 @@ final class WooCommerce {
 		return $fields;
 	}
 
-	/** Variable and grouped products keep their prices on the variations or the products they group. */
 	public function read_only_reason( string $reason, array $field, int|string $object_id ): string {
 		if ( '' !== $reason || ! in_array( $field['id'], self::PRICE_FIELDS, true ) ) {
 			return $reason;
 		}
-		$product = wc_get_product( (int) $object_id );
-		if ( $product && ! in_array( $product->get_type(), array( 'simple', 'external' ), true ) ) {
+		$product                  = wc_get_product( (int) $object_id );
+		$has_child_product_prices = $product && ! in_array( $product->get_type(), self::PRODUCT_TYPES_WITH_OWN_PRICES, true );
+		if ( $has_child_product_prices ) {
 			return __( 'This product has its prices on its variations or grouped products. They can only be changed in WooCommerce.', 'collections-dashboard' );
 		}
 		return $reason;
 	}
 
-	/**
-	 * The checks WooCommerce makes in its own product screen.
-	 *
-	 * @param array<string, string> $problems  Messages by field id.
-	 * @param array<int, array>     $fields    The fields of the entry.
-	 * @param array<string, mixed>  $effective Values by field key, as they would be after saving.
-	 */
 	public function problems( array $problems, array $fields, array $effective, string $kind, int|string $object_id ): array {
 		$editable = array_column( array_filter( $fields, static fn( array $field ) => $field['supported'] ), 'id' );
 		if ( 'entry' !== $kind || 'product' !== get_post_type( (int) $object_id ) ) {
@@ -109,15 +92,18 @@ final class WooCommerce {
 		return $problems;
 	}
 
-	/** Saving the product once more brings its price, stock status and lookup tables in line. */
 	public function sync( string $kind, int|string $object_id ): void {
 		if ( 'entry' !== $kind || 'product' !== get_post_type( (int) $object_id ) ) {
 			return;
 		}
 		$product = wc_get_product( (int) $object_id );
 		if ( $product ) {
-			$product->save();
-			wc_delete_product_transients( $product->get_id() );
+			self::save_product_again( $product );
 		}
+	}
+
+	private static function save_product_again( object $product ): void {
+		$product->save();
+		wc_delete_product_transients( $product->get_id() );
 	}
 }

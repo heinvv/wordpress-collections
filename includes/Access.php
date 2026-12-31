@@ -2,9 +2,6 @@
 
 namespace CollectionsDashboard;
 
-/**
- * Keeps people with the data manager role out of the WordPress dashboard.
- */
 final class Access {
 
 	public function __construct( private Settings $settings ) {}
@@ -33,9 +30,9 @@ final class Access {
 		if ( ! $user instanceof \WP_User || ! Role::is_locked_out_of_wordpress( $user ) ) {
 			return $redirect_to;
 		}
-		// Keep a link into the app, such as an entry someone was sent; anything else goes to the app's start.
-		$app = $this->settings->url();
-		return $redirect_to === $app || str_starts_with( $redirect_to, $app . '/' ) ? $redirect_to : $app;
+		$app_start_url    = $this->settings->url();
+		$is_link_into_app = $redirect_to === $app_start_url || str_starts_with( $redirect_to, $app_start_url . '/' );
+		return $is_link_into_app ? $redirect_to : $app_start_url;
 	}
 
 	public function application_passwords( bool $available, \WP_User $user ): bool {

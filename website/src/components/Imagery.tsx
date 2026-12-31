@@ -1,7 +1,6 @@
 import Glazes from './Glazes';
 import './Imagery.css';
 
-/** Three examples of the abstract shapes of the brand. */
 export default function Imagery() {
 	return (
 		<div className="imagery">

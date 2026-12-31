@@ -28,5 +28,4 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Documentation: Story = { args: { menu: docsGroups, source: '#' } };
-/** The changelog and the privacy page have no menu. */
 export const WithoutMenu: Story = {};

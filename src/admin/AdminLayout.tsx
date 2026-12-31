@@ -8,7 +8,6 @@ import { HeaderSaveContext, useWarnBeforeLeaving, type HeaderSave } from './head
 import { DashboardLogo } from './DashboardLogo';
 import { BAR_HEIGHT, Eyebrow, HeaderActions, Logo, PageName, Screen, Section, SectionText, SectionTop, Separator, Status, Sticky, TitleBlock, UnsavedDot } from './AdminLayout.styles';
 
-/** The name of the Collections page in wp-admin, shown in the bar after the logo. */
 const pageName = () =>
   ({
     setup: __('Setup', 'collections-dashboard'),
@@ -20,22 +19,17 @@ const pageName = () =>
 const statusText = (changes: HeaderSave['changes']) =>
   typeof changes === 'number' ? sprintf(/* translators: %d: number of unsaved parts */ _n('%d change not saved', '%d changes not saved', changes, 'collections-dashboard'), changes) : __('Changes not saved', 'collections-dashboard');
 
-/**
- * The bar at the top of every Collections screen in wp-admin. It stays in view: the logo, the name
- * of the page, and, for a screen that saves, whether everything is saved, with Discard and Save.
- */
 const AdminBar = ({ save }: { save: HeaderSave | null }) => {
   const isDirty = Boolean(save?.changes);
   const bar = useRef<HTMLElement>(null);
-  // Whatever else sticks on the screen, such as Setup's tabs, sits under the bar: tell it how tall the bar is now.
   useLayoutEffect(() => {
     const element = bar.current;
     if (!element) {
       return;
     }
-    const measure = () => document.documentElement.style.setProperty(BAR_HEIGHT, `${element.offsetHeight}px`);
-    measure();
-    const observer = new ResizeObserver(measure);
+    const publishBarHeight = () => document.documentElement.style.setProperty(BAR_HEIGHT, `${element.offsetHeight}px`);
+    publishBarHeight();
+    const observer = new ResizeObserver(publishBarHeight);
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
@@ -71,7 +65,6 @@ const AdminBar = ({ save }: { save: HeaderSave | null }) => {
   );
 };
 
-/** A settings screen in wp-admin: the bar, its title and a line about it, which scroll away, and its sections. */
 export const AdminScreen = ({ title, intro, before, children }: { title: string; intro?: ReactNode; before?: ReactNode; children: ReactNode }) => {
   const [save, setSave] = useState<HeaderSave | null>(null);
   useWarnBeforeLeaving(Boolean(save?.changes));
@@ -95,7 +88,6 @@ export const AdminScreen = ({ title, intro, before, children }: { title: string;
   );
 };
 
-/** A panel with a heading, a line about it, something beside the heading, and its content. */
 export const AdminSection = ({ title, text, aside, children, labelId }: { title: string; text?: ReactNode; aside?: ReactNode; children?: ReactNode; labelId?: string }) => (
   <Section aria-labelledby={labelId}>
     <SectionTop>

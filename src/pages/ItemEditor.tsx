@@ -36,7 +36,6 @@ const tabOf = (field: Field): string => field.tab ?? CONTENT_TAB;
 const tabLabel = (name: string): string =>
   name === CONTENT_TAB ? __('Content', 'collections-dashboard') : name === 'seo' ? __('SEO', 'collections-dashboard') : name.charAt(0).toUpperCase() + name.slice(1);
 
-/** The form of one entry or options page. What it knows is in useEntryForm, what it does in useEntryActions. */
 export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const { canAdminister, collections, siteUrl } = useStartData();
   const collection = collections.find((candidate) => candidate.name === detail.collection);
@@ -49,7 +48,6 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const canSave = isNew || form.isDirty;
   const isWaiting = form.isDirty || detail.state !== 'unchanged';
   const title = String(form.values['core:post_title'] ?? '') || detail.title;
-  // What the entry.* slots get; see docs/SLOTS.md.
   const slotEntry = { kind: detail.kind, id: String(detail.id), title, state: detail.state, values: form.values, isDirty: form.isDirty };
   const tabbedFields = form.visibleFields.filter((field) => field.tab);
   const mainFields = form.visibleFields.filter((field) => !field.tab && !isAsideField(field));
@@ -67,14 +65,12 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const previewField = tabbedFields.find((field) => field.preview);
   const preview = previewField?.preview;
 
-  // Stepping to a change, or a problem after saving, on another tab opens that tab.
   const currentChange = changes.current;
   useEffect(() => {
     if (currentChange && tabOf(currentChange) !== tab) {
       setTab(tabOf(currentChange));
       window.requestAnimationFrame(() => document.querySelector(`[data-field-id="${CSS.escape(currentChange.id)}"]`)?.scrollIntoView({ block: 'center' }));
     }
-    // Only when the person steps to another change, not when they open a tab themselves.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentChange]);
   const problemTabs = new Set(form.visibleFields.filter((field) => field.id in form.problems).map(tabOf));
@@ -138,7 +134,6 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
       </ItemHeader>
 
       <EntryContext.Provider value={form.entryContext}>
-        {/* data-collection lets custom CSS style the form of one collection; see docs/THEMES.md. */}
         <Columns key={form.version} data-collection={detail.collection}>
           <FormColumn>
             <Form

@@ -14,8 +14,7 @@ import { useState } from 'react';
 import type { Choice } from '../types';
 import type { ControlProps } from './controlTypes';
 
-/** A text box for a choice of one's own, where the ACF field allows that ("Other" / "Allow custom values"). */
-const OwnChoice = ({ id, value, onChange, onEnter }: { id: string; value: string; onChange?: (text: string) => void; onEnter?: (text: string) => void }) => {
+const OwnChoiceTextBox = ({ id, value, onChange, onEnter }: { id: string; value: string; onChange?: (text: string) => void; onEnter?: (text: string) => void }) => {
   const [draft, setDraft] = useState('');
   return (
     <TextField
@@ -67,7 +66,7 @@ export const ChoiceControl = ({ field, value, onChange, controlId, hasProblem }:
             }
           />
         ))}
-        {field.allowCustom && <OwnChoice id={`${controlId}-other`} value="" onEnter={(text) => !selected.includes(text) && onChange([...selected, text])} />}
+        {field.allowCustom && <OwnChoiceTextBox id={`${controlId}-other`} value="" onEnter={(text) => !selected.includes(text) && onChange([...selected, text])} />}
       </FormGroup>
     );
   }
@@ -92,7 +91,7 @@ export const ChoiceControl = ({ field, value, onChange, controlId, hasProblem }:
         {listed.map((choice) => (
           <FormControlLabel key={choice.value} value={choice.value} label={choice.label} control={<Radio size="small" />} />
         ))}
-        {field.allowCustom && <OwnChoice id={`${controlId}-other`} value={own} onChange={(text) => onChange(text || null)} />}
+        {field.allowCustom && <OwnChoiceTextBox id={`${controlId}-other`} value={own} onChange={(text) => onChange(text || null)} />}
       </RadioGroup>
     );
   }

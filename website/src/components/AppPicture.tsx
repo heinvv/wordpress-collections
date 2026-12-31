@@ -3,7 +3,6 @@ import './AppPicture.css';
 export interface Picture { src: string; srcSet: string; width: number; height: number }
 interface Props {
 	wide: Picture;
-	/** A picture of the app on a phone: there, the wide one would be too small to read. */
 	phone: Picture;
 	alt: string;
 }

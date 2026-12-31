@@ -2,18 +2,12 @@
 
 namespace CollectionsDashboard\MediaFolders;
 
-/**
- * Folders that are terms of a taxonomy on attachments, as HappyFiles, Folders, WP Media Folder
- * and Enhanced Media Library keep them.
- */
 final class TaxonomyFolders implements FolderSource {
 
-	/** The taxonomies of known folder plugins, most used first. */
 	public const KNOWN = array( 'happyfiles_category', 'media_folder', 'wpmf-category', 'media_category' );
 
 	public function __construct( private string $taxonomy ) {}
 
-	/** The first folder taxonomy registered on this site, or null. */
 	public static function find(): ?self {
 		foreach ( self::KNOWN as $taxonomy ) {
 			if ( taxonomy_exists( $taxonomy ) && is_object_in_taxonomy( 'attachment', $taxonomy ) ) {

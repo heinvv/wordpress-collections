@@ -10,7 +10,6 @@ use CollectionsDashboard\Role;
 use CollectionsDashboard\Roles;
 use CollectionsDashboard\Settings;
 
-/** The Permissions screen in wp-admin: which roles use Collections, their capabilities, and the people. The rules live in Roles and People. */
 final class PermissionsRoutes extends AdminRoutes {
 
 	private const ROLE = '(?P<role>[a-z0-9_-]+)';
@@ -78,7 +77,6 @@ final class PermissionsRoutes extends AdminRoutes {
 		);
 	}
 
-	/** Expects roles: the names of the roles that use Collections, and open: those that keep the WordPress dashboard. */
 	public function save_roles( WP_REST_Request $request ): array|WP_Error {
 		$result = $this->roles->set_access(
 			array_map( 'sanitize_key', (array) ( $request['access'] ?? array() ) ),

@@ -7,12 +7,8 @@ use CollectionsDashboard\Settings;
 use CollectionsDashboard\SignInPage;
 use WP_UnitTestCase;
 
-/** Thrown instead of leaving, so a test can see where a redirect goes. */
 final class Redirected extends \Exception {}
 
-/**
- * People sign in on the sign-in page of Collections, unless an administrator switched it off.
- */
 final class SignInPageTest extends WP_UnitTestCase {
 
 	private SignInPage $page;

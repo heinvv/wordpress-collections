@@ -2,7 +2,6 @@ import { site } from '../site';
 import Button from './Button';
 import './Closing.css';
 
-/** The last section of the homepage. */
 export default function Closing() {
 	return (
 		<div className="on-navy">

@@ -12,7 +12,6 @@ use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\SetupAdmin;
 
-/** What the app needs to know when it opens: the site, the person and the collections. */
 final class StartRoutes extends Routes {
 
 	public function __construct(
@@ -38,7 +37,7 @@ final class StartRoutes extends Routes {
 			'person'         => array(
 				'name'  => $user->display_name,
 				'email' => $user->user_email,
-				'role'  => self::role_name( $user ),
+				'role'  => self::role_display_name( $user ),
 			),
 			'canAdminister'  => current_user_can( Role::ADMINISTER ),
 			'permissionsUrl' => AdminMenu::permissions_url(),
@@ -65,8 +64,7 @@ final class StartRoutes extends Routes {
 		);
 	}
 
-	/** The name of the person's role as WordPress shows it, such as Editor. */
-	private static function role_name( \WP_User $user ): string {
+	private static function role_display_name( \WP_User $user ): string {
 		if ( current_user_can( Role::ADMINISTER ) ) {
 			return translate_user_role( 'Administrator' );
 		}

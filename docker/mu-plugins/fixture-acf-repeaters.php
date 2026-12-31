@@ -1,8 +1,7 @@
 <?php
 /**
- * Test fixture: repeaters in the ways sites use them, on the "Field test" post type from
- * fixture-acf-fields.php. Needs ACF Pro or Secure Custom Fields.
- * Used by docker/checks/acf-repeaters.php.
+ * Plugin Name: Fixture: ACF repeaters
+ * Description: Repeaters in the ways sites use them, on the "Field test" post type from fixture-acf-fields.php. Needs ACF Pro or Secure Custom Fields. Used by docker/checks/acf-repeaters.php.
  */
 
 add_action(

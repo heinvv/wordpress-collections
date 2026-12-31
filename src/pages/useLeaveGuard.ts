@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useBlocker } from 'react-router';
 
-/** Stops someone from leaving the page with unsaved changes, in the app and in the browser. */
 export const useLeaveGuard = (isDirty: boolean) => {
   const isAllowed = useRef(false);
   const blocker = useBlocker(({ currentLocation, nextLocation }) => isDirty && !isAllowed.current && currentLocation.pathname !== nextLocation.pathname);
@@ -17,7 +16,6 @@ export const useLeaveGuard = (isDirty: boolean) => {
 
   return {
     blocker,
-    /** For leaving on purpose, after saving or removing. */
     allow: () => {
       isAllowed.current = true;
     },

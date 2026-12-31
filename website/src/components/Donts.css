@@ -16,7 +16,6 @@
 	.stage--navy & { color: #fff; }
 }
 
-/* The mistakes themselves. */
 .donts__mark--rotated { transform: rotate(90deg); }
 .donts__mark--recoloured { filter: hue-rotate(160deg); }
 .donts__mark--stretched { transform: scaleX(1.5); }

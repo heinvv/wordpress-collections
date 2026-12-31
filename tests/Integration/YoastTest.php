@@ -5,10 +5,6 @@ namespace CollectionsDashboard\Tests\Integration;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 
-/**
- * The SEO tab: Yoast SEO's fields, there as soon as Yoast is active. The fields that can take a
- * page out of search engines wait until an admin turns them on.
- */
 final class YoastTest extends RestTestCase {
 
 	private int $page;
@@ -27,8 +23,7 @@ final class YoastTest extends RestTestCase {
 		);
 	}
 
-	/** Turns single fields on or the whole tab off, as an admin does in Setup. */
-	private static function choose( array $fields_on = array(), ?bool $seo = null ): void {
+	private static function set_up_fields_and_seo_tab( array $fields_on = array(), ?bool $seo = null ): void {
 		( new Settings() )->save_collection( 'page', true, array_fill_keys( $fields_on, array( 'form' => true ) ), array(), $seo );
 	}
 
@@ -60,29 +55,29 @@ final class YoastTest extends RestTestCase {
 			$this->assertNotContains( $id, $ids );
 		}
 
-		self::choose( array( 'yoast:meta-robots-noindex' ) );
+		self::set_up_fields_and_seo_tab( array( 'yoast:meta-robots-noindex' ) );
 
 		$this->assertContains( 'yoast:meta-robots-noindex', array_column( $this->detail()['fields'], 'id' ) );
 	}
 
 	public function test_an_admin_can_turn_the_tab_off(): void {
-		self::choose( array(), false );
+		self::set_up_fields_and_seo_tab( array(), false );
 		$this->person( Role::NAME );
 
 		$this->assertSame( array(), array_values( array_filter( array_column( $this->detail()['fields'], 'tab' ) ) ) );
 	}
 
 	public function test_publishing_writes_yoast_meta(): void {
-		self::choose( array( 'yoast:meta-robots-noindex' ) );
+		self::set_up_fields_and_seo_tab( array( 'yoast:meta-robots-noindex' ) );
 		$this->person( Role::NAME );
 
 		$this->publish(
 			array(
-				'yoast:title'                => 'About us %%sep%% %%sitename%%',
-				'yoast:metadesc'             => 'Who we are.',
-				'yoast:focuskw'              => 'studio',
-				'yoast:meta-robots-noindex'  => '1',
-				'yoast:is_cornerstone'       => true,
+				'yoast:title'               => 'About us %%sep%% %%sitename%%',
+				'yoast:metadesc'            => 'Who we are.',
+				'yoast:focuskw'             => 'studio',
+				'yoast:meta-robots-noindex' => '1',
+				'yoast:is_cornerstone'      => true,
 			)
 		);
 

@@ -2,7 +2,6 @@ import { styled } from '@mui/material/styles';
 import { color, font, radius } from '../design/tokens';
 import { BAR_HEIGHT, underTheBar } from './AdminLayout.styles';
 
-/** The choices beside a preview of the app, which stays in view while scrolling. */
 export const Columns = styled('div')(({ theme }) => ({
   display: 'grid',
   gridTemplateColumns: 'minmax(320px, 420px) minmax(0, 1fr)',
@@ -14,7 +13,6 @@ export const Columns = styled('div')(({ theme }) => ({
 
 export const Preview = styled('div')(({ theme }) => ({
   position: 'sticky',
-  // Under wp-admin's toolbar and the screen's sticky bar (AdminLayout).
   ...underTheBar(24),
   '& iframe': {
     display: 'block',
@@ -67,7 +65,6 @@ export const ColourInput = styled('input')({
 
 export const CssEditor = styled('div')({ '& textarea': { fontFamily: font.code, fontSize: 14, lineHeight: 1.5 } });
 
-/** The templates as cards in a grid, each with a small picture of the app in its colours. */
 export const TemplateGrid = styled('div')(({ theme }) => ({
   display: 'grid',
   gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))',
@@ -88,7 +85,6 @@ export const TemplateCard = styled('label', { shouldForwardProp: (prop) => prop 
   '& input': { position: 'absolute', opacity: 0, pointerEvents: 'none' },
 }));
 
-/** Light and dark side by side: a sidebar, a line of text and the main button. */
 export const Swatch = styled('span')({ display: 'grid', gridTemplateColumns: '1fr 1fr', height: 52, borderRadius: radius.item, overflow: 'hidden', border: `1px solid ${color.line}` });
 
 export const SwatchMode = styled('span')<{ colors: { background: string; sidebar: string; ink: string; primary: string; line: string } }>(({ colors }) => ({
@@ -136,7 +132,6 @@ export const Ratio = styled('span', { shouldForwardProp: (prop) => prop !== 'isL
   whiteSpace: 'nowrap',
 }));
 
-/** A font's name, set in that font. */
 export const FontName = styled('span')<{ family: string }>(({ family }) => ({ fontFamily: family }));
 
 export const Logo = styled('span')<{ isDark?: boolean }>(({ isDark }) => ({

@@ -5,7 +5,6 @@ namespace CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldValues;
 use CollectionsDashboard\Role;
 
-/** Lists every saved change that is waiting, with the old and the new value. */
 final class ReviewChanges {
 
 	public function __construct( private Items $items, private FieldValues $values ) {}

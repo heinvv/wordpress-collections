@@ -1,4 +1,3 @@
-/** What the brand pages show. The files themselves are made by `npm run brand`. */
 import type { DownloadFile } from './components/FileList';
 import type { Logo } from './components/LogoCard';
 import type { Colour } from './components/Swatches';

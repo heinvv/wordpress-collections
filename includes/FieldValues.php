@@ -6,11 +6,6 @@ use CollectionsDashboard\FieldTypes\FieldTypes;
 use CollectionsDashboard\Sources\AcfSource;
 use CollectionsDashboard\Sources\FieldSources;
 
-/**
- * Reads, cleans, checks and writes the value of one field, whatever its source is.
- *
- * $object_id is a post id, or the storage id of an ACF options page.
- */
 final class FieldValues {
 
 	private FieldTypes $types;
@@ -26,33 +21,18 @@ final class FieldValues {
 		$source = $this->sources->get( (string) $field['source'] );
 		$value  = $source
 			? $source->read( $field, $object_id )
-			/**
-			 * Reads the value of a field whose source a plugin added through filters instead of a FieldSource.
-			 *
-			 * @since 0.1.0
-			 */
 			: apply_filters( 'wpcollections_read_value', null, $field, $object_id );
 		return is_wp_error( $value ) ? null : $this->types->for_client( $field, $value );
 	}
 
-	/** A value as the form shows it. */
 	public function for_form( array $field, mixed $value ): mixed {
 		return $this->types->for_form( $field, $value );
 	}
 
-	/**
-	 * Turns whatever the browser sent into a safe value of the right shape.
-	 * $current is the value now in use; fields this app cannot edit may only keep it.
-	 */
 	public function clean( array $field, mixed $value, mixed $current = null ): mixed {
 		return $this->types->clean( $field, $value, $current );
 	}
 
-	/**
-	 * Cleaning empties a value it cannot accept. For fields where that cannot be
-	 * the person's intent, say so instead of quietly clearing the field.
-	 * Each type says whether this applies: cleaning HTML to nothing is a valid outcome, for example.
-	 */
 	public function rejection( array $field, mixed $submitted, mixed $clean ): ?string {
 		$is_empty = static fn( mixed $value ): bool => null === $value || '' === $value || array() === $value;
 		if ( ! $this->types->of( $field )->reports_invalid() || $is_empty( $submitted ) || ! $is_empty( $clean ) ) {
@@ -62,17 +42,15 @@ final class FieldValues {
 		return sprintf( __( '%s is not valid.', 'collections-dashboard' ), $field['label'] );
 	}
 
-	/** Runs ACF's own checks, and the basic ones for other fields. Returns a message when something is wrong. */
-	/** $context holds the values around the field by key, for conditions that point outside a group or row. */
 	public function problem( array $field, mixed $value, array $context = array() ): ?string {
 		$is_empty = null === $value || '' === $value || array() === $value;
 		if ( 'acf' !== $field['source'] ) {
 			/* translators: %s: field label */
 			return $field['required'] && $is_empty ? sprintf( __( '%s is required.', 'collections-dashboard' ), $field['label'] ) : null;
 		}
-		$too_many = $this->too_many( $field, $value );
-		if ( null !== $too_many ) {
-			return $too_many;
+		$too_many_items_problem = $this->too_many_items_problem( $field, $value );
+		if ( null !== $too_many_items_problem ) {
+			return $too_many_items_problem;
 		}
 		acf_reset_validation_errors();
 		acf_validate_value( $this->without_hidden_sub_fields( $field, $value, $context ) ?? '', AcfSource::settings_of( $field ), 'acf[' . $field['key'] . ']' );
@@ -81,11 +59,7 @@ final class FieldValues {
 		return $errors ? implode( ' ', array_unique( array_map( static fn( array $error ) => wp_strip_all_tags( $error['message'] ), $errors ) ) ) : null;
 	}
 
-	/**
-	 * ACF checks only the minimum number of items on the server; the maximum is left to its
-	 * own JavaScript. Check it here, also for fields inside groups, rows and blocks.
-	 */
-	private function too_many( array $field, mixed $value ): ?string {
+	private function too_many_items_problem( array $field, mixed $value ): ?string {
 		if ( ! is_array( $value ) ) {
 			return null;
 		}
@@ -101,7 +75,7 @@ final class FieldValues {
 			$value,
 			function ( array $sub_fields, mixed $row ) use ( &$problem ): mixed {
 				foreach ( $sub_fields as $sub_field ) {
-					$problem ??= $this->too_many( $sub_field, ( (array) $row )[ $sub_field['key'] ] ?? null );
+					$problem ??= $this->too_many_items_problem( $sub_field, ( (array) $row )[ $sub_field['key'] ] ?? null );
 				}
 				return $row;
 			}
@@ -109,7 +83,6 @@ final class FieldValues {
 		return $problem;
 	}
 
-	/** Sub fields that are hidden by a condition must not be reported as missing. */
 	private function without_hidden_sub_fields( array $field, mixed $value, array $context = array() ): mixed {
 		if ( ! is_array( $value ) ) {
 			return $value;
@@ -141,11 +114,6 @@ final class FieldValues {
 			$source->write( $field, $object_id, $value );
 			return;
 		}
-		/**
-		 * Writes the value of a field whose source a plugin added through filters instead of a FieldSource.
-		 *
-		 * @since 0.1.0
-		 */
 		do_action( 'wpcollections_write_value', $field, $object_id, $value );
 	}
 
@@ -162,7 +130,6 @@ final class FieldValues {
 		return $simplify( $first ) === $simplify( $second );
 	}
 
-	/** The files, entries, terms and people that the new and the old values point at. */
 	public function references_of_both( array $fields, array $new_values, array $old_values ): array {
 		$old_references = $this->references( $fields, $old_values );
 		$references     = $this->references( $fields, $new_values );
@@ -172,7 +139,6 @@ final class FieldValues {
 		return $references;
 	}
 
-	/** Names, images and links for the ids inside a set of values. */
 	public function references( array $fields, array $values ): array {
 		$ids  = array(
 			'media' => array(),
@@ -238,14 +204,13 @@ final class FieldValues {
 		if ( ! $url ) {
 			return null;
 		}
-		$is_image = wp_attachment_is_image( $attachment_id );
-		$file     = get_attached_file( $attachment_id );
-		$metadata = wp_get_attachment_metadata( $attachment_id );
-		$post     = get_post( $attachment_id );
-		$parent   = $post && $post->post_parent ? get_post( $post->post_parent ) : null;
-		$bytes    = (int) ( $metadata['filesize'] ?? ( $file && file_exists( $file ) ? filesize( $file ) : 0 ) );
-		// A replaced file keeps its address; the version makes browsers show the new one.
-		$version = static fn( string|false $address ) => $address ? add_query_arg( 'v', (string) get_post_modified_time( 'U', true, $attachment_id ), $address ) : $address;
+		$is_image     = wp_attachment_is_image( $attachment_id );
+		$file         = get_attached_file( $attachment_id );
+		$metadata     = wp_get_attachment_metadata( $attachment_id );
+		$post         = get_post( $attachment_id );
+		$parent       = $post && $post->post_parent ? get_post( $post->post_parent ) : null;
+		$bytes        = (int) ( $metadata['filesize'] ?? ( $file && file_exists( $file ) ? filesize( $file ) : 0 ) );
+		$with_version = static fn( string|false $address ) => $address ? add_query_arg( 'v', (string) get_post_modified_time( 'U', true, $attachment_id ), $address ) : $address;
 		return array(
 			'id'          => $attachment_id,
 			'title'       => wp_specialchars_decode( get_the_title( $attachment_id ), ENT_QUOTES ),
@@ -260,17 +225,16 @@ final class FieldValues {
 			) : null,
 			'uploadedBy'  => $post && $post->post_author ? ( get_the_author_meta( 'display_name', (int) $post->post_author ) ?: null ) : null,
 			'mime'        => (string) get_post_mime_type( $attachment_id ),
-			'fileName'  => wp_basename( $file ?: $url ),
-			'alt'       => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
-			'isImage'   => $is_image,
-			// An edited image keeps its original, which can be brought back.
+			'fileName'    => wp_basename( $file ?: $url ),
+			'alt'         => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ),
+			'isImage'     => $is_image,
 			'hasOriginal' => $is_image && ImageEditing::has_original( $attachment_id ),
-			'url'       => $url,
-			'thumbnail' => $is_image ? $version( wp_get_attachment_image_url( $attachment_id, 'medium' ) ?: $url ) : null,
-			'large'     => $is_image ? $version( wp_get_attachment_image_url( $attachment_id, 'large' ) ?: $url ) : null,
-			'width'     => (int) ( $metadata['width'] ?? 0 ),
-			'height'    => (int) ( $metadata['height'] ?? 0 ),
-			'size'      => $bytes ? size_format( $bytes ) : '',
+			'url'         => $url,
+			'thumbnail'   => $is_image ? $with_version( wp_get_attachment_image_url( $attachment_id, 'medium' ) ?: $url ) : null,
+			'large'       => $is_image ? $with_version( wp_get_attachment_image_url( $attachment_id, 'large' ) ?: $url ) : null,
+			'width'       => (int) ( $metadata['width'] ?? 0 ),
+			'height'      => (int) ( $metadata['height'] ?? 0 ),
+			'size'        => $bytes ? size_format( $bytes ) : '',
 		);
 	}
 }

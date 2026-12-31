@@ -39,7 +39,6 @@ export const FormColumn = styled('div')(({ theme }) => ({
   [theme.breakpoints.down('md')]: { padding: theme.spacing(3, 2, 4) },
 }));
 
-/** Keeps the fields of an entry someone may only look at from taking input. */
 export const ReadOnlyFields = styled('fieldset')(({ theme }) => ({
   margin: 0,
   padding: 0,
@@ -56,7 +55,6 @@ export const ReadOnlyFields = styled('fieldset')(({ theme }) => ({
 
 export const Form = styled('form')(({ theme }) => ({ width: '100%', maxWidth: 720, display: 'flex', flexDirection: 'column', gap: theme.spacing(4) }));
 
-/** One tab of the form. Several are on the page at once, so a hidden one must stay hidden. */
 export const TabPanel = styled('div')(({ theme }) => ({ display: 'flex', flexDirection: 'column', gap: theme.spacing(4), '&[hidden]': { display: 'none' } }));
 
 export const FormSection = styled('section')(({ theme }) => ({ display: 'flex', flexDirection: 'column', gap: theme.spacing(2), '& + &': { paddingTop: theme.spacing(4), borderTop: `1px solid ${theme.vars.palette.divider}` } }));

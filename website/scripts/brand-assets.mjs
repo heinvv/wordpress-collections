@@ -1,7 +1,3 @@
-/**
- * Makes every file on the Brand assets page from the SVGs in brand-source: PNGs, icons and the full kit.
- * The social card and the banner are pictures of brand-source/cards.html, see the README.
- */
 import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { zipSync } from 'fflate';
@@ -20,33 +16,32 @@ await Promise.all( names.map( async ( file ) => {
 	await writeFile( OUT + file.replace( '.svg', '.png' ), await png( svg, /logo|wordmark/.test( file ) ? 2400 : 1024 ) );
 } ) );
 
-/** An ICO file is a small table followed by PNGs. */
 const favicon = await readFile( IN + 'collections-favicon.svg' );
 const sizes = [ 16, 32, 48 ];
 const pictures = await Promise.all( sizes.map( ( size ) => png( favicon, size ) ) );
-const head = Buffer.alloc( 6 + 16 * sizes.length );
-head.writeUInt16LE( 1, 2 );
-head.writeUInt16LE( sizes.length, 4 );
-let offset = head.length;
+const icoTableBeforeThePngs = Buffer.alloc( 6 + 16 * sizes.length );
+icoTableBeforeThePngs.writeUInt16LE( 1, 2 );
+icoTableBeforeThePngs.writeUInt16LE( sizes.length, 4 );
+let offset = icoTableBeforeThePngs.length;
 sizes.forEach( ( size, i ) => {
 	const at = 6 + 16 * i;
-	head.writeUInt8( size, at );
-	head.writeUInt8( size, at + 1 );
-	head.writeUInt16LE( 1, at + 4 );
-	head.writeUInt16LE( 32, at + 6 );
-	head.writeUInt32LE( pictures[ i ].length, at + 8 );
-	head.writeUInt32LE( offset, at + 12 );
+	icoTableBeforeThePngs.writeUInt8( size, at );
+	icoTableBeforeThePngs.writeUInt8( size, at + 1 );
+	icoTableBeforeThePngs.writeUInt16LE( 1, at + 4 );
+	icoTableBeforeThePngs.writeUInt16LE( 32, at + 6 );
+	icoTableBeforeThePngs.writeUInt32LE( pictures[ i ].length, at + 8 );
+	icoTableBeforeThePngs.writeUInt32LE( offset, at + 12 );
 	offset += pictures[ i ].length;
 } );
-await writeFile( OUT + 'collections-favicon.ico', Buffer.concat( [ head, ...pictures ] ) );
+await writeFile( OUT + 'collections-favicon.ico', Buffer.concat( [ icoTableBeforeThePngs, ...pictures ] ) );
 
 await sharp( OUT + 'collections-plugin-banner-1544x500.png' ).resize( { width: 772 } ).png().toFile( OUT + 'collections-plugin-banner-772x250.png' );
 const icon = await readFile( IN + 'collections-app-icon-vermilion.svg' );
 await writeFile( OUT + 'collections-plugin-icon-256.png', await png( icon, 256 ) );
 await writeFile( OUT + 'collections-plugin-icon-128.png', await png( icon, 128 ) );
-// iOS rounds the corners itself, so its icon has a full, square background.
 const mark = await png( await readFile( IN + 'collections-mark-white.svg' ), 116 );
-await writeFile( OUT + 'collections-apple-touch-icon.png', await sharp( { create: { width: 180, height: 180, channels: 3, background: '#f0441a' } } ).composite( [ { input: mark } ] ).png().toBuffer() );
+const fullSquareBackground = { create: { width: 180, height: 180, channels: 3, background: '#f0441a' } };
+await writeFile( OUT + 'collections-apple-touch-icon.png', await sharp( fullSquareBackground ).composite( [ { input: mark } ] ).png().toBuffer() );
 await copyFile( IN + 'collections-colours.json', OUT + 'collections-colours.json' );
 
 await copyFile( OUT + 'collections-favicon.ico', 'public/favicon.ico' );

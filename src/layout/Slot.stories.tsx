@@ -4,8 +4,6 @@ import { config } from '../api';
 import type { StartData } from '../types';
 import { Slot } from './Slot';
 
-// What wpcollections_add_to_slot() hands the app: the dev site's agency card and footer line,
-// written with the slot class names instead of inline colours (docs/SLOTS.md).
 config.slots = {
   'sidebar.bottom': [
     '<a class="wpc-card" href="https://studio.example"><span class="wpc-mark">S</span><span><strong class="wpc-title">Studio Example</strong>Website by our team</span></a>',
@@ -40,7 +38,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The title and the letter mark take the page's text colour, whichever mode is on. */
 const followsTheMode: Story['play'] = async ({ canvas }) => {
   const title = canvas.getByText('Studio Example');
   const mark = canvas.getByText('S');

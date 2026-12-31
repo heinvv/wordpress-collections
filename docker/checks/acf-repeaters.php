@@ -1,11 +1,4 @@
 <?php
-/**
- * Repeaters: minimum, order, removing rows, many rows, special characters, sub fields that
- * cannot be edited here, and repeaters inside flexible content.
- * Saves through the REST API, as the app does. Needs ACF Pro or Secure Custom Fields and
- * docker/mu-plugins/fixture-acf-*.php.
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-repeaters.php
- */
 
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;
@@ -41,7 +34,7 @@ foreach ( ( new FieldDetector( new Settings() ) )->fields( 'field_test' ) as $fi
 $walk( $fields );
 $id = static fn( string $name ): string => $fields[ $name ]['id'];
 
-$request = static function ( string $method, string $path, array $body = array() ) {
+$request  = static function ( string $method, string $path, array $body = array() ) {
 	$request = new WP_REST_Request( $method, '/collections-dashboard/v1' . $path );
 	if ( $body ) {
 		$request->set_header( 'Content-Type', 'application/json' );
@@ -74,9 +67,8 @@ $response = $save( array( $id( 'stops' ) => null ) );
 $check( 'Fewer rows than the minimum are refused', isset( $problems( $response )[ $id( 'stops' ) ] ), wp_json_encode( $problems( $response ) ) );
 $check( 'ACF reads three rows', array( 'A', 'B', 'C' ) === array_column( (array) get_field( 'stops', $entry ), 'stop_name' ) );
 
-// A map that only WordPress can edit, set on row B.
-$map = array( 'address' => 'Dam, Amsterdam', 'lat' => 52.373, 'lng' => 4.893, 'zoom' => 14 );
-update_post_meta( $entry, 'stops_1_stop_map', $map );
+$wordpress_only_map = array( 'address' => 'Dam, Amsterdam', 'lat' => 52.373, 'lng' => 4.893, 'zoom' => 14 );
+update_post_meta( $entry, 'stops_1_stop_map', $wordpress_only_map );
 acf_get_store( 'values' )->reset();
 $rows = $read( 'stops' );
 $check( 'The app reads the map in row B as it is', ( $rows[1][ $keys['stop_map'] ]['address'] ?? '' ) === 'Dam, Amsterdam', wp_json_encode( $rows[1] ?? null ) );
@@ -89,14 +81,14 @@ $check( 'The rows are in the new order', array( 'C', 'B', 'A' ) === array_column
 $check( 'The map moved along with its row', 'Dam, Amsterdam' === ( $stored[1]['stop_map']['address'] ?? '' ) && empty( $stored[0]['stop_map'] ), wp_json_encode( array_column( $stored, 'stop_map' ) ) );
 $check( 'Post object kept with its row', $post === (int) ( is_object( $stored[2]['stop_post'] ?? null ) ? $stored[2]['stop_post']->ID : ( $stored[2]['stop_post'] ?? 0 ) ) );
 
-$rows   = $read( 'stops' );
-$forged = $rows;
+$rows                           = $read( 'stops' );
+$forged                         = $rows;
 $forged[0][ $keys['stop_map'] ] = array( 'address' => 'Forged', 'lat' => 1, 'lng' => 1 );
 $save( array( $id( 'stops' ) => $forged ) );
 $publish();
 $check( 'A value for the map that was not there is not saved', ! in_array( 'Forged', array_column( array_column( (array) get_field( 'stops', $entry ), 'stop_map' ), 'address' ), true ) );
 
-$rows = $read( 'stops' );
+$rows     = $read( 'stops' );
 $response = $save( array( $id( 'stops' ) => array( $rows[0], $rows[2] ) ) );
 $publish();
 $check( 'Removing the middle row works', array( 'C', 'A' ) === array_column( (array) get_field( 'stops', $entry ), 'stop_name' ) && 2 === (int) get_post_meta( $entry, 'stops', true ) );
@@ -120,20 +112,19 @@ $response = $save( array( $id( 'long_list' ) => $items ) );
 $publish();
 $check( 'A paginated repeater saves all 23 rows', 23 === count( (array) get_field( 'long_list', $entry ) ) );
 $check( 'The app reads all 23 rows back', 23 === count( (array) $read( 'long_list' ) ) );
-$less     = array_slice( $read( 'long_list' ), 0, 20 );
+$less = array_slice( $read( 'long_list' ), 0, 20 );
 $save( array( $id( 'long_list' ) => $less ) );
 $publish();
 $check( 'Shortening a paginated repeater keeps the rest', 20 === count( (array) get_field( 'long_list', $entry ) ) && 'Item 20' === ( get_field( 'long_list', $entry )[19]['item'] ?? '' ) );
 
-// "Publish all": two entries in one request, both with a paginated repeater.
-$second = wp_insert_post( array( 'post_title' => 'Second', 'post_type' => 'field_test', 'post_status' => 'publish' ) );
-foreach ( array( $entry, $second ) as $item ) {
+$second_entry = wp_insert_post( array( 'post_title' => 'Second', 'post_type' => 'field_test', 'post_status' => 'publish' ) );
+foreach ( array( $entry, $second_entry ) as $item ) {
 	$request( 'PUT', "/items/entry/$item", array( 'values' => array( $id( 'long_list' ) => array_map( static fn( int $n ) => array( $keys['item'] => "Row $n" ), range( 1, 7 ) ) ) ) );
 }
-$request( 'POST', '/changes/publish', array( 'items' => array( array( 'kind' => 'entry', 'id' => (string) $entry ), array( 'kind' => 'entry', 'id' => (string) $second ) ) ) );
+$request( 'POST', '/changes/publish', array( 'items' => array( array( 'kind' => 'entry', 'id' => (string) $entry ), array( 'kind' => 'entry', 'id' => (string) $second_entry ) ) ) );
 acf_get_store( 'values' )->reset();
-$check( 'Publishing several entries at once keeps each paginated repeater whole', 7 === (int) get_post_meta( $entry, 'long_list', true ) && 7 === (int) get_post_meta( $second, 'long_list', true ), get_post_meta( $entry, 'long_list', true ) . ' / ' . get_post_meta( $second, 'long_list', true ) );
-wp_delete_post( $second, true );
+$check( 'Publishing several entries at once keeps each paginated repeater whole', 7 === (int) get_post_meta( $entry, 'long_list', true ) && 7 === (int) get_post_meta( $second_entry, 'long_list', true ), get_post_meta( $entry, 'long_list', true ) . ' / ' . get_post_meta( $second_entry, 'long_list', true ) );
+wp_delete_post( $second_entry, true );
 
 $response = $save(
 	array(

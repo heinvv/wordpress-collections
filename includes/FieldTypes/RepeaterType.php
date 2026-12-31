@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\FieldTypes;
 
-/** A list of rows that all have the same sub fields. */
 final class RepeaterType extends RowsType {
 
 	public function names(): array {

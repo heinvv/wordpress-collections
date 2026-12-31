@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\FieldTypes;
 
-/** Entries of the field's post types: one or several for 'post_object', a list for 'relationship'. */
 final class PostType extends BasicType {
 
 	public function names(): array {
@@ -23,8 +22,8 @@ final class PostType extends BasicType {
 		return 'posts';
 	}
 
-	/** ACF's relationship field has a maximum; its post object field does not. */
 	public function item_limit( array $field ): int {
-		return 'relationship' === $field['type'] ? (int) ( $field['max'] ?? 0 ) : 0;
+		$is_relationship = 'relationship' === $field['type'];
+		return $is_relationship ? (int) ( $field['max'] ?? 0 ) : 0;
 	}
 }

@@ -3,5 +3,18 @@
     "allow": [
       "WebFetch(domain:blog.cloudflare.com)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/claude-no-comments-hook.mjs\""
+          }
+        ]
+      }
+    ]
   }
 }

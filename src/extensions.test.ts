@@ -76,8 +76,10 @@ describe('the queue from the page', () => {
     const check = vi.fn(() => ({ 'acf:venue': 'Needed.' }));
     const stoppedItem = { event: 'discarded' as const, handler: stopped };
     window.wpCollections = { eventQueue: [{ event: 'discarded', handler }, stoppedItem], checkQueue: [{ check }] };
-    // What the function from the page's queue does.
-    stoppedItem.handler = null as never;
+    const stopListening = () => {
+      stoppedItem.handler = null as never;
+    };
+    stopListening();
 
     startPublicApi();
     emit('discarded', { kind: 'entry', id: '5' });

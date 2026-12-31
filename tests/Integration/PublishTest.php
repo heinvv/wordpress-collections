@@ -4,9 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Role;
 
-/**
- * "Nothing goes live by accident": saving keeps a change aside until it is published.
- */
 final class PublishTest extends RestTestCase {
 
 	private int $post;

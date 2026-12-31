@@ -2,17 +2,10 @@
 
 namespace CollectionsDashboard;
 
-/**
- * Offers the plugin's content work as WordPress abilities (the Abilities API, WordPress 6.9+),
- * so AI assistants, MCP clients and other plugins can use it the way the app does.
- *
- * The same rules apply as in the app: only collections that are on, only people with access,
- * and nothing goes live by accident. Saving keeps a change aside; publishing is its own ability.
- */
 final class Abilities {
 
-	public const CATEGORY = 'collections';
-	private const PREFIX  = 'collections-dashboard/';
+	public const CATEGORY             = 'collections';
+	private const ABILITY_NAME_PREFIX = 'collections-dashboard/';
 
 	public function __construct(
 		private FieldDetector $detector,
@@ -38,7 +31,7 @@ final class Abilities {
 	}
 
 	public function register_abilities(): void {
-		$item = array(
+		$item   = array(
 			'kind' => array(
 				'type'        => 'string',
 				'enum'        => array( 'entry', 'single' ),
@@ -200,14 +193,9 @@ final class Abilities {
 		if ( $input ) {
 			$arguments['input_schema'] = $input;
 		}
-		/**
-		 * Lets a site change or leave out one of the abilities, by returning null.
-		 *
-		 * @since 0.1.0
-		 */
-		$arguments = apply_filters( 'wpcollections_ability', $arguments, self::PREFIX . $name );
+		$arguments = apply_filters( 'wpcollections_ability', $arguments, self::ABILITY_NAME_PREFIX . $name );
 		if ( is_array( $arguments ) ) {
-			wp_register_ability( self::PREFIX . $name, $arguments );
+			wp_register_ability( self::ABILITY_NAME_PREFIX . $name, $arguments );
 		}
 	}
 
@@ -219,10 +207,9 @@ final class Abilities {
 		return new \WP_Error( 'wpcollections_not_found', __( 'This no longer exists, or you have no access to it.', 'collections-dashboard' ), array( 'status' => 404 ) );
 	}
 
-	/** What an assistant needs to know about a field, without the app's display settings. */
-	private static function describe_field( array $field ): array {
-		$keys = array( 'id', 'label', 'type', 'instructions', 'required', 'multiple', 'choices', 'taxonomy', 'postTypes', 'min', 'max', 'prepend', 'append', 'subFields', 'layouts', 'conditions', 'notice' );
-		$out  = array_intersect_key( $field, array_flip( $keys ) );
+	private static function describe_field_for_assistant( array $field ): array {
+		$keys            = array( 'id', 'label', 'type', 'instructions', 'required', 'multiple', 'choices', 'taxonomy', 'postTypes', 'min', 'max', 'prepend', 'append', 'subFields', 'layouts', 'conditions', 'notice' );
+		$out             = array_intersect_key( $field, array_flip( $keys ) );
 		$out['editable'] = (bool) $field['supported'];
 		return array_filter( $out, static fn( $value ) => is_bool( $value ) || ( null !== $value && '' !== $value && array() !== $value ) );
 	}
@@ -241,7 +228,7 @@ final class Abilities {
 			return self::not_found();
 		}
 		$fields = array_filter( $this->detector->fields( $collection ), static fn( array $field ) => $field['inForm'] );
-		return array( 'fields' => array_values( array_map( array( self::class, 'describe_field' ), $fields ) ) );
+		return array( 'fields' => array_values( array_map( array( self::class, 'describe_field_for_assistant' ), $fields ) ) );
 	}
 
 	public function list_entries( array $input ): array|\WP_Error {
@@ -249,7 +236,7 @@ final class Abilities {
 		if ( ! $this->has_collection( $collection ) ) {
 			return self::not_found();
 		}
-		$list = $this->entries->list(
+		$list            = $this->entries->list(
 			$collection,
 			array(
 				'search' => (string) ( $input['search'] ?? '' ),
@@ -268,7 +255,7 @@ final class Abilities {
 			return self::not_found();
 		}
 		$detail           = $this->entries->detail( $kind, $id );
-		$detail['fields'] = array_map( array( self::class, 'describe_field' ), $detail['fields'] );
+		$detail['fields'] = array_map( array( self::class, 'describe_field_for_assistant' ), $detail['fields'] );
 		unset( $detail['history'] );
 		return $detail;
 	}
@@ -299,8 +286,8 @@ final class Abilities {
 	public function publish_changes( array $input ): array {
 		$results = array();
 		foreach ( (array) $input['items'] as $item ) {
-			$kind = (string) ( $item['kind'] ?? 'entry' );
-			$id   = (string) ( $item['id'] ?? '' );
+			$kind      = (string) ( $item['kind'] ?? 'entry' );
+			$id        = (string) ( $item['id'] ?? '' );
 			$results[] = array(
 				'kind' => $kind,
 				'id'   => $id,

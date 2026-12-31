@@ -1,10 +1,4 @@
 <?php
-/**
- * Galleries: order, minimum and maximum, files that are not images, deleted images, and
- * galleries inside repeater rows. Saves through the REST API, as the app does.
- * Needs ACF Pro or Secure Custom Fields and docker/mu-plugins/fixture-acf-*.php.
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-galleries.php
- */
 
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;

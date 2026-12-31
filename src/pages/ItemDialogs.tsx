@@ -2,7 +2,6 @@ import { __, sprintf } from '@wordpress/i18n';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { EntryActions } from './useEntryActions';
 
-/** Everything the editor asks before it does something that cannot be undone by typing. */
 export const ItemDialogs = ({ actions, title, isNewEntry }: { actions: EntryActions; title: string; isNewEntry: boolean }) => (
   <>
     <ConfirmDialog

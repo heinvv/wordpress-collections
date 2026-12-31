@@ -29,22 +29,10 @@ spl_autoload_register(
 	}
 );
 
-/**
- * Changes how chosen fields look in the Collections form. Call it on `init` or earlier.
- *
- * @see CollectionsDashboard\FieldCustomizer::add() for every option.
- *
- * @param array $match   Which fields: collection, id, name, type and/or source.
- * @param array $changes label, instructions, width, placement, section, before, after, control, read_only, hidden.
- */
 function wpcollections_customize_field( array $match, array $changes ): void {
 	CollectionsDashboard\FieldCustomizer::add( $match, $changes );
 }
 
-/**
- * Adds HTML to a place in the Collections app: sidebar.top, sidebar.bottom, header or footer.
- * The HTML is cleaned like post content. Call it before the app page is shown, e.g. on `init`.
- */
 function wpcollections_add_to_slot( string $slot, string $html, int $priority = 10 ): void {
 	CollectionsDashboard\Slots::add( $slot, $html, $priority );
 }

@@ -5,7 +5,6 @@ namespace CollectionsDashboard\Entries;
 use CollectionsDashboard\Permissions;
 use CollectionsDashboard\StagedChanges;
 
-/** Moves an entry to WordPress's trash, along with its saved changes. */
 final class TrashEntry {
 
 	public function __construct( private StagedChanges $staged_changes, private Permissions $permissions ) {}

@@ -4,7 +4,6 @@ import Typography from '@mui/material/Typography';
 import { useId, type ReactNode } from 'react';
 import { Choice } from '../AppearanceScreen.styles';
 
-/** A row of toggle buttons for one setting. */
 export const Options = <Value extends string>({ label, value, options, onChange, render }: { label: string; value: Value; options: Record<Value, string>; onChange: (value: Value) => void; render?: (value: Value, label: string) => ReactNode }) => {
   const id = useId();
   return (

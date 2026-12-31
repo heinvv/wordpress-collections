@@ -2,23 +2,14 @@
 
 namespace CollectionsDashboard\Sources;
 
-/**
- * The fields WordPress has itself: title, content, excerpt, featured image, whether an
- * entry is on the website and from when, and the settings of the editor's side panel:
- * parent, order, template, slug, comments and sticky.
- *
- * Most of them are columns of the post, saved together with wp_update_post() when a change
- * is published (see Entries\PublishChanges and post_values()). write() only stores the
- * ones that are not: the featured image and sticky.
- */
 final class WordPressSource implements FieldSource {
 
 	public const NAME = 'wordpress';
 
-	/** Fields that are not columns of the post; their names start with an underscore. */
-	private const NOT_COLUMNS = array( '_thumbnail_id', '_sticky' );
+	private const FIELDS_OUTSIDE_POST_COLUMNS = array( '_thumbnail_id', '_sticky' );
 
-	/** The fields a list can be sorted by, with WP_Query's name for the column. */
+	private const EMPTY_DRAFT_DATE = '0000-00-00 00:00:00';
+
 	public const SORT_COLUMNS = array(
 		'post_title' => 'title',
 		'post_date'  => 'date',
@@ -48,7 +39,7 @@ final class WordPressSource implements FieldSource {
 		if ( post_type_supports( $post_type, 'thumbnail' ) ) {
 			$fields[] = Field::describe( 'core:featured_image', self::NAME, 'image', __( 'Featured image', 'collections-dashboard' ), '_thumbnail_id' );
 		}
-		$fields[] = self::status( $post_id );
+		$fields[] = self::status_field( $post_id );
 		$fields[] = Field::describe(
 			'core:post_date',
 			self::NAME,
@@ -60,7 +51,7 @@ final class WordPressSource implements FieldSource {
 				'instructions' => __( 'Empty means the moment it goes on the website. A date in the future schedules it.', 'collections-dashboard' ),
 			)
 		);
-		array_push( $fields, ...self::page_attributes( $post_type, $post_id ) );
+		array_push( $fields, ...self::page_attributes_box_fields( $post_type, $post_id ) );
 		if ( is_post_type_viewable( $post_type ) ) {
 			$fields[] = Field::describe(
 				'core:post_name',
@@ -105,9 +96,8 @@ final class WordPressSource implements FieldSource {
 		return $fields;
 	}
 
-	/** Visible or hidden. Private only for an entry that is private already, so nobody makes one public by accident. */
-	private static function status( int $post_id ): array {
-		$choices = array(
+	private static function status_field( int $post_id ): array {
+		$status_choices     = array(
 			array(
 				'value' => 'publish',
 				'label' => __( 'Visible', 'collections-dashboard' ),
@@ -117,31 +107,31 @@ final class WordPressSource implements FieldSource {
 				'label' => __( 'Hidden', 'collections-dashboard' ),
 			),
 		);
-		if ( $post_id && 'private' === get_post_status( $post_id ) ) {
-			$choices[] = array(
+		$is_already_private = $post_id && 'private' === get_post_status( $post_id );
+		if ( $is_already_private ) {
+			$status_choices[] = array(
 				'value' => 'private',
 				'label' => __( 'Private: only for people who can edit it', 'collections-dashboard' ),
 			);
 		}
-		return Field::describe( 'core:post_status', self::NAME, 'select', __( 'On the website', 'collections-dashboard' ), 'post_status', array( 'choices' => $choices ) );
+		return Field::describe( 'core:post_status', self::NAME, 'select', __( 'On the website', 'collections-dashboard' ), 'post_status', array( 'choices' => $status_choices ) );
 	}
 
-	/** Parent, order and template: what the "Page attributes" box offers in WordPress. */
-	private static function page_attributes( string $post_type, int $post_id ): array {
+	private static function page_attributes_box_fields( string $post_type, int $post_id ): array {
 		$fields = array();
 		if ( is_post_type_hierarchical( $post_type ) ) {
-			$fields[] = Field::describe(
+			$key_unique_across_collections = 'core:post_parent:' . $post_type;
+			$fields[]                      = Field::describe(
 				'core:post_parent',
 				self::NAME,
 				'post_object',
 				__( 'Parent', 'collections-dashboard' ),
 				'post_parent',
 				array(
-					// Fields of every collection are looked up by key, so this one needs the collection in it.
-					'key'       => 'core:post_parent:' . $post_type,
+					'key'       => $key_unique_across_collections,
 					'placement' => 'aside',
 					'postTypes' => array( $post_type ),
-					'excluded'  => self::self_and_below( $post_type, $post_id ),
+					'excluded'  => self::ids_that_cannot_be_its_parent( $post_type, $post_id ),
 				)
 			);
 		}
@@ -176,19 +166,18 @@ final class WordPressSource implements FieldSource {
 		return $fields;
 	}
 
-	/** An entry cannot be its own parent, nor sit below one of its children. */
-	private static function self_and_below( string $post_type, int $post_id ): array {
+	private static function ids_that_cannot_be_its_parent( string $post_type, int $post_id ): array {
 		if ( ! $post_id ) {
 			return array();
 		}
-		$children = get_pages(
+		$descendants = get_pages(
 			array(
 				'post_type'   => $post_type,
 				'child_of'    => $post_id,
 				'post_status' => array( 'publish', 'private', 'draft', 'pending', 'future' ),
 			)
 		);
-		return array_merge( array( $post_id ), array_map( static fn( \WP_Post $child ) => $child->ID, $children ?: array() ) );
+		return array_merge( array( $post_id ), array_map( static fn( \WP_Post $descendant ) => $descendant->ID, $descendants ?: array() ) );
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {
@@ -199,16 +188,15 @@ final class WordPressSource implements FieldSource {
 			case '_sticky':
 				return is_sticky( $post_id );
 			case 'post_status':
-				$status = get_post_field( 'post_status', $post_id, 'raw' );
-				// Scheduled is visible with a date in the future; see the publish date.
-				return match ( $status ) {
+				$wordpress_status = get_post_field( 'post_status', $post_id, 'raw' );
+				return match ( $wordpress_status ) {
 					'publish', 'future' => 'publish',
 					'private' => 'private',
 					default => 'draft',
 				};
 			case 'post_date':
-				// A draft that never had a date set goes on the website "immediately", as WordPress calls it.
-				return '0000-00-00 00:00:00' === get_post_field( 'post_date_gmt', $post_id, 'raw' ) ? null : get_post_field( 'post_date', $post_id, 'raw' );
+				$publishes_immediately = self::EMPTY_DRAFT_DATE === get_post_field( 'post_date_gmt', $post_id, 'raw' );
+				return $publishes_immediately ? null : get_post_field( 'post_date', $post_id, 'raw' );
 			case 'post_parent':
 				return (int) get_post_field( 'post_parent', $post_id, 'raw' ) ?: null;
 			case 'menu_order':
@@ -231,29 +219,23 @@ final class WordPressSource implements FieldSource {
 		}
 	}
 
-	/** Whether a field of this source is a column of the post, saved with wp_update_post(). */
 	public static function is_column( array $field ): bool {
-		return self::NAME === $field['source'] && ! in_array( $field['name'], self::NOT_COLUMNS, true );
+		return self::NAME === $field['source'] && ! in_array( $field['name'], self::FIELDS_OUTSIDE_POST_COLUMNS, true );
 	}
 
-	/**
-	 * Values by column name, as wp_update_post() takes them.
-	 *
-	 * @param array<string, mixed> $values Clean values by column name.
-	 */
-	public static function post_values( array $values ): array {
-		foreach ( $values as $name => $value ) {
-			$values[ $name ] = match ( $name ) {
+	public static function post_values( array $values_by_column ): array {
+		foreach ( $values_by_column as $name => $value ) {
+			$values_by_column[ $name ] = match ( $name ) {
 				'comment_status' => $value ? 'open' : 'closed',
 				'post_parent', 'menu_order' => (int) $value,
 				default => $value ?? '',
 			};
 		}
-		if ( array_key_exists( 'post_date', $values ) ) {
-			// Without edit_date, WordPress keeps the date of a draft empty.
-			$values['post_date_gmt'] = '' === $values['post_date'] ? '0000-00-00 00:00:00' : get_gmt_from_date( $values['post_date'] );
-			$values['edit_date']     = '' !== $values['post_date'];
+		if ( array_key_exists( 'post_date', $values_by_column ) ) {
+			$keeps_draft_date                  = '' !== $values_by_column['post_date'];
+			$values_by_column['post_date_gmt'] = '' === $values_by_column['post_date'] ? self::EMPTY_DRAFT_DATE : get_gmt_from_date( $values_by_column['post_date'] );
+			$values_by_column['edit_date']     = $keeps_draft_date;
 		}
-		return $values;
+		return $values_by_column;
 	}
 }

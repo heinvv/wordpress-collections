@@ -1,6 +1,4 @@
-/* Classes that any component can use. */
 @layer shared {
-	/* The column that holds the content of a page. */
 	.wrap { max-width: calc(1312px + 2 * var(--margin)); margin-inline: auto; padding-inline: var(--margin); }
 	.wrap--narrow { max-width: calc(1120px + 2 * var(--margin)); }
 

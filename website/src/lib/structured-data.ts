@@ -1,4 +1,3 @@
-/** What a page is about, in the words of schema.org, for search engines. */
 import { pages, site, type Page } from '../site.ts';
 import { address } from './address.ts';
 
@@ -65,7 +64,7 @@ export function article( page: Page, image: string, base: URL | undefined ): Dat
 	];
 }
 
-/** The text of the script tag. "<" is escaped, so no text can close the tag. */
 export function toJson( data: Data[] ): string {
-	return JSON.stringify( { '@context': 'https://schema.org', '@graph': data } ).replaceAll( '<', '\\u003c' );
+	const escapedLessThan = '\\u003c';
+	return JSON.stringify( { '@context': 'https://schema.org', '@graph': data } ).replaceAll( '<', escapedLessThan );
 }

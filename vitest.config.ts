@@ -3,8 +3,6 @@ import { playwright } from '@vitest/browser-playwright';
 import { defineConfig, mergeConfig } from 'vitest/config';
 import viteConfig from './vite.config.ts';
 
-// Every story is also a test: it must render, pass its play function and have no accessibility problems.
-// Unit tests (*.test.ts, *.test.tsx) run in jsdom: fast, for logic, hooks and single components.
 export default mergeConfig(
   viteConfig,
   defineConfig({

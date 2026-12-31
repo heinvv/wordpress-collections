@@ -26,7 +26,6 @@ import { TemplateGallery, ThemeSwatch } from './appearance/TemplateGallery';
 import { Choices, Columns, CssEditor, FontName, Preview, SavedItem, SavedList, Variables } from './AppearanceScreen.styles';
 import { downloadTemplate, readTemplateFile } from './templateFile';
 
-/** Where developers and designers read how to change the app's look, in the plugin's repository. */
 const themesDoc = 'https://github.com/heinvv/wordpress-collections/blob/main/docs/THEMES.md';
 
 const corners = { square: __('Square', 'collections-dashboard'), default: _x('Default', 'corners', 'collections-dashboard'), round: __('Round', 'collections-dashboard') } as const;
@@ -35,34 +34,31 @@ const headings = { regular: _x('Regular', 'headings', 'collections-dashboard'), 
 const styles = { flat: __('Flat, with lines', 'collections-dashboard'), material: __('Material, raised', 'collections-dashboard') } as const;
 const sizes = Object.fromEntries(textSizes.map((value) => [String(value), sprintf(/* translators: %d: a number of pixels */ __('%d px', 'collections-dashboard'), value)])) as Record<string, string>;
 
-/** CSS variable names for the colours, as src/design/tokens.ts prints them. */
 const colorVariableNames = Object.keys(lightColor).map((token) => `--wpc-${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`);
 const radiusVariableNames = ['tag', 'item', 'control', 'panel', 'dialog'].map((token) => `--wpc-radius-${token}`);
 
-/** What the form starts from: the saved theme, with the older accent setting as colours. */
-const startingTheme = (theme: unknown) => withoutAccent(cleanThemeSettings(theme));
+const themeWithAccentAsColours = (theme: unknown) => withoutAccent(cleanThemeSettings(theme));
 
 const AppearanceForm = ({ state }: { state: AppearanceState }) => {
   const { tell, tellProblem } = useMessages();
-  const [saved] = useState(() => startingTheme(state.theme));
+  const [saved] = useState(() => themeWithAccentAsColours(state.theme));
   const [theme, setTheme] = useState(saved);
   const [css, setCss] = useState(state.css);
   const [brand, setBrand] = useState<Brand>(state.brand);
   const [images, setImages] = useState(state.brandImages);
   const [templateName, setTemplateName] = useState('');
-  // The preview follows the colour tab once someone opens it; before that it shows their own mode.
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [previewMode, setPreviewMode] = useState<Mode | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const send = usePreview(frame, theme, state.canEditCss ? css : null, mode, state.login, state.loginImage);
+  const send = usePreview(frame, theme, state.canEditCss ? css : null, previewMode, state.login, state.loginImage);
   const changes = [JSON.stringify(theme) !== JSON.stringify(saved), css !== state.css, JSON.stringify(brand) !== JSON.stringify(state.brand)].filter(Boolean).length;
-  // The sign-in page is saved on its own page; left out here, it stays as it is.
-  const save = useAdminChange(() => adminRequest<Told>('PUT', '/admin/appearance', state.canEditCss ? { theme, brand, css } : { theme, brand }));
+  const appearanceToSave = state.canEditCss ? { theme, brand, css } : { theme, brand };
+  const save = useAdminChange(() => adminRequest<Told>('PUT', '/admin/appearance', appearanceToSave));
   const saveTemplate = useAdminChange((name: string) => adminRequest<Told>('POST', '/admin/appearance/templates', { name, theme, css: state.canEditCss ? css : '' }));
   const deleteTemplate = useAdminChange((id: string) => adminRequest<Told>('DELETE', `/admin/appearance/templates/${id}`));
   const change = (next: Partial<ThemeSettings>) => setTheme((current) => ({ ...current, ...next }));
   const apply = (template: { theme: unknown; css: string }) => {
-    setTheme(startingTheme(template.theme));
+    setTheme(themeWithAccentAsColours(template.theme));
     if (state.canEditCss) {
       setCss(template.css);
     }
@@ -74,12 +70,12 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
     setBrand(state.brand);
     setImages(state.brandImages);
   };
+  const reloadPreview = () => frame.current?.contentWindow?.location.reload();
   const store = () =>
     save.mutate(undefined, {
       onSuccess: (answer) => {
         tell(answer.message);
-        // The sidebar's name and logo come with the app's start data: load the preview again to show them.
-        frame.current?.contentWindow?.location.reload();
+        reloadPreview();
       },
       onError: tellProblem,
     });
@@ -114,7 +110,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
           labelId="wpc-theme"
           text={__('Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay.', 'collections-dashboard')}
           aside={
-            <Button size="small" variant="text" onClick={() => setTheme(startingTheme(undefined))}>
+            <Button size="small" variant="text" onClick={() => setTheme(themeWithAccentAsColours(undefined))}>
               {__('Default look', 'collections-dashboard')}
             </Button>
           }
@@ -173,7 +169,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
         </AdminSection>
 
         <AdminSection title={__('Colours', 'collections-dashboard')} labelId="wpc-colours" text={__('Six colours set the look; the shades in between follow them. Light and dark mode each have their own.', 'collections-dashboard')}>
-          <ColorEditor theme={theme} mode={mode ?? 'light'} onMode={setMode} onChange={(colors) => change({ colors })} />
+          <ColorEditor theme={theme} mode={previewMode ?? 'light'} onMode={setPreviewMode} onChange={(colors) => change({ colors })} />
         </AdminSection>
 
         <AdminSection title={__('Type and shape', 'collections-dashboard')} labelId="wpc-type">

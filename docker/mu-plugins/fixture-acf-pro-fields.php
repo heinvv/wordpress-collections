@@ -1,8 +1,7 @@
 <?php
 /**
- * Test fixture: the Pro field types (repeater, flexible content, gallery, clone, and the
- * options page) on the "Field test" post type from fixture-acf-fields.php.
- * Only loads with ACF Pro or Secure Custom Fields. Used by docker/checks/acf-pro-fields.php.
+ * Plugin Name: Fixture: ACF Pro fields
+ * Description: The Pro field types (repeater, flexible content, gallery, clone, and the options page) on the "Field test" post type from fixture-acf-fields.php. Only loads with ACF Pro or Secure Custom Fields. Used by docker/checks/acf-pro-fields.php.
  */
 
 add_action(

@@ -92,5 +92,4 @@ add_action(
 	}
 );
 
-// Tells Collections which entries the ids in related_ids are.
 add_filter( 'wpcollections_meta_relation', static fn( array $post_types, string $meta_key ) => 'related_ids' === $meta_key ? array( 'post' ) : $post_types, 10, 2 );

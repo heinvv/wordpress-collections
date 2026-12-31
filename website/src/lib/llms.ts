@@ -1,4 +1,3 @@
-/** The website as plain Markdown, for AI assistants. See https://llmstxt.org. */
 import { pages, site, type Page } from '../site.ts';
 import { address } from './address.ts';
 
@@ -46,7 +45,6 @@ export function llmsFull( docs: DocText[], releases: Release[], base: URL | unde
 	].join( '\n' );
 }
 
-/** Headings one level down, full addresses, and screenshots as their description. Code stays as it is. */
 export function toPlain( markdown: string, base: URL | undefined ): string {
 	return markdown.trim().split( /(^```[\s\S]*?^```$)/m ).map( ( part, i ) => i % 2 ? part : part
 		.replace( /^#{2,5} /gm, '#$&' )

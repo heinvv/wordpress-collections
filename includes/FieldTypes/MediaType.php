@@ -2,10 +2,6 @@
 
 namespace CollectionsDashboard\FieldTypes;
 
-/**
- * One file from the media library. Like ACF's get_field(), files that were deleted from the
- * library are left out.
- */
 class MediaType extends BasicType {
 
 	public function names(): array {
@@ -13,8 +9,9 @@ class MediaType extends BasicType {
 	}
 
 	public function for_client( array $field, mixed $value ): mixed {
-		$id = is_array( $value ) ? (int) ( $value['ID'] ?? $value['id'] ?? 0 ) : (int) $value;
-		return 'attachment' === get_post_type( $id ) ? $id : null;
+		$id                       = is_array( $value ) ? (int) ( $value['ID'] ?? $value['id'] ?? 0 ) : (int) $value;
+		$file_is_still_in_library = 'attachment' === get_post_type( $id );
+		return $file_is_still_in_library ? $id : null;
 	}
 
 	public function clean( array $field, mixed $value, mixed $current ): mixed {
@@ -26,32 +23,25 @@ class MediaType extends BasicType {
 		return 'media';
 	}
 
-	/**
-	 * An image field takes images only, and an ACF field with "Allowed file types"
-	 * takes only those extensions.
-	 */
 	protected static function fits( array $field, int $attachment_id ): bool {
 		if ( 'attachment' !== get_post_type( $attachment_id ) ) {
 			return false;
 		}
-		if ( in_array( $field['type'], array( 'image', 'gallery' ), true ) && ! wp_attachment_is_image( $attachment_id ) ) {
+		$is_image_field = in_array( $field['type'], array( 'image', 'gallery' ), true );
+		if ( $is_image_field && ! wp_attachment_is_image( $attachment_id ) ) {
 			return false;
 		}
 		if ( '' !== self::outside_limits( $field['limits'] ?? array(), $attachment_id ) ) {
 			return false;
 		}
-		$allowed = array_filter( array_map( static fn( string $type ) => strtolower( trim( $type, " .\t" ) ), explode( ',', (string) ( $field['mimeTypes'] ?? '' ) ) ) );
-		if ( ! $allowed ) {
+		$allowed_file_extensions = array_filter( array_map( static fn( string $type ) => strtolower( trim( $type, " .\t" ) ), explode( ',', (string) ( $field['mimeTypes'] ?? '' ) ) ) );
+		if ( ! $allowed_file_extensions ) {
 			return true;
 		}
 		$extension = strtolower( pathinfo( (string) get_attached_file( $attachment_id ), PATHINFO_EXTENSION ) );
-		return in_array( $extension, $allowed, true );
+		return in_array( $extension, $allowed_file_extensions, true );
 	}
 
-	/**
-	 * Why a file does not fit a field's width, height or size limits, or '' when it fits.
-	 * The app shows the same reasons in the media picker.
-	 */
 	public static function outside_limits( array $limits, int $attachment_id ): string {
 		if ( ! $limits ) {
 			return '';

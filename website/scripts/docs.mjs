@@ -1,7 +1,5 @@
-/** Turns the plugin's Markdown files into pages of this website. */
 const BLOB = 'https://github.com/heinvv/wordpress-collections/blob/main/';
 
-/** The pages, in the order of the menu. Files for people who work on the plugin itself stay on GitHub. */
 export const DOCS = [
 	{ slug: 'install', source: 'docs/INSTALL.md', title: 'Install', order: 1, group: 'Start', description: 'From download to your first change.' },
 	{ slug: 'guide', source: 'docs/GUIDE.md', title: 'A tour of the app', order: 2, group: 'Start', description: 'What Collections Dashboard does, one screen at a time.' },
@@ -13,10 +11,11 @@ export const DOCS = [
 	{ slug: 'abilities', source: 'docs/ABILITIES.md', title: 'Abilities', order: 8, group: 'For developers', description: 'Let AI assistants and automations manage content, with the same checks as the app.' },
 ];
 
-/** Parts that only make sense inside the repository. A text that has gone missing stops the build. */
-const CHANGES = {
+const GUIDE_INTRODUCTION = 'What Collections Dashboard does, one screen at a time. Each section has a heading, two sentences and a screenshot from a demo shop.';
+
+const REPOSITORY_ONLY_PARTS = {
 	'docs/GUIDE.md': [
-		[ 'What Collections Dashboard does, one screen at a time. Each section has a heading, two sentences and a screenshot from a demo shop.', '' ], // The page shows this sentence as its introduction.
+		[ GUIDE_INTRODUCTION, '' ],
 		[ /\n## Taking the screenshots again\n[\s\S]*$/, '\n' ],
 	],
 	'docs/SLOTS.md': [
@@ -32,20 +31,21 @@ const CHANGES = {
 
 export function convert( markdown, doc ) {
 	let text = markdown.replace( /\r\n/g, '\n' );
-	for ( const [ from, to ] of CHANGES[ doc.source ] ?? [] ) {
+	for ( const [ from, to ] of REPOSITORY_ONLY_PARTS[ doc.source ] ?? [] ) {
 		const next = text.replace( from, to );
 		if ( next === text ) throw new Error( `${ doc.source }: this part has changed, update scripts/docs.mjs: ${ from }` );
 		text = next;
 	}
-	text = text.replace( /^# .*\n+/, '' ); // The page shows the title itself.
-	text = text.replace( /^(#{2,6}) § /gm, '$1 ' ); // The website adds the § with CSS.
-	text = text.replace( /\[([^\]]*)\]\(([^)\s]+)\)/g, ( _, label, target ) => `[${ name( label ) }](${ link( target ) })` );
+	const titleThePageShowsItself = /^# .*\n+/;
+	const sectionSignHeading = /^(#{2,6}) § /gm;
+	text = text.replace( titleThePageShowsItself, '' );
+	text = text.replace( sectionSignHeading, '$1 ' );
+	text = text.replace( /\[([^\]]*)\]\(([^)\s]+)\)/g, ( _, label, target ) => `[${ pageTitleInsteadOfFileName( label ) }](${ link( target ) })` );
 	const front = { title: doc.title, description: doc.description, order: doc.order, group: doc.group, source: doc.source };
 	return `---\n${ Object.entries( front ).map( ( [ key, value ] ) => `${ key }: ${ JSON.stringify( value ) }` ).join( '\n' ) }\n---\n\n${ text.trim() }\n`;
 }
 
-/** "THEMES.md" means nothing on a website: name the page instead. */
-function name( label ) {
+function pageTitleInsteadOfFileName( label ) {
 	return DOCS.find( ( doc ) => doc.source === `docs/${ label }` )?.title ?? label;
 }
 
@@ -59,7 +59,6 @@ function link( target ) {
 	return ( page ? `/docs/${ page.slug }/` : BLOB + source ) + ( hash ? `#${ hash }` : '' );
 }
 
-/** Reads the changelog part of readme.txt. */
 export function changelog( readme ) {
 	const part = readme.split( /^== Changelog ==$/m )[ 1 ]?.split( /^== .+ ==$/m )[ 0 ];
 	if ( ! part ) throw new Error( 'readme.txt has no changelog.' );

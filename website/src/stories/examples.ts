@@ -1,4 +1,3 @@
-/** Example content that several stories share. */
 import phone from '../assets/app-phone.png?url';
 import wide from '../assets/app.png?url';
 import type { DocsGroup } from '../components/DocsMenu';

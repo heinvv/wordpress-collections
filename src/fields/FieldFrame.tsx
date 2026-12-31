@@ -14,9 +14,7 @@ interface FieldFrameProps {
   value: unknown;
   onChange: (value: unknown) => void;
   problem?: string;
-  /** What the website shows now, for a field with a waiting change. */
   website?: { value: unknown; onUse?: () => void };
-  /** The change the person is looking at, in the stepper at the top. */
   isCurrentChange?: boolean;
 }
 

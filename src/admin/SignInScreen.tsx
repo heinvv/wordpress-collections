@@ -17,11 +17,11 @@ const SignInForm = ({ state }: { state: AppearanceState }) => {
   const [login, setLogin] = useState(state.login);
   const [image, setImage] = useState(state.loginImage);
   const frame = useRef<HTMLIFrameElement>(null);
-  // The page takes the saved template's colours, font and logo: those are chosen on Appearance.
-  const send = usePreview(frame, withoutAccent(cleanThemeSettings(state.theme)), state.canEditCss ? state.css : null, null, login, image);
+  const savedTheme = withoutAccent(cleanThemeSettings(state.theme));
+  const send = usePreview(frame, savedTheme, state.canEditCss ? state.css : null, null, login, image);
   const changes = JSON.stringify(login) !== JSON.stringify(state.login) ? 1 : 0;
-  // The theme goes along as it is saved; the brand and the app's CSS are left out, so they stay.
-  const save = useAdminChange(() => adminRequest<Told>('PUT', '/admin/appearance', { theme: state.theme, login: state.canEditCss ? login : { ...login, css: state.login.css } }));
+  const signInPageToSave = { theme: state.theme, login: state.canEditCss ? login : { ...login, css: state.login.css } };
+  const save = useAdminChange(() => adminRequest<Told>('PUT', '/admin/appearance', signInPageToSave));
   const discard = () => {
     setLogin(state.login);
     setImage(state.loginImage);
@@ -49,7 +49,6 @@ const SignInForm = ({ state }: { state: AppearanceState }) => {
   );
 };
 
-/** Collections → Sign-in page in wp-admin: where people sign in, beside a preview of it. */
 export const SignInScreen = () => {
   const appearance = useAppearance();
   if (appearance.isError) {

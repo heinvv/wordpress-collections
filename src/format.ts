@@ -32,17 +32,18 @@ export const formatMoment = (value: string): string => {
   return date.toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(isThisYear ? {} : { year: 'numeric' }) });
 };
 
-/** Large numbers get thousands separators. With `decimals`, every number shows exactly that many, as prices do. */
+const minGroupedNumber = 10000;
+
 const formatNumber = (value: string, decimals?: number): string => {
   const amount = Number(value);
-  if (Number.isNaN(amount) || (decimals === undefined && Math.abs(amount) < 10000)) {
+  if (Number.isNaN(amount) || (decimals === undefined && Math.abs(amount) < minGroupedNumber)) {
     return value;
   }
   const places = decimals ?? value.split('.')[1]?.length ?? 0;
   return amount.toLocaleString(locale, {
     minimumFractionDigits: places,
     maximumFractionDigits: places,
-    useGrouping: Math.abs(amount) >= 10000,
+    useGrouping: Math.abs(amount) >= minGroupedNumber,
   });
 };
 
@@ -141,7 +142,6 @@ export const formatValue = (field: Field | SubField, value: unknown, references:
   }
 };
 
-/** A month such as 2026-12, as "December 2026". */
 export const formatMonth = (value: string): string => {
   const date = new Date(`${value}-01T00:00:00`);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(locale, { month: 'long', year: 'numeric' });

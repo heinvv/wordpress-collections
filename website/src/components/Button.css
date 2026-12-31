@@ -14,7 +14,6 @@
 		&:hover { background: var(--vermilion-hover); color: var(--ink); }
 	}
 
-	/* Next to a normal button, on navy. */
 	.button--quiet {
 		background: none;
 		color: var(--light-ink);

@@ -1,6 +1,5 @@
 import './VoiceTable.css';
 
-/** What we write, next to what we don't. */
 export default function VoiceTable( { examples }: { examples: Array<{ yes: string; no: string }> } ) {
 	return (
 		<table className="voice-table">

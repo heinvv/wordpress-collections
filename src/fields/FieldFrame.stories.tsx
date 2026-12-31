@@ -5,7 +5,6 @@ import type { Field } from '../types';
 import { FieldFrame } from './FieldFrame';
 import { makeField, makeSubField } from './fixtures';
 
-/** Keeps the value in state, as the entry form does, and reports each change to the Actions panel. */
 const Stateful = ({ field, value: initial, problem, website, isCurrentChange, onChange }: { field: Field; value: unknown; problem?: string; website?: { value: unknown; onUse?: () => void }; isCurrentChange?: boolean; onChange: (value: unknown) => void }) => {
   const [value, setValue] = useState(initial);
   return (
@@ -74,7 +73,6 @@ export const WithProblem: Story = {
 
 const goBack = fn();
 
-/** A saved change that is not published yet: the field shows what the website has, and can go back to it. */
 export const Changed: Story = {
   args: {
     field: makeField({ type: 'textarea', label: 'Short description' }),
@@ -88,7 +86,6 @@ export const Changed: Story = {
   },
 };
 
-/** The change that the stepper at the top of the form points at. */
 export const CurrentChange: Story = {
   args: { field: makeField({ type: 'number', label: 'Regular price', prepend: '$' }), value: 24, website: { value: 22, onUse: goBack }, isCurrentChange: true },
   decorators: [(Story) => <div style={{ padding: 16 }}>{Story()}</div>],

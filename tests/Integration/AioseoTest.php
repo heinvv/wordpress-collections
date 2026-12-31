@@ -8,10 +8,6 @@ use CollectionsDashboard\Settings;
 use CollectionsDashboard\Sources\AioseoSource;
 use CollectionsDashboard\Sources\SeoPlugins;
 
-/**
- * The SEO tab with All in One SEO's fields, which AIOSEO keeps in a table of its own. Runs with
- * `WPC_SEO_PLUGINS=aioseo`; see tests/README.md.
- */
 final class AioseoTest extends RestTestCase {
 
 	private int $page;
@@ -31,15 +27,17 @@ final class AioseoTest extends RestTestCase {
 	}
 
 	public function tear_down(): void {
-		// AIOSEO keeps its settings in memory too, past the rollback of the database.
-		if ( function_exists( 'aioseo' ) ) {
-			aioseo()->dynamicOptions->searchAppearance->postTypes->page->advanced->showMetaBox = true;
-		}
+		self::reset_aioseo_settings();
 		parent::tear_down();
 	}
 
-	/** Turns single fields on or the whole tab off, as an admin does in Setup. */
-	private static function choose( array $fields_on = array(), ?bool $seo = null ): void {
+	private static function reset_aioseo_settings(): void {
+		if ( function_exists( 'aioseo' ) ) {
+			aioseo()->dynamicOptions->searchAppearance->postTypes->page->advanced->showMetaBox = true;
+		}
+	}
+
+	private static function set_up_fields_and_seo_tab( array $fields_on = array(), ?bool $seo = null ): void {
 		( new Settings() )->save_collection( 'page', true, array_fill_keys( $fields_on, array( 'form' => true ) ), array(), $seo );
 	}
 
@@ -76,20 +74,20 @@ final class AioseoTest extends RestTestCase {
 			$this->assertNotContains( $id, $ids );
 		}
 
-		self::choose( array( 'aioseo:noindex' ) );
+		self::set_up_fields_and_seo_tab( array( 'aioseo:noindex' ) );
 
 		$this->assertContains( 'aioseo:noindex', array_column( $this->detail()['fields'], 'id' ) );
 	}
 
 	public function test_an_admin_can_turn_the_tab_off(): void {
-		self::choose( array(), false );
+		self::set_up_fields_and_seo_tab( array(), false );
 		$this->person( Role::NAME );
 
 		$this->assertSame( array(), array_values( array_filter( array_column( $this->detail()['fields'], 'tab' ) ) ) );
 	}
 
 	public function test_publishing_saves_through_aioseo(): void {
-		self::choose( array( 'aioseo:canonical_url' ) );
+		self::set_up_fields_and_seo_tab( array( 'aioseo:canonical_url' ) );
 		$this->person( Role::NAME );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
@@ -129,7 +127,7 @@ final class AioseoTest extends RestTestCase {
 	}
 
 	public function test_the_robots_fields_write_one_set_together(): void {
-		self::choose( array( 'aioseo:noindex', 'aioseo:nofollow' ) );
+		self::set_up_fields_and_seo_tab( array( 'aioseo:noindex', 'aioseo:nofollow' ) );
 		$this->person( Role::NAME );
 
 		$this->publish( array( 'aioseo:nofollow' => 'nofollow' ) );

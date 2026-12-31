@@ -10,7 +10,6 @@ const links = [
 	{ label: 'Brand', href: '/brand/' },
 ];
 
-/** `path` is the address of the page, to mark its place in the menu. */
 export default function Header( { path }: { path: string } ) {
 	return (
 		<header className="site-header">

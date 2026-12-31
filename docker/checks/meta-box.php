@@ -1,9 +1,4 @@
 <?php
-/**
- * Checks how Meta Box fields (docker/mu-plugins/fixture-meta-box.php) are picked up, read and saved.
- * Needs the Meta Box plugin: npm run wp -- plugin install meta-box --activate
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/meta-box.php
- */
 
 if ( ! function_exists( 'rwmb_get_registry' ) ) {
 	WP_CLI::error( 'Meta Box is not active.' );

@@ -6,7 +6,6 @@ use WP_Error;
 use WP_REST_Request;
 use CollectionsDashboard\Entries;
 
-/** Saved changes that wait: review, publish and discard. */
 final class ChangeRoutes extends Routes {
 
 	public function __construct( private Entries $entries ) {}

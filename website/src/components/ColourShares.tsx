@@ -3,7 +3,6 @@ import './ColourShares.css';
 
 interface Props { shares: Array<{ name: string; share: number; value: string }> }
 
-/** How much of each colour to use: a bar, and a legend with the same facts in words. */
 export default function ColourShares( { shares }: Props ) {
 	return (
 		<>

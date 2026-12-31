@@ -15,7 +15,6 @@ import { Actions } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
 import { Capability, Group } from './RoleScreen.styles';
 
-/** What one role may do: its content permissions in WordPress. */
 export const RoleScreen = ({ name }: { name: string }) => {
   const { tell, tellProblem } = useMessages();
   const role = useRole(name);

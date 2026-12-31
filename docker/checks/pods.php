@@ -1,9 +1,4 @@
 <?php
-/**
- * Checks how Pods fields (docker/mu-plugins/fixture-pods.php) are picked up, read and saved.
- * Needs the Pods plugin: npm run wp -- plugin install pods --activate
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/pods.php
- */
 
 if ( ! function_exists( 'pods' ) ) {
 	WP_CLI::error( 'Pods is not active.' );

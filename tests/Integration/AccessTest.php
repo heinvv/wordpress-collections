@@ -4,9 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Role;
 
-/**
- * "A closed door is a feature": data managers reach their content through this plugin only.
- */
 final class AccessTest extends RestTestCase {
 
 	public function test_the_data_manager_role_can_only_read_and_use_this_plugin(): void {

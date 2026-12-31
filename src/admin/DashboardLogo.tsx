@@ -1,7 +1,3 @@
-/**
- * The Collections Dashboard logo: the Glazed C with the name in outlined Outfit, from
- * website/brand-source/collections-dashboard-logo-dark-lettering.svg. The lettering takes the text colour.
- */
 export const DashboardLogo = ({ height = 24, label }: { height?: number; label: string }) => (
   <svg role="img" aria-label={label} height={height} width={(height * 364.74) / 44} viewBox="0 0 364.74 44">
     <g transform="scale(0.91667)">

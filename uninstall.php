@@ -10,9 +10,8 @@ foreach ( get_users( array( 'role' => 'data_manager' ) ) as $collections_dashboa
 }
 remove_role( 'data_manager' );
 
-// Every role that used Collections, such as the editors that have it from the start.
-foreach ( array_keys( wp_roles()->roles ) as $collections_dashboard_role ) {
-	$collections_dashboard_role_object = get_role( $collections_dashboard_role );
+foreach ( array_keys( wp_roles()->roles ) as $collections_dashboard_role_name ) {
+	$collections_dashboard_role_object = get_role( $collections_dashboard_role_name );
 	if ( $collections_dashboard_role_object ) {
 		$collections_dashboard_role_object->remove_cap( 'wpcollections_access' );
 		$collections_dashboard_role_object->remove_cap( 'wpcollections_administer' );

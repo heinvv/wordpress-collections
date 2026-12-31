@@ -4,10 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Role;
 
-/**
- * "WordPress's own rules": editors change every entry, authors their own, contributors
- * their own drafts, which they send for review. Data managers keep changing every entry.
- */
 final class EntryPermissionsTest extends RestTestCase {
 
 	private int $someone_else;
@@ -17,8 +13,7 @@ final class EntryPermissionsTest extends RestTestCase {
 		$this->someone_else = self::factory()->user->create( array( 'role' => 'editor', 'display_name' => 'Ada' ) );
 	}
 
-	/** Someone with a WordPress role who was given access to this plugin. */
-	private function member( string $role ): int {
+	private function sign_in_with_role( string $role ): int {
 		$id = self::factory()->user->create( array( 'role' => $role ) );
 		get_user_by( 'id', $id )->add_cap( Role::ACCESS );
 		wp_set_current_user( 0 );
@@ -45,7 +40,7 @@ final class EntryPermissionsTest extends RestTestCase {
 	}
 
 	public function test_an_author_changes_their_own_entry_but_only_views_someone_elses(): void {
-		$me     = $this->member( 'author' );
+		$me     = $this->sign_in_with_role( 'author' );
 		$mine   = $this->entry( $me );
 		$theirs = $this->entry( $this->someone_else );
 
@@ -62,7 +57,7 @@ final class EntryPermissionsTest extends RestTestCase {
 	}
 
 	public function test_an_editor_changes_and_removes_every_entry(): void {
-		$this->member( 'editor' );
+		$this->sign_in_with_role( 'editor' );
 		$theirs = $this->entry( $this->someone_else );
 
 		$this->assertTrue( $this->call( 'GET', '/items/entry/' . $theirs )->get_data()['can']['remove'] );
@@ -72,7 +67,7 @@ final class EntryPermissionsTest extends RestTestCase {
 	}
 
 	public function test_a_contributor_sends_a_new_entry_for_review(): void {
-		$this->member( 'contributor' );
+		$this->sign_in_with_role( 'contributor' );
 
 		$created = $this->call( 'POST', '/collections/post/entries', array( 'values' => array( 'core:post_title' => 'My idea' ) ) );
 		$this->assertSame( 200, $created->get_status(), (string) wp_json_encode( $created->get_data() ) );
@@ -85,7 +80,7 @@ final class EntryPermissionsTest extends RestTestCase {
 	}
 
 	public function test_a_contributor_cannot_change_their_entry_once_it_is_published(): void {
-		$me   = $this->member( 'contributor' );
+		$me   = $this->sign_in_with_role( 'contributor' );
 		$mine = $this->entry( $me );
 
 		$this->assertSame( 403, $this->save_title( $mine, 'Changed after review' ) );
@@ -93,7 +88,7 @@ final class EntryPermissionsTest extends RestTestCase {
 	}
 
 	public function test_other_peoples_drafts_stay_out_of_the_list(): void {
-		$me = $this->member( 'author' );
+		$me = $this->sign_in_with_role( 'author' );
 		$this->entry( $me, 'draft' );
 		$hidden = $this->entry( $this->someone_else, 'draft' );
 		$this->entry( $this->someone_else );
@@ -110,7 +105,7 @@ final class EntryPermissionsTest extends RestTestCase {
 		wp_set_current_user( $this->someone_else );
 		$this->save_title( $theirs, 'Waiting' );
 
-		$this->member( 'author' );
+		$this->sign_in_with_role( 'author' );
 
 		$this->assertSame( array(), $this->call( 'GET', '/changes' )->get_data() );
 		$this->assertSame( 'failed', $this->publish( $theirs )['status'] );
@@ -118,7 +113,7 @@ final class EntryPermissionsTest extends RestTestCase {
 	}
 
 	public function test_a_contributor_cannot_upload_files(): void {
-		$this->member( 'contributor' );
+		$this->sign_in_with_role( 'contributor' );
 
 		$this->assertFalse( $this->call( 'GET', '/start' )->get_data()['canUpload'] );
 		$this->assertSame( 403, $this->call( 'POST', '/media' )->get_status() );
