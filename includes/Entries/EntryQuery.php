@@ -7,7 +7,6 @@ use CollectionsDashboard\Permissions;
 use CollectionsDashboard\Sources\WordPressSource;
 use CollectionsDashboard\StagedChanges;
 
-/** One page of a collection from the database: searched, filtered, sorted, and only what the person may see. */
 final class EntryQuery {
 
 	public const PER_PAGE = 25;
@@ -19,17 +18,13 @@ final class EntryQuery {
 
 	public function __construct( private Permissions $permissions ) {}
 
-	/**
-	 * @param array $fields  Every field of the collection.
-	 * @param array $request page, search, state, filter (value by field id), sort and direction.
-	 */
 	public function run( string $post_type, array $fields, array $request ): \WP_Query {
 		$by_id     = array_column( $fields, null, 'id' );
 		$direction = 'asc' === strtolower( (string) ( $request['direction'] ?? '' ) ) ? 'ASC' : 'DESC';
 		$state     = $request['state'] ?? '';
 		$sort      = (string) ( $request['sort'] ?? 'modified' );
-		$sorting   = self::sorting( $sort, $by_id[ $sort ] ?? null, $direction );
-		$filters   = self::filters( $by_id, (array) ( $request['filter'] ?? array() ) );
+		$sorting   = self::meta_query_and_orderby_for_sorting( $sort, $by_id[ $sort ] ?? null, $direction );
+		$filters   = self::meta_and_tax_queries_for_filters( $by_id, (array) ( $request['filter'] ?? array() ) );
 		if ( 'changed' === $state ) {
 			array_unshift(
 				$filters['meta_query'],
@@ -40,7 +35,7 @@ final class EntryQuery {
 			);
 		}
 
-		return $this->query(
+		return $this->query_with_extra_clauses(
 			array(
 				'post_type'        => $post_type,
 				'post_status'      => is_string( $state ) ? self::VISIBILITY[ $state ] ?? Entries::STATUSES : Entries::STATUSES,
@@ -60,8 +55,7 @@ final class EntryQuery {
 		return max( 1, (int) ( $request['page'] ?? 1 ) );
 	}
 
-	/** @return array{meta_query: array, tax_query: array} */
-	private static function filters( array $fields_by_id, array $wanted ): array {
+	private static function meta_and_tax_queries_for_filters( array $fields_by_id, array $wanted ): array {
 		$filters = array(
 			'meta_query' => array(), // phpcs:ignore WordPress.DB.SlowDBQuery
 			'tax_query'  => array(), // phpcs:ignore WordPress.DB.SlowDBQuery
@@ -77,7 +71,7 @@ final class EntryQuery {
 					'terms'    => array( (int) $value ),
 				);
 			} elseif ( 'true_false' === $field['type'] && '0' === (string) $value ) {
-				$filters['meta_query'][] = self::is_off( $field['name'] );
+				$filters['meta_query'][] = self::never_saved_or_switched_off( $field['name'] );
 			} else {
 				$filters['meta_query'][] = array(
 					'key'   => $field['name'],
@@ -88,8 +82,7 @@ final class EntryQuery {
 		return $filters;
 	}
 
-	/** A switch that was never saved is off too. */
-	private static function is_off( string $meta_key ): array {
+	private static function never_saved_or_switched_off( string $meta_key ): array {
 		return array(
 			'relation' => 'OR',
 			array(
@@ -104,8 +97,7 @@ final class EntryQuery {
 		);
 	}
 
-	/** @return array{meta_query: array, orderby: array} */
-	private static function sorting( string $sort, ?array $field, string $direction ): array {
+	private static function meta_query_and_orderby_for_sorting( string $sort, ?array $field, string $direction ): array {
 		$column = $field && WordPressSource::NAME === $field['source'] ? WordPressSource::SORT_COLUMNS[ $field['name'] ] ?? null : null;
 		if ( $column && $field['inList'] ) {
 			return array(
@@ -149,15 +141,14 @@ final class EntryQuery {
 		);
 	}
 
-	/** Runs the query with the parts that WP_Query has no arguments for. */
-	private function query( array $arguments, string $direction ): \WP_Query {
-		$filters         = array();
-		$others_statuses = $this->permissions->statuses_of_others( $arguments['post_type'] );
-		if ( null !== $others_statuses ) {
-			$filters['posts_where'] = static fn( string $where ) => $where . self::only_readable( $others_statuses );
+	private function query_with_extra_clauses( array $arguments, string $direction ): \WP_Query {
+		$filters                 = array();
+		$others_visible_statuses = $this->permissions->statuses_of_others( $arguments['post_type'] );
+		if ( null !== $others_visible_statuses ) {
+			$filters['posts_where'] = static fn( string $where ) => $where . self::where_others_entries_are_readable( $others_visible_statuses );
 		}
 		if ( isset( $arguments['orderby']['modified'] ) ) {
-			$filters['posts_clauses'] = static fn( array $clauses ) => self::by_last_change( $clauses, $direction );
+			$filters['posts_clauses'] = static fn( array $clauses ) => self::order_by_last_change( $clauses, $direction );
 		}
 		foreach ( $filters as $hook => $filter ) {
 			add_filter( $hook, $filter );
@@ -169,16 +160,14 @@ final class EntryQuery {
 		return $query;
 	}
 
-	/** @param string[] $others_statuses The statuses in which other people's entries may be seen. */
-	private static function only_readable( array $others_statuses ): string {
+	private static function where_others_entries_are_readable( array $others_visible_statuses ): string {
 		global $wpdb;
-		$statuses = implode( ', ', array_map( static fn( string $status ) => $wpdb->prepare( '%s', $status ), $others_statuses ) );
+		$statuses = implode( ', ', array_map( static fn( string $status ) => $wpdb->prepare( '%s', $status ), $others_visible_statuses ) );
 		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Each status is prepared above.
 		return $wpdb->prepare( " AND ( {$wpdb->posts}.post_status IN ( {$statuses} ) OR {$wpdb->posts}.post_author = %d )", get_current_user_id() );
 	}
 
-	/** Sorts by the last change, whether that is on the website or still waiting. */
-	private static function by_last_change( array $clauses, string $direction ): array {
+	private static function order_by_last_change( array $clauses, string $direction ): array {
 		global $wpdb;
 		$clauses['join']   .= $wpdb->prepare( " LEFT JOIN {$wpdb->postmeta} AS wpcollections_staged ON wpcollections_staged.post_id = {$wpdb->posts}.ID AND wpcollections_staged.meta_key = %s", StagedChanges::TIME_META );
 		$clauses['orderby'] = "CASE WHEN wpcollections_staged.meta_value > {$wpdb->posts}.post_modified_gmt THEN wpcollections_staged.meta_value ELSE {$wpdb->posts}.post_modified_gmt END {$direction}, {$wpdb->posts}.ID {$direction}";

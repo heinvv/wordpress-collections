@@ -16,5 +16,4 @@ type Story = StoryObj<typeof meta>;
 export const Grey: Story = {};
 export const Dark: Story = { args: { on: 'dark', children: logo( 'logo-light-lettering' ) } };
 export const Vermilion: Story = { args: { on: 'vermilion', children: logo( 'logo-on-vermilion' ) } };
-/** Only to show what not to do: the logo never stands on navy. */
 export const Navy: Story = { args: { on: 'navy' } };

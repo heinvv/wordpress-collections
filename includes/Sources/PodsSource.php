@@ -4,20 +4,11 @@ namespace CollectionsDashboard\Sources;
 
 use CollectionsDashboard\FieldTypes\FieldTypes;
 
-/**
- * Pods (pods.io): the fields of the pod that extends or creates a post type. Values are
- * read and written through Pods itself, so relationships, its own table storage and its
- * hooks keep working.
- *
- * Each Pods type is shown as the app type that takes the same value. Types without one,
- * repeatable fields and relationships to other kinds of objects are shown read-only.
- */
 final class PodsSource implements FieldSource {
 
 	public const NAME = 'pods';
 
-	/** Pods type => app type, for the types that map one to one. Pick and file fields depend on their settings. */
-	private const TYPES = array(
+	private const APP_TYPE_BY_PODS_TYPE = array(
 		'text'      => 'text',
 		'slug'      => 'text',
 		'phone'     => 'text',
@@ -37,13 +28,11 @@ final class PodsSource implements FieldSource {
 		'time'      => 'time_picker',
 	);
 
-	/** Types that show something but hold no value. */
-	private const WITHOUT_VALUE = array( 'heading', 'html' );
+	private const DISPLAY_ONLY_TYPES = array( 'heading', 'html' );
 
 	private FieldTypes $types;
 
-	/** @var array<string, object> Pods objects by post type and id, for this request. */
-	private array $items = array();
+	private array $cached_pods_objects = array();
 
 	public function __construct( ?FieldTypes $types = null ) {
 		$this->types = $types ?? FieldTypes::built_in();
@@ -62,7 +51,7 @@ final class PodsSource implements FieldSource {
 	}
 
 	public function fields( string $post_type, int $post_id = 0 ): array {
-		$pod = self::pod( $post_type );
+		$pod = self::pod_that_extends_or_creates( $post_type );
 		if ( ! $pod ) {
 			return array();
 		}
@@ -70,7 +59,7 @@ final class PodsSource implements FieldSource {
 		foreach ( $pod->get_groups() as $group ) {
 			foreach ( $group->get_fields() as $settings ) {
 				$settings = $settings->get_args();
-				if ( ! in_array( $settings['type'], self::WITHOUT_VALUE, true ) ) {
+				if ( ! in_array( $settings['type'], self::DISPLAY_ONLY_TYPES, true ) ) {
 					$fields[] = $this->describe( $settings, (string) $group['label'] );
 				}
 			}
@@ -78,16 +67,15 @@ final class PodsSource implements FieldSource {
 		return $fields;
 	}
 
-	/** One Pods field as the app describes fields. */
 	public function describe( array $settings, string $group = '' ): array {
-		$type   = self::app_type( $settings );
-		$extra  = array(
+		$type               = self::app_type_or_the_own_pods_type( $settings );
+		$extra              = array(
 			'group'        => $group,
 			'instructions' => wp_strip_all_tags( (string) ( $settings['description'] ?? '' ) ),
 			'required'     => ! empty( $settings['required'] ),
 			'multiple'     => in_array( $settings['type'], array( 'pick', 'file' ), true ) && 'multi' === ( $settings[ $settings['type'] . '_format_type' ] ?? 'single' ),
 		);
-		$reason = self::unsupported_reason( $settings );
+		$reason             = self::wordpress_only_reason( $settings );
 		$extra['supported'] = $this->types->has( $type ) && null === $reason;
 		if ( ! $extra['supported'] ) {
 			$extra['notice'] = $reason ?? __( 'This kind of field can only be changed in WordPress.', 'collections-dashboard' );
@@ -108,7 +96,7 @@ final class PodsSource implements FieldSource {
 			);
 		}
 		if ( in_array( $type, array( 'select', 'radio', 'checkbox' ), true ) ) {
-			$extra['choices']      = Field::choices( self::choices( (string) ( $settings['pick_custom'] ?? '' ) ) );
+			$extra['choices']      = Field::choices( self::custom_list_labels( (string) ( $settings['pick_custom'] ?? '' ) ) );
 			$extra['allowNothing'] = 'select' === $type;
 		}
 		if ( 'checkbox' === $type ) {
@@ -139,12 +127,11 @@ final class PodsSource implements FieldSource {
 		return Field::describe( self::NAME . ':' . $settings['name'], self::NAME, $type, $label, $settings['name'], $extra );
 	}
 
-	/** The app type for a Pods field; its own type name when the app has none. */
-	private static function app_type( array $settings ): string {
-		$multiple = static fn( string $prefix ): bool => 'multi' === ( $settings[ $prefix . '_format_type' ] ?? 'single' );
+	private static function app_type_or_the_own_pods_type( array $settings ): string {
+		$takes_several = static fn( string $prefix ): bool => 'multi' === ( $settings[ $prefix . '_format_type' ] ?? 'single' );
 		return match ( $settings['type'] ) {
 			'pick' => match ( $settings['pick_object'] ?? '' ) {
-				'custom-simple' => $multiple( 'pick' )
+				'custom-simple' => $takes_several( 'pick' )
 					? ( 'checkbox' === ( $settings['pick_format_multi'] ?? '' ) ? 'checkbox' : 'select' )
 					: ( 'radio' === ( $settings['pick_format_single'] ?? '' ) ? 'radio' : 'select' ),
 				'post_type' => 'post_object',
@@ -152,13 +139,12 @@ final class PodsSource implements FieldSource {
 				'taxonomy' => 'taxonomy',
 				default => 'pick',
 			},
-			'file' => 'images' === ( $settings['file_type'] ?? '' ) && $multiple( 'file' ) ? 'gallery' : ( 'images' === ( $settings['file_type'] ?? '' ) ? 'image' : 'file' ),
-			default => self::TYPES[ $settings['type'] ] ?? $settings['type'],
+			'file' => 'images' === ( $settings['file_type'] ?? '' ) && $takes_several( 'file' ) ? 'gallery' : ( 'images' === ( $settings['file_type'] ?? '' ) ? 'image' : 'file' ),
+			default => self::APP_TYPE_BY_PODS_TYPE[ $settings['type'] ] ?? $settings['type'],
 		};
 	}
 
-	/** Why a field the app may have a type for still cannot be changed here, or null. */
-	private static function unsupported_reason( array $settings ): ?string {
+	private static function wordpress_only_reason( array $settings ): ?string {
 		if ( ! empty( $settings['repeatable'] ) ) {
 			return __( 'A field that can be repeated can only be changed in WordPress.', 'collections-dashboard' );
 		}
@@ -174,25 +160,19 @@ final class PodsSource implements FieldSource {
 		return null;
 	}
 
-	/**
-	 * The choices of a simple custom list: one per line, as "value|Label" or just "value".
-	 *
-	 * @return array<string, string>
-	 */
-	private static function choices( string $list ): array {
-		$choices = array();
-		foreach ( preg_split( '/\R/', trim( $list ) ) ?: array() as $line ) {
+	private static function custom_list_labels( string $value_label_lines ): array {
+		$labels_by_value = array();
+		foreach ( preg_split( '/\R/', trim( $value_label_lines ) ) ?: array() as $line ) {
 			if ( '' === trim( $line ) ) {
 				continue;
 			}
-			$parts                        = explode( '|', $line, 2 );
-			$choices[ trim( $parts[0] ) ] = trim( $parts[1] ?? $parts[0] );
+			$value_and_label                                = explode( '|', $line, 2 );
+			$labels_by_value[ trim( $value_and_label[0] ) ] = trim( $value_and_label[1] ?? $value_and_label[0] );
 		}
-		return $choices;
+		return $labels_by_value;
 	}
 
-	/** The pod that extends or creates a post type, if there is one. */
-	private static function pod( string $post_type ): ?object {
+	private static function pod_that_extends_or_creates( string $post_type ): ?object {
 		if ( ! self::is_active() ) {
 			return null;
 		}
@@ -202,17 +182,17 @@ final class PodsSource implements FieldSource {
 
 	private function item( int|string $object_id ): ?object {
 		$post_type = (string) get_post_type( (int) $object_id );
-		if ( ! $post_type || ! self::pod( $post_type ) ) {
+		if ( ! $post_type || ! self::pod_that_extends_or_creates( $post_type ) ) {
 			return null;
 		}
-		return $this->items[ $post_type . ':' . $object_id ] ??= pods( $post_type, (int) $object_id );
+		return $this->cached_pods_objects[ $post_type . ':' . $object_id ] ??= pods( $post_type, (int) $object_id );
 	}
 
 	public function read( array $field, int|string $object_id ): mixed {
 		$value = $this->item( $object_id )?->field( array( 'name' => $field['name'], 'output' => 'ids' ) );
 		if ( is_array( $value ) ) {
-			// A cleared list keeps one empty row.
-			return array_values( array_filter( $value, static fn( $item ) => '' !== $item && null !== $item ) );
+			$without_empty_rows = array_filter( $value, static fn( $item ) => '' !== $item && null !== $item );
+			return array_values( $without_empty_rows );
 		}
 		return false === $value || '' === $value ? null : $value;
 	}
@@ -229,7 +209,10 @@ final class PodsSource implements FieldSource {
 			default => $value,
 		};
 		$item->save( array( $field['name'] => $value ) );
-		// The next read must see the saved value.
-		unset( $this->items[ get_post_type( (int) $object_id ) . ':' . $object_id ] );
+		$this->forget_pods_object( $object_id );
+	}
+
+	private function forget_pods_object( int|string $object_id ): void {
+		unset( $this->cached_pods_objects[ get_post_type( (int) $object_id ) . ':' . $object_id ] );
 	}
 }

@@ -8,7 +8,6 @@ use CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\FieldValues;
 
-/** Options for a field that points to entries, terms or people. */
 final class ChoiceRoutes extends Routes {
 
 	public function __construct(
@@ -21,7 +20,7 @@ final class ChoiceRoutes extends Routes {
 	}
 
 	public function choices( WP_REST_Request $request ): array|WP_Error {
-		$field  = $this->find_field( (string) $request['field'] );
+		$field  = $this->find_form_field( (string) $request['field'] );
 		$search = sanitize_text_field( (string) ( $request['search'] ?? '' ) );
 		return match ( $field['type'] ?? null ) {
 			'terms', 'taxonomy' => self::terms( $field, $search ),
@@ -92,8 +91,7 @@ final class ChoiceRoutes extends Routes {
 		);
 	}
 
-	/** Finds a field, also inside groups and rows, but only among fields that are in a form. */
-	private function find_field( string $key ): ?array {
+	private function find_form_field( string $key ): ?array {
 		$sets = array(
 			...array_map( fn( string $post_type ) => $this->detector->fields( $post_type ), $this->entries->enabled_post_types() ),
 			...array_map( fn( array $single ) => $this->detector->single_fields( $single['name'] ), $this->detector->singles() ),

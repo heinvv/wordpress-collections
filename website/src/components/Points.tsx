@@ -2,13 +2,11 @@ import SectionTitle from './SectionTitle';
 import './Points.css';
 
 interface Props {
-	/** The part of the address after #, for links to this section. */
 	id?: string;
 	title: string;
 	points: Array<{ title: string; text: string }>;
 }
 
-/** A numbered row of short points. */
 export default function Points( { id, title, points }: Props ) {
 	return (
 		<section className="points" id={ id }>

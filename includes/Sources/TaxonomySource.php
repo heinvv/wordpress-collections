@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\Sources;
 
-/** Categories, tags and custom taxonomies of a post type, as one terms field each. */
 final class TaxonomySource implements FieldSource {
 
 	public const NAME = 'taxonomy';

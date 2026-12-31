@@ -31,7 +31,6 @@
 	text-transform: uppercase;
 }
 
-/* On a phone or tablet: logo and Download on one line, the menu below. */
 @media (max-width: 900px) {
 	.site-header__bar { justify-content: space-between; gap: 12px 10px; padding-block: 16px 12px; }
 	.site-header__menu { order: 1; flex-basis: 100%; gap: 4px clamp(12px, 4vw, 24px); }

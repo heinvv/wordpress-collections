@@ -1,8 +1,4 @@
 <?php
-/**
- * Checks giving and taking away access on the People page.
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/people.php
- */
 
 use CollectionsDashboard\People;
 use CollectionsDashboard\Role;

@@ -6,7 +6,6 @@ use CollectionsDashboard\MediaFolders\Folders;
 use CollectionsDashboard\MediaFolders\TableFolders;
 use CollectionsDashboard\Role;
 
-/** The folders of a media folder plugin: listed, filtered by, uploaded into and moved to. */
 final class MediaFoldersTest extends RestTestCase {
 
 	private int $first;

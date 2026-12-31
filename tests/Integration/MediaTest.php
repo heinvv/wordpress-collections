@@ -10,10 +10,6 @@ use CollectionsDashboard\Permissions;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 
-/**
- * "A wrong upload should not stay": files get their details, can be replaced in place,
- * and can be removed, but never while something still uses them.
- */
 final class MediaTest extends RestTestCase {
 
 	private int $image;
@@ -134,27 +130,26 @@ final class MediaTest extends RestTestCase {
 		$this->assertSame( 'Spring news', FieldValues::describe_media( $this->image )['uploadedTo']['title'] );
 	}
 
-	/** The names of the files the library lists with these filters. */
-	private function listed( array $filters ): array {
+	private function file_names_for_filters( array $filters ): array {
 		$request = new \WP_REST_Request( 'GET', self::ROUTES . '/media' );
 		$request->set_query_params( $filters );
 		return array_column( rest_do_request( $request )->get_data()['files'], 'id' );
 	}
 
 	public function test_the_library_filters_by_type_month_entry_and_uploader(): void {
-		$me       = get_current_user_id();
-		$pdf      = self::factory()->attachment->create( array( 'post_mime_type' => 'application/pdf', 'post_title' => 'Price list', 'file' => 'prices.pdf', 'post_date' => '2025-03-10 10:00:00', 'post_author' => $me ) );
-		$someone  = self::factory()->user->create();
-		$video    = self::factory()->attachment->create( array( 'post_mime_type' => 'video/mp4', 'post_title' => 'Tour', 'file' => 'tour.mp4', 'post_author' => $someone ) );
-		$post     = self::factory()->post->create();
+		$me      = get_current_user_id();
+		$pdf     = self::factory()->attachment->create( array( 'post_mime_type' => 'application/pdf', 'post_title' => 'Price list', 'file' => 'prices.pdf', 'post_date' => '2025-03-10 10:00:00', 'post_author' => $me ) );
+		$someone = self::factory()->user->create();
+		$video   = self::factory()->attachment->create( array( 'post_mime_type' => 'video/mp4', 'post_title' => 'Tour', 'file' => 'tour.mp4', 'post_author' => $someone ) );
+		$post    = self::factory()->post->create();
 		wp_update_post( array( 'ID' => $video, 'post_parent' => $post ) );
 		wp_update_post( array( 'ID' => $this->image, 'post_author' => $someone ) );
 
-		$this->assertSame( array( $pdf ), $this->listed( array( 'kind' => 'document' ) ) );
-		$this->assertSame( array( $video ), $this->listed( array( 'kind' => 'video' ) ) );
-		$this->assertSame( array( $pdf ), $this->listed( array( 'month' => '2025-03' ) ) );
-		$this->assertNotContains( $video, $this->listed( array( 'unattached' => '1' ) ), 'A file uploaded to an entry.' );
-		$this->assertSame( array( $pdf ), $this->listed( array( 'mine' => '1' ) ) );
+		$this->assertSame( array( $pdf ), $this->file_names_for_filters( array( 'kind' => 'document' ) ) );
+		$this->assertSame( array( $video ), $this->file_names_for_filters( array( 'kind' => 'video' ) ) );
+		$this->assertSame( array( $pdf ), $this->file_names_for_filters( array( 'month' => '2025-03' ) ) );
+		$this->assertNotContains( $video, $this->file_names_for_filters( array( 'unattached' => '1' ) ), 'A file uploaded to an entry.' );
+		$this->assertSame( array( $pdf ), $this->file_names_for_filters( array( 'mine' => '1' ) ) );
 
 		$request = new \WP_REST_Request( 'GET', self::ROUTES . '/media' );
 		$this->assertContains( '2025-03', rest_do_request( $request )->get_data()['months'] );

@@ -1,7 +1,3 @@
-/**
- * The settings screens of Collections in wp-admin (includes/AdminScreen.php): Permissions,
- * Setup and Appearance. Same theme and parts as the app; WordPress keeps its menu around them.
- */
 import { CacheProvider } from '@emotion/react';
 import GlobalStyles from '@mui/material/GlobalStyles';
 import ScopedCssBaseline from '@mui/material/ScopedCssBaseline';
@@ -18,8 +14,7 @@ import { adminStyleCache } from './scopedStyles';
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15000, retry: 1, refetchOnWindowFocus: false } } });
 
-/** The app's colour variables, without the rest of the app's baseline, which would restyle all of wp-admin. */
-const Variables = () => {
+const AppColourVariables = () => {
   const styles = useMemo(() => themeVariables(resolveTheme(savedThemeSettings())), []);
   return <GlobalStyles styles={styles} />;
 };
@@ -32,7 +27,7 @@ if (root) {
       <CacheProvider value={adminStyleCache}>
         <QueryClientProvider client={queryClient}>
           <AppThemeProvider>
-            <Variables />
+            <AppColourVariables />
             <ScopedCssBaseline>
               <MessageProvider>
                 <AdminScreens screen={adminConfig.screen ?? (root.dataset.screen as never)} />

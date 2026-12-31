@@ -20,7 +20,6 @@ const modes: { mode: Mode; label: string; icon: typeof LightIcon }[] = [
   { mode: 'dark', label: __('Dark', 'collections-dashboard'), icon: DarkIcon },
 ];
 
-/** Lets a person choose light, dark, or the mode of their device. The choice is kept in this browser. */
 export const ColorModeMenu = () => {
   const { mode, setMode } = useColorScheme();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);

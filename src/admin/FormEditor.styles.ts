@@ -1,7 +1,6 @@
 import { styled } from '@mui/material/styles';
 import { color, radius } from '../design/tokens';
 
-/** The editor inside a section, edge to edge, on a soft ground so the cards stand out as the form. */
 export const Editor = styled('div')(({ theme }) => ({
   margin: theme.spacing(0, -3, -3),
   borderTop: `1px solid ${color.line}`,
@@ -10,7 +9,6 @@ export const Editor = styled('div')(({ theme }) => ({
   [theme.breakpoints.down('md')]: { margin: theme.spacing(0, -2, -2) },
 }));
 
-/** The columns of the list, in a strip above the form. */
 export const ListStrip = styled('div')(({ theme }) => ({
   display: 'flex',
   flexWrap: 'wrap',
@@ -21,14 +19,12 @@ export const ListStrip = styled('div')(({ theme }) => ({
   [theme.breakpoints.down('md')]: { padding: theme.spacing(1.5, 2) },
 }));
 
-/** Which entry's form is shown, above everything else. */
 export const EntryBar = styled(ListStrip)(({ theme }) => ({ gap: theme.spacing(2), backgroundColor: color.background, '& > span': { flex: '1 1 260px', maxWidth: 560 } }));
 
 export const StripName = styled('span')(({ theme }) => ({ ...theme.typography.subtitle2, marginRight: theme.spacing(1) }));
 
 export const StripHint = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: color.textSecondary }));
 
-/** The form and, beside it, the side column, as data managers see them. Under each other on a narrow screen. */
 export const Columns = styled('div', { shouldForwardProp: (prop) => prop !== 'hasAside' })<{ hasAside: boolean }>(({ theme, hasAside }) => ({
   display: 'grid',
   gridTemplateColumns: hasAside ? 'minmax(0, 1fr) minmax(300px, 360px)' : 'minmax(0, 1fr)',
@@ -48,7 +44,6 @@ export const ColumnName = styled('h3')(({ theme }) => ({
   color: color.textSecondary,
 }));
 
-/** Where a field can be dropped in a column with no fields yet. */
 export const EmptyColumn = styled('div')(({ theme }) => ({
   ...theme.typography.body2,
   padding: theme.spacing(2),
@@ -79,7 +74,6 @@ export const Handle = styled('span')({
   '&:active': { cursor: 'grabbing' },
 });
 
-/** The field's name for data managers: a click renames it. */
 export const LabelButton = styled('button')(({ theme }) => ({
   ...theme.typography.subtitle2,
   display: 'inline-flex',
@@ -102,7 +96,6 @@ export const Was = styled('span')(({ theme }) => ({ ...theme.typography.caption,
 
 export const CardActions = styled('div')(({ theme }) => ({ display: 'flex', flex: 'none', alignItems: 'center', gap: theme.spacing(0.25), marginLeft: 'auto' }));
 
-/** In list, on or off: a small pill that is a toggle button. */
 export const ListToggle = styled('button')(({ theme }) => ({
   ...theme.typography.caption,
   fontWeight: 500,
@@ -118,14 +111,15 @@ export const ListToggle = styled('button')(({ theme }) => ({
   '&[aria-pressed="true"]': { borderColor: color.primary, backgroundColor: color.primary, color: color.primaryText },
 }));
 
-/** A drawing of the field as it is in the form; it does nothing. */
+const sampleHeights = { line: 36, text: 64, rich: 84, picture: 88, switch: 24 };
+const compactSampleHeights = { line: 32, text: 48, rich: 60, picture: 56, switch: 24 };
+
 export const Sample = styled('div', { shouldForwardProp: (prop) => prop !== 'kind' && prop !== 'compact' })<{ kind: 'line' | 'text' | 'rich' | 'picture' | 'switch'; compact?: boolean }>(({ theme, kind, compact }) => ({
   ...theme.typography.body2,
   display: 'flex',
   alignItems: kind === 'line' || kind === 'switch' ? 'center' : 'flex-start',
   justifyContent: kind === 'picture' ? 'center' : 'flex-start',
-  // Inside a group, smaller, so a group of many fields stays a card and not a page.
-  height: (compact ? { line: 32, text: 48, rich: 60, picture: 56, switch: 24 } : { line: 36, text: 64, rich: 84, picture: 88, switch: 24 })[kind],
+  height: (compact ? compactSampleHeights : sampleHeights)[kind],
   padding: kind === 'switch' ? 0 : theme.spacing(kind === 'line' ? 0 : 1, 1.25),
   boxSizing: 'border-box',
   border: kind === 'switch' || kind === 'picture' ? 0 : `1px solid ${color.lineStrong}`,
@@ -150,10 +144,8 @@ export const SwitchShape = styled('span')({ width: 34, height: 20, borderRadius:
 
 export const Note = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: color.textSecondary }));
 
-/** The field group a field comes from, and which entries that is for. */
 export const GroupLine = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: color.textSecondary, paddingLeft: theme.spacing(3.5) }));
 
-/** The fields inside a group: a frame, as the form draws one. A repeater's row has a softer ground. */
 export const InnerFrame = styled('div', { shouldForwardProp: (prop) => prop !== 'repeats' })<{ repeats: boolean }>(({ theme, repeats }) => ({
   display: 'flex',
   flexDirection: 'column',
@@ -168,10 +160,8 @@ export const Inner = styled('div')(({ theme }) => ({ display: 'flex', flexDirect
 
 export const InnerLabel = styled('span')(({ theme }) => ({ ...theme.typography.body2, fontWeight: 500, color: color.ink }));
 
-/** The name of a layout of flexible content, so it does not read as one of its fields. */
 export const LayoutName = styled('span')(({ theme }) => ({ ...theme.typography.caption, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase', color: color.textSecondary }));
 
-/** One layout of flexible content, with its fields. */
 export const Layout = styled('div')(({ theme }) => ({
   display: 'flex',
   flexDirection: 'column',
@@ -181,7 +171,6 @@ export const Layout = styled('div')(({ theme }) => ({
   borderRadius: theme.spacing(0.75),
 }));
 
-/** The form's Add row button, drawn: it does nothing here. */
 export const InnerAdd = styled('span')(({ theme }) => ({
   ...theme.typography.body2,
   alignSelf: 'flex-start',

@@ -9,7 +9,6 @@ use CollectionsDashboard\AppearanceAdmin;
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;
 
-/** The Appearance screen in wp-admin: the app's theme, brand, sign-in page, custom CSS and saved templates. The rules live in Appearance and AppearanceAdmin. */
 final class AppearanceRoutes extends AdminRoutes {
 
 	public function __construct(
@@ -52,27 +51,15 @@ final class AppearanceRoutes extends AdminRoutes {
 			'changedByCode'    => wp_json_encode( Appearance::theme() ) !== wp_json_encode( $stored['theme'] ),
 			'defaults'         => Appearance::defaults(),
 			'presets'          => $presets,
-			'previewUrl'       => add_query_arg( AppearanceAdmin::PREVIEW, '1', $this->settings->url( $this->preview_page() ) ),
+			'previewUrl'       => add_query_arg( AppearanceAdmin::PREVIEW, '1', $this->settings->url( $this->preview_entry_page() ) ),
 		);
 	}
 
-	/**
-	 * The page the Appearance preview opens: the edit page of the newest entry in the first
-	 * collection of the app's menu, since its fields show the most of the look. The app's start page when there is none.
-	 */
-	private function preview_page(): string {
-		$enabled = array_column( array_filter( $this->detector->collections(), static fn( array $collection ) => $collection['enabled'] ), 'name' );
-		/**
-		 * The entry the Appearance preview opens: a post ID, or 0 for the newest entry of the first collection.
-		 * An entry of a collection that is off is not opened.
-		 *
-		 * @since 0.1.0
-		 *
-		 * @param int $post_id 0.
-		 */
-		$chosen = (int) apply_filters( 'wpcollections_appearance_preview_entry', 0 );
-		if ( $chosen && in_array( get_post_type( $chosen ), $enabled, true ) ) {
-			return 'content/' . get_post_type( $chosen ) . '/' . $chosen;
+	private function preview_entry_page(): string {
+		$enabled_post_types       = array_column( array_filter( $this->detector->collections(), static fn( array $collection ) => $collection['enabled'] ), 'name' );
+		$entry_chosen_by_a_plugin = (int) apply_filters( 'wpcollections_appearance_preview_entry', 0 );
+		if ( $entry_chosen_by_a_plugin && in_array( get_post_type( $entry_chosen_by_a_plugin ), $enabled_post_types, true ) ) {
+			return 'content/' . get_post_type( $entry_chosen_by_a_plugin ) . '/' . $entry_chosen_by_a_plugin;
 		}
 		foreach ( $this->detector->collections() as $collection ) {
 			if ( ! $collection['enabled'] ) {
@@ -94,7 +81,6 @@ final class AppearanceRoutes extends AdminRoutes {
 		return '';
 	}
 
-	/** Expects theme (see Appearance::clean_theme), brand (logo, logoDark, name), login (the sign-in page) and, from people who may edit CSS, css. */
 	public function save_appearance( WP_REST_Request $request ): array|WP_Error {
 		$sent = array( 'theme' => (array) ( $request['theme'] ?? array() ) );
 		foreach ( array( 'brand', 'login' ) as $key ) {
@@ -108,7 +94,6 @@ final class AppearanceRoutes extends AdminRoutes {
 		return self::told( $this->appearance->save( $sent ) );
 	}
 
-	/** Saves the theme and CSS sent as a template with this name, replacing one with the same name. */
 	public function save_template( WP_REST_Request $request ): array|WP_Error {
 		$result = Appearance::save_template( (string) $request['name'], (array) ( $request['theme'] ?? array() ), is_string( $request['css'] ) ? $request['css'] : '' );
 		return self::told( is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Template saved.', 'collections-dashboard' ) ) );

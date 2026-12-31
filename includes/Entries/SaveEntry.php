@@ -8,7 +8,6 @@ use CollectionsDashboard\FieldValues;
 use CollectionsDashboard\Permissions;
 use CollectionsDashboard\StagedChanges;
 
-/** Keeps changes apart from the website. Only values that differ from the website are kept. */
 final class SaveEntry {
 
 	public function __construct(
@@ -20,7 +19,6 @@ final class SaveEntry {
 		private Permissions $permissions
 	) {}
 
-	/** Makes a draft with these values. Returns its item, or what is wrong with the values. */
 	public function create( string $post_type, array $values ): Item|\WP_Error {
 		if ( ! $this->permissions->can_create( $post_type ) ) {
 			return Permissions::forbidden();
@@ -48,10 +46,6 @@ final class SaveEntry {
 		return $error ?? $item;
 	}
 
-	/**
-	 * @param array<string, mixed> $values New values by field id. Fields that are left out keep their value.
-	 * @return \WP_Error|null What is wrong, or null when it was saved.
-	 */
 	public function save( Item $item, array $values, bool $is_new = false ): ?\WP_Error {
 		if ( ! $this->permissions->can( 'edit', $item->kind(), $item->id() ) ) {
 			return Permissions::forbidden();
@@ -59,7 +53,7 @@ final class SaveEntry {
 		$change       = $this->items->change( $item );
 		$is_first     = $change->is_empty();
 		$is_new       = $is_new || 'new' === $item->state( $change );
-		$fields       = $this->fields( $item, $is_new );
+		$fields       = $this->new_entry_form( $item, $is_new );
 		$labels       = array();
 		$after_saving = array();
 		$problems     = array();
@@ -86,17 +80,8 @@ final class SaveEntry {
 			$after_saving[ $field['key'] ] = $change->value( $field_id, static fn() => $live );
 		}
 
-		$problems += $this->problems( $fields, $change, $after_saving, $is_new, $problems );
-		/**
-		 * Lets a plugin add checks that look at several fields at once.
-		 *
-		 * @since 0.1.0
-		 *
-		 * @param array<string, string> $problems     Messages by field id.
-		 * @param array<int, array>     $fields       The fields of the entry.
-		 * @param array<string, mixed>  $after_saving The values by field key, as they would be after saving.
-		 */
-		$problems = (array) apply_filters( 'wpcollections_entry_problems', $problems, $fields, $after_saving, $item->kind(), $item->object_id() );
+		$problems += $this->problems_of_changed_fields( $fields, $change, $after_saving, $is_new, $problems );
+		$problems  = (array) apply_filters( 'wpcollections_entry_problems', $problems, $fields, $after_saving, $item->kind(), $item->object_id() );
 		if ( $problems ) {
 			return new \WP_Error(
 				'wpcollections_invalid',
@@ -113,21 +98,11 @@ final class SaveEntry {
 		if ( $labels || $is_created ) {
 			$this->staged_changes->add_history( $item->kind(), $item->id(), $is_created ? 'created' : 'saved', $is_new ? array() : $labels );
 		}
-		/**
-		 * Fires after a change was saved. It waits: nothing is on the website yet.
-		 *
-		 * @since 0.1.0
-		 *
-		 * @param string               $kind      entry or single.
-		 * @param int|string           $object_id The post id, or the options page's post id.
-		 * @param array<string, mixed> $values    Every value that now waits, by field id.
-		 */
 		do_action( 'wpcollections_saved', $item->kind(), $item->object_id(), $change->values );
 		return null;
 	}
 
-	/** The fields of the form. A new entry always has its status too, because saving it sets that. */
-	private function fields( Item $item, bool $is_new ): array {
+	private function new_entry_form( Item $item, bool $is_new ): array {
 		$fields = $this->form->fields( $item );
 		if ( $is_new && ! in_array( 'core:post_status', array_column( $fields, 'id' ), true ) ) {
 			$fields[] = array_column( $this->detector->fields( $item->collection() ), null, 'id' )['core:post_status'];
@@ -135,17 +110,11 @@ final class SaveEntry {
 		return $fields;
 	}
 
-	/**
-	 * Checks the fields that are shown and changed, or shown because of a change.
-	 *
-	 * @param array<string, string> $known Fields that already have a problem.
-	 * @return array<string, string> Messages by field id.
-	 */
-	private function problems( array $fields, Change $change, array $after_saving, bool $is_new, array $known ): array {
+	private function problems_of_changed_fields( array $fields, Change $change, array $after_saving, bool $is_new, array $problems_found_already ): array {
 		$problems = array();
 		$context  = Conditions::with_group_values( $fields, $after_saving );
 		foreach ( $fields as $field ) {
-			if ( isset( $known[ $field['id'] ] ) || ! $field['supported'] ) {
+			if ( isset( $problems_found_already[ $field['id'] ] ) || ! $field['supported'] ) {
 				continue;
 			}
 			$must_check = $is_new || $change->has( $field['id'] ) || Conditions::depend_on( $field, array_keys( $change->values ), $fields );

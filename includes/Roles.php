@@ -2,21 +2,10 @@
 
 namespace CollectionsDashboard;
 
-/**
- * Which WordPress roles may use the app, what each role may do with content,
- * and roles an administrator adds here.
- *
- * Only content capabilities are offered, so a role made here can never manage
- * plugins, themes, users or settings, nor place scripts (unfiltered_html).
- * The administrator role is never changed.
- */
 final class Roles {
 
-	private const CUSTOM_OPTION = 'wpcollections_custom_roles';
+	private const CUSTOM_ROLES_OPTION = 'wpcollections_custom_roles';
 
-	/**
-	 * @return array<string, array<string, string>> Capabilities offered per group, with what they mean.
-	 */
 	public static function capability_groups(): array {
 		return array(
 			__( 'Posts and other collections', 'collections-dashboard' ) => array(
@@ -50,16 +39,10 @@ final class Roles {
 		);
 	}
 
-	/** @return string[] */
 	public static function offered_capabilities(): array {
 		return array_merge( ...array_map( 'array_keys', array_values( self::capability_groups() ) ) );
 	}
 
-	/**
-	 * Roles shown on the Permissions page: all but the administrator's.
-	 *
-	 * @return array<string, array{name: string, label: string, access: bool, dashboard: string, people: int, custom: bool, fixed: bool}>
-	 */
 	public function all(): array {
 		$counts = count_users()['avail_roles'] ?? array();
 		$custom = $this->custom();
@@ -81,26 +64,18 @@ final class Roles {
 		return $roles;
 	}
 
-	/** @return string[] Roles added on the Permissions page. */
 	public function custom(): array {
-		return array_values( array_filter( (array) get_option( self::CUSTOM_OPTION, array() ), static fn( $name ) => is_string( $name ) && get_role( $name ) ) );
+		return array_values( array_filter( (array) get_option( self::CUSTOM_ROLES_OPTION, array() ), static fn( $name ) => is_string( $name ) && get_role( $name ) ) );
 	}
 
-	private static function editable( string $name ): ?\WP_Role {
+	private static function role_that_may_be_changed_here( string $name ): ?\WP_Role {
 		return 'administrator' === $name || Role::NAME === $name ? null : get_role( $name );
 	}
 
-	/**
-	 * Gives the listed roles access to the app and takes it from the others, and keeps
-	 * the WordPress dashboard open for the roles listed in $open_dashboards.
-	 *
-	 * @param string[] $names
-	 * @param string[] $open_dashboards
-	 */
 	public function set_access( array $names, array $open_dashboards = array() ): bool {
 		Role::set_role_dashboards( array_intersect( $open_dashboards, array_keys( $this->all() ) ) );
 		foreach ( array_keys( $this->all() ) as $name ) {
-			$role = self::editable( $name );
+			$role = self::role_that_may_be_changed_here( $name );
 			if ( ! $role ) {
 				continue;
 			}
@@ -113,13 +88,8 @@ final class Roles {
 		return true;
 	}
 
-	/**
-	 * Sets what a role may do with content. Capabilities that are not offered here stay as they are.
-	 *
-	 * @param string[] $granted
-	 */
 	public function set_capabilities( string $name, array $granted ): bool|\WP_Error {
-		$role = self::editable( $name );
+		$role = self::role_that_may_be_changed_here( $name );
 		if ( ! $role ) {
 			return new \WP_Error( 'wpcollections_role', __( 'This role cannot be changed here.', 'collections-dashboard' ) );
 		}
@@ -133,7 +103,6 @@ final class Roles {
 		return true;
 	}
 
-	/** Adds a role that starts with the content capabilities of another one, and access to the app. */
 	public function create( string $label, string $based_on ): string|\WP_Error {
 		$label = sanitize_text_field( $label );
 		$slug  = str_replace( '-', '_', sanitize_title( $label ) );
@@ -143,22 +112,21 @@ final class Roles {
 		if ( get_role( $slug ) || in_array( strtolower( $label ), array_map( 'strtolower', wp_roles()->get_names() ), true ) ) {
 			return new \WP_Error( 'wpcollections_role', __( 'A role with this name already exists.', 'collections-dashboard' ) );
 		}
-		$base         = 'administrator' === $based_on ? null : get_role( $based_on );
-		$capabilities = array(
+		$role_to_start_from = 'administrator' === $based_on ? null : get_role( $based_on );
+		$capabilities       = array(
 			'read'       => true,
 			Role::ACCESS => true,
 		);
 		foreach ( self::offered_capabilities() as $capability ) {
-			if ( $base && $base->has_cap( $capability ) ) {
+			if ( $role_to_start_from && $role_to_start_from->has_cap( $capability ) ) {
 				$capabilities[ $capability ] = true;
 			}
 		}
 		add_role( $slug, $label, $capabilities );
-		update_option( self::CUSTOM_OPTION, array_values( array_unique( array_merge( $this->custom(), array( $slug ) ) ) ), false );
+		update_option( self::CUSTOM_ROLES_OPTION, array_values( array_unique( array_merge( $this->custom(), array( $slug ) ) ) ), false );
 		return $slug;
 	}
 
-	/** Removes a role added here, once nobody has it any more. */
 	public function delete( string $name ): bool|\WP_Error {
 		if ( ! in_array( $name, $this->custom(), true ) ) {
 			return new \WP_Error( 'wpcollections_role', __( 'Only roles added here can be removed here.', 'collections-dashboard' ) );
@@ -167,7 +135,7 @@ final class Roles {
 			return new \WP_Error( 'wpcollections_role', __( 'Some people still have this role. Give them another role first.', 'collections-dashboard' ) );
 		}
 		remove_role( $name );
-		update_option( self::CUSTOM_OPTION, array_values( array_diff( $this->custom(), array( $name ) ) ), false );
+		update_option( self::CUSTOM_ROLES_OPTION, array_values( array_diff( $this->custom(), array( $name ) ) ), false );
 		return true;
 	}
 }

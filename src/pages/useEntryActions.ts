@@ -9,13 +9,11 @@ import type { ItemDetail } from '../types';
 import type { EntryForm } from './useEntryForm';
 import { useLeaveGuard } from './useLeaveGuard';
 
-/** What the person is asked to confirm. */
 type Question = 'none' | 'discard' | 'trash' | 'conflict';
 
 const scrollToFirstProblem = () =>
   window.requestAnimationFrame(() => document.querySelector('[role="alert"]')?.scrollIntoView({ block: 'center', behavior: 'smooth' }));
 
-/** Saves, publishes, discards and removes an entry, and tells the person how it went. */
 export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
   const navigate = useNavigate();
   const { tell, tellProblem } = useMessages();
@@ -42,9 +40,7 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
     tellProblem(problem);
   };
 
-  /** Returns the id of the saved entry, or null when it could not be saved. */
-  const store = async (): Promise<string | null> => {
-    // Checks from add-ons (wpCollections.registerCheck) first; the server checks again.
+  const saveAndReturnSavedId = async (): Promise<string | null> => {
     const problems = runChecks(form.values, { kind: detail.kind, id, collection: detail.collection, isNew });
     if (Object.keys(problems).length > 0) {
       form.setProblems(problems);
@@ -74,7 +70,7 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
   };
 
   const save = async () => {
-    const savedId = await store();
+    const savedId = await saveAndReturnSavedId();
     if (savedId) {
       tell(__('Saved. It is not on the website yet.', 'collections-dashboard'));
       openSaved(savedId);
@@ -82,7 +78,7 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
   };
 
   const publish = async (overwrite = false) => {
-    const savedId = overwrite ? id : await store();
+    const savedId = overwrite ? id : await saveAndReturnSavedId();
     if (!savedId) {
       return;
     }
@@ -152,7 +148,6 @@ export const useEntryActions = (detail: ItemDetail, form: EntryForm) => {
     conflictText,
     ask: setQuestion,
     closeQuestion,
-    /** Set while the person is asked whether to leave without saving. */
     blocker: guard.blocker,
   };
 };

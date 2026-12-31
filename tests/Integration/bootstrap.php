@@ -1,9 +1,4 @@
 <?php
-/**
- * Integration tests run inside the Docker site (`composer test:integration`), on the WordPress
- * test library from wp-phpunit, with ACF and this plugin loaded as on a real site.
- */
-
 $plugin_dir = dirname( __DIR__, 2 );
 
 require_once $plugin_dir . '/vendor/autoload.php';
@@ -11,19 +6,15 @@ require_once $plugin_dir . '/vendor/autoload.php';
 putenv( 'WP_PHPUNIT__TESTS_CONFIG=' . __DIR__ . '/wp-tests-config.php' );
 define( 'WP_TESTS_PHPUNIT_POLYFILLS_PATH', $plugin_dir . '/vendor/yoast/phpunit-polyfills' );
 
-/**
- * The main files of the SEO plugins to load, from WPC_SEO_PLUGINS: a comma-separated list of
- * yoast, rankmath and aioseo, or all.
- */
-function wpc_test_seo_plugins(): array {
-	$files  = array(
+function wpc_test_seo_plugin_files(): array {
+	$main_file_by_seo_plugin = array(
 		'yoast'    => 'wordpress-seo/wp-seo.php',
 		'rankmath' => 'seo-by-rank-math/rank-math.php',
 		'aioseo'   => 'all-in-one-seo-pack/all_in_one_seo_pack.php',
 	);
-	$chosen = getenv( 'WPC_SEO_PLUGINS' );
-	$chosen = false === $chosen || '' === $chosen ? 'yoast' : $chosen;
-	return 'all' === $chosen ? array_values( $files ) : array_values( array_intersect_key( $files, array_flip( array_map( 'trim', explode( ',', $chosen ) ) ) ) );
+	$seo_plugins_setting     = getenv( 'WPC_SEO_PLUGINS' );
+	$seo_plugins_setting     = false === $seo_plugins_setting || '' === $seo_plugins_setting ? 'yoast' : $seo_plugins_setting;
+	return 'all' === $seo_plugins_setting ? array_values( $main_file_by_seo_plugin ) : array_values( array_intersect_key( $main_file_by_seo_plugin, array_flip( array_map( 'trim', explode( ',', $seo_plugins_setting ) ) ) ) );
 }
 
 $tests_dir = getenv( 'WP_PHPUNIT__DIR' );
@@ -33,36 +24,32 @@ tests_add_filter(
 	'muplugins_loaded',
 	static function () use ( $plugin_dir ): void {
 		require WP_PLUGIN_DIR . '/advanced-custom-fields/acf.php';
-		// WooCommerce is optional: its tests are skipped when it is not installed.
-		if ( is_readable( WP_PLUGIN_DIR . '/woocommerce/woocommerce.php' ) ) {
+		$optional_woocommerce = WP_PLUGIN_DIR . '/woocommerce/woocommerce.php';
+		if ( is_readable( $optional_woocommerce ) ) {
 			define( 'WC_TAX_ROUNDING_MODE', 'auto' );
-			require WP_PLUGIN_DIR . '/woocommerce/woocommerce.php';
+			require $optional_woocommerce;
 		}
-		// Elementor is optional too: its tests are skipped when it is not installed.
-		if ( is_readable( WP_PLUGIN_DIR . '/elementor/elementor.php' ) ) {
-			require WP_PLUGIN_DIR . '/elementor/elementor.php';
+		$optional_elementor = WP_PLUGIN_DIR . '/elementor/elementor.php';
+		if ( is_readable( $optional_elementor ) ) {
+			require $optional_elementor;
 		}
-		// SEO plugins are optional as well, and only one fills the SEO tab, so a run loads the ones in
-		// WPC_SEO_PLUGINS (Yoast SEO by default). Their tests are skipped when theirs is not loaded.
-		foreach ( wpc_test_seo_plugins() as $file ) {
-			if ( is_readable( WP_PLUGIN_DIR . '/' . $file ) ) {
-				require WP_PLUGIN_DIR . '/' . $file;
+		foreach ( wpc_test_seo_plugin_files() as $file ) {
+			$optional_seo_plugin = WP_PLUGIN_DIR . '/' . $file;
+			if ( is_readable( $optional_seo_plugin ) ) {
+				require $optional_seo_plugin;
 			}
 		}
 		require $plugin_dir . '/collections-dashboard.php';
 	}
 );
 
-// WooCommerce needs its tables and its product types in the test database.
-tests_add_filter(
-	'setup_theme',
-	static function (): void {
-		if ( class_exists( 'WC_Install' ) ) {
-			\WC_Install::install();
-			$GLOBALS['wp_roles'] = null;
-			wp_roles();
-		}
+$install_woocommerce = static function (): void {
+	if ( class_exists( 'WC_Install' ) ) {
+		\WC_Install::install();
+		$GLOBALS['wp_roles'] = null;
+		wp_roles();
 	}
-);
+};
+tests_add_filter( 'setup_theme', $install_woocommerce );
 
 require $tests_dir . '/includes/bootstrap.php';

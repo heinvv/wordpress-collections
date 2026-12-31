@@ -13,11 +13,6 @@ use CollectionsDashboard\Entries\ReviewChanges;
 use CollectionsDashboard\Entries\SaveEntry;
 use CollectionsDashboard\Entries\TrashEntry;
 
-/**
- * Lists, opens, saves and publishes entries ("entry": a post) and options pages ("single").
- *
- * The one door for the REST routes and the abilities. Each task has its own class in Entries/.
- */
 final class Entries {
 
 	public const STATUSES = array( 'publish', 'draft', 'pending', 'private', 'future' );
@@ -43,17 +38,14 @@ final class Entries {
 		$this->trash_entry     = new TrashEntry( $staged_changes, $permissions );
 	}
 
-	/** @return string[] */
 	public function enabled_post_types(): array {
 		return $this->items->post_types();
 	}
 
-	/** Whether the entry exists here and the current person may at least look at it. */
 	public function is_available( string $kind, string $id ): bool {
 		return $this->items->is_available( $this->items->get( $kind, $id ) );
 	}
 
-	/** The first image field a collection has. */
 	public function image_field( array $fields ): ?array {
 		return ListEntries::image_field( $fields );
 	}
@@ -66,13 +58,11 @@ final class Entries {
 		return $this->open_entry->open( $this->items->get( $kind, $id ) );
 	}
 
-	/** @return array|\WP_Error The new entry as detail() gives it. */
 	public function create( string $post_type, array $values ): array|\WP_Error {
 		$item = $this->save_entry->create( $post_type, $values );
 		return is_wp_error( $item ) ? $item : $this->open_entry->open( $item );
 	}
 
-	/** @return array|\WP_Error The entry as detail() gives it. */
 	public function save( string $kind, string $id, array $values ): array|\WP_Error {
 		$item = $this->items->get( $kind, $id );
 		return $this->save_entry->save( $item, $values ) ?? $this->open_entry->open( $item );
@@ -86,7 +76,6 @@ final class Entries {
 		return $this->review_changes->count();
 	}
 
-	/** @return array{status: string, message?: string} */
 	public function publish( string $kind, string $id, bool $overwrite ): array {
 		return $this->publish_changes->publish( $this->items->get( $kind, $id ), $overwrite );
 	}

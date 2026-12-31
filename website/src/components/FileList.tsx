@@ -2,7 +2,6 @@ import './FileList.css';
 
 export interface DownloadFile { name: string; text: string; href: string }
 
-/** Files to download, one per line. */
 export default function FileList( { files }: { files: DownloadFile[] } ) {
 	return (
 		<ul className="plain-list file-list">

@@ -1,9 +1,4 @@
 <?php
-/**
- * Sample WooCommerce products for the local site, run by setup.sh: a simple product, one on
- * sale with a counted stock, one out of stock and a variable product (whose prices stay in
- * WooCommerce). Does nothing without WooCommerce or when products exist already.
- */
 
 if ( ! function_exists( 'wc_get_product' ) || get_posts( array( 'post_type' => 'product', 'post_status' => 'any', 'numberposts' => 1 ) ) ) {
 	return;

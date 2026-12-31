@@ -9,11 +9,11 @@ use CollectionsDashboard\Settings;
 use CollectionsDashboard\SetupAdmin;
 use CollectionsDashboard\Sources\SeoPlugins;
 
-/** The Setup screen in wp-admin: the app's address, and per collection whether it is on and its fields. The rules live in SetupAdmin. */
 final class SetupRoutes extends AdminRoutes {
 
-	/** How many entries Setup offers to show the form of. */
-	private const SETUP_ENTRIES = 100;
+	private const MAX_PREVIEW_ENTRIES = 100;
+
+	private const DEEPEST_NESTING_SETUP_DRAWS = 3;
 
 	public function __construct(
 		private Settings $settings,
@@ -83,42 +83,34 @@ final class SetupRoutes extends AdminRoutes {
 				'inForm'   => $field['inForm'],
 				'inList'   => $field['inList'],
 				'listable' => $field['listable'],
-				// A field on a tab of its own, such as SEO, stays on that tab.
 				'place'    => isset( $field['tab'] ) ? (string) $field['tab'] : ( FieldDetector::is_aside( $field ) ? 'aside' : 'main' ),
 				'fixed'    => 'core:post_title' === $field['id'],
-				// The field group it comes from, such as an ACF field group, and which entries that is for.
 				'group'    => (string) ( $field['group'] ?? '' ),
 				'where'    => (string) ( $field['groupWhere'] ?? '' ),
-			) + self::inside( $field );
+			) + self::nested_fields_for_setup( $field );
 		}
+		$seo_switch = $this->setup->offers_seo_tab( $name ) ? $this->settings->has_seo_tab( $name ) : null;
 		return array(
 			'name'      => $name,
 			'label'     => $items[ $name ]['label'],
 			'enabled'   => $items[ $name ]['enabled'],
 			'single'    => str_starts_with( $name, 'options:' ),
-			// Null when the SEO tab cannot be offered: no SEO plugin is active, or it has no box for this collection.
-			'seo'       => $this->setup->offers_seo_tab( $name ) ? $this->settings->has_seo_tab( $name ) : null,
-			// The SEO plugin whose fields are on the tab, for the switch.
+			'seo'       => $seo_switch,
 			'seoPlugin' => SeoPlugins::label(),
 			'fields'    => $fields,
-			// Entries to show the form of, as each gets only the field groups that apply to it.
-			'entries'   => str_starts_with( $name, 'options:' ) ? array() : $this->entries_of( $name ),
+			'entries'   => str_starts_with( $name, 'options:' ) ? array() : $this->entries_to_show_the_form_of( $name ),
 		);
 	}
 
-	/**
-	 * The fields inside a group, repeater or flexible content field, and the layouts of flexible content,
-	 * with only what the Setup screen draws: their label, type and own fields.
-	 */
-	private static function inside( array $field, int $depth = 0 ): array {
+	private static function nested_fields_for_setup( array $field, int $depth = 0 ): array {
 		$inner = array();
-		if ( $depth > 3 ) {
+		if ( $depth > self::DEEPEST_NESTING_SETUP_DRAWS ) {
 			return $inner;
 		}
 		$describe = static fn( array $sub_field ) => array(
 			'label' => (string) $sub_field['label'],
 			'type'  => str_replace( '_', ' ', (string) $sub_field['type'] ),
-		) + self::inside( $sub_field, $depth + 1 );
+		) + self::nested_fields_for_setup( $sub_field, $depth + 1 );
 		if ( ! empty( $field['subFields'] ) ) {
 			$inner['subFields'] = array_map( $describe, $field['subFields'] );
 		}
@@ -134,13 +126,12 @@ final class SetupRoutes extends AdminRoutes {
 		return $inner;
 	}
 
-	/** @return array<int, array{id: int, title: string}> */
-	private function entries_of( string $post_type ): array {
+	private function entries_to_show_the_form_of( string $post_type ): array {
 		$ids = get_posts(
 			array(
 				'post_type'      => $post_type,
 				'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
-				'posts_per_page' => self::SETUP_ENTRIES,
+				'posts_per_page' => self::MAX_PREVIEW_ENTRIES,
 				'orderby'        => array(
 					'menu_order' => 'ASC',
 					'title'      => 'ASC',
@@ -157,10 +148,6 @@ final class SetupRoutes extends AdminRoutes {
 		);
 	}
 
-	/**
-	 * The fields one entry gets: ACF groups apply to some entries only, such as one page or
-	 * one template, the same way the WordPress editor decides it.
-	 */
 	public function setup_entry( WP_REST_Request $request ): array|WP_Error {
 		$name = (string) $request['name'];
 		$id   = (int) $request['id'];
@@ -173,7 +160,6 @@ final class SetupRoutes extends AdminRoutes {
 		);
 	}
 
-	/** Expects enabled, optionally seo, and fields in the order of the form, each with id, form, list, label and place. */
 	public function save_setup_collection( WP_REST_Request $request ): array|WP_Error {
 		$fields = array();
 		foreach ( (array) ( $request['fields'] ?? array() ) as $field ) {

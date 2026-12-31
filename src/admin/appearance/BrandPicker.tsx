@@ -14,12 +14,10 @@ interface MediaFrame {
 
 declare global {
   interface Window {
-    /** The media library of wp-admin, loaded on the Appearance page (AppearanceAdmin::enqueue). */
     wp?: { media?: (options: { title: string; button: { text: string }; library: { type: string }; multiple: boolean }) => MediaFrame };
   }
 }
 
-/** Opens the media library to pick an image, and gives its id and the address of a version in this size. */
 export const chooseImage = (title: string, onChoose: (id: number, url: string) => void, size: 'thumbnail' | 'large' = 'thumbnail') => {
   const frame = window.wp?.media?.({ title, button: { text: __('Use this image', 'collections-dashboard') }, library: { type: 'image' }, multiple: false });
   if (!frame) {
@@ -53,7 +51,6 @@ const LogoChoice = ({ label, isDark, image, fallback, onChoose, onRemove }: { la
   </Choice>
 );
 
-/** The name and logos at the top of the app's sidebar; without them it shows the site's title and icon. */
 export const BrandPicker = ({ brand, images, site, onChange }: { brand: Brand; images: Images; site: { name: string; icon: string | null }; onChange: (brand: Brand, images: Images) => void }) => {
   const choose = (key: 'logo' | 'logoDark', title: string) => chooseImage(title, (id, url) => onChange({ ...brand, [key]: id }, { ...images, [key]: url }));
   const remove = (key: 'logo' | 'logoDark') => onChange({ ...brand, [key]: 0 }, { ...images, [key]: null });

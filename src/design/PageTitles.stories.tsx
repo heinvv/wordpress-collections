@@ -5,11 +5,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import { color, radius } from './tokens';
 
-/**
- * A comparison, kept so the choice can be checked again: the page title as it was (24/600)
- * next to the lighter, larger one the app uses now (28/500). Body text stays at 14 px.
- */
-const options = [
+const pageTitleAsItWasAndAsItIsNow = [
   { name: 'Before: 24 px, weight 600', style: { fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em' } },
   { name: 'Now: 30 px, weight 500', style: { fontSize: 30, fontWeight: 500, letterSpacing: '-0.02em' } },
 ];
@@ -55,7 +51,7 @@ const EntryHeader = ({ title, id }: { title: React.CSSProperties; id: string }) 
 
 const Comparison = () => (
   <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: 2 }}>
-    {options.map((option) => (
+    {pageTitleAsItWasAndAsItIsNow.map((option) => (
       <Box key={option.name} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Typography variant="code" color="text.secondary">
           {option.name}

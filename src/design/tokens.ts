@@ -1,4 +1,3 @@
-/** Colours in light mode. Styles use `color` below, which follows the chosen mode. */
 export const lightColor = {
   ink: '#18181b',
   inkHover: '#333338',
@@ -25,7 +24,6 @@ export const lightColor = {
 
 export type ColorToken = keyof typeof lightColor;
 
-/** The same colours in dark mode: near-black surfaces, light ink, a brighter amber. */
 export const darkColor: Record<ColorToken, string> = {
   ink: '#ececee',
   inkHover: '#d4d4d8',
@@ -52,17 +50,11 @@ export const darkColor: Record<ColorToken, string> = {
 
 const variableName = (token: string) => `--wpc-${token.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 
-/** The colours of one mode as CSS custom properties, such as `--wpc-line-strong`. */
 export const colorVariables = (values: Record<ColorToken, string>) =>
   Object.fromEntries(Object.entries(values).map(([token, value]) => [variableName(token), value]));
 
-/** Colours for styles. Each is a CSS variable, so it changes with light and dark mode. */
 export const color = Object.fromEntries(Object.keys(lightColor).map((token) => [token, `var(${variableName(token)})`])) as Record<ColorToken, string>;
 
-/**
- * MUI's own palette variables, pointed at ours, so CSS that sets a `--wpc-*` colour (custom CSS,
- * an add-on stylesheet) also reaches MUI components. MUI writes them from hex values first.
- */
 export const muiColorAliases = {
   '--mui-palette-primary-main': color.primary,
   '--mui-palette-primary-dark': color.primaryHover,
@@ -86,7 +78,6 @@ export const font = {
   code: '"Geist Mono", ui-monospace, monospace',
 } as const;
 
-/** Corner radius in pixels, as the default theme has them. A theme can change them (src/design/themes.ts). */
 export const radiusDefaults = {
   tag: 4,
   item: 6,
@@ -99,11 +90,9 @@ export type RadiusToken = keyof typeof radiusDefaults;
 
 const radiusVariableName = (token: string) => `--wpc-radius-${token}`;
 
-/** The radius of one theme as CSS custom properties, such as `--wpc-radius-control`. */
 export const radiusVariables = (values: Record<RadiusToken, number>) =>
   Object.fromEntries(Object.entries(values).map(([token, value]) => [radiusVariableName(token), `${value}px`]));
 
-/** Corner radius for styles. Each is a CSS variable, so it follows the chosen theme. */
 export const radius = Object.fromEntries(Object.keys(radiusDefaults).map((token) => [token, `var(${radiusVariableName(token)})`])) as Record<RadiusToken, string>;
 
 export const size = {

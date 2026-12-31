@@ -4,23 +4,21 @@ namespace CollectionsDashboard\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 
-/**
- * The hooks are the public API: docs/DEVELOPERS.md lists them for add-on developers.
- * This keeps that list and the code in step.
- */
 #[CoversNothing]
 final class HooksDocumentedTest extends TestCase {
 
-	private static function root(): string {
+	private const HOOK_FIRED_IN_CODE = "/(?:apply_filters|do_action)\(\s*'(wpcollections_[a-z_]+)'/";
+
+	private const HOOK_ROW_IN_THE_REFERENCE = '/^\| (?:Action|Filter) `(wpcollections_[a-z_]+)` \|(?:.*\|)? (?<since>\d+\.\d+\.\d+) \|$/m';
+
+	private static function repository_root(): string {
 		return dirname( __DIR__, 2 );
 	}
 
-	/** @return string[] Every wpcollections_ hook the plugin fires. */
-	private static function hooks_in_code(): array {
-		$files = self::files();
+	private static function hooks_fired_in_code(): array {
 		$hooks = array();
-		foreach ( $files as $file ) {
-			preg_match_all( "/(?:apply_filters|do_action)\(\s*'(wpcollections_[a-z_]+)'/", (string) file_get_contents( $file ), $matches );
+		foreach ( self::php_files_that_may_fire_hooks() as $file ) {
+			preg_match_all( self::HOOK_FIRED_IN_CODE, (string) file_get_contents( $file ), $matches );
 			$hooks = array_merge( $hooks, $matches[1] );
 		}
 		$hooks = array_values( array_unique( $hooks ) );
@@ -28,9 +26,8 @@ final class HooksDocumentedTest extends TestCase {
 		return $hooks;
 	}
 
-	/** @return string[] The PHP files that may fire hooks. */
-	private static function files(): array {
-		$root  = self::root();
+	private static function php_files_that_may_fire_hooks(): array {
+		$root  = self::repository_root();
 		$files = array( $root . '/collections-dashboard.php' );
 		foreach ( array( 'includes', 'templates' ) as $folder ) {
 			$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $root . '/' . $folder, \FilesystemIterator::SKIP_DOTS ) );
@@ -43,38 +40,23 @@ final class HooksDocumentedTest extends TestCase {
 		return $files;
 	}
 
-	public function test_every_hook_says_since_when_it_is_there(): void {
-		$missing = array();
-		foreach ( self::files() as $file ) {
-			$lines = explode( "\n", (string) file_get_contents( $file ) );
-			foreach ( $lines as $number => $line ) {
-				if ( ! preg_match( "/(?:apply_filters|do_action)\(\s*'(wpcollections_[a-z_]+)'/", $line, $match ) ) {
-					continue;
-				}
-				$above = implode( "\n", array_slice( $lines, max( 0, $number - 15 ), min( 15, $number ) ) );
-				// A hook fired in a second place points to where it is documented.
-				$docblock = substr( $above, (int) strrpos( $above, '/**' ) );
-				if ( ! str_contains( $docblock, '@since' ) && ! str_contains( $docblock, 'is documented in' ) ) {
-					$missing[] = $match[1] . ' in ' . basename( $file ) . ':' . ( $number + 1 );
-				}
-			}
-		}
-		$this->assertSame( array(), $missing, 'Give these hooks a docblock with @since.' );
+	private static function hooks_in_reference_with_since(): array {
+		preg_match_all( self::HOOK_ROW_IN_THE_REFERENCE, (string) file_get_contents( self::repository_root() . '/docs/DEVELOPERS.md' ), $matches );
+		return $matches[1];
 	}
 
 	public function test_the_code_fires_hooks(): void {
-		$this->assertContains( 'wpcollections_fields', self::hooks_in_code() );
+		$this->assertContains( 'wpcollections_fields', self::hooks_fired_in_code() );
 	}
 
 	public function test_every_hook_in_the_reference_is_in_the_code(): void {
-		preg_match_all( '/^\| (?:Action|Filter) `(wpcollections_[a-z_]+)`/m', (string) file_get_contents( self::root() . '/docs/DEVELOPERS.md' ), $matches );
-		$this->assertNotEmpty( $matches[1] );
-		$this->assertSame( array(), array_values( array_diff( $matches[1], self::hooks_in_code() ) ), 'These hooks are in docs/DEVELOPERS.md but no longer in the code.' );
+		$hooks_in_the_reference = self::hooks_in_reference_with_since();
+		$this->assertNotEmpty( $hooks_in_the_reference );
+		$this->assertSame( array(), array_values( array_diff( $hooks_in_the_reference, self::hooks_fired_in_code() ) ), 'These hooks are in docs/DEVELOPERS.md but no longer in the code.' );
 	}
 
-	public function test_every_hook_in_the_code_is_documented(): void {
-		$docs = implode( "\n", array_map( 'file_get_contents', glob( self::root() . '/docs/*.md' ) ) );
-		$missing = array_values( array_filter( self::hooks_in_code(), static fn( string $hook ) => ! str_contains( $docs, '`' . $hook . '`' ) ) );
-		$this->assertSame( array(), $missing, 'Add these hooks to the reference in docs/DEVELOPERS.md.' );
+	public function test_every_hook_in_the_code_is_in_the_reference_with_since_when(): void {
+		$hooks_missing_from_the_reference = array_values( array_diff( self::hooks_fired_in_code(), self::hooks_in_reference_with_since() ) );
+		$this->assertSame( array(), $hooks_missing_from_the_reference, 'Add these hooks to the reference in docs/DEVELOPERS.md, with the version they came in.' );
 	}
 }

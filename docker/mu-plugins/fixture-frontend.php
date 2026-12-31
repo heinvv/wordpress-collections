@@ -1,12 +1,7 @@
 <?php
 /**
- * Test fixture: shows "Field test" entries on the website, so a change made in Collections
- * can be checked on the page after publishing.
- *
- * - A block template for single "Field test" entries. Simple fields are shown with core blocks
- *   bound to ACF through the Block Bindings API, the way a site builder would do it in Gutenberg.
- * - The [field_test_values] shortcode lists every ACF field of the entry with the value ACF
- *   returns (formatted), including groups, repeaters, flexible content and galleries.
+ * Plugin Name: Fixture: front end
+ * Description: Shows "Field test" entries on the website, so a change made in Collections can be checked on the page after publishing: a block template that binds simple fields to ACF through the Block Bindings API, and the [field_test_values] shortcode that lists every ACF field of the entry with the formatted value ACF returns.
  */
 
 add_shortcode(
@@ -16,7 +11,6 @@ add_shortcode(
 		if ( ! $post_id || ! function_exists( 'acf_get_field_groups' ) ) {
 			return '<p>ACF is not active.</p>';
 		}
-		// Every field of every group on this entry, also the empty ones, with ACF's formatted value.
 		$html = '';
 		foreach ( acf_get_field_groups( array( 'post_id' => $post_id ) ) as $group ) {
 			$fields = array();
@@ -29,14 +23,13 @@ add_shortcode(
 	}
 );
 
-/** A table of fields with their values; $values holds the values by field name, or null to use $field['value']. */
-function wpc_dev_field_table( array $fields, ?array $values = null ): string {
+function wpc_dev_field_table( array $fields, ?array $values_by_field_name = null ): string {
 	$rows = '';
 	foreach ( $fields as $field ) {
 		if ( in_array( $field['type'], array( 'tab', 'accordion', 'message', 'separator' ), true ) ) {
 			continue;
 		}
-		$value = null === $values ? ( $field['value'] ?? null ) : ( $values[ $field['name'] ] ?? null );
+		$value = null === $values_by_field_name ? ( $field['value'] ?? null ) : ( $values_by_field_name[ $field['name'] ] ?? null );
 		$rows .= sprintf(
 			'<tr><th scope="row" style="text-align:left;vertical-align:top;padding:.4em 1em .4em 0;width:30%%">%s<br><small style="opacity:.6">%s</small></th><td style="padding:.4em 0" data-field="%s">%s</td></tr>',
 			esc_html( $field['label'] ),
@@ -48,7 +41,6 @@ function wpc_dev_field_table( array $fields, ?array $values = null ): string {
 	return '<table style="width:100%;border-collapse:collapse"><tbody>' . $rows . '</tbody></table>';
 }
 
-/** One value as HTML, from what get_field() returns for the field. */
 function wpc_dev_field_value( array $field, mixed $value ): string {
 	if ( null === $value || '' === $value || false === $value && 'true_false' !== $field['type'] || array() === $value ) {
 		return '<span style="opacity:.5">—</span>';
@@ -66,7 +58,8 @@ function wpc_dev_field_value( array $field, mixed $value ): string {
 		case 'wysiwyg':
 			return wp_kses_post( $value );
 		case 'oembed':
-			return $value; // HTML from the embed provider, as the theme would print it.
+			$embed_html = $value;
+			return $embed_html;
 		case 'textarea':
 			return wp_kses_post( wpautop( (string) $value ) );
 		case 'image':
@@ -119,7 +112,7 @@ add_action(
 		if ( ! function_exists( 'register_block_template' ) ) {
 			return;
 		}
-		$bound = static fn( string $block, string $field, string $text = '' ): string => sprintf(
+		$bound   = static fn( string $block, string $field, string $text = '' ): string => sprintf(
 			'<!-- wp:%1$s {"metadata":{"bindings":{"content":{"source":"acf/field","args":{"key":"%2$s"}}},"name":"%2$s"}} --><%3$s>%4$s</%3$s><!-- /wp:%1$s -->',
 			$block,
 			$field,

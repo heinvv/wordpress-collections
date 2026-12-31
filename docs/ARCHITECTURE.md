@@ -58,7 +58,17 @@ Collections edits two kinds of items: posts ("entry") and ACF options pages ("si
 - **Fields are arrays, not objects.** Filters such as `wpcollections_fields` hand them to other plugins, and the app gets them as JSON. `Sources\Field::describe()` makes sure every key is there.
 - **No `Domain`, `Application` and `Infrastructure` folders.** The layers are there, under names that say what they do. `Sources` and `FieldTypes` are also part of what add-ons use, so moving them would break those.
 - **`StagedChanges` is one class for posts and options pages.** It only reads and writes, and nothing else depends on where. A second way of storing changes would be the moment to put an interface in front of it.
+- **The data manager role has no WordPress editing capabilities.** Everything it may do goes through the plugin's own REST routes, so wp-admin, the core REST API and XML-RPC stay closed to it. The role stays when the plugin is switched off, so nobody loses their only role, and the default access is not given again when it comes back on.
+- **Roles made on the Permissions page only get content capabilities.** They can never manage plugins, themes, users or settings, or add scripts (`unfiltered_html`). The administrator role is never changed.
+- **Publishing clears Elementor's cache of every page.** Elementor keeps the finished HTML of most widgets and only clears it when someone saves in Elementor. A field shown through a shortcode, such as `[acf field="heading"]` in a Heading widget, would stay old, and a page can show the fields of another page or an options page.
 - **No Composer packages in the plugin.** The autoloader in `collections-dashboard.php` finds classes by namespace, as PSR-4 does. Composer is for development only.
+
+## The build
+
+- `app.js` and `admin.js` are loaded by PHP with `?ver=`; the chunks they load have a hash in their name, so a release is always fresh. React gets a chunk of its own that browsers keep between releases, and code that two or more pages use goes into one shared chunk.
+- A lazy page chunk must never import `app.js`: the browser treats `app.js?ver=…` and `app.js` as two modules, so the app would start twice. `scripts/check-build.mjs` fails the build when that happens. Keep such code in a module that the pages import.
+- `__()` and its friends become calls on WordPress's own `window.wp.i18n`, which `includes/Translations.php` fills with the translations. The minifier leaves `.__` alone, so WordPress.org still finds every text in the built files.
+- Storybook has a React of its own and no WordPress, so texts there come from `@wordpress/i18n` itself, untranslated. Only the app shares its React with add-ons (`build/react.js`).
 
 ## Tests
 

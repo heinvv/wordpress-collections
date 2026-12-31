@@ -10,7 +10,6 @@ interface RowToolbarProps {
   isFirst: boolean;
   isLast: boolean;
   canRemove: boolean;
-  /** False for lists whose order is not kept, such as meta stored as several rows. */
   canMove?: boolean;
   onMove: (distance: -1 | 1) => void;
   onRemove: () => void;

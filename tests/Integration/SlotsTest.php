@@ -4,9 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Slots;
 
-/**
- * Sites and agencies add their own content to places in the app.
- */
 final class SlotsTest extends \WP_UnitTestCase {
 
 	public function set_up(): void {

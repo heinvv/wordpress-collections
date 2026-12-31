@@ -1,11 +1,4 @@
 <?php
-/**
- * The sign-in page (includes/SignInPage.php), drawn by src/sign-in in the app's theme.
- *
- * @var CollectionsDashboard\Settings $settings
- * @var array                         $page What the page shows and where its form goes.
- * @var string                        $css  Custom CSS for this page.
- */
 
 defined( 'ABSPATH' ) || exit;
 
@@ -26,7 +19,6 @@ CollectionsDashboard\Translations::attach( 'collections-dashboard-react' );
 	<meta name="color-scheme" content="light dark">
 	<meta name="robots" content="noindex, nofollow">
 	<script>
-		/* The light or dark mode chosen in the app, before the page draws. Same key as src/theme.ts. */
 		( function () {
 			var mode = 'system';
 			try { mode = localStorage.getItem( 'collections-dashboard-mode' ) || mode; } catch ( e ) {}
@@ -50,7 +42,6 @@ CollectionsDashboard\Translations::attach( 'collections-dashboard-react' );
 	wp_script_modules()->print_import_map();
 	wp_script_modules()->print_enqueued_script_modules();
 
-	// The app's custom CSS, for its colour variables, then the page's own. See docs/THEMES.md.
 	foreach ( array( 'wpcollections-custom-css' => CollectionsDashboard\Appearance::custom_css(), 'wpcollections-sign-in-css' => $css ) as $wpcollections_id => $wpcollections_css ) {
 		echo '<style id="' . esc_attr( $wpcollections_id ) . '">' . wp_strip_all_tags( $wpcollections_css ) . '</style>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSS, tags stripped as for Additional CSS.
 	}

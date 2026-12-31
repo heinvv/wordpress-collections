@@ -2,9 +2,6 @@
 
 namespace CollectionsDashboard;
 
-/**
- * Serves the app on its own address, without the theme or the dashboard around it.
- */
 final class Screen {
 
 	private SignInPage $sign_in;
@@ -27,10 +24,6 @@ final class Screen {
 		return trim( rawurldecode( $request_path ), '/' );
 	}
 
-	/**
-	 * Forgotten passwords used to live on the app's own address. Links in older emails and
-	 * bookmarks go to WordPress's screens for them instead.
-	 */
 	private function send_old_addresses_to_wordpress( string $view ): void {
 		$target = match ( $view ) {
 			'sign-out'            => wp_login_url( $this->settings->url() ),

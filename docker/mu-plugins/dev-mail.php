@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Dev mail
- * Description: Sends every email to Mailpit (http://localhost:8892). Only for the Docker dev site.
+ * Description: Sends every email to Mailpit (http://localhost:8892), from wordpress@example.com because PHPMailer refuses wordpress@localhost. Only for the Docker dev site.
  */
 
 add_action(
@@ -14,5 +14,4 @@ add_action(
 	}
 );
 
-// "wordpress@localhost" is not a valid address, so PHPMailer refuses to send.
 add_filter( 'wp_mail_from', static fn() => 'wordpress@example.com' );

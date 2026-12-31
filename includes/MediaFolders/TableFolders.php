@@ -2,17 +2,11 @@
 
 namespace CollectionsDashboard\MediaFolders;
 
-/**
- * Folders a plugin keeps in tables of its own: one of folders, and one that links files to them.
- * FileBird and Real Media Library work this way.
- */
 final class TableFolders implements FolderSource {
 
-	/**
-	 * @param string $constant A constant its plugin defines, to know it is active.
-	 * @param array  $tables   folders, id, name, parent (the folders table and its columns) and links, folder, file (the link table and its columns), without the prefix.
-	 */
-	public function __construct( private string $constant, private array $tables ) {}
+	private const NO_ATTACHMENT_ID = 0;
+
+	public function __construct( private string $constant_its_plugin_defines, private array $unprefixed_table_and_column_names ) {}
 
 	public static function filebird(): self {
 		return new self(
@@ -45,23 +39,25 @@ final class TableFolders implements FolderSource {
 	}
 
 	public function is_active(): bool {
-		global $wpdb;
-		if ( ! defined( $this->constant ) ) {
+		if ( ! defined( $this->constant_its_plugin_defines ) ) {
 			return false;
 		}
-		// Its table can be read: the plugin is set up.
+		return $this->folders_table_is_readable();
+	}
+
+	private function folders_table_is_readable(): bool {
+		global $wpdb;
 		$errors = $wpdb->suppress_errors( true );
-		$wpdb->query( "SELECT 1 FROM `{$wpdb->prefix}{$this->tables['folders']}` LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "SELECT 1 FROM `{$wpdb->prefix}{$this->unprefixed_table_and_column_names['folders']}` LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$wpdb->suppress_errors( $errors );
 		return '' === $wpdb->last_error;
 	}
 
 	public function folders(): array {
 		global $wpdb;
-		$t = $this->tables;
-		// Table and column names are fixed in this class, not input.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$rows = $wpdb->get_results( "SELECT `{$t['id']}` AS id, `{$t['name']}` AS name, `{$t['parent']}` AS parent FROM `{$wpdb->prefix}{$t['folders']}` ORDER BY `{$t['name']}`", ARRAY_A );
+		$names = $this->unprefixed_table_and_column_names;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column names are fixed in this class, not input.
+		$rows = $wpdb->get_results( "SELECT `{$names['id']}` AS id, `{$names['name']}` AS name, `{$names['parent']}` AS parent FROM `{$wpdb->prefix}{$names['folders']}` ORDER BY `{$names['name']}`", ARRAY_A );
 		return Folders::in_tree_order(
 			array_map(
 				static fn( array $row ) => array(
@@ -76,23 +72,22 @@ final class TableFolders implements FolderSource {
 
 	public function query_args( int $folder ): array {
 		global $wpdb;
-		$t   = $this->tables;
-		$ids = Folders::with_subfolders( $this->folders(), $folder );
-		$in  = implode( ',', array_map( 'intval', $ids ) );
+		$names = $this->unprefixed_table_and_column_names;
+		$ids   = Folders::with_subfolders( $this->folders(), $folder );
+		$in    = implode( ',', array_map( 'intval', $ids ) );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$files = $wpdb->get_col( "SELECT `{$t['file']}` FROM `{$wpdb->prefix}{$t['links']}` WHERE `{$t['folder']}` IN ({$in})" );
-		// No files: an ID that is never an attachment, so the query finds nothing.
-		return array( 'post__in' => $files ? array_map( 'intval', $files ) : array( 0 ) );
+		$files = $wpdb->get_col( "SELECT `{$names['file']}` FROM `{$wpdb->prefix}{$names['links']}` WHERE `{$names['folder']}` IN ({$in})" );
+		return array( 'post__in' => $files ? array_map( 'intval', $files ) : array( self::NO_ATTACHMENT_ID ) );
 	}
 
 	public function move( array $attachment_ids, int $folder ): void {
 		global $wpdb;
-		$t     = $this->tables;
-		$links = $wpdb->prefix . $t['links'];
+		$names = $this->unprefixed_table_and_column_names;
+		$links = $wpdb->prefix . $names['links'];
 		foreach ( array_map( 'intval', $attachment_ids ) as $attachment_id ) {
-			$wpdb->delete( $links, array( $t['file'] => $attachment_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+			$wpdb->delete( $links, array( $names['file'] => $attachment_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			if ( $folder ) {
-				$wpdb->insert( $links, array( $t['folder'] => $folder, $t['file'] => $attachment_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				$wpdb->insert( $links, array( $names['folder'] => $folder, $names['file'] => $attachment_id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 			}
 		}
 	}

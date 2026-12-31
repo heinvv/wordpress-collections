@@ -5,7 +5,6 @@ namespace CollectionsDashboard\Tests\Integration;
 use CollectionsDashboard\FieldValues;
 use CollectionsDashboard\Role;
 
-/** Rotating, flipping, cropping and scaling an image, keeping the original to bring back. */
 final class ImageEditingTest extends RestTestCase {
 
 	private int $image;
@@ -13,17 +12,15 @@ final class ImageEditingTest extends RestTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$this->person( Role::NAME );
-		// 40 × 20: red on the left half, blue on the right.
-		$canvas = imagecreatetruecolor( 40, 20 );
-		imagefilledrectangle( $canvas, 0, 0, 19, 19, imagecolorallocate( $canvas, 255, 0, 0 ) );
-		imagefilledrectangle( $canvas, 20, 0, 39, 19, imagecolorallocate( $canvas, 0, 0, 255 ) );
+		$red_left_half_blue_right_half = imagecreatetruecolor( 40, 20 );
+		imagefilledrectangle( $red_left_half_blue_right_half, 0, 0, 19, 19, imagecolorallocate( $red_left_half_blue_right_half, 255, 0, 0 ) );
+		imagefilledrectangle( $red_left_half_blue_right_half, 20, 0, 39, 19, imagecolorallocate( $red_left_half_blue_right_half, 0, 0, 255 ) );
 		$path = get_temp_dir() . 'halves.png';
-		imagepng( $canvas, $path );
+		imagepng( $red_left_half_blue_right_half, $path );
 		$this->image = self::factory()->attachment->create_upload_object( $path );
 	}
 
-	/** The colour at a point of the image as it is now: red or blue. */
-	private function colour_at( int $x, int $y ): string {
+	private function current_colour_red_or_blue_at( int $x, int $y ): string {
 		$image = imagecreatefromstring( (string) file_get_contents( get_attached_file( $this->image ) ) );
 		$rgb   = imagecolorat( $image, $x, $y );
 		return ( $rgb >> 16 & 0xFF ) > ( $rgb & 0xFF ) ? 'red' : 'blue';
@@ -39,14 +36,14 @@ final class ImageEditingTest extends RestTestCase {
 		$file = $this->edit( array( 'rotate' => 90 ) );
 
 		$this->assertSame( array( 20, 40 ), array( $file['width'], $file['height'] ) );
-		$this->assertSame( 'red', $this->colour_at( 10, 5 ) );
-		$this->assertSame( 'blue', $this->colour_at( 10, 35 ) );
+		$this->assertSame( 'red', $this->current_colour_red_or_blue_at( 10, 5 ) );
+		$this->assertSame( 'blue', $this->current_colour_red_or_blue_at( 10, 35 ) );
 	}
 
 	public function test_flipping_mirrors_left_and_right(): void {
 		$this->edit( array( 'flipH' => true ) );
 
-		$this->assertSame( 'blue', $this->colour_at( 5, 10 ) );
+		$this->assertSame( 'blue', $this->current_colour_red_or_blue_at( 5, 10 ) );
 	}
 
 	public function test_cropping_keeps_a_part_and_scaling_makes_it_smaller(): void {
@@ -58,7 +55,7 @@ final class ImageEditingTest extends RestTestCase {
 		);
 
 		$this->assertSame( array( 10, 10 ), array( $file['width'], $file['height'] ) );
-		$this->assertSame( 'blue', $this->colour_at( 2, 2 ) );
+		$this->assertSame( 'blue', $this->current_colour_red_or_blue_at( 2, 2 ) );
 	}
 
 	public function test_the_original_comes_back_and_the_id_stays(): void {
@@ -74,7 +71,7 @@ final class ImageEditingTest extends RestTestCase {
 		$this->assertSame( $before, get_attached_file( $this->image ), 'The first original, not the edit before.' );
 		$this->assertSame( array( 40, 20 ), array( $restored['width'], $restored['height'] ) );
 		$this->assertFalse( $restored['hasOriginal'] );
-		$this->assertSame( 'red', $this->colour_at( 5, 10 ) );
+		$this->assertSame( 'red', $this->current_colour_red_or_blue_at( 5, 10 ) );
 	}
 
 	public function test_a_contributor_cannot_edit_images_of_others(): void {

@@ -31,7 +31,6 @@ interface ImageEditorProps {
   onSaved: () => void;
 }
 
-/** Turn, mirror, crop and scale an image. The image is drawn as it will be; the frame is the part to keep. */
 export const ImageEditor = ({ file, onClose, onSaved }: ImageEditorProps) => {
   const [rotate, setRotate] = useState(0);
   const [flipH, setFlipH] = useState(false);
@@ -45,7 +44,6 @@ export const ImageEditor = ({ file, onClose, onSaved }: ImageEditorProps) => {
   const edit = useEditImage();
   const { tell, tellProblem } = useMessages();
   const turned = rotate % 180 !== 0;
-  // The size of the whole image after turning, in pixels of the original.
   const turnedSize = { width: turned ? file.height : file.width, height: turned ? file.width : file.height };
   const ratio = aspects[aspect] ?? null;
   const result = resultSize(turnedSize, crop, Number(width) || 0);
@@ -70,7 +68,6 @@ export const ImageEditor = ({ file, onClose, onSaved }: ImageEditorProps) => {
     if (!context) {
       return;
     }
-    // As on the server: turn first, then mirror the turned image.
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, element.width, element.height);
     context.translate(element.width / 2, element.height / 2);
@@ -79,8 +76,7 @@ export const ImageEditor = ({ file, onClose, onSaved }: ImageEditorProps) => {
     context.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
   }, [image, rotate, flipH, flipV, turned]);
 
-  /** Turning or mirroring starts the frame again: the part to keep is chosen on the image as it ends up. */
-  const transform = (change: () => void) => {
+  const transformAndStartFrameAgain = (change: () => void) => {
     change();
     setCrop(fullCrop);
   };
@@ -134,22 +130,22 @@ export const ImageEditor = ({ file, onClose, onSaved }: ImageEditorProps) => {
       <DialogContent>
         <Tools>
           <Tooltip title={__('Turn left', 'collections-dashboard')}>
-            <IconButton aria-label={__('Turn left', 'collections-dashboard')} onClick={() => transform(() => setRotate((rotate + 270) % 360))}>
+            <IconButton aria-label={__('Turn left', 'collections-dashboard')} onClick={() => transformAndStartFrameAgain(() => setRotate((rotate + 270) % 360))}>
               <RotateLeftIcon />
             </IconButton>
           </Tooltip>
           <Tooltip title={__('Turn right', 'collections-dashboard')}>
-            <IconButton aria-label={__('Turn right', 'collections-dashboard')} onClick={() => transform(() => setRotate((rotate + 90) % 360))}>
+            <IconButton aria-label={__('Turn right', 'collections-dashboard')} onClick={() => transformAndStartFrameAgain(() => setRotate((rotate + 90) % 360))}>
               <RotateRightIcon />
             </IconButton>
           </Tooltip>
           <Tooltip title={__('Mirror left to right', 'collections-dashboard')}>
-            <IconButton aria-label={__('Mirror left to right', 'collections-dashboard')} aria-pressed={flipH} onClick={() => transform(() => setFlipH(!flipH))}>
+            <IconButton aria-label={__('Mirror left to right', 'collections-dashboard')} aria-pressed={flipH} onClick={() => transformAndStartFrameAgain(() => setFlipH(!flipH))}>
               <FlipIcon />
             </IconButton>
           </Tooltip>
           <Tooltip title={__('Upside down', 'collections-dashboard')}>
-            <IconButton aria-label={__('Upside down', 'collections-dashboard')} aria-pressed={flipV} onClick={() => transform(() => setFlipV(!flipV))}>
+            <IconButton aria-label={__('Upside down', 'collections-dashboard')} aria-pressed={flipV} onClick={() => transformAndStartFrameAgain(() => setFlipV(!flipV))}>
               <FlipIcon sx={{ transform: 'rotate(90deg)' }} />
             </IconButton>
           </Tooltip>

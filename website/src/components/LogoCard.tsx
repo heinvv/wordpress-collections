@@ -4,16 +4,13 @@ import './LogoCard.css';
 export interface Logo {
 	name: string;
 	text: string;
-	/** The address of the files, without `.svg` or `.png`. */
 	file: string;
 	on: Backdrop;
 	width: number;
 	height: number;
-	/** The kinds of file to download. */
 	types?: string[];
 }
 
-/** One logo, with its downloads. */
 export default function LogoCard( { name, text, file, on, width, height, types = [ 'svg', 'png' ] }: Logo ) {
 	return (
 		<div className="logo-card">

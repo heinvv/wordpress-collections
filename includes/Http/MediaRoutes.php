@@ -11,7 +11,6 @@ use CollectionsDashboard\Media;
 use CollectionsDashboard\MediaLibrary;
 use CollectionsDashboard\Permissions;
 
-/** The media library. */
 final class MediaRoutes extends Routes {
 
 	private MediaLibrary $library;
@@ -74,19 +73,17 @@ final class MediaRoutes extends Routes {
 		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/media.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
-		// An upload from an entry is attached to it, as WordPress does: "Uploaded to".
-		$post_id = absint( $request['post'] ?? 0 );
-		if ( $post_id && ! ( $this->entries->is_available( 'entry', (string) $post_id ) && $this->permissions->can( 'edit', 'entry', (string) $post_id ) ) ) {
-			$post_id = 0;
+		$attached_entry = absint( $request['post'] ?? 0 );
+		if ( $attached_entry && ! ( $this->entries->is_available( 'entry', (string) $attached_entry ) && $this->permissions->can( 'edit', 'entry', (string) $attached_entry ) ) ) {
+			$attached_entry = 0;
 		}
-		$attachment_id = media_handle_upload( 'file', $post_id );
+		$attachment_id = media_handle_upload( 'file', $attached_entry );
 		if ( is_wp_error( $attachment_id ) ) {
 			return new WP_Error( 'wpcollections_upload', $attachment_id->get_error_message(), array( 'status' => 422 ) );
 		}
-		// Uploaded while a folder of a media folder plugin is open: into that folder.
-		$folder = (int) ( $request['folder'] ?? 0 );
-		if ( $folder && $this->library->folders()->exists( $folder ) ) {
-			$this->library->folders()->move( array( $attachment_id ), $folder );
+		$open_folder = (int) ( $request['folder'] ?? 0 );
+		if ( $open_folder && $this->library->folders()->exists( $open_folder ) ) {
+			$this->library->folders()->move( array( $attachment_id ), $open_folder );
 		}
 		return FieldValues::describe_media( $attachment_id );
 	}
@@ -99,12 +96,10 @@ final class MediaRoutes extends Routes {
 		return self::done( $this->media->delete( (int) $request['id'] ) );
 	}
 
-	/** Removes the files that nothing uses, and says which were kept and why. */
 	public function delete_many_media( WP_REST_Request $request ): array {
 		return $this->media->delete_many( array_slice( (array) ( $request['ids'] ?? array() ), 0, 200 ) );
 	}
 
-	/** Puts files in a folder of the media folder plugin, or in none with folder 0. */
 	public function move_to_folder( WP_REST_Request $request ): array|WP_Error {
 		$folders = $this->library->folders();
 		$folder  = (int) ( $request['folder'] ?? 0 );

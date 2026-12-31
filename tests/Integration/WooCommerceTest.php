@@ -4,10 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Role;
 
-/**
- * Basic WooCommerce support: products are a collection, their prices, SKU and stock are
- * fields, and publishing goes through WooCommerce so its own data stays right.
- */
 final class WooCommerceTest extends RestTestCase {
 
 	private int $product;

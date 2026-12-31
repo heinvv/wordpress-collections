@@ -22,7 +22,6 @@ import type { MediaFile, MediaUse } from '../types';
 import { ImageEditor } from './ImageEditor';
 import { AudioPreview, DocumentPreview, FactsRow, Preview, VideoPreview } from './MediaPage.styles';
 
-/** The file itself: an image, a player for video and audio, or the browser's PDF viewer. */
 const FilePreview = ({ file }: { file: MediaFile }) => {
   switch (mediaKind(file)) {
     case 'image':
@@ -51,7 +50,6 @@ interface MediaDetailsProps {
   onClose: () => void;
 }
 
-/** One file: its preview and details, which can be changed, and replacing or removing it. */
 export const MediaDetails = ({ file, onClose }: MediaDetailsProps) => {
   const [details, setDetails] = useState({ title: file.title, alt: file.alt, caption: file.caption ?? '', description: file.description ?? '' });
   const [isRemoving, setIsRemoving] = useState(false);

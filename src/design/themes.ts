@@ -1,15 +1,8 @@
 import { __ } from '@wordpress/i18n';
 import { darkColor, font, lightColor, radiusDefaults, type ColorToken, type RadiusToken } from './tokens';
 
-/**
- * Themes change how the app looks: colours, corners, density, font and one accent colour.
- * The saved choice comes from PHP (Settings::theme(), filter `wpcollections_theme`); the
- * Appearance page edits it. See docs/THEMES.md.
- */
-
 declare global {
   interface Window {
-    /** The saved theme, printed by templates/app.php. */
     collectionsDashboardTheme?: unknown;
   }
 }
@@ -17,16 +10,13 @@ declare global {
 export type Corners = 'square' | 'default' | 'round';
 export type Density = 'comfortable' | 'compact';
 export type FontChoice = 'geist' | 'system' | 'humanist' | 'serif' | 'typewriter' | 'roboto';
-/** The size of reading text in px; the other sizes follow from it (src/theme.ts). */
 export type TextSize = 15 | 16 | 17 | 18;
 export type Headings = 'regular' | 'bold';
-/** Flat: lines and no shadows. Material: raised cards and menus, and buttons in capitals, as MUI's own look. */
 export type SurfaceStyle = 'flat' | 'material';
 export type Mode = 'light' | 'dark';
 
 type Palette = Record<ColorToken, string>;
 
-/** Colours someone chose themselves, per mode, on top of the template's. */
 export type ColorOverrides = Record<Mode, Partial<Palette>>;
 
 export interface ThemeSettings {
@@ -37,12 +27,10 @@ export interface ThemeSettings {
   textSize: TextSize;
   headings: Headings;
   style: SurfaceStyle;
-  /** A hex colour for the primary button and selected controls in both modes, or '' for ink. Older setting: a colour in `colors` wins. */
   accent: string;
   colors: ColorOverrides;
 }
 
-/** The colours the colour editor shows first; the others follow from them unless set too. */
 export const keyColors = ['background', 'sidebar', 'ink', 'textSecondary', 'line', 'primary'] as const satisfies readonly ColorToken[];
 
 export const textSizes: TextSize[] = [15, 16, 17, 18];
@@ -52,7 +40,6 @@ export interface Preset {
   description: string;
   light: Partial<Palette>;
   dark: Partial<Palette>;
-  /** What choosing the preset also sets; people can change it afterwards. */
   suggests: Pick<ThemeSettings, 'corners' | 'density' | 'font' | 'style' | 'headings'>;
 }
 
@@ -189,7 +176,6 @@ const cornerScales: Record<Corners, Record<RadiusToken, number>> = {
   round: { tag: 6, item: 9, control: 10, panel: 14, dialog: 18 },
 };
 
-/** Fonts that need no download: Geist comes with the app, the others are on people's computers or fall back to one that is. */
 export const fonts: Record<FontChoice, string> = {
   geist: font.text,
   system: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
@@ -205,7 +191,6 @@ export interface ResolvedTheme {
   radius: Record<RadiusToken, number>;
   density: Density;
   fontFamily: string;
-  /** Text size against the default 14 px, such as 16 / 14. */
   textScale: number;
   headings: Headings;
   style: SurfaceStyle;
@@ -221,7 +206,6 @@ const luminance = (hex: string) => {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 };
 
-/** WCAG contrast ratio of two hex colours. */
 export const contrast = (first: string, second: string) => {
   const [lighter, darker] = [luminance(first), luminance(second)].sort((a, b) => b - a);
   return (lighter + 0.05) / (darker + 0.05);
@@ -234,10 +218,8 @@ const mix = (from: string, to: string, share: number) =>
 
 export const isHexColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
 
-/** White or near-black, whichever reads better on this colour. */
-const textOn = (background: string) => (contrast('#ffffff', background) >= contrast('#111113', background) ? '#ffffff' : '#111113');
+const whiteOrNearBlackTextOn = (background: string) => (contrast('#ffffff', background) >= contrast('#111113', background) ? '#ffffff' : '#111113');
 
-/** A colour as six-digit hex: rgba() lines are laid over the background, as they look. */
 export const solid = (value: string, background: string) => {
   const rgba = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(value);
   if (!rgba) {
@@ -247,23 +229,18 @@ export const solid = (value: string, background: string) => {
   return mix(background, color, rgba[4] === undefined ? 1 : Number(rgba[4]));
 };
 
-/**
- * The accent on one background: moved towards the text colour until it reaches 3:1, so a
- * button stays visible in both modes, with white or near-black text, whichever reads better.
- */
-const accentOn = (accent: string, palette: Palette) => {
+const withAccentContrast = (accent: string, palette: Palette) => {
   let main = accent.toLowerCase();
   for (let step = 1; step <= 10 && contrast(main, palette.background) < 3; step++) {
     main = mix(accent.toLowerCase(), palette.ink, step / 10);
   }
-  return { primary: main, primaryHover: mix(main, palette.background, 0.14), primaryText: textOn(main) };
+  return { primary: main, primaryHover: mix(main, palette.background, 0.14), primaryText: whiteOrNearBlackTextOn(main) };
 };
 
 const withAccent = (palette: Palette, accent: string): Palette =>
-  isHexColor(accent) ? { ...palette, ...accentOn(accent, palette) } : palette;
+  isHexColor(accent) ? { ...palette, ...withAccentContrast(accent, palette) } : palette;
 
-/** Colours someone set, per mode: known names with a six-digit hex value only. */
-const cleanColors = (saved: unknown): ColorOverrides => {
+const cleanOwnColorsPerMode = (saved: unknown): ColorOverrides => {
   const modes = (saved ?? {}) as Partial<Record<Mode, unknown>>;
   const clean = (values: unknown): Partial<Palette> =>
     Object.fromEntries(
@@ -274,7 +251,6 @@ const cleanColors = (saved: unknown): ColorOverrides => {
   return { light: clean(modes.light), dark: clean(modes.dark) };
 };
 
-/** Reads what PHP saved; anything unknown falls back to the default. */
 export const cleanThemeSettings = (saved: unknown): ThemeSettings => {
   const value = (saved ?? {}) as Partial<Record<keyof ThemeSettings, unknown>>;
   const pick = <T extends string | number>(candidate: unknown, allowed: readonly T[], fallback: T): T =>
@@ -288,16 +264,11 @@ export const cleanThemeSettings = (saved: unknown): ThemeSettings => {
     headings: pick(value.headings, ['regular', 'bold'] as const, defaultThemeSettings.headings),
     style: pick(value.style, ['flat', 'material'] as const, defaultThemeSettings.style),
     accent: typeof value.accent === 'string' && isHexColor(value.accent) ? value.accent.toLowerCase() : '',
-    colors: cleanColors(value.colors),
+    colors: cleanOwnColorsPerMode(value.colors),
   };
 };
 
-/**
- * The colours that follow from the key colours, for those someone changed: hover and
- * selected shades from the background, softer ink and lines from the text, and the button's
- * hover and text from the accent. A colour they set themselves always wins.
- */
-const withOwnColors = (palette: Palette, own: Partial<Palette>): Palette => {
+const withDerivedColors = (palette: Palette, own: Partial<Palette>): Palette => {
   const next = { ...palette, ...own };
   const derived: Partial<Palette> = {};
   if (own.background || own.ink) {
@@ -314,7 +285,7 @@ const withOwnColors = (palette: Palette, own: Partial<Palette>): Palette => {
     });
   }
   if (own.primary) {
-    Object.assign(derived, { primaryHover: mix(own.primary, next.background, 0.14), primaryText: textOn(own.primary) });
+    Object.assign(derived, { primaryHover: mix(own.primary, next.background, 0.14), primaryText: whiteOrNearBlackTextOn(own.primary) });
   }
   return { ...next, ...derived, ...own };
 };
@@ -322,8 +293,8 @@ const withOwnColors = (palette: Palette, own: Partial<Palette>): Palette => {
 export const resolveTheme = (settings: ThemeSettings): ResolvedTheme => {
   const preset: Preset = presets[settings.preset];
   return {
-    light: withOwnColors(withAccent({ ...lightColor, ...preset.light }, settings.accent), settings.colors.light),
-    dark: withOwnColors(withAccent({ ...darkColor, ...preset.dark }, settings.accent), settings.colors.dark),
+    light: withDerivedColors(withAccent({ ...lightColor, ...preset.light }, settings.accent), settings.colors.light),
+    dark: withDerivedColors(withAccent({ ...darkColor, ...preset.dark }, settings.accent), settings.colors.dark),
     radius: cornerScales[settings.corners],
     density: settings.density,
     fontFamily: fonts[settings.font],
@@ -333,13 +304,8 @@ export const resolveTheme = (settings: ThemeSettings): ResolvedTheme => {
   };
 };
 
-/** Text needs 4.5:1 against what it is on (WCAG AA). */
 export const readableContrast = 4.5;
 
-/**
- * How well text reads on or in each key colour, for the colour editor: the text on the
- * background and sidebar, grey text on both, and the button's text on the accent.
- */
 export const contrastOf = (palette: Palette): Partial<Record<ColorToken, number>> => {
   const onBackground = contrast(palette.ink, palette.background);
   return {
@@ -351,10 +317,6 @@ export const contrastOf = (palette: Palette): Partial<Record<ColorToken, number>
   };
 };
 
-/**
- * Dark mode made from the light colours: the light background's tint, deepened, behind text
- * in the light background's colour, and the accent lightened so it stays visible.
- */
 export const darkFromLight = (light: Palette): Partial<Palette> => {
   const background = mix(light.sidebar, '#000000', 0.9);
   const ink = mix(light.background, '#ffffff', 0.5);
@@ -364,15 +326,10 @@ export const darkFromLight = (light: Palette): Partial<Palette> => {
     ink,
     textSecondary: mix(ink, background, 0.32),
     line: mix(ink, background, 0.84),
-    // Lightened, then towards the text until it stands out on the dark background.
-    primary: accentOn(mix(solid(light.primary, light.background), '#ffffff', 0.35), { ...light, background, ink }).primary,
+    primary: withAccentContrast(mix(solid(light.primary, light.background), '#ffffff', 0.35), { ...light, background, ink }).primary,
   };
 };
 
-/**
- * The older accent setting as accent colours per mode, as the colour editor sets them; the
- * same colours, so nothing changes in how the app looks.
- */
 export const withoutAccent = (settings: ThemeSettings): ThemeSettings => {
   if (!settings.accent) {
     return settings;

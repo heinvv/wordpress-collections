@@ -5,17 +5,15 @@ namespace CollectionsDashboard\Tests\Integration;
 use CollectionsDashboard\Elementor;
 use CollectionsDashboard\Role;
 
-/** A site as agencies build them: Elementor pages, each with its own ACF group and the same field names. */
 final class PageBuilderSiteTest extends RestTestCase {
 
-	/** @var int[] */
 	private array $pages = array();
 
 	public function set_up(): void {
 		parent::set_up();
+		$unique_key = $this->name();
 		foreach ( array( 'home', 'about' ) as $name ) {
-			// ACF remembers a group by its key for the whole run, so each test has its own.
-			$name         .= '_' . $this->name();
+			$name         .= '_' . $unique_key;
 			$page          = self::factory()->post->create( array( 'post_type' => 'page', 'post_title' => $name ) );
 			$this->pages[] = $page;
 			acf_add_local_field_group(
@@ -53,8 +51,7 @@ final class PageBuilderSiteTest extends RestTestCase {
 
 	public function test_setup_shows_the_form_of_one_page(): void {
 		$this->person( 'administrator' );
-		// The fields stay known for a request, and here for the run: this test's groups are new.
-		do_action( 'added_post_meta', 0, $this->pages[0], 'test', '' );
+		$this->forget_detected_fields();
 		$name  = $this->name();
 		$setup = $this->call( 'GET', '/admin/setup/page' )->get_data();
 		$this->assertContains( "acf:field_home_{$name}_title", array_column( $setup['fields'], 'id' ), 'Setup lists the fields of every page.' );
@@ -118,5 +115,9 @@ final class PageBuilderSiteTest extends RestTestCase {
 		$names = array_column( $this->call( 'GET', '/items/entry/' . $this->pages[0] )->get_data()['fields'], 'name' );
 		$this->assertContains( 'heading', $names );
 		$this->assertNotContains( 'cmplz_hide_cookiebanner', $names );
+	}
+
+	private function forget_detected_fields(): void {
+		do_action( 'added_post_meta', 0, $this->pages[0], 'test', '' );
 	}
 }

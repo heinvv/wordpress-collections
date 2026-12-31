@@ -18,7 +18,6 @@
 	&:first-child { padding-top: 96px; }
 }
 
-/* The title on the left, the text on the right. */
 .guidelines__section--split {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -32,7 +31,6 @@
 .guidelines__text { max-width: 720px; font-size: 17px; }
 .guidelines__text--big { font-size: 24px; line-height: 1.4; }
 
-/* The typefaces show themselves. */
 .guidelines__outfit { max-width: 720px; font-size: 64px; font-weight: 600; letter-spacing: -.03em; line-height: 1; }
 .guidelines__outfit-text { max-width: 720px; font-size: 22px; }
 .guidelines__geist-mono { max-width: 720px; font-family: var(--mono); font-size: 15px; }

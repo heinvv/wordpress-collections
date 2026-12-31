@@ -4,11 +4,6 @@ namespace CollectionsDashboard\Sources;
 
 use CollectionsDashboard\WooCommerce;
 
-/**
- * A product's prices, SKU, stock and gallery. Values are read and written through
- * WooCommerce's own product objects, never as loose meta, so WooCommerce keeps its price
- * lookups, stock status and caches up to date.
- */
 final class WooCommerceSource implements FieldSource {
 
 	public const NAME = 'woocommerce';
@@ -25,18 +20,17 @@ final class WooCommerceSource implements FieldSource {
 		if ( 'product' !== $post_type || ! WooCommerce::is_active() ) {
 			return array();
 		}
-		// Prices look the way the shop shows them: its number of decimals, and its currency symbol on its side.
-		$position   = (string) get_option( 'woocommerce_currency_pos', 'left' );
-		$price      = array(
-			str_starts_with( $position, 'right' ) ? 'append' : 'prepend' => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES ),
-			'isAffixAttached' => ! str_ends_with( $position, '_space' ),
+		$currency_symbol_position   = (string) get_option( 'woocommerce_currency_pos', 'left' );
+		$price_as_the_shop_shows_it = array(
+			str_starts_with( $currency_symbol_position, 'right' ) ? 'append' : 'prepend' => html_entity_decode( get_woocommerce_currency_symbol(), ENT_QUOTES ),
+			'isAffixAttached' => ! str_ends_with( $currency_symbol_position, '_space' ),
 			'decimals'        => wc_get_price_decimals(),
 			'min'             => 0,
 			'step'            => 'any',
 		);
-		$tracked    = array( array( array( 'field' => 'woo:manage_stock', 'operator' => '==', 'value' => 'yes' ) ) );
-		$untracked  = array( array( array( 'field' => 'woo:manage_stock', 'operator' => '!=', 'value' => 'yes' ) ) );
-		$statuses   = array();
+		$tracked                    = array( array( array( 'field' => 'woo:manage_stock', 'operator' => '==', 'value' => 'yes' ) ) );
+		$untracked                  = array( array( array( 'field' => 'woo:manage_stock', 'operator' => '!=', 'value' => 'yes' ) ) );
+		$statuses                   = array();
 		foreach ( wc_get_product_stock_status_options() as $value => $label ) {
 			$statuses[] = array(
 				'value' => (string) $value,
@@ -44,8 +38,8 @@ final class WooCommerceSource implements FieldSource {
 			);
 		}
 		return array(
-			$this->field( 'regular_price', 'number', __( 'Regular price', 'collections-dashboard' ), '_regular_price', $price + array( 'listPreference' => 0 ) ),
-			$this->field( 'sale_price', 'number', __( 'Sale price', 'collections-dashboard' ), '_sale_price', $price + array( 'listPreference' => 1, 'instructions' => __( 'Leave empty when the product is not on sale.', 'collections-dashboard' ) ) ),
+			$this->field( 'regular_price', 'number', __( 'Regular price', 'collections-dashboard' ), '_regular_price', $price_as_the_shop_shows_it + array( 'listPreference' => 0 ) ),
+			$this->field( 'sale_price', 'number', __( 'Sale price', 'collections-dashboard' ), '_sale_price', $price_as_the_shop_shows_it + array( 'listPreference' => 1, 'instructions' => __( 'Leave empty when the product is not on sale.', 'collections-dashboard' ) ) ),
 			$this->field( 'sku', 'text', __( 'SKU', 'collections-dashboard' ), '_sku', array( 'listPreference' => 2, 'instructions' => __( 'Stock keeping unit: a code that is unique to this product.', 'collections-dashboard' ) ) ),
 			$this->field(
 				'manage_stock',
@@ -53,7 +47,7 @@ final class WooCommerceSource implements FieldSource {
 				__( 'Stock', 'collections-dashboard' ),
 				'_manage_stock',
 				array(
-					'choices'       => array(
+					'choices'        => array(
 						array( 'value' => 'no', 'label' => __( 'Set the status by hand', 'collections-dashboard' ) ),
 						array( 'value' => 'yes', 'label' => __( 'Count the quantity', 'collections-dashboard' ) ),
 					),
@@ -115,9 +109,7 @@ final class WooCommerceSource implements FieldSource {
 				default => null,
 			};
 			$product->save();
-		} catch ( \WC_Data_Exception $exception ) {
-			// Checked before saving; a SKU taken in the meantime is the one way to get here.
-			// The other changes of the entry are still published.
+		} catch ( \WC_Data_Exception $sku_taken ) {
 			return;
 		}
 	}

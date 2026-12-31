@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\FieldTypes;
 
-/** One row of sub fields. */
 final class GroupType extends RowsType {
 
 	public function names(): array {

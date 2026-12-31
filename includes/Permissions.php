@@ -2,12 +2,6 @@
 
 namespace CollectionsDashboard;
 
-/**
- * What the current person may do with an entry, following WordPress's own rules:
- * an editor changes every entry, an author their own, a contributor their own drafts.
- *
- * Data managers and administrators may change every entry, as they could before.
- */
 final class Permissions {
 
 	public const ACTIONS = array( 'read', 'edit', 'publish', 'remove' );
@@ -18,24 +12,8 @@ final class Permissions {
 		return current_user_can( Role::ADMINISTER ) || in_array( Role::NAME, (array) wp_get_current_user()->roles, true );
 	}
 
-	/**
-	 * Whether the current person may read, edit, publish or remove an entry or a single.
-	 *
-	 * "publish" means the change may go live as it is; without it, a contributor's
-	 * new entry is sent for review instead.
-	 */
 	public function can( string $action, string $kind, string $id ): bool {
 		$allowed = $this->own_answer( $action, $kind, $id );
-		/**
-		 * Lets a plugin allow or refuse an action on one entry.
-		 *
-		 * @since 0.1.0
-		 *
-		 * @param bool   $allowed Whether the person may do it.
-		 * @param string $action  read, edit, publish or remove.
-		 * @param string $kind    entry or single.
-		 * @param string $id      The post id, or the options page's slug.
-		 */
 		return (bool) apply_filters( 'wpcollections_can', $allowed, $action, $kind, $id );
 	}
 
@@ -61,7 +39,6 @@ final class Permissions {
 		};
 	}
 
-	/** @return array<string, bool> What the person may do, by action. */
 	public function all( string $kind, string $id ): array {
 		$answers = array();
 		foreach ( self::ACTIONS as $action ) {
@@ -75,7 +52,6 @@ final class Permissions {
 		return self::has_full_access() || ( $type && current_user_can( $type->cap->create_posts ) );
 	}
 
-	/** Whether new entries of this type go live when this person publishes them, or wait for review. */
 	public function can_publish_in( string $post_type ): bool {
 		$type = get_post_type_object( $post_type );
 		return self::has_full_access() || ( $type && current_user_can( $type->cap->publish_posts ) );
@@ -93,12 +69,6 @@ final class Permissions {
 		return self::has_full_access() || current_user_can( 'delete_post', $attachment_id );
 	}
 
-	/**
-	 * Whether the list should leave out other people's drafts, the way wp-admin hides
-	 * what someone cannot open. Returns the statuses that stay visible for everyone.
-	 *
-	 * @return string[]|null Null when the person may see every entry.
-	 */
 	public function statuses_of_others( string $post_type ): ?array {
 		$type = get_post_type_object( $post_type );
 		if ( self::has_full_access() || ! $type || current_user_can( $type->cap->edit_others_posts ) ) {
@@ -107,7 +77,6 @@ final class Permissions {
 		return current_user_can( $type->cap->read_private_posts ) ? array( 'publish', 'private' ) : array( 'publish' );
 	}
 
-	/** One line for someone who may look at an entry but not change it. */
 	public function who_can_edit( string $kind, string $id ): string {
 		if ( 'single' === $kind ) {
 			return __( 'You can view this page. An editor can change it.', 'collections-dashboard' );

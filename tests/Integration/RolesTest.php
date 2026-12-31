@@ -7,10 +7,6 @@ use CollectionsDashboard\Role;
 use CollectionsDashboard\Roles;
 use CollectionsDashboard\Settings;
 
-/**
- * "Fully manageable": an administrator picks which roles use the app, what each role may do,
- * and adds roles of their own. The administrator role and anything beyond content stay out of reach.
- */
 final class RolesTest extends RestTestCase {
 
 	private Roles $roles;

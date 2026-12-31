@@ -18,12 +18,10 @@ const kinds: Record<MediaKindFilter, string> = {
 interface MediaFilterBarProps {
   filters: MediaFilters;
   months: string[];
-  /** The folders of a media folder plugin, if one is active. */
   folders?: MediaFolder[];
   onChange: (filters: MediaFilters) => void;
 }
 
-/** Filters for the media library, as WordPress has them: type, month, not uploaded to an entry, and uploaded by me. */
 export const MediaFilterBar = ({ filters, months, folders = [], onChange }: MediaFilterBarProps) => {
   const change = (changes: Partial<MediaFilters>) => onChange({ ...filters, ...changes });
   return (

@@ -1,8 +1,4 @@
 <?php
-/**
- * Checks which files image, gallery and file fields accept.
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/media-fields.php
- */
 
 require_once ABSPATH . 'wp-admin/includes/image.php';
 

@@ -11,7 +11,6 @@ import type { ColorToken } from '../../design/tokens';
 import { Row } from '../AdminLayout.styles';
 import { ColorRow, ColorRows, ColourInput, Ratio } from '../AppearanceScreen.styles';
 
-/** What each colour is for, in the words of the Appearance page. */
 const colorNames: Record<ColorToken, string> = {
   background: __('Background', 'collections-dashboard'),
   sidebar: __('Sidebar', 'collections-dashboard'),
@@ -38,10 +37,6 @@ const colorNames: Record<ColorToken, string> = {
 
 const allColors = Object.keys(colorNames) as ColorToken[];
 
-/**
- * The colours of one mode at a time: the six that set the look, and all of them on request.
- * A colour someone sets wins over the template's; the shades around it follow it.
- */
 export const ColorEditor = ({ theme, mode, onMode, onChange }: { theme: ThemeSettings; mode: Mode; onMode: (mode: Mode) => void; onChange: (colors: ThemeSettings['colors']) => void }) => {
   const [showsAll, setShowsAll] = useState(false);
   const resolved = resolveTheme(theme);

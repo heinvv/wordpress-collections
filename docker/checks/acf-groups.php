@@ -1,10 +1,4 @@
 <?php
-/**
- * Group fields: nested, with required, conditional, media and reference sub fields,
- * and (with ACF Pro or Secure Custom Fields) inside and around repeaters.
- * Saves through the REST API, as the app does. Needs docker/mu-plugins/fixture-acf-*.php.
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-groups.php
- */
 
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;
@@ -94,7 +88,6 @@ $check( 'Their names and images come along for the form', isset( $detail['refere
 $response = $save( array( $id( 'address' ) => $address( array( $keys['nearby'] => array( $post, $post + 1000, $entry ) ) ) ) );
 $check( 'Relationship inside the group only keeps allowed posts', ! $response->is_error() );
 
-// Conditions across the group's edge.
 $response = $save( array( $id( 'has_address' ) => false, $id( 'address' ) => $address( array( $keys['directions'] => null ) ) ) );
 $check( 'A required sub field hidden by a field outside the group is not demanded', ! $response->is_error(), wp_json_encode( $problems( $response ) ) );
 $response = $save( array( $id( 'has_address' ) => true, $id( 'address' ) => $address( array( $keys['directions'] => null ) ) ) );

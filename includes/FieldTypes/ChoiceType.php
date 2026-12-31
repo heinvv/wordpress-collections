@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\FieldTypes;
 
-/** A value from the field's choices. A choice that is in use stays, also when it is no longer offered. */
 final class ChoiceType extends BasicType {
 
 	public function names(): array {
@@ -15,11 +14,11 @@ final class ChoiceType extends BasicType {
 	}
 
 	public function clean( array $field, mixed $value, mixed $current ): mixed {
-		$known  = array_merge( array_column( $field['choices'] ?? array(), 'value' ), array_map( 'strval', array_filter( (array) $current, 'is_scalar' ) ) );
-		$chosen = array();
+		$offered_or_in_use_choices = array_merge( array_column( $field['choices'] ?? array(), 'value' ), array_map( 'strval', array_filter( (array) $current, 'is_scalar' ) ) );
+		$chosen                    = array();
 		foreach ( (array) $value as $choice ) {
 			$choice = (string) self::scalar( $choice );
-			if ( in_array( $choice, $known, true ) ) {
+			if ( in_array( $choice, $offered_or_in_use_choices, true ) ) {
 				$chosen[] = $choice;
 			} elseif ( ! empty( $field['allowCustom'] ) ) {
 				$chosen[] = sanitize_text_field( $choice );

@@ -22,14 +22,13 @@ import { useHeaderSave } from './headerSave';
 
 const roleUrl = (name: string) => `${adminConfig.urls?.permissions ?? ''}&role=${encodeURIComponent(name)}`;
 
-/** A message for a change that went through: green, or amber when something still needs doing. */
-const useTold = () => {
+const useToldHandlers = () => {
   const { tell, tellProblem } = useMessages();
   return { onSuccess: (answer: Told) => tell(answer.message), onError: tellProblem };
 };
 
 const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
-  const told = useTold();
+  const told = useToldHandlers();
   const [roles, setRoles] = useState<AdminRole[]>(overview.roles);
   const [isDirty, setIsDirty] = useState(false);
   useEffect(() => (setRoles(overview.roles), setIsDirty(false)), [overview.roles]);
@@ -112,7 +111,7 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
 };
 
 const AddRole = ({ roles }: { roles: AdminRole[] }) => {
-  const told = useTold();
+  const told = useToldHandlers();
   const [label, setLabel] = useState('');
   const [basedOn, setBasedOn] = useState(roles.some((role) => role.name === 'author') ? 'author' : (roles[0]?.name ?? ''));
   const add = useAdminChange(() => adminRequest<Told & { role?: string }>('POST', '/admin/roles', { label, basedOn }));
@@ -154,7 +153,7 @@ const AddRole = ({ roles }: { roles: AdminRole[] }) => {
 };
 
 const PeopleSection = ({ people }: { people: Person[] }) => {
-  const told = useTold();
+  const told = useToldHandlers();
   const [leaving, setLeaving] = useState<Person | null>(null);
   const disconnect = useAdminChange((person: Person) => adminRequest<Told>('DELETE', `/admin/people/${person.id}`));
   return (
@@ -210,7 +209,7 @@ const PeopleSection = ({ people }: { people: Person[] }) => {
 };
 
 const GiveAccessSection = ({ overview }: { overview: PermissionsOverview }) => {
-  const told = useTold();
+  const told = useToldHandlers();
   const [person, setPerson] = useState<Candidate | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

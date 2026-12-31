@@ -1,9 +1,4 @@
 <?php
-/**
- * Saves and reads back every free ACF field type, and tries values that must be refused.
- * Needs docker/mu-plugins/fixture-acf-fields.php.
- * Run: npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/acf-fields.php
- */
 
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\FieldValues;
@@ -59,8 +54,7 @@ $entry    = wp_insert_post( array( 'post_title' => 'Every field', 'post_type' =>
 $group_key = $fields['group']['subFields'][0]['key'];
 $group_tf  = $fields['group']['subFields'][1]['key'];
 
-// name => [ value to save, value expected back, values that must be refused ]
-$cases = array(
+$cases_by_field_name = array(
 	'text'             => array( 'Hello', 'Hello', array() ),
 	'textarea'         => array( "Line one\nLine two", "Line one\nLine two", array() ),
 	'number'           => array( '7', '7', array( 'seven', '11', '0' ) ),
@@ -92,17 +86,17 @@ $cases = array(
 	'group'            => array( array( $group_key => 'Inside', $group_tf => true ), array( $group_key => 'Inside', $group_tf => true ), array() ),
 );
 
-foreach ( $cases as $name => [ $good, $expected, $bad_values ] ) {
+foreach ( $cases_by_field_name as $name => [ $value_to_save, $expected, $values_that_must_be_refused ] ) {
 	$field = $fields[ $name ];
-	$clean = $values->clean( $field, $good, null );
-	$issue = $values->problem( $field, $clean ) ?? $values->rejection( $field, $good, $clean );
+	$clean = $values->clean( $field, $value_to_save, null );
+	$issue = $values->problem( $field, $clean ) ?? $values->rejection( $field, $value_to_save, $clean );
 	if ( null === $issue ) {
 		$values->write( $field, $entry, $clean );
 		acf_flush_value_cache( $entry, $field['name'] );
 	}
 	$back = $values->read( $field, $entry );
 	$check( "$name saves and reads back", null === $issue && FieldValues::is_same( $back, $expected ), 'problem: ' . var_export( $issue, true ) . ' read: ' . wp_json_encode( $back ) );
-	foreach ( $bad_values as $bad ) {
+	foreach ( $values_that_must_be_refused as $bad ) {
 		$clean = $values->clean( $field, $bad, null );
 		$issue = $values->problem( $field, $clean ) ?? $values->rejection( $field, $bad, $clean );
 		$check( "$name refuses " . wp_json_encode( $bad ), null !== $issue, 'cleaned to ' . wp_json_encode( $clean ) );

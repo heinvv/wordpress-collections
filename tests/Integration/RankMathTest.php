@@ -7,9 +7,6 @@ use CollectionsDashboard\Settings;
 use CollectionsDashboard\Sources\RankMathSource;
 use CollectionsDashboard\Sources\SeoPlugins;
 
-/**
- * The SEO tab with Rank Math's fields. Runs with `WPC_SEO_PLUGINS=rankmath`; see tests/README.md.
- */
 final class RankMathTest extends RestTestCase {
 
 	private int $page;
@@ -28,13 +25,11 @@ final class RankMathTest extends RestTestCase {
 		);
 	}
 
-	/** Turns single fields on or the whole tab off, as an admin does in Setup. */
-	private static function choose( array $fields_on = array(), ?bool $seo = null ): void {
+	private static function set_up_fields_and_seo_tab( array $fields_on = array(), ?bool $seo = null ): void {
 		( new Settings() )->save_collection( 'page', true, array_fill_keys( $fields_on, array( 'form' => true ) ), array(), $seo );
 	}
 
-	/** Changes one of Rank Math's Titles & Meta settings. */
-	private static function title_setting( string $key, mixed $value ): void {
+	private static function set_titles_and_meta_setting( string $key, mixed $value ): void {
 		$titles         = (array) get_option( 'rank-math-options-titles', array() );
 		$titles[ $key ] = $value;
 		update_option( 'rank-math-options-titles', $titles );
@@ -70,20 +65,20 @@ final class RankMathTest extends RestTestCase {
 			$this->assertNotContains( $id, $ids );
 		}
 
-		self::choose( array( 'rankmath:noindex' ) );
+		self::set_up_fields_and_seo_tab( array( 'rankmath:noindex' ) );
 
 		$this->assertContains( 'rankmath:noindex', array_column( $this->detail()['fields'], 'id' ) );
 	}
 
 	public function test_an_admin_can_turn_the_tab_off(): void {
-		self::choose( array(), false );
+		self::set_up_fields_and_seo_tab( array(), false );
 		$this->person( Role::NAME );
 
 		$this->assertSame( array(), array_values( array_filter( array_column( $this->detail()['fields'], 'tab' ) ) ) );
 	}
 
 	public function test_publishing_writes_rank_math_meta(): void {
-		self::choose( array( 'rankmath:canonical_url' ) );
+		self::set_up_fields_and_seo_tab( array( 'rankmath:canonical_url' ) );
 		$this->person( Role::NAME );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
@@ -119,7 +114,7 @@ final class RankMathTest extends RestTestCase {
 	}
 
 	public function test_the_robots_fields_write_one_list_together(): void {
-		self::choose( array( 'rankmath:noindex', 'rankmath:nofollow' ) );
+		self::set_up_fields_and_seo_tab( array( 'rankmath:noindex', 'rankmath:nofollow' ) );
 		$this->person( Role::NAME );
 
 		$this->publish( array( 'rankmath:nofollow' => 'nofollow' ) );
@@ -142,7 +137,7 @@ final class RankMathTest extends RestTestCase {
 	}
 
 	public function test_other_robots_stay(): void {
-		self::choose( array( 'rankmath:noindex' ) );
+		self::set_up_fields_and_seo_tab( array( 'rankmath:noindex' ) );
 		update_post_meta( $this->page, 'rank_math_robots', array( 'index', 'noarchive' ) );
 		$this->person( Role::NAME );
 
@@ -152,9 +147,9 @@ final class RankMathTest extends RestTestCase {
 	}
 
 	public function test_the_choice_as_the_collection_says_what_the_collection_does(): void {
-		self::title_setting( 'pt_page_custom_robots', 'on' );
-		self::title_setting( 'pt_page_robots', array( 'noindex' ) );
-		self::choose( array( 'rankmath:noindex' ) );
+		self::set_titles_and_meta_setting( 'pt_page_custom_robots', 'on' );
+		self::set_titles_and_meta_setting( 'pt_page_robots', array( 'noindex' ) );
+		self::set_up_fields_and_seo_tab( array( 'rankmath:noindex' ) );
 		$this->person( Role::NAME );
 
 		$fields = array_column( $this->detail()['fields'], null, 'id' );
@@ -187,7 +182,7 @@ final class RankMathTest extends RestTestCase {
 	}
 
 	public function test_no_switch_where_rank_math_has_no_box(): void {
-		self::title_setting( 'pt_page_add_meta_box', 'off' );
+		self::set_titles_and_meta_setting( 'pt_page_add_meta_box', 'off' );
 		$this->person( 'administrator' );
 
 		$this->assertNull( $this->call( 'GET', '/admin/setup/page' )->get_data()['seo'] );

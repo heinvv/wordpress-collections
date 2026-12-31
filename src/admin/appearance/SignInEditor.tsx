@@ -11,10 +11,6 @@ import { Choices, ColourInput, CssEditor, Logo } from '../AppearanceScreen.style
 import { chooseImage } from './BrandPicker';
 import { Options } from './Options';
 
-/**
- * The sign-in page's settings: on or off, its layout and background, its words and type, and
- * its own CSS. It takes the template's colours, font and logo unless these change them.
- */
 export const SignInEditor = ({
   login,
   image,

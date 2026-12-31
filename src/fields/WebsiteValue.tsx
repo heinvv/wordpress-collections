@@ -10,15 +10,11 @@ const mostImages = 6;
 
 interface WebsiteValueProps {
   field: Field | SubField;
-  /** The value on the website. */
   value: unknown;
-  /** The value in the form. */
   current: unknown;
-  /** Puts the value of the website back in the form. Left out for people who may only look. */
   onUse?: () => void;
 }
 
-/** Under a field with a waiting change: what the website shows now, and a button to go back to it. */
 export const WebsiteValue = ({ field, value, current, onUse }: WebsiteValueProps) => {
   const { references } = useFieldContext();
   const text = formatDetailed(field, value, references);

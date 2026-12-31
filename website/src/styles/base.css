@@ -1,4 +1,3 @@
-/* How plain HTML looks. */
 @layer base {
 	* { box-sizing: border-box; }
 
@@ -31,6 +30,5 @@
 
 	:focus-visible { outline: 3px solid var(--vermilion); outline-offset: 3px; border-radius: 4px; }
 
-	/* Astro puts this around content that it passes to a React component. */
 	astro-static-slot { display: contents; }
 }

@@ -10,7 +10,6 @@ const donts = [
 	{ text: 'Don’t place it on blue. Use a white header.', mistake: 'on-blue' },
 ];
 
-/** How not to use the logo. */
 export default function Donts() {
 	return (
 		<ul className="plain-list donts">

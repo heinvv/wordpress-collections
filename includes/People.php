@@ -2,9 +2,6 @@
 
 namespace CollectionsDashboard;
 
-/**
- * Gives people the data manager role next to the role they have, or takes it away again.
- */
 final class People {
 
 	public function __construct( private Settings $settings ) {}
@@ -24,7 +21,6 @@ final class People {
 		if ( $user->has_cap( 'manage_options' ) || get_current_user_id() === $user->ID || ! current_user_can( 'promote_user', $user->ID ) ) {
 			return new \WP_Error( 'wpcollections_person', __( 'Administrators already have access and keep their own role.', 'collections-dashboard' ), array( 'status' => 403 ) );
 		}
-		// Added next to their role, so an editor stays an editor in WordPress.
 		$user->add_role( Role::NAME );
 		return $this->describe( $user );
 	}
@@ -66,7 +62,6 @@ final class People {
 		if ( ! $user || ! in_array( Role::NAME, $user->roles, true ) || ! current_user_can( 'promote_user', $user->ID ) ) {
 			return new \WP_Error( 'wpcollections_person', __( 'This person is not a data manager.', 'collections-dashboard' ), array( 'status' => 404 ) );
 		}
-		// Only the data manager role goes; a role they also had stays.
 		$user->remove_role( Role::NAME );
 		if ( ! $user->roles ) {
 			$user->set_role( 'subscriber' );

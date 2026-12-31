@@ -23,19 +23,18 @@ export const MediaPage = () => {
   const [page, setPage] = useState(1);
   const [opened, setOpened] = useState<MediaFile | null>(null);
   const media = useMedia(filters, page);
-  /** The files chosen to remove together, or null when not choosing. */
-  const [selected, setSelected] = useState<number[] | null>(null);
+  const [selectedForRemoval, setSelectedForRemoval] = useState<number[] | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
   const removeFiles = useRemoveMediaFiles();
   const moveToFolder = useMoveToFolder();
   const folders = media.data?.folders ?? [];
   const { tell, tellProblem } = useMessages();
-  const toggle = (file: MediaFile) => setSelected((current) => (current?.includes(file.id) ? current.filter((id) => id !== file.id) : [...(current ?? []), file.id]));
+  const toggle = (file: MediaFile) => setSelectedForRemoval((current) => (current?.includes(file.id) ? current.filter((id) => id !== file.id) : [...(current ?? []), file.id]));
   const remove = () => {
     setIsRemoving(false);
-    removeFiles.mutate(selected ?? [], {
+    removeFiles.mutate(selectedForRemoval ?? [], {
       onSuccess: ({ removed, kept }) => {
-        setSelected(kept.length > 0 ? kept.map((file) => file.id) : null);
+        setSelectedForRemoval(kept.length > 0 ? kept.map((file) => file.id) : null);
         const done = sprintf(/* translators: %d: a number of files */ _n('%d file removed.', '%d files removed.', removed.length, 'collections-dashboard'), removed.length);
         if (kept.length === 0) {
           tell(done);
@@ -60,7 +59,7 @@ export const MediaPage = () => {
   const isFiltered = filters.search !== '' || filters.kind !== 'all' || Boolean(filters.month || filters.unattached || filters.mine || filters.folder);
   const move = (folder: number) =>
     moveToFolder.mutate(
-      { ids: selected ?? [], folder },
+      { ids: selectedForRemoval ?? [], folder },
       {
         onSuccess: ({ moved }) => {
           const name = folders.find((each) => each.id === folder)?.name;
@@ -69,7 +68,7 @@ export const MediaPage = () => {
               ? sprintf(/* translators: 1: a number of files, 2: a folder */ _n('%1$d file moved to %2$s', '%1$d files moved to %2$s', moved.length, 'collections-dashboard'), moved.length, name)
               : sprintf(/* translators: %d: a number of files */ _n('%d file taken out of its folder', '%d files taken out of their folders', moved.length, 'collections-dashboard'), moved.length),
           );
-          setSelected(null);
+          setSelectedForRemoval(null);
         },
         onError: tellProblem,
       },
@@ -86,14 +85,14 @@ export const MediaPage = () => {
           value={filters.search}
           onSearch={(search) => filter({ ...filters, search })}
         />
-        {selected === null && media.data && media.data.files.length > 0 && <Button onClick={() => setSelected([])}>{__('Select', 'collections-dashboard')}</Button>}
+        {selectedForRemoval === null && media.data && media.data.files.length > 0 && <Button onClick={() => setSelectedForRemoval([])}>{__('Select', 'collections-dashboard')}</Button>}
         <UploadButton kind="all" isMultiple folder={filters.folder} />
       </PageTop>
-      {selected !== null && (
+      {selectedForRemoval !== null && (
         <SelectionBar>
-          <span>{sprintf(/* translators: %d: a number of files */ _n('%d file selected', '%d files selected', selected.length, 'collections-dashboard'), selected.length)}</span>
+          <span>{sprintf(/* translators: %d: a number of files */ _n('%d file selected', '%d files selected', selectedForRemoval.length, 'collections-dashboard'), selectedForRemoval.length)}</span>
           {folders.length > 0 && (
-            <TextField select size="small" label={__('Move to folder', 'collections-dashboard')} value="" disabled={selected.length === 0 || moveToFolder.isPending} onChange={(event) => move(Number(event.target.value))} sx={{ minWidth: 180 }}>
+            <TextField select size="small" label={__('Move to folder', 'collections-dashboard')} value="" disabled={selectedForRemoval.length === 0 || moveToFolder.isPending} onChange={(event) => move(Number(event.target.value))} sx={{ minWidth: 180 }}>
               <MenuItem value={0}>{__('No folder', 'collections-dashboard')}</MenuItem>
               {folders.map((folder) => (
                 <MenuItem key={folder.id} value={folder.id} sx={{ pl: 2 + folder.depth * 2 }}>
@@ -102,10 +101,10 @@ export const MediaPage = () => {
               ))}
             </TextField>
           )}
-          <Button color="error" disabled={selected.length === 0} loading={removeFiles.isPending} onClick={() => setIsRemoving(true)}>
+          <Button color="error" disabled={selectedForRemoval.length === 0} loading={removeFiles.isPending} onClick={() => setIsRemoving(true)}>
             {__('Remove', 'collections-dashboard')}
           </Button>
-          <Button variant="text" onClick={() => setSelected(null)}>
+          <Button variant="text" onClick={() => setSelectedForRemoval(null)}>
             {__('Done', 'collections-dashboard')}
           </Button>
         </SelectionBar>
@@ -119,7 +118,7 @@ export const MediaPage = () => {
         ) : media.data.files.length === 0 ? (
           <Empty title={isFiltered ? __('Nothing found', 'collections-dashboard') : __('No files yet', 'collections-dashboard')} />
         ) : (
-          <MediaGrid files={media.data.files} onChoose={selected === null ? setOpened : toggle} pickedIds={selected ?? undefined} isUnordered />
+          <MediaGrid files={media.data.files} onChoose={selectedForRemoval === null ? setOpened : toggle} pickedIds={selectedForRemoval ?? undefined} isUnordered />
         )}
       </DropZone>
       {media.data && media.data.pages > 1 && (
@@ -134,7 +133,7 @@ export const MediaPage = () => {
       )}
       <ConfirmDialog
         isOpen={isRemoving}
-        title={sprintf(/* translators: %d: a number of files */ _n('Remove %d file?', 'Remove %d files?', selected?.length ?? 0, 'collections-dashboard'), selected?.length ?? 0)}
+        title={sprintf(/* translators: %d: a number of files */ _n('Remove %d file?', 'Remove %d files?', selectedForRemoval?.length ?? 0, 'collections-dashboard'), selectedForRemoval?.length ?? 0)}
         text={__('They are removed for good, with all their sizes. Files that are still used on the website are kept.', 'collections-dashboard')}
         confirmLabel={__('Remove files', 'collections-dashboard')}
         isRisky

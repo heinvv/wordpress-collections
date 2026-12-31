@@ -2,25 +2,18 @@
 
 namespace CollectionsDashboard;
 
-/**
- * Saved but not yet published changes. They live next to the entry and leave the
- * website untouched until someone publishes them.
- *
- * A change set is: values (field id => new value), before (field id => value on the
- * website when the change was made), user and time.
- */
 final class StagedChanges {
 
-	public const POST_META       = '_wpcollections_staged';
-	public const TIME_META       = '_wpcollections_staged_at';
-	private const HISTORY_META   = '_wpcollections_history';
-	private const OPTION         = 'wpcollections_staged_singles';
-	private const HISTORY_OPTION = 'wpcollections_history_singles';
-	private const HISTORY_LENGTH = 25;
+	public const POST_META               = '_wpcollections_staged';
+	public const TIME_META               = '_wpcollections_staged_at';
+	private const HISTORY_META           = '_wpcollections_history';
+	private const STAGED_SINGLES_OPTION  = 'wpcollections_staged_singles';
+	private const HISTORY_OPTION         = 'wpcollections_history_singles';
+	private const HISTORY_LINES_KEPT     = 25;
 
 	public function get( string $kind, string $id ): ?array {
 		if ( 'single' === $kind ) {
-			return get_option( self::OPTION, array() )[ $id ] ?? null;
+			return get_option( self::STAGED_SINGLES_OPTION, array() )[ $id ] ?? null;
 		}
 		$staged = get_post_meta( (int) $id, self::POST_META, true );
 		return is_array( $staged ) && isset( $staged['values'] ) ? $staged : null;
@@ -34,9 +27,9 @@ final class StagedChanges {
 			'time'   => time(),
 		);
 		if ( 'single' === $kind ) {
-			$all        = get_option( self::OPTION, array() );
+			$all        = get_option( self::STAGED_SINGLES_OPTION, array() );
 			$all[ $id ] = $staged;
-			update_option( self::OPTION, $all, false );
+			update_option( self::STAGED_SINGLES_OPTION, $all, false );
 			return;
 		}
 		update_post_meta( (int) $id, self::POST_META, wp_slash( $staged ) );
@@ -45,25 +38,19 @@ final class StagedChanges {
 
 	public function clear( string $kind, string $id ): void {
 		if ( 'single' === $kind ) {
-			$all = get_option( self::OPTION, array() );
+			$all = get_option( self::STAGED_SINGLES_OPTION, array() );
 			unset( $all[ $id ] );
-			update_option( self::OPTION, $all, false );
+			update_option( self::STAGED_SINGLES_OPTION, $all, false );
 			return;
 		}
 		delete_post_meta( (int) $id, self::POST_META );
 		delete_post_meta( (int) $id, self::TIME_META );
 	}
 
-	/**
-	 * The saved changes of options pages, by their slug.
-	 *
-	 * @return array<string, array>
-	 */
 	public function singles(): array {
-		return array_filter( (array) get_option( self::OPTION, array() ), 'is_array' );
+		return array_filter( (array) get_option( self::STAGED_SINGLES_OPTION, array() ), 'is_array' );
 	}
 
-	/** @return array<int, array{kind: string, id: string}> */
 	public function all( array $post_types ): array {
 		$items = array();
 		if ( $post_types ) {
@@ -84,7 +71,7 @@ final class StagedChanges {
 				);
 			}
 		}
-		foreach ( array_keys( get_option( self::OPTION, array() ) ) as $slug ) {
+		foreach ( array_keys( get_option( self::STAGED_SINGLES_OPTION, array() ) ) as $slug ) {
 			$items[] = array(
 				'kind' => 'single',
 				'id'   => (string) $slug,
@@ -102,12 +89,12 @@ final class StagedChanges {
 		);
 		if ( 'single' === $kind ) {
 			$all        = get_option( self::HISTORY_OPTION, array() );
-			$all[ $id ] = array_slice( array_merge( array( $line ), $all[ $id ] ?? array() ), 0, self::HISTORY_LENGTH );
+			$all[ $id ] = array_slice( array_merge( array( $line ), $all[ $id ] ?? array() ), 0, self::HISTORY_LINES_KEPT );
 			update_option( self::HISTORY_OPTION, $all, false );
 			return;
 		}
 		$history = get_post_meta( (int) $id, self::HISTORY_META, true );
-		$history = array_slice( array_merge( array( $line ), is_array( $history ) ? $history : array() ), 0, self::HISTORY_LENGTH );
+		$history = array_slice( array_merge( array( $line ), is_array( $history ) ? $history : array() ), 0, self::HISTORY_LINES_KEPT );
 		update_post_meta( (int) $id, self::HISTORY_META, wp_slash( $history ) );
 	}
 

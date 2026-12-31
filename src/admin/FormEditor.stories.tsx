@@ -38,7 +38,6 @@ const seoFields = [
   field('yoast:canonical', 'Canonical URL', 'url', 'seo', { source: 'Yoast SEO', inForm: false }),
 ];
 
-/** Fields with fields inside: a group, a repeater and flexible content. */
 const nestedFields = [
   field('core:post_title', 'Title', 'text', 'main', { fixed: true, listable: false }),
   field('acf:address', 'Address', 'group', 'main', {
@@ -72,13 +71,13 @@ const entries = [
   { id: 2, title: 'About us' },
 ];
 
-/** The fields each entry gets: here About us has no field group with Story and Care. */
+const isInAboutUsGroups = (id: string) => id !== 'acf:story' && id !== 'acf:care';
+
 const entryFields: Record<number, string[]> = {
   1: fields.map((each) => each.id),
-  2: fields.map((each) => each.id).filter((id) => id !== 'acf:story' && id !== 'acf:care'),
+  2: fields.map((each) => each.id).filter(isInAboutUsGroups),
 };
 
-/** The editor keeps its own fields here, as the Setup screen does. */
 const Stateful = ({ hasAside, hasSeoTab = false, hasEntries = false, nested = false }: { hasAside: boolean; hasSeoTab?: boolean; hasEntries?: boolean; nested?: boolean }) => {
   const start = nested ? nestedFields : hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
   const [shown, setShown] = useState(start);
@@ -116,7 +115,8 @@ export const WithSeoTab: Story = {
   parameters: { docs: { description: { story: 'With an SEO plugin, its fields are a part of their own. They move among each other, but stay on their tab.' } } },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Move SEO title up' }));
-    await expect(within(canvas.getByRole('list', { name: 'SEO tab' })).getAllByRole('listitem')[0]).toHaveTextContent('SEO title'); // Still on its tab.
+    const firstFieldStillOnTheSeoTab = within(canvas.getByRole('list', { name: 'SEO tab' })).getAllByRole('listitem')[0];
+    await expect(firstFieldStillOnTheSeoTab).toHaveTextContent('SEO title');
     await userEvent.click(canvas.getByRole('button', { name: 'Move SEO title down' }));
     await expect(canvas.getByText('SEO title: SEO tab, 2 of 3')).toBeInTheDocument();
   },
@@ -146,7 +146,8 @@ export const HidesAndShows: Story = {
     await expect(canvas.queryByRole('button', { name: 'Rename Price' })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Show Care in the form' }));
     await expect(canvas.getByRole('button', { name: 'Rename Care' })).toBeInTheDocument();
-    await expect(canvas.queryByRole('button', { name: 'Hide Title from the form' })).not.toBeInTheDocument(); // The title always stays.
+    const hideTitleButton = canvas.queryByRole('button', { name: 'Hide Title from the form' });
+    await expect(hideTitleButton).not.toBeInTheDocument();
   },
 };
 
@@ -163,7 +164,8 @@ export const ListColumns: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'In list: Story' }));
     await expect(canvas.getByRole('button', { name: 'In list: Story' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(canvas.getByTitle('Take Story out of the list')).toBeInTheDocument(); // Its chip in the strip.
+    const chipOfStoryInTheListStrip = canvas.getByTitle('Take Story out of the list');
+    await expect(chipOfStoryInTheListStrip).toBeInTheDocument();
     await userEvent.click(canvas.getByTitle('Take Price out of the list'));
     await expect(canvas.getByRole('button', { name: 'In list: Price' })).toHaveAttribute('aria-pressed', 'false');
   },
@@ -177,10 +179,12 @@ export const FormOfOneEntry: Story = {
     await userEvent.click(canvas.getByRole('combobox', { name: 'Form of' }));
     await userEvent.click(within(document.body).getByRole('option', { name: 'About us' }));
     await expect(canvas.queryByRole('button', { name: 'Rename Story' })).not.toBeInTheDocument();
-    await expect(canvas.queryByRole('button', { name: 'Show Care in the form' })).not.toBeInTheDocument(); // Hidden, and not on this page either.
+    const showCareButton = canvas.queryByRole('button', { name: 'Show Care in the form' });
+    await expect(showCareButton).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Move Price down' }));
     const form = within(canvas.getByRole('list', { name: 'Form' })).getAllByRole('listitem');
-    await expect(form[2]).toHaveTextContent('Price'); // Past Country of origin, the next field this page has.
+    const placePastCountryOfOrigin = form[2];
+    await expect(placePastCountryOfOrigin).toHaveTextContent('Price');
   },
 };
 

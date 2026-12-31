@@ -5,10 +5,6 @@ namespace CollectionsDashboard\Tests\Integration;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 
-/**
- * The settings of WordPress's own side panel: parent, order, template, publish date
- * (and so scheduling), slug, comments and sticky.
- */
 final class PageSettingsTest extends RestTestCase {
 
 	private int $page;
@@ -25,8 +21,7 @@ final class PageSettingsTest extends RestTestCase {
 		$this->person( Role::NAME );
 	}
 
-	/** Saves and publishes values; returns the publish result. */
-	private function change( int $post_id, array $values ): array {
+	private function save_and_publish( int $post_id, array $values ): array {
 		$saved = $this->call( 'PUT', '/items/entry/' . $post_id, array( 'values' => $values ) );
 		$this->assertSame( 200, $saved->get_status(), (string) wp_json_encode( $saved->get_data() ) );
 		return $this->call( 'POST', '/changes/publish', array( 'items' => array( array( 'kind' => 'entry', 'id' => (string) $post_id ) ) ) )->get_data()[0];
@@ -42,20 +37,19 @@ final class PageSettingsTest extends RestTestCase {
 		return array_column( $this->call( 'GET', '/items/entry/' . $post_id )->get_data()['fields'], null, 'id' );
 	}
 
-	/** Turns on fields that are off by default, as an admin does in Setup. */
-	private static function show( string $collection, string ...$field_ids ): void {
+	private static function turn_on_fields( string $collection, string ...$field_ids ): void {
 		( new Settings() )->save_collection( $collection, true, array_fill_keys( $field_ids, array( 'form' => true ) ) );
 	}
 
 	public function test_a_page_can_get_a_parent(): void {
 		$parent = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'publish' ) );
 
-		$this->assertSame( 'published', $this->change( $this->page, array( 'core:post_parent' => $parent ) )['status'] );
+		$this->assertSame( 'published', $this->save_and_publish( $this->page, array( 'core:post_parent' => $parent ) )['status'] );
 
 		$this->assertSame( $parent, get_post( $this->page )->post_parent );
 		$this->assertSame( $parent, ( (array) $this->call( 'GET', '/items/entry/' . $this->page )->get_data()['values'] )['core:post_parent'] );
 
-		$this->change( $this->page, array( 'core:post_parent' => null ) );
+		$this->save_and_publish( $this->page, array( 'core:post_parent' => null ) );
 		$this->assertSame( 0, get_post( $this->page )->post_parent );
 	}
 
@@ -81,7 +75,7 @@ final class PageSettingsTest extends RestTestCase {
 	public function test_a_date_in_the_future_schedules_the_entry(): void {
 		$date = gmdate( 'Y-m-d H:i:00', strtotime( '+3 days' ) );
 
-		$this->change( $this->page, array( 'core:post_date' => $date ) );
+		$this->save_and_publish( $this->page, array( 'core:post_date' => $date ) );
 
 		$this->assertSame( 'future', get_post_status( $this->page ) );
 		$this->assertSame( $date, get_post( $this->page )->post_date );
@@ -103,7 +97,7 @@ final class PageSettingsTest extends RestTestCase {
 		$draft = self::factory()->post->create( array( 'post_type' => 'page', 'post_status' => 'draft' ) );
 		$this->assertNull( ( (array) $this->call( 'GET', '/items/entry/' . $draft )->get_data()['values'] )['core:post_date'] );
 
-		$this->change( $draft, array( 'core:post_status' => 'publish' ) );
+		$this->save_and_publish( $draft, array( 'core:post_status' => 'publish' ) );
 
 		$this->assertSame( 'publish', get_post_status( $draft ) );
 	}
@@ -114,15 +108,15 @@ final class PageSettingsTest extends RestTestCase {
 		$this->assertSame( 'private', ( (array) $detail['values'] )['core:post_status'] );
 		$this->assertSame( 'private', $detail['status'] );
 
-		$this->change( $this->page, array( 'core:post_title' => 'About us' ) );
+		$this->save_and_publish( $this->page, array( 'core:post_title' => 'About us' ) );
 
 		$this->assertSame( 'private', get_post_status( $this->page ) );
 	}
 
 	public function test_order_slug_and_comments_can_be_changed_once_shown(): void {
-		self::show( 'page', 'core:menu_order', 'core:post_name', 'core:comment_status' );
+		self::turn_on_fields( 'page', 'core:menu_order', 'core:post_name', 'core:comment_status' );
 
-		$this->change(
+		$this->save_and_publish(
 			$this->page,
 			array(
 				'core:menu_order'     => 4,
@@ -148,12 +142,12 @@ final class PageSettingsTest extends RestTestCase {
 
 	public function test_a_post_can_be_made_sticky(): void {
 		$post = self::factory()->post->create( array( 'post_status' => 'publish' ) );
-		self::show( 'post', 'core:sticky' );
+		self::turn_on_fields( 'post', 'core:sticky' );
 
-		$this->change( $post, array( 'core:sticky' => true ) );
+		$this->save_and_publish( $post, array( 'core:sticky' => true ) );
 		$this->assertTrue( is_sticky( $post ) );
 
-		$this->change( $post, array( 'core:sticky' => false ) );
+		$this->save_and_publish( $post, array( 'core:sticky' => false ) );
 		$this->assertFalse( is_sticky( $post ) );
 	}
 

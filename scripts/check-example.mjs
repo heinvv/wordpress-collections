@@ -1,5 +1,3 @@
-// Builds examples/react-addon and checks what its page promises: the file is small, reads React
-// from the app and holds no React of its own.
 import { build } from 'vite';
 
 const root = new URL('../examples/react-addon/', import.meta.url).pathname;

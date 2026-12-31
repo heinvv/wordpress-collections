@@ -4,7 +4,6 @@ import { defaultThemeSettings, resolveTheme, solid, type ThemeSettings } from '.
 import type { Preset } from '../adminApi';
 import { Swatch, SwatchMode, TemplateCard, TemplateGrid, TemplateName } from '../AppearanceScreen.styles';
 
-/** A small picture of the app in a theme's colours, light and dark. */
 export const ThemeSwatch = ({ theme }: { theme: ThemeSettings }) => {
   const resolved = resolveTheme(theme);
   return (
@@ -26,7 +25,6 @@ export const ThemeSwatch = ({ theme }: { theme: ThemeSettings }) => {
   );
 };
 
-/** What choosing a template sets: its colours, type and shape. The text size, logo and CSS stay. */
 export const presetTheme = (preset: Preset, current: ThemeSettings): ThemeSettings => ({
   ...defaultThemeSettings,
   preset: preset.name,
@@ -38,7 +36,6 @@ export const presetTheme = (preset: Preset, current: ThemeSettings): ThemeSettin
   textSize: current.textSize,
 });
 
-/** The built-in templates as cards to choose from. */
 export const TemplateGallery = ({ presets, theme, onChoose }: { presets: Preset[]; theme: ThemeSettings; onChoose: (theme: ThemeSettings) => void }) => (
   <TemplateGrid role="radiogroup" aria-labelledby="wpc-theme">
     {presets.map((preset) => {

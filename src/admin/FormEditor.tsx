@@ -56,8 +56,7 @@ import {
 
 const columnNames: Record<Place, string> = { main: __('Form', 'collections-dashboard'), aside: __('Side column', 'collections-dashboard'), seo: __('SEO tab', 'collections-dashboard') };
 
-/** The name data managers see. */
-const nameOf = (field: SetupField) => field.custom.trim() || field.label;
+const nameDataManagersSee = (field: SetupField) => field.custom.trim() || field.label;
 
 const isShown = (field: SetupField) => field.inForm || field.fixed;
 
@@ -66,7 +65,6 @@ const shownOrder = (fields: SetupField[], isVisible: (field: SetupField) => bool
 
 type SampleKind = 'line' | 'text' | 'rich' | 'picture' | 'switch';
 
-/** What a field looks like in the form, from its type, such as "date picker". */
 const sampleKind = (type: string): SampleKind => {
   if (/wysiwyg|editor|content/.test(type)) {
     return 'rich';
@@ -95,7 +93,6 @@ const FieldSample = ({ type, compact = false }: { type: string; compact?: boolea
 
 const hasInside = (field: InnerField) => Boolean(field.subFields?.length || field.layouts?.length);
 
-/** A field inside a group, repeater or layout: its label and a small drawing, or the fields inside it in turn. */
 const InnerItem = ({ field }: { field: InnerField }) => (
   <Inner>
     <InnerLabel>{field.label}</InnerLabel>
@@ -103,10 +100,6 @@ const InnerItem = ({ field }: { field: InnerField }) => (
   </Inner>
 );
 
-/**
- * The fields inside a group, repeater or flexible content field, drawn as the form shows them: a group as a frame,
- * a repeater as one row with an Add row button, flexible content as each of its layouts.
- */
 const Inside = ({ field }: { field: InnerField }) => {
   const label = sprintf(/* translators: %s: a field with fields inside it, such as Address */ __('Fields inside %s', 'collections-dashboard'), field.label);
   const isRepeater = /repeater/.test(field.type);
@@ -134,22 +127,14 @@ interface Entry {
 interface FormEditorProps {
   fields: SetupField[];
   hasAside: boolean;
-  /** Whether to show the fields of tabs, such as SEO. They are kept, so saving does not turn them off. */
   showsTabs?: boolean;
   onChange: (fields: SetupField[]) => void;
-  /** Entries whose form can be shown: field groups can apply to some entries only, such as one page. */
   entries?: Entry[];
   entry?: Entry | null;
   onEntry?: (entry: Entry | null) => void;
-  /** The ids of the fields the chosen entry gets; null shows every field. */
   only?: string[] | null;
 }
 
-/**
- * The fields of one collection as data managers see the form: the form, the side column and tabs such as SEO,
- * with the columns of the list above. Fields are dragged by their handle or moved with the arrows, renamed by
- * clicking their name, and hidden with the eye.
- */
 export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entries = [], entry = null, onEntry, only = null }: FormEditorProps) => {
   const [dragged, setDragged] = useState<string | null>(null);
   const [handleHeld, setHandleHeld] = useState<string | null>(null);
@@ -165,8 +150,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
 
   const update = (id: string, changes: Partial<SetupField>) => onChange(fields.map((field) => (field.id === id ? { ...field, ...changes } : field)));
   const announce = (next: SetupField[], id: string) => setAnnouncement(positionOf(next, id, columnNames));
-  /** One step past the fields you can see: a hidden field keeps its spot, and is skipped. */
-  const move = (id: string, direction: 'up' | 'down') => {
+  const moveOneVisibleStep = (id: string, direction: 'up' | 'down') => {
     const seen = shownOrder(fields, isVisible);
     let last = arrange(fields);
     let next = moveField(last, id, direction, hasAside);
@@ -199,7 +183,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const hide = (field: SetupField) => {
     update(field.id, { inForm: false });
     /* translators: %s: a field */
-    setAnnouncement(sprintf(__('%s is hidden from the form', 'collections-dashboard'), nameOf(field)));
+    setAnnouncement(sprintf(__('%s is hidden from the form', 'collections-dashboard'), nameDataManagersSee(field)));
   };
   const show = (field: SetupField) => {
     update(field.id, { inForm: true });
@@ -210,15 +194,18 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const addable = fields.filter((field) => field.listable && !field.inList);
   const hidden = fields.filter((field) => !isShown(field) && onEntryForm(field) && (field.place !== 'seo' || hasTabs));
   const detailed = details && fields.find((field) => field.id === details.id);
-  /** Which field group a field is from only says something with more than one, or one for some entries only. */
-  const showsGroups = new Set(fields.map((field) => field.group).filter(Boolean)).size > 1 || fields.some((field) => field.where);
+  const hasSeveralFieldGroups = new Set(fields.map((field) => field.group).filter(Boolean)).size > 1;
+  const hasFieldGroupForSomeEntriesOnly = fields.some((field) => field.where);
+  const showsGroups = hasSeveralFieldGroups || hasFieldGroupForSomeEntriesOnly;
   const groupOf = (field: SetupField) =>
     field.where
       ? sprintf(/* translators: 1: a field group, such as "Home page", 2: which entries it is for, such as "Page is Home" */ __('%1$s, only where %2$s', 'collections-dashboard'), field.group, field.where)
       : field.group;
 
+  const finishDragOnDrop = (event: DragEvent) => (event.preventDefault(), dragEnd());
+
   const card = (field: SetupField) => {
-    const name = nameOf(field);
+    const name = nameDataManagersSee(field);
     return (
       <Card
         key={field.id}
@@ -274,10 +261,10 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
             <IconButton size="small" aria-label={sprintf(/* translators: %s: a field */ __('Details of %s', 'collections-dashboard'), name)} onClick={(event) => setDetails({ id: field.id, anchor: event.currentTarget })}>
               <InfoIcon fontSize="small" />
             </IconButton>
-            <IconButton size="small" aria-label={sprintf(/* translators: %s: a field */ __('Move %s up', 'collections-dashboard'), name)} onClick={() => move(field.id, 'up')}>
+            <IconButton size="small" aria-label={sprintf(/* translators: %s: a field */ __('Move %s up', 'collections-dashboard'), name)} onClick={() => moveOneVisibleStep(field.id, 'up')}>
               <UpIcon fontSize="small" />
             </IconButton>
-            <IconButton size="small" aria-label={sprintf(/* translators: %s: a field */ __('Move %s down', 'collections-dashboard'), name)} onClick={() => move(field.id, 'down')}>
+            <IconButton size="small" aria-label={sprintf(/* translators: %s: a field */ __('Move %s down', 'collections-dashboard'), name)} onClick={() => moveOneVisibleStep(field.id, 'down')}>
               <DownIcon fontSize="small" />
             </IconButton>
             {!field.fixed && (
@@ -322,9 +309,9 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
             size="small"
             startIcon={<HiddenIcon />}
             onClick={() => show(field)}
-            aria-label={sprintf(/* translators: %s: a field */ __('Show %s in the form', 'collections-dashboard'), nameOf(field))}
+            aria-label={sprintf(/* translators: %s: a field */ __('Show %s in the form', 'collections-dashboard'), nameDataManagersSee(field))}
           >
-            {nameOf(field)}
+            {nameDataManagersSee(field)}
           </Button>
         ))}
       </HiddenList>
@@ -362,10 +349,10 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
           {listed.map((field) => (
             <Chip
               key={field.id}
-              label={nameOf(field)}
+              label={nameDataManagersSee(field)}
               variant="outlined"
               onDelete={() => update(field.id, { inList: false })}
-              deleteIcon={<RemoveIcon titleAccess={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameOf(field))} />}
+              deleteIcon={<RemoveIcon titleAccess={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameDataManagersSee(field))} />}
             />
           ))}
           <Chip label={__('Last edited', 'collections-dashboard')} />
@@ -378,19 +365,18 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
           <Menu anchorEl={adding} open={adding !== null} onClose={() => setAdding(null)}>
             {addable.map((field) => (
               <MenuItem key={field.id} onClick={() => (update(field.id, { inList: true }), setAdding(null))}>
-                {nameOf(field)}
+                {nameDataManagersSee(field)}
               </MenuItem>
             ))}
           </Menu>
         </ListStrip>
       )}
-      {/* A card moved to the other column is a new element, so its dragend may never come: the drop finishes the drag. */}
-      <Columns hasAside={hasAside} onDrop={(event) => (event.preventDefault(), dragEnd())}>
+      <Columns hasAside={hasAside} onDrop={finishDragOnDrop}>
         {column('main', !hasAside && hiddenFields)}
         {hasAside && column('aside', hiddenFields)}
       </Columns>
       {hasTabs && (
-        <Columns hasAside={false} onDrop={(event) => (event.preventDefault(), dragEnd())}>
+        <Columns hasAside={false} onDrop={finishDragOnDrop}>
           {column('seo')}
         </Columns>
       )}

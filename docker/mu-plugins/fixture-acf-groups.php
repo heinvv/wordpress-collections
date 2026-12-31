@@ -1,8 +1,7 @@
 <?php
 /**
- * Test fixture: group fields in the ways sites use them, on the "Field test" post type
- * from fixture-acf-fields.php. Parts that need repeaters only load with ACF Pro or
- * Secure Custom Fields. Used by docker/checks/acf-groups.php.
+ * Plugin Name: Fixture: ACF groups
+ * Description: Group fields in the ways sites use them, on the "Field test" post type from fixture-acf-fields.php. Parts that need repeaters only load with ACF Pro or Secure Custom Fields. Used by docker/checks/acf-groups.php.
  */
 
 add_action(
@@ -29,7 +28,6 @@ add_action(
 						$field( 'city', 'text', array( 'required' => 1, 'default_value' => 'Amsterdam' ) ),
 						$field( 'country', 'select', array( 'choices' => array( 'nl' => 'Netherlands', 'be' => 'Belgium' ), 'default_value' => 'nl' ) ),
 						$field( 'province', 'text', array( 'conditional_logic' => $when( 'country', '==', 'be' ) ) ),
-						// Depends on a field outside the group.
 						$field( 'directions', 'textarea', array( 'required' => 1, 'conditional_logic' => $when( 'has_address' ) ) ),
 						$field( 'photo', 'image' ),
 						$field( 'nearby', 'relationship', array( 'post_type' => array( 'post' ), 'max' => 2 ) ),
@@ -46,7 +44,6 @@ add_action(
 					),
 				)
 			),
-			// Depends on a field inside the group.
 			$field( 'belgian_vat', 'text', array( 'conditional_logic' => $when( 'country', '==', 'be' ) ) ),
 		);
 

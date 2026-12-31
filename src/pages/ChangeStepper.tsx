@@ -7,14 +7,11 @@ import { HiddenText, Stepper } from './ChangeStepper.styles';
 
 interface ChangeStepperProps {
   count: number;
-  /** 1 for the first change, 0 when none is chosen yet. */
   position: number;
-  /** The label of the field with the chosen change. */
   label?: string;
   onStep: (direction: 1 | -1) => void;
 }
 
-/** Jumps between the fields that differ from the website. */
 export const ChangeStepper = ({ count, position, label, onStep }: ChangeStepperProps) => (
   <Stepper role="group" aria-label={__('Changes on this entry', 'collections-dashboard')}>
     <ChangedMark aria-hidden />

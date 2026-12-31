@@ -1,7 +1,3 @@
-/**
- * Makes the documentation, its screenshots and the changelog from the plugin's own files:
- * docs/, .wordpress-org/ and readme.txt. Runs by itself before `dev`, `build` and `check`.
- */
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { changelog, convert, DOCS } from './docs.mjs';
@@ -12,11 +8,11 @@ const pages = path.join( website, 'src/content/docs' );
 const images = path.join( website, 'src/assets/screenshots' );
 const data = path.join( website, 'src/data' );
 
-// Start empty, so that a page or screenshot that is gone from the plugin is gone here too.
-await Promise.all( [ pages, images, data ].map( async ( folder ) => {
+const emptyFolder = async ( folder ) => {
 	await rm( folder, { recursive: true, force: true } );
 	await mkdir( folder, { recursive: true } );
-} ) );
+};
+await Promise.all( [ pages, images, data ].map( emptyFolder ) );
 
 const screenshots = new Set();
 await Promise.all( DOCS.map( async ( doc ) => {

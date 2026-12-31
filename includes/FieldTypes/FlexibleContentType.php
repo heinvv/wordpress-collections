@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\FieldTypes;
 
-/** A list of blocks; each block has a layout, and the layout says which sub fields it has. */
 final class FlexibleContentType extends RowsType {
 
 	public function names(): array {

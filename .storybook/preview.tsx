@@ -7,7 +7,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { theme } from '../src/theme';
 
-// What templates/app.php gives the app. Stories never call the server, so these only need to exist.
 window.collectionsDashboard = {
   root: '/data',
   api: '/wp-json/collections-dashboard/v1',
@@ -17,7 +16,6 @@ window.collectionsDashboard = {
   editorCss: '/editor.css',
 };
 
-/** Follows the Mode menu in the toolbar, the way the app's own mode menu does. */
 const ModeFromToolbar = ({ mode }: { mode: 'light' | 'dark' }) => {
   const { setMode } = useColorScheme();
   useEffect(() => setMode(mode), [mode, setMode]);
@@ -46,7 +44,6 @@ const preview: Preview = {
   parameters: {
     layout: 'padded',
     controls: { matchers: { color: /(background|color)$/i, date: /Date$/i } },
-    // Accessibility problems fail the story tests, so they are fixed rather than ignored.
     a11y: { test: 'error' },
   },
   tags: ['autodocs'],

@@ -1,9 +1,9 @@
-/** The full address of a page or file. Without SITE_URL, that is the address on your own computer. */
+const LOCAL_ADDRESS = 'http://localhost:4321';
+
 export function address( path: string, site: URL | undefined ): string {
-	return new URL( path, site ?? 'http://localhost:4321' ).href;
+	return new URL( path, site ?? LOCAL_ADDRESS ).href;
 }
 
-/** `/docs/guide/` has its share image at `/share/docs/guide.jpg`. */
 export function shareImagePath( path: string ): string {
 	return `/share${ path.replace( /\/$/, '' ) }.jpg`;
 }

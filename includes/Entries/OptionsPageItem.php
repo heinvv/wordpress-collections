@@ -4,7 +4,6 @@ namespace CollectionsDashboard\Entries;
 
 use CollectionsDashboard\FieldDetector;
 
-/** An ACF options page, called a "single" in the app. */
 final class OptionsPageItem implements Item {
 
 	public function __construct( private FieldDetector $detector, private string $slug ) {}
@@ -54,7 +53,6 @@ final class OptionsPageItem implements Item {
 		return false;
 	}
 
-	/** An options page has no values besides its fields. */
 	public function update( array $values ): ?\WP_Error {
 		return null;
 	}

@@ -9,10 +9,6 @@ use CollectionsDashboard\Sources\MetaSource;
 use CollectionsDashboard\Sources\TaxonomySource;
 use CollectionsDashboard\Sources\WordPressSource;
 
-/**
- * Finds out what content a site has: its post types and options pages, and for each
- * of them the WordPress fields, taxonomies, ACF fields and loose meta fields in use.
- */
 final class FieldDetector {
 
 	private const LIST_PREFERENCE = array(
@@ -41,19 +37,21 @@ final class FieldDetector {
 
 	private const FILTERABLE_TYPES = array( 'select', 'radio', 'button_group', 'true_false', 'terms' );
 
-	private const LIST_COLUMNS = 5;
+	private const DEFAULT_LIST_COLUMN_COUNT = 5;
+
+	private const CONDITIONAL_FIELD_PENALTY = 10;
+
+	private const ASIDE_FIELD_IDS = array( 'core:post_status', 'core:featured_image' );
 
 	private array $field_cache = array();
 
-	/** What ACF's "Hide on screen" setting calls the WordPress fields. */
-	private const HIDDEN_BY_ACF = array(
+	private const ACF_HIDE_ON_SCREEN_BY_FIELD_ID = array(
 		'core:post_content'   => 'the_content',
 		'core:post_excerpt'   => 'excerpt',
 		'core:featured_image' => 'featured_image',
 	);
 
-	/** Sources whose fields are not stored as post meta of their own name. */
-	private const NOT_META = array( WordPressSource::NAME, TaxonomySource::NAME, MetaSource::NAME );
+	private const SOURCES_NOT_STORED_AS_META = array( WordPressSource::NAME, TaxonomySource::NAME, MetaSource::NAME );
 
 	private FieldSources $sources;
 
@@ -62,15 +60,12 @@ final class FieldDetector {
 	}
 
 	public function register(): void {
-		// The caches last one request, but a request can add meta keys after reading fields:
-		// a REST batch, an ability that creates an entry, or a test.
-		// Saving Setup can change the fields too, such as the SEO tab.
-		foreach ( array( 'added_post_meta', 'deleted_post_meta', 'update_option_wpcollections_settings', 'add_option_wpcollections_settings' ) as $hook ) {
+		$cache_invalidating_hooks = array( 'added_post_meta', 'deleted_post_meta', 'update_option_wpcollections_settings', 'add_option_wpcollections_settings' );
+		foreach ( $cache_invalidating_hooks as $hook ) {
 			add_action( $hook, array( $this, 'forget' ) );
 		}
 	}
 
-	/** Drops what was detected so far, so the next call looks again. */
 	public function forget(): void {
 		$this->field_cache = array();
 		foreach ( $this->sources->all() as $source ) {
@@ -89,42 +84,25 @@ final class FieldDetector {
 		return $source instanceof AcfSource ? $source : null;
 	}
 
-	/** @return array<string, \WP_Post_Type> */
 	public function post_types(): array {
-		$ignored    = array( 'attachment', 'product_variation', 'shop_order', 'shop_coupon', 'shop_order_refund', 'elementor_library', 'e-landing-page', 'e-floating-buttons' );
-		$post_types = array_filter(
+		$internal_post_types = array( 'attachment', 'product_variation', 'shop_order', 'shop_coupon', 'shop_order_refund', 'elementor_library', 'e-landing-page', 'e-floating-buttons' );
+		$post_types          = array_filter(
 			get_post_types( array( 'show_ui' => true ), 'objects' ),
-			static fn( \WP_Post_Type $post_type ) => ! in_array( $post_type->name, $ignored, true )
+			static fn( \WP_Post_Type $post_type ) => ! in_array( $post_type->name, $internal_post_types, true )
 				&& ! preg_match( '/^(wp_|acf-|scf-|_pods_|elementor_|wpcf7_|wpforms|oembed_cache|user_request)/', $post_type->name )
 		);
-		/**
-		 * Lets a site add or remove post types.
-		 *
-		 * @since 0.1.0
-		 */
 		return apply_filters( 'wpcollections_post_types', $post_types );
 	}
 
-	/** Whether a collection is on: the Setup choice, else its default. Options pages are on by default. */
 	public function is_enabled( string $collection ): bool {
 		$object = get_post_type_object( $collection );
 		return $this->settings->is_enabled( $collection, $object ? $this->enabled_by_default( $object ) : true );
 	}
 
-	/**
-	 * Post types with pages on the website are on until an admin turns them off.
-	 * Internal ones (orders, form entries, logs) wait in Setup until an admin turns them on.
-	 */
 	public function enabled_by_default( \WP_Post_Type $post_type ): bool {
-		/**
-		 * Lets a site choose which collections are on before anyone saves Setup.
-		 *
-		 * @since 0.1.0
-		 */
 		return (bool) apply_filters( 'wpcollections_enabled_by_default', is_post_type_viewable( $post_type ), $post_type );
 	}
 
-	/** @return array<int, array<string, mixed>> */
 	public function collections( bool $include_disabled = false ): array {
 		$collections = array();
 		foreach ( $this->post_types() as $post_type ) {
@@ -149,7 +127,6 @@ final class FieldDetector {
 		return $collections;
 	}
 
-	/** ACF options pages that hold fields. */
 	public function singles( bool $include_disabled = false ): array {
 		$singles = array();
 		foreach ( $this->acf()?->options_pages() ?? array() as $page ) {
@@ -176,22 +153,15 @@ final class FieldDetector {
 		return null;
 	}
 
-	/** The readable name of a field's source. A field that a filter added has no source to ask. */
 	public function source_label( string $name ): string {
 		return $this->sources->get( $name )?->label() ?? $name;
 	}
 
 	public function single_fields( string $slug ): array {
 		$collection = 'options:' . $slug;
-		return $this->with_visibility( $collection, $this->arranged( $collection, $this->acf()?->options_page_fields( $slug ) ?? array() ) );
+		return $this->with_visibility( $collection, $this->in_setup_order( $collection, $this->acf()?->options_page_fields( $slug ) ?? array() ) );
 	}
 
-	/**
-	 * Every field of a collection. With an entry, only the ACF groups that apply to
-	 * that one entry are included, the same way the WordPress editor decides it.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 */
 	public function fields( string $post_type, int $post_id = 0 ): array {
 		$cache_key = $post_type . ':' . $post_id;
 		if ( isset( $this->field_cache[ $cache_key ] ) ) {
@@ -200,36 +170,28 @@ final class FieldDetector {
 
 		$hidden_by_acf = $this->acf()?->hidden_on_screen( $post_type, $post_id ) ?? array();
 
-		$sources = $this->sources->all();
-		$fields  = array();
-		// The built-in sources first, in this order; then those of add-ons.
-		foreach ( FieldSources::BUILT_IN as $name ) {
-			if ( isset( $sources[ $name ] ) ) {
-				array_push( $fields, ...$sources[ $name ]->fields( $post_type, $post_id ) );
+		$sources_by_name = $this->sources->all();
+		$fields          = array();
+		foreach ( FieldSources::BUILT_IN as $built_in_source_name_in_order ) {
+			if ( isset( $sources_by_name[ $built_in_source_name_in_order ] ) ) {
+				array_push( $fields, ...$sources_by_name[ $built_in_source_name_in_order ]->fields( $post_type, $post_id ) );
 			}
 		}
 		foreach ( $fields as &$field ) {
-			if ( isset( self::HIDDEN_BY_ACF[ $field['id'] ] ) && in_array( self::HIDDEN_BY_ACF[ $field['id'] ], $hidden_by_acf, true ) ) {
+			if ( isset( self::ACF_HIDE_ON_SCREEN_BY_FIELD_ID[ $field['id'] ] ) && in_array( self::ACF_HIDE_ON_SCREEN_BY_FIELD_ID[ $field['id'] ], $hidden_by_acf, true ) ) {
 				$field['shownByDefault'] = false;
 			}
 		}
 		unset( $field );
-		foreach ( array_diff_key( $sources, array_flip( FieldSources::BUILT_IN ) ) as $source ) {
+		$add_on_sources = array_diff_key( $sources_by_name, array_flip( FieldSources::BUILT_IN ) );
+		foreach ( $add_on_sources as $source ) {
 			array_push( $fields, ...$source->fields( $post_type, $post_id ) );
 		}
-		// A meta key that a field plugin looks after is not shown a second time as loose meta.
-		$claimed = array_column( array_filter( $fields, static fn( array $field ) => ! in_array( $field['source'], self::NOT_META, true ) ), 'name' );
-		$fields  = array_values( array_filter( $fields, static fn( array $field ) => MetaSource::NAME !== $field['source'] || ! in_array( $field['name'], $claimed, true ) ) );
+		$field_plugin_meta_keys = array_column( array_filter( $fields, static fn( array $field ) => ! in_array( $field['source'], self::SOURCES_NOT_STORED_AS_META, true ) ), 'name' );
+		$fields                 = array_values( array_filter( $fields, static fn( array $field ) => MetaSource::NAME !== $field['source'] || ! in_array( $field['name'], $field_plugin_meta_keys, true ) ) );
 
-		$fields = $this->arranged( $post_type, $fields );
+		$fields = $this->in_setup_order( $post_type, $fields );
 
-		/**
-		 * Lets a plugin add, remove or change the fields of a collection. A field with a
-		 * source of its own is read and written through `wpcollections_read_value` and
-		 * `wpcollections_write_value`.
-		 *
-		 * @since 0.1.0
-		 */
 		$fields = (array) apply_filters( 'wpcollections_fields', $fields, $post_type, $post_id );
 
 		$this->field_cache[ $cache_key ] = $this->with_visibility( $post_type, $fields );
@@ -240,20 +202,14 @@ final class FieldDetector {
 		return Field::describe( $id, $source, $type, $label, $name, $extra );
 	}
 
-	/** Whether a field goes in the column beside the form: where it was put, else the WordPress side boxes. Matches isAsideField in the app. */
 	public static function is_aside( array $field ): bool {
 		if ( isset( $field['placement'] ) ) {
 			return 'aside' === $field['placement'];
 		}
-		return in_array( $field['id'], array( 'core:post_status', 'core:featured_image' ), true ) || TaxonomySource::NAME === $field['source'];
+		return in_array( $field['id'], self::ASIDE_FIELD_IDS, true ) || TaxonomySource::NAME === $field['source'];
 	}
 
-	/**
-	 * The fields in the order and columns an admin chose in Setup. Fields that are new since
-	 * then keep their place among each other at the end. Rules in code (before, after,
-	 * placement) come later, so they still win.
-	 */
-	private function arranged( string $collection, array $fields ): array {
+	private function in_setup_order( string $collection, array $fields ): array {
 		foreach ( $fields as &$field ) {
 			$place = $this->settings->field_place( $collection, $field['id'] );
 			if ( '' !== $place ) {
@@ -265,11 +221,11 @@ final class FieldDetector {
 		if ( ! $order ) {
 			return $fields;
 		}
-		$position = array();
+		$sort_key_with_new_fields_last = array();
 		foreach ( $fields as $index => $field ) {
-			$position[ $index ] = array( isset( $order[ $field['id'] ] ) ? 0 : 1, $order[ $field['id'] ] ?? 0, $index );
+			$sort_key_with_new_fields_last[ $index ] = array( isset( $order[ $field['id'] ] ) ? 0 : 1, $order[ $field['id'] ] ?? 0, $index );
 		}
-		uksort( $fields, static fn( $first, $second ) => $position[ $first ] <=> $position[ $second ] );
+		uksort( $fields, static fn( $first, $second ) => $sort_key_with_new_fields_last[ $first ] <=> $sort_key_with_new_fields_last[ $second ] );
 		return array_values( $fields );
 	}
 
@@ -277,35 +233,32 @@ final class FieldDetector {
 		$candidates = array();
 		$by_id      = array_column( $fields, null, 'id' );
 		foreach ( $fields as $index => $field ) {
-			// A field may set its own listPreference; null keeps it out of the default columns.
-			$preference = array_key_exists( 'listPreference', $field ) ? $field['listPreference'] : ( self::LIST_PREFERENCE[ $field['type'] ] ?? null );
-			if ( null !== $preference && $field['supported'] && $field['shownByDefault'] && 'wordpress' !== $field['source'] ) {
-				$candidates[ $field['id'] ] = array( $preference + ( $field['conditions'] ? 10 : 0 ), $index );
+			$list_preference = array_key_exists( 'listPreference', $field ) ? $field['listPreference'] : ( self::LIST_PREFERENCE[ $field['type'] ] ?? null );
+			if ( null !== $list_preference && $field['supported'] && $field['shownByDefault'] && 'wordpress' !== $field['source'] ) {
+				$candidates[ $field['id'] ] = array( $list_preference + ( $field['conditions'] ? self::CONDITIONAL_FIELD_PENALTY : 0 ), $index );
 			}
 		}
 		asort( $candidates );
-		// Field groups of different pages often share a name, such as "title". They show the same value, so one column will do.
-		$names = array();
+		$stored_value_by_id = array();
 		foreach ( array_keys( $candidates ) as $id ) {
-			$names[ $id ] = $by_id[ $id ]['source'] . ':' . $by_id[ $id ]['name'];
+			$stored_value_by_id[ $id ] = $by_id[ $id ]['source'] . ':' . $by_id[ $id ]['name'];
 		}
-		$default_columns = array_slice( array_keys( array_unique( $names ) ), 0, self::LIST_COLUMNS );
+		$default_columns = array_slice( array_keys( array_unique( $stored_value_by_id ) ), 0, self::DEFAULT_LIST_COLUMN_COUNT );
 
 		foreach ( $fields as &$field ) {
-			$can_be_listed   = in_array( $field['type'], self::LISTABLE_TYPES, true ) && ! in_array( $field['id'], array( 'core:post_title', 'core:post_status' ), true );
-			$visibility      = $this->settings->field_visibility( $collection, $field['id'], $field['shownByDefault'], in_array( $field['id'], $default_columns, true ) );
-			$label           = $this->settings->field_label( $collection, $field['id'] );
+			$can_be_listed = in_array( $field['type'], self::LISTABLE_TYPES, true ) && ! in_array( $field['id'], array( 'core:post_title', 'core:post_status' ), true );
+			$visibility    = $this->settings->field_visibility( $collection, $field['id'], $field['shownByDefault'], in_array( $field['id'], $default_columns, true ) );
+			$label         = $this->settings->field_label( $collection, $field['id'] );
 			if ( '' !== $label ) {
 				$field['defaultLabel'] = $field['label'];
 				$field['label']        = $label;
 			}
-			$field['inForm'] = $visibility['form'] || 'core:post_title' === $field['id'];
-			$field['inList'] = $can_be_listed && $visibility['list'];
+			$field['inForm']     = $visibility['form'] || 'core:post_title' === $field['id'];
+			$field['inList']     = $can_be_listed && $visibility['list'];
 			$field['listable']   = $can_be_listed;
-			// WordPress's own fields are columns of the post, not meta: only some of them can be sorted by, and none filtered.
-			$is_column           = WordPressSource::NAME === $field['source'];
-			$field['sortable']   = $is_column ? isset( WordPressSource::SORT_COLUMNS[ $field['name'] ] ) : in_array( $field['type'], self::SORTABLE_TYPES, true ) && ! $field['multiple'];
-			$field['filterable'] = ! $is_column && in_array( $field['type'], self::FILTERABLE_TYPES, true ) && ( 'terms' === $field['type'] || ! $field['multiple'] );
+			$is_post_column      = WordPressSource::NAME === $field['source'];
+			$field['sortable']   = $is_post_column ? isset( WordPressSource::SORT_COLUMNS[ $field['name'] ] ) : in_array( $field['type'], self::SORTABLE_TYPES, true ) && ! $field['multiple'];
+			$field['filterable'] = ! $is_post_column && in_array( $field['type'], self::FILTERABLE_TYPES, true ) && ( 'terms' === $field['type'] || ! $field['multiple'] );
 			unset( $field['shownByDefault'], $field['listPreference'] );
 		}
 		return $fields;

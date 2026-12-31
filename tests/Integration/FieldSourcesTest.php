@@ -14,14 +14,9 @@ use CollectionsDashboard\Sources\FieldSources;
 use CollectionsDashboard\Sources\WordPressSource;
 use CollectionsDashboard\StagedChanges;
 
-/**
- * "Add-ons can bring their own source": a source registered on the action shows its
- * fields in the form, and its values are read and published through it.
- */
 final class FieldSourcesTest extends RestTestCase {
 
-	/** A source that keeps one value per entry in an option, the way an add-on might. */
-	private static function source(): FieldSource {
+	private static function add_on_source_using_option(): FieldSource {
 		return new class() implements FieldSource {
 			public function name(): string {
 				return 'ratings';
@@ -57,7 +52,7 @@ final class FieldSourcesTest extends RestTestCase {
 	}
 
 	public function test_add_ons_register_a_source_on_the_action(): void {
-		$add = static fn( FieldSources $sources ) => $sources->add( self::source() );
+		$add = static fn( FieldSources $sources ) => $sources->add( self::add_on_source_using_option() );
 		add_action( 'wpcollections_register_field_sources', $add );
 
 		$sources = new FieldSources( new WordPressSource() );
@@ -67,7 +62,7 @@ final class FieldSourcesTest extends RestTestCase {
 	}
 
 	public function test_the_setup_page_names_every_source(): void {
-		$detector = new FieldDetector( new Settings(), new FieldSources( new WordPressSource(), self::source() ) );
+		$detector = new FieldDetector( new Settings(), new FieldSources( new WordPressSource(), self::add_on_source_using_option() ) );
 
 		$this->assertSame( 'WordPress', $detector->source_label( 'wordpress' ) );
 		$this->assertSame( 'Ratings', $detector->source_label( 'ratings' ) );
@@ -78,7 +73,7 @@ final class FieldSourcesTest extends RestTestCase {
 		$post = self::factory()->post->create( array( 'post_title' => 'Rated' ) );
 		update_option( 'ratings_' . $post, '3' );
 		$this->person( Role::NAME );
-		$entries = $this->entries( new FieldSources( new WordPressSource(), self::source() ) );
+		$entries = $this->entries( new FieldSources( new WordPressSource(), self::add_on_source_using_option() ) );
 
 		$detail = $entries->detail( 'entry', (string) $post );
 		$this->assertContains( 'ratings:stars', array_column( $detail['fields'], 'id' ) );

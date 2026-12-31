@@ -63,7 +63,6 @@ export const SiteMark = styled('span')(({ theme }) => ({
   color: theme.vars.palette.primary.contrastText,
   fontWeight: 600,
   '& img': { width: '100%', height: '100%', objectFit: 'contain', borderRadius: radius.item },
-  // One logo per mode, for logos that need a light version on dark.
   '& img[data-mode="dark"]': { display: 'none' },
   [theme.getColorSchemeSelector('dark')]: { '& img[data-mode="light"]': { display: 'none' }, '& img[data-mode="dark"]': { display: 'block' } },
 }));
@@ -92,7 +91,6 @@ const navItem = ({ theme }: { theme: Theme }) => ({
 
 export const NavItem = styled(NavLink)(navItem);
 
-/** A sidebar link that leaves the app, such as to the Permissions page in wp-admin. */
 export const NavExternal = styled('a')(navItem);
 
 export const NavName = styled('span')({ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' });

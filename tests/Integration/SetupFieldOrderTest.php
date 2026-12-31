@@ -8,7 +8,6 @@ use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\SetupAdmin;
 
-/** An administrator puts the fields of a form in order, renames them and moves them to the side column in Setup. */
 final class SetupFieldOrderTest extends RestTestCase {
 
 	private int $post;
@@ -31,8 +30,7 @@ final class SetupFieldOrderTest extends RestTestCase {
 		return new FieldDetector( new Settings() );
 	}
 
-	/** Saves Setup for posts as the form would send it: every field in the given order, with their ticks. */
-	private function save( array $order, array $changes = array() ): void {
+	private function save_post_setup( array $order, array $changes = array() ): void {
 		$this->person( 'administrator' );
 		$fields = array();
 		foreach ( $this->detector()->fields( 'post', $this->post ) as $field ) {
@@ -62,25 +60,24 @@ final class SetupFieldOrderTest extends RestTestCase {
 	}
 
 	public function test_the_form_follows_the_order_from_setup_and_new_fields_go_last(): void {
-		$this->save( array( 'meta:origin', 'meta:price', 'core:post_title' ) );
+		$this->save_post_setup( array( 'meta:origin', 'meta:price', 'core:post_title' ) );
 		update_post_meta( $this->post, 'grape', 'Merlot' );
 		$this->detector()->forget();
 
-		// Fields on a tab of their own, such as SEO, are not part of this order.
-		$ids = array_column( array_filter( $this->form(), static fn( array $field ) => ! isset( $field['tab'] ) ), 'id' );
-		$this->assertSame( array( 'meta:origin', 'meta:price', 'core:post_title' ), array_slice( $ids, 0, 3 ) );
-		$this->assertSame( 'meta:grape', end( $ids ), 'A field that is new since Setup was saved comes last.' );
+		$ids_not_on_a_tab = array_column( array_filter( $this->form(), static fn( array $field ) => ! isset( $field['tab'] ) ), 'id' );
+		$this->assertSame( array( 'meta:origin', 'meta:price', 'core:post_title' ), array_slice( $ids_not_on_a_tab, 0, 3 ) );
+		$this->assertSame( 'meta:grape', end( $ids_not_on_a_tab ), 'A field that is new since Setup was saved comes last.' );
 	}
 
 	public function test_before_and_after_in_code_still_win(): void {
 		wpcollections_customize_field( array( 'name' => 'price' ), array( 'before' => 'core:post_title' ) );
-		$this->save( array( 'core:post_title', 'meta:origin', 'meta:price' ) );
+		$this->save_post_setup( array( 'core:post_title', 'meta:origin', 'meta:price' ) );
 
 		$this->assertSame( array( 'meta:price', 'core:post_title', 'meta:origin' ), array_slice( array_column( $this->form(), 'id' ), 0, 3 ) );
 	}
 
 	public function test_a_label_from_setup_replaces_the_field_name(): void {
-		$this->save(
+		$this->save_post_setup(
 			array(),
 			array(
 				'meta:price'  => array( 'label' => '  Price per bottle ' ),
@@ -95,7 +92,7 @@ final class SetupFieldOrderTest extends RestTestCase {
 	}
 
 	public function test_fields_move_between_the_form_and_the_side_column(): void {
-		$this->save(
+		$this->save_post_setup(
 			array(),
 			array(
 				'meta:price'          => array( 'place' => 'aside' ),
@@ -110,7 +107,7 @@ final class SetupFieldOrderTest extends RestTestCase {
 	}
 
 	public function test_the_setup_screen_gets_the_form_and_the_side_column_in_their_order(): void {
-		$this->save( array( 'meta:price', 'core:post_title' ), array( 'meta:origin' => array( 'place' => 'aside', 'label' => 'Made in' ) ) );
+		$this->save_post_setup( array( 'meta:price', 'core:post_title' ), array( 'meta:origin' => array( 'place' => 'aside', 'label' => 'Made in' ) ) );
 
 		$fields = $this->call( 'GET', '/admin/setup/post' )->get_data()['fields'];
 		$ids    = array_column( $fields, 'id' );

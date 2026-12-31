@@ -19,7 +19,6 @@ export const Address = styled('span')(({ theme }) => ({
   whiteSpace: 'nowrap',
 }));
 
-/** Search engines show titles in a link colour; this one is not a link, so it uses the theme's. */
 export const ResultTitle = styled('span')(({ theme }) => ({
   ...theme.typography.subtitle1,
   color: theme.vars.palette.primary.main,

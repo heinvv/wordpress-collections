@@ -5,9 +5,6 @@ namespace CollectionsDashboard\Tests\Integration;
 use CollectionsDashboard\FieldCustomizer;
 use CollectionsDashboard\Role;
 
-/**
- * Sites change chosen fields of the form with wpcollections_customize_field().
- */
 final class FieldCustomizerTest extends RestTestCase {
 
 	private int $post;

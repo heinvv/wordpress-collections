@@ -17,8 +17,7 @@ interface TinyEditor {
   getBody: () => HTMLElement | null;
 }
 
-/** Class on the editor's body in dark mode, styled in public/editor.css. */
-const darkClass = 'wpc-dark';
+const darkModeEditorBodyClass = 'wpc-dark';
 
 interface WordPressEditor {
   initialize: (id: string, settings: object) => void;
@@ -72,7 +71,7 @@ export const RichTextControl = ({ value, onChange, controlId, hasProblem }: Cont
         toolbar2: '',
         block_formats: `${__('Paragraph', 'collections-dashboard')}=p;${__('Heading 2', 'collections-dashboard')}=h2;${__('Heading 3', 'collections-dashboard')}=h3;${__('Heading 4', 'collections-dashboard')}=h4`,
         content_css: config.editorCss,
-        body_class: document.documentElement.getAttribute('data-color-scheme') === 'dark' ? darkClass : '',
+        body_class: document.documentElement.getAttribute('data-color-scheme') === 'dark' ? darkModeEditorBodyClass : '',
         min_height: 180,
         autoresize_min_height: 180,
         wp_autoresize_on: true,
@@ -92,7 +91,7 @@ export const RichTextControl = ({ value, onChange, controlId, hasProblem }: Cont
   }, [editorId]);
 
   useEffect(() => {
-    editorRef.current?.getBody()?.classList.toggle(darkClass, colorScheme === 'dark');
+    editorRef.current?.getBody()?.classList.toggle(darkModeEditorBodyClass, colorScheme === 'dark');
   }, [colorScheme]);
 
   if (!hasEditor) {

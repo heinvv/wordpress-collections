@@ -4,24 +4,16 @@ namespace CollectionsDashboard\FieldTypes;
 
 use CollectionsDashboard\FieldValues;
 
-/**
- * The field types the app can edit, by type name. A type the registry does not know is
- * treated as text. Add-ons add theirs on `wpcollections_register_field_types`.
- *
- * The registry also does what every type shares: empty values, and fields the app cannot
- * edit, which keep the value they have.
- */
 final class FieldTypes {
 
-	/** @var array<string, FieldType> */
-	private array $types = array();
+	private array $field_types_by_name = array();
 
-	private FieldType $fallback;
+	private FieldType $text_type_for_unknown_names;
 
 	private bool $asked_add_ons = false;
 
 	public function __construct( FieldType ...$types ) {
-		$this->fallback = new FallbackType();
+		$this->text_type_for_unknown_names = new FallbackType();
 		foreach ( $types as $type ) {
 			$this->add( $type );
 		}
@@ -51,10 +43,9 @@ final class FieldTypes {
 		return $types;
 	}
 
-	/** Adds a type for each of its names. It replaces a type added earlier for the same name. */
 	public function add( FieldType $type ): void {
 		foreach ( $type->names() as $name ) {
-			$this->types[ $name ] = $type;
+			$this->field_types_by_name[ $name ] = $type;
 		}
 	}
 
@@ -65,35 +56,27 @@ final class FieldTypes {
 	public function get( string $name ): ?FieldType {
 		if ( ! $this->asked_add_ons && function_exists( 'do_action' ) ) {
 			$this->asked_add_ons = true;
-			/**
-			 * Lets an add-on register a field type of its own, or replace a built-in one.
-			 *
-			 * @since 0.1.0
-			 *
-			 * @param FieldTypes $types Call add() with a FieldType.
-			 */
 			do_action( 'wpcollections_register_field_types', $this );
 		}
-		return $this->types[ $name ] ?? null;
+		return $this->field_types_by_name[ $name ] ?? null;
 	}
 
-	/** The type of a field. */
 	public function of( array $field ): FieldType {
-		return $this->get( (string) $field['type'] ) ?? $this->fallback;
+		return $this->get( (string) $field['type'] ) ?? $this->text_type_for_unknown_names;
 	}
 
-	/** A stored value as the app gets it. */
 	public function for_client( array $field, mixed $value ): mixed {
-		if ( null === $value || '' === $value || false === $value || array() === $value ) {
+		$is_empty_value = null === $value || '' === $value || false === $value || array() === $value;
+		if ( $is_empty_value ) {
 			return $this->of( $field )->empty_value();
 		}
-		if ( ! ( $field['supported'] ?? true ) && ! $this->get( (string) $field['type'] ) ) {
+		$app_cannot_edit_field = ! ( $field['supported'] ?? true );
+		if ( $app_cannot_edit_field && ! $this->get( (string) $field['type'] ) ) {
 			return $value;
 		}
 		return $this->of( $field )->for_client( $field, $value );
 	}
 
-	/** A value as the form shows it, with the sub fields of its rows. */
 	public function for_form( array $field, mixed $value ): mixed {
 		if ( null === $value || ! ( $field['supported'] ?? true ) ) {
 			return $value;
@@ -116,13 +99,10 @@ final class FieldTypes {
 		);
 	}
 
-	/**
-	 * Turns whatever the browser sent into a safe value of the right shape.
-	 * $current is the value now in use; fields this app cannot edit may only keep it.
-	 */
 	public function clean( array $field, mixed $value, mixed $current = null ): mixed {
-		if ( ! ( $field['supported'] ?? true ) ) {
-			return self::keep_known_value( $value, $current );
+		$app_cannot_edit_field = ! ( $field['supported'] ?? true );
+		if ( $app_cannot_edit_field ) {
+			return self::value_if_already_in_entry_rows( $value, $current );
 		}
 		if ( null === $value || '' === $value || array() === $value ) {
 			return $this->of( $field )->empty_value();
@@ -130,9 +110,8 @@ final class FieldTypes {
 		return $this->of( $field )->clean( $field, $value, $current );
 	}
 
-	/** $current is the list of values this unsupported field has in the rows of the entry. */
-	private static function keep_known_value( mixed $value, mixed $current ): mixed {
-		foreach ( (array) $current as $known_value ) {
+	private static function value_if_already_in_entry_rows( mixed $value, mixed $values_in_entry_rows ): mixed {
+		foreach ( (array) $values_in_entry_rows as $known_value ) {
 			if ( FieldValues::is_same( $known_value, $value ) ) {
 				return $known_value;
 			}

@@ -1,6 +1,5 @@
 import { __ } from '@wordpress/i18n';
 
-/** The fonts a template can use, by their name in the theme. */
 export const fontNames = {
   geist: 'Geist',
   system: __('System', 'collections-dashboard'),

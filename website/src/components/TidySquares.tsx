@@ -2,7 +2,6 @@ import { squares, type Square } from '../tidy';
 import { variables } from '../lib/variables';
 import './TidySquares.css';
 
-/** Where a square goes. The motion itself is in TidySquares.css. */
 function places( { column, row, tone, steps }: Square ) {
 	return variables( {
 		column: column + 1,
@@ -17,7 +16,6 @@ function places( { column, row, tone, steps }: Square ) {
 	} );
 }
 
-/** The moving squares of the homepage. Decoration, so screen readers skip it. */
 export default function TidySquares() {
 	return (
 		<div className="tidy-squares" aria-hidden="true">

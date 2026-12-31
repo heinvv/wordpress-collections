@@ -1,7 +1,6 @@
 import type { Plugin } from 'vite';
 
-/** The functions of @wordpress/i18n that WordPress's tools look for in the built files. */
-const translators = new Set(['__', '_x', '_n', '_nx']);
+const i18nFunctions = new Set(['__', '_x', '_n', '_nx']);
 
 const global = '__wpI18n';
 
@@ -25,15 +24,6 @@ const walk = (node: Node, visit: (node: Node, parent: Node | undefined) => void,
   }
 };
 
-/**
- * Lets WordPress translate the app.
- *
- * The code imports __, _x, _n and _nx from @wordpress/i18n, as WordPress plugins do. In the build each call
- * becomes `__wpI18n.__( 'Text', 'collections-dashboard' )`, where __wpI18n is WordPress's own window.wp.i18n:
- * PHP loads the translations into it (includes/Translations.php). The minifier renames plain function names,
- * but not `.__`, so WordPress.org still finds every text in the built files and makes language packs for them.
- * Other functions, such as sprintf, come from window.wp.i18n too.
- */
 export const wpI18n = (): Plugin => ({
   name: 'wp-i18n',
   apply: 'build',
@@ -68,7 +58,7 @@ export const wpI18n = (): Plugin => ({
       if (isProperty) {
         return;
       }
-      if (!isCallee && translators.has(names.get(node.name as string)!)) {
+      if (!isCallee && i18nFunctions.has(names.get(node.name as string)!)) {
         this.error(`${id}: call ${node.name as string}() directly, so WordPress can find the text it translates.`);
       }
       edits.push({ start: node.start, end: node.end, text: `${global}.${names.get(node.name as string)!}` });

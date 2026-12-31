@@ -16,32 +16,22 @@ const mergeReferences = (first: References, second: References): References => (
 });
 
 export interface EntryForm {
-  /** Every value as the person sees it, changed or not. */
   values: Values;
-  /** Only what the person changed since the last save. */
   edits: Values;
   isDirty: boolean;
-  /** What is wrong, by field id. */
   problems: Record<string, string>;
-  /** The fields whose conditions are met. */
   visibleFields: Field[];
-  /** Goes up when the form must start over, because some controls keep a value of their own. */
   version: number;
   change: (fieldId: string, value: unknown) => void;
-  /** Sets a value from outside its control, so the control starts over with it. */
   replace: (fieldId: string, value: unknown) => void;
-  /** Goes up when the control of one field must start over. */
   fieldVersions: Record<string, number>;
   setProblems: (problems: Record<string, string>) => void;
-  /** After saving: the edits are in the entry now. */
   accept: () => void;
-  /** Goes back to the values of the entry. */
   reset: () => void;
   fieldContext: ContextType<typeof FieldContext>;
   entryContext: ContextType<typeof EntryContext>;
 }
 
-/** The state of the form of one entry or options page: what was changed, what is wrong, what shows. */
 export const useEntryForm = (detail: ItemDetail, { isReadOnly, showsKeys }: { isReadOnly: boolean; showsKeys: boolean }): EntryForm => {
   const [edits, setEdits] = useState<Values>({});
   const [problems, setProblems] = useState<Record<string, string>>({});

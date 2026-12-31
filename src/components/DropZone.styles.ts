@@ -3,7 +3,6 @@ import { color, radius } from '../design/tokens';
 
 export const DropArea = styled('div', { shouldForwardProp: (prop) => prop !== 'isOver' })<{ isOver: boolean }>(({ isOver }) => ({
   position: 'relative',
-  // Fills the rest of the page, so there is room to drop below the files too.
   flexGrow: 1,
   minHeight: 160,
   borderRadius: radius.panel,
@@ -11,7 +10,6 @@ export const DropArea = styled('div', { shouldForwardProp: (prop) => prop !== 'i
   outlineOffset: 4,
 }));
 
-/** Over the area while files are dragged onto it. */
 export const DropHint = styled('div')(({ theme }) => ({
   ...theme.typography.subtitle2,
   position: 'absolute',

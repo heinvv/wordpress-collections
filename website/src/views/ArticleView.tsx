@@ -5,14 +5,11 @@ import './ArticleView.css';
 interface Props {
 	title: string;
 	description: string;
-	/** The documentation menu, for a page of the documentation. */
 	menu?: DocsGroup[];
-	/** The file on GitHub that this page is made from. */
 	source?: string;
 	children?: ReactNode;
 }
 
-/** A page of text. */
 export default function ArticleView( { title, description, menu, source, children }: Props ) {
 	return (
 		<div className="wrap article-page">

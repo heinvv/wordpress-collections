@@ -4,12 +4,11 @@ namespace CollectionsDashboard;
 
 final class Settings {
 
-	private const OPTION       = 'wpcollections_settings';
-	public const DEFAULT_PATH  = 'data';
+	private const OPTION_NAME = 'wpcollections_settings';
+	public const DEFAULT_PATH = 'data';
 
-	/** @return array{path: string, collections: array<string, array{enabled?: bool, order?: string[], fields?: array<string, array{form?: bool, list?: bool, label?: string, place?: string}>}>} */
 	public function all(): array {
-		$saved = get_option( self::OPTION, array() );
+		$saved = get_option( self::OPTION_NAME, array() );
 		return array(
 			'path'        => is_string( $saved['path'] ?? null ) && '' !== $saved['path'] ? $saved['path'] : self::DEFAULT_PATH,
 			'collections' => is_array( $saved['collections'] ?? null ) ? $saved['collections'] : array(),
@@ -28,12 +27,10 @@ final class Settings {
 		return (bool) ( $this->all()['collections'][ $collection ]['enabled'] ?? $by_default );
 	}
 
-	/** Whether the entries of a collection have an SEO tab, where an SEO plugin offers one. On until an admin turns it off in Setup. */
 	public function has_seo_tab( string $collection ): bool {
 		return (bool) ( $this->all()['collections'][ $collection ]['seo'] ?? true );
 	}
 
-	/** @return array{form: bool, list: bool} */
 	public function field_visibility( string $collection, string $field_id, bool $default_form, bool $default_list ): array {
 		$saved = $this->all()['collections'][ $collection ]['fields'][ $field_id ] ?? array();
 		return array(
@@ -42,13 +39,11 @@ final class Settings {
 		);
 	}
 
-	/** The order of the fields that an admin chose in Setup, as field ids. Empty until Setup is saved. */
 	public function field_order( string $collection ): array {
 		$order = $this->all()['collections'][ $collection ]['order'] ?? array();
 		return is_array( $order ) ? array_values( array_filter( $order, 'is_string' ) ) : array();
 	}
 
-	/** What an admin chose in Setup for one field: its label and column. An empty string means no choice. */
 	public function field_label( string $collection, string $field_id ): string {
 		return (string) ( $this->all()['collections'][ $collection ]['fields'][ $field_id ]['label'] ?? '' );
 	}
@@ -65,7 +60,7 @@ final class Settings {
 		}
 		$settings         = $this->all();
 		$settings['path'] = $path;
-		update_option( self::OPTION, $settings );
+		update_option( self::OPTION_NAME, $settings );
 		return true;
 	}
 
@@ -100,19 +95,13 @@ final class Settings {
 		return null;
 	}
 
-	/**
-	 * @param array<string, array{form: bool, list: bool, label?: string, place?: string}> $fields By field id.
-	 * @param string[]                                                                     $order  Field ids, in the order of the form.
-	 * @param bool|null                                                                    $seo    Whether entries get an SEO tab; null keeps what it was.
-	 */
 	public function save_collection( string $collection, bool $enabled, array $fields, array $order = array(), ?bool $seo = null ): void {
-		$settings = $this->all();
-		// Left out, the SEO tab stays as it was: chosen, or the default.
-		$seo                                    = $seo ?? $settings['collections'][ $collection ]['seo'] ?? null;
+		$settings                               = $this->all();
+		$seo_tab_as_sent_or_as_it_was           = $seo ?? $settings['collections'][ $collection ]['seo'] ?? null;
 		$settings['collections'][ $collection ] = array_filter(
 			array(
 				'enabled' => $enabled,
-				'seo'     => $seo,
+				'seo'     => $seo_tab_as_sent_or_as_it_was,
 				'order'   => array_values( array_unique( array_filter( $order, 'is_string' ) ) ),
 				'fields'  => array_map(
 					static fn( $choice ) => array(
@@ -126,6 +115,6 @@ final class Settings {
 			),
 			static fn( $value ) => null !== $value
 		);
-		update_option( self::OPTION, $settings );
+		update_option( self::OPTION_NAME, $settings );
 	}
 }

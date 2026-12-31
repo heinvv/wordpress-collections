@@ -114,17 +114,12 @@ export const useChoices = (fieldKey: string, search: string, isOpen: boolean) =>
     placeholderData: keepPreviousData,
   });
 
-/** What the media library is filtered by, as in WordPress's own. */
 export interface MediaFilters {
   kind: MediaKindFilter;
   search: string;
-  /** Such as 2026-12, or '' for all dates. */
   month?: string;
-  /** Only files not uploaded to an entry. */
   unattached?: boolean;
-  /** Only files the person uploaded. */
   mine?: boolean;
-  /** A folder of a media folder plugin, with its subfolders. */
   folder?: number;
 }
 
@@ -156,7 +151,6 @@ export const useMedia = (filters: MediaFilters, page: number, isOpen = true) =>
 export const useUpload = () => {
   const refresh = useRefresh();
   return useMutation({
-    /** post: the entry the files are uploaded from, so they show as "Uploaded to" it. */
     mutationFn: async ({ files, post, folder }: { files: File[]; post?: number | null; folder?: number }) => {
       const uploaded: MediaFile[] = [];
       for (const file of files) {
@@ -185,7 +179,6 @@ export const useDescribeMedia = () => {
   });
 };
 
-/** Removes several files; those still used, or that the person may not remove, are kept, with why. */
 export const useRemoveMediaFiles = () => {
   const refresh = useRefresh();
   return useMutation({
@@ -194,7 +187,6 @@ export const useRemoveMediaFiles = () => {
   });
 };
 
-/** Puts files in a folder of the media folder plugin, or in none with 0. */
 export const useMoveToFolder = () => {
   const refresh = useRefresh();
   return useMutation({
@@ -203,7 +195,6 @@ export const useMoveToFolder = () => {
   });
 };
 
-/** Turns, mirrors, crops or scales an image; the original is kept. */
 export const useEditImage = () => {
   const refresh = useRefresh();
   return useMutation({
@@ -213,7 +204,6 @@ export const useEditImage = () => {
   });
 };
 
-/** Brings back an image as it was uploaded. */
 export const useRestoreImage = () => {
   const refresh = useRefresh();
   return useMutation({

@@ -8,7 +8,6 @@ use CollectionsDashboard\Conditions;
 use CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldDetector;
 
-/** A collection: its fields, columns and filters, and the list of its entries. */
 final class CollectionRoutes extends Routes {
 
 	public function __construct(
@@ -27,21 +26,19 @@ final class CollectionRoutes extends Routes {
 		if ( ! $this->has_collection( $name ) ) {
 			return self::not_found();
 		}
-		$fields = $this->detector->fields( $name );
-		$form   = array_values( array_filter( $fields, static fn( array $field ) => $field['inForm'] ) );
-		// A new entry has no terms yet, also in the taxonomies that are not in its form.
-		$no_terms = array_fill_keys( array_diff( array_column( wp_list_filter( $fields, array( 'source' => 'taxonomy' ) ), 'key' ), array_column( $form, 'key' ) ), array() );
+		$fields                = $this->detector->fields( $name );
+		$form                  = array_values( array_filter( $fields, static fn( array $field ) => $field['inForm'] ) );
+		$no_terms_outside_form = array_fill_keys( array_diff( array_column( wp_list_filter( $fields, array( 'source' => 'taxonomy' ) ), 'key' ), array_column( $form, 'key' ) ), array() );
 		return array(
 			'name'      => $name,
-			'fields'    => Conditions::settle_fields( $form, $no_terms ),
+			'fields'    => Conditions::settle_fields( $form, $no_terms_outside_form ),
 			'columns'   => array_values( array_filter( $fields, static fn( array $field ) => $field['inList'] ) ),
-			'filters'   => $this->filters( $fields ),
+			'filters'   => $this->filterable_fields_with_choices( $fields ),
 			'hasImages' => null !== $this->entries->image_field( $fields ),
 		);
 	}
 
-	/** The fields someone can filter the list by, with their choices. */
-	private function filters( array $fields ): array {
+	private function filterable_fields_with_choices( array $fields ): array {
 		$filters = array();
 		foreach ( $fields as $field ) {
 			if ( ! $field['filterable'] || ! ( $field['inList'] || $field['inForm'] ) || 'wordpress' === $field['source'] ) {

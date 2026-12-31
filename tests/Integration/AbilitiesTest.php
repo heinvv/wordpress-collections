@@ -4,9 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Role;
 
-/**
- * The plugin's work as WordPress abilities: same rules as the app, nothing goes live by accident.
- */
 final class AbilitiesTest extends RestTestCase {
 
 	private int $post;

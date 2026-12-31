@@ -58,7 +58,7 @@ add_action( 'init', function () {
 | `read_only` | A reason. The field shows the reason and can only be changed in WordPress |
 | `hidden` | `true` takes the field out of the app: it is not shown and not saved. The title and "On the website" cannot be hidden |
 
-Rules apply in the order they were added, so a later rule wins. Call the function on `init` or earlier.
+Rules apply in the order they were added, so a later rule wins. Call the function on `init` or earlier. They run on `wpcollections_fields` at priority 20, after integrations such as WooCommerce (10): to see the customized fields in your own filter, hook in later than 20.
 
 What a data manager sees can also be chosen by an administrator in Setup, per field and per collection. Those choices decide whether a field is in the form or list at all, and set its order, column and label. The rules here decide how it looks when it is; their `before`, `after` and `placement` come after the order from Setup, so they win.
 

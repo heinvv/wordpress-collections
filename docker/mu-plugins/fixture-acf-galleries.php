@@ -1,7 +1,7 @@
 <?php
 /**
- * Test fixture: galleries on the "Field test" post type from fixture-acf-fields.php.
- * Needs ACF Pro or Secure Custom Fields. Used by docker/checks/acf-galleries.php.
+ * Plugin Name: Fixture: ACF galleries
+ * Description: Galleries on the "Field test" post type from fixture-acf-fields.php. Needs ACF Pro or Secure Custom Fields. Used by docker/checks/acf-galleries.php.
  */
 
 add_action(

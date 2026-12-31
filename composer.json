@@ -38,6 +38,7 @@
 		],
 		"test:unit": "phpunit",
 		"lint": "phpcs",
+		"lint:comments": "php bin/check-comments.php",
 		"lint:php": "find collections-dashboard.php uninstall.php includes templates -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null",
 		"sync-version": "php bin/sync-version.php",
 		"sync-version:check": "php bin/sync-version.php --check",

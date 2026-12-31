@@ -1,7 +1,6 @@
 import { styled } from '@mui/material/styles';
 import { color, radius } from '../design/tokens';
 
-/** What fills the page, or the picture half of the split layout: a colour or a picture. */
 export interface Fill {
   backgroundColor: string;
   backgroundImage?: string;
@@ -9,13 +8,14 @@ export interface Fill {
 
 const covering = (fill: Fill) => ({ ...fill, backgroundSize: 'cover', backgroundPosition: 'center' });
 
+const inheritPageFont = { fontFamily: 'inherit' };
+
 export const Page = styled('div', { shouldForwardProp: (prop) => !['fill', 'isSplit', 'family'].includes(prop as string) })<{ fill: Fill; isSplit: boolean; family: string }>(({ theme, fill, isSplit, family }) => ({
   minHeight: '100vh',
   display: 'grid',
   fontFamily: family,
   color: color.ink,
-  // MUI sets the theme's font on each text and control: here they take the page's.
-  '& *': { fontFamily: 'inherit' },
+  '& *': inheritPageFont,
   ...(isSplit
     ? { gridTemplateColumns: '1fr minmax(360px, 520px)', backgroundColor: color.background, [theme.breakpoints.down('md')]: { gridTemplateColumns: '1fr' } }
     : { placeItems: 'center', padding: theme.spacing(3), ...covering(fill) }),

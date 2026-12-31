@@ -11,7 +11,6 @@ export const VersionRow = styled('p')(({ theme }) => ({
   color: color.textSecondary,
 }));
 
-/** Neutral on purpose: amber means "waiting to go live" and is used for nothing else. */
 export const BetaTag = styled('span')({
   padding: '0 6px',
   border: `1px solid ${color.lineStrong}`,

@@ -11,7 +11,6 @@ use CollectionsDashboard\Sources\FieldSource;
 
 defined( 'ABSPATH' ) || exit;
 
-// The classes come from Collections, so define these once it has loaded.
 add_action(
 	'plugins_loaded',
 	static function (): void {
@@ -19,7 +18,6 @@ add_action(
 			return;
 		}
 
-		/** Where the field comes from: one meta key, `rating`, on posts. */
 		final class Star_Rating_Source implements FieldSource {
 			public function name(): string {
 				return 'star-rating';
@@ -49,7 +47,6 @@ add_action(
 			}
 		}
 
-		/** What a value of the type `stars` is: a whole number from 1 to 5. */
 		final class Star_Rating_Type extends BasicType {
 			public function names(): array {
 				return array( 'stars' );
@@ -65,7 +62,6 @@ add_action(
 	}
 );
 
-// How the type looks in the app: a plain script, run before the app starts.
 add_action(
 	'wpcollections_enqueue_scripts',
 	static function (): void {

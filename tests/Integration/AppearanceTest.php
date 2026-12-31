@@ -7,9 +7,6 @@ use CollectionsDashboard\AppearanceAdmin;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 
-/**
- * Administrators choose a theme and custom CSS under Collections → Appearance in wp-admin.
- */
 final class AppearanceTest extends RestTestCase {
 
 	public function tear_down(): void {
@@ -18,8 +15,7 @@ final class AppearanceTest extends RestTestCase {
 		parent::tear_down();
 	}
 
-	/** Saves a theme, and css when it is in $sent. */
-	private function save( array $sent ): array {
+	private function save_theme_and_css_if_sent( array $sent ): array {
 		$css = $sent['css'] ?? null;
 		unset( $sent['css'] );
 		return ( new AppearanceAdmin( new Settings() ) )->save( array( 'theme' => $sent ) + ( null === $css ? array() : array( 'css' => $css ) ) );
@@ -36,7 +32,7 @@ final class AppearanceTest extends RestTestCase {
 
 	public function test_unknown_values_fall_back_to_the_default(): void {
 		$this->person( 'administrator' );
-		$notice = $this->save(
+		$notice = $this->save_theme_and_css_if_sent(
 			array(
 				'preset'   => 'slate',
 				'corners'  => 'pointy',
@@ -80,7 +76,7 @@ final class AppearanceTest extends RestTestCase {
 	public function test_every_template_and_font_can_be_chosen(): void {
 		$this->person( 'administrator' );
 		foreach ( Appearance::preset_details() as $name => [ , , $corners, $density, $font, $style, $headings ] ) {
-			$this->save( compact( 'corners', 'density', 'font', 'style', 'headings' ) + array( 'preset' => $name ) );
+			$this->save_theme_and_css_if_sent( compact( 'corners', 'density', 'font', 'style', 'headings' ) + array( 'preset' => $name ) );
 			$this->assertSame( array( $name, $font, $style ), array( Appearance::theme()['preset'], Appearance::theme()['font'], Appearance::theme()['style'] ) );
 		}
 		$this->assertSame( Appearance::PRESETS, array_keys( Appearance::preset_details() ) );
@@ -119,11 +115,10 @@ final class AppearanceTest extends RestTestCase {
 
 	public function test_custom_css_needs_the_edit_css_capability(): void {
 		$this->person( 'administrator' );
-		// As on a site with DISALLOW_UNFILTERED_HTML, or a multisite where only super admins edit CSS.
-		$no_css = static fn( array $caps, string $cap ) => 'edit_css' === $cap ? array( 'do_not_allow' ) : $caps;
-		add_filter( 'map_meta_cap', $no_css, 10, 2 );
-		$notice = $this->save( array( 'css' => 'body { color: red; }' ) );
-		remove_filter( 'map_meta_cap', $no_css, 10 );
+		$deny_edit_css = static fn( array $caps, string $cap ) => 'edit_css' === $cap ? array( 'do_not_allow' ) : $caps;
+		add_filter( 'map_meta_cap', $deny_edit_css, 10, 2 );
+		$notice        = $this->save_theme_and_css_if_sent( array( 'css' => 'body { color: red; }' ) );
+		remove_filter( 'map_meta_cap', $deny_edit_css, 10 );
 
 		$this->assertSame( 'error', $notice[0] );
 		$this->assertSame( '', Appearance::custom_css() );
@@ -132,8 +127,8 @@ final class AppearanceTest extends RestTestCase {
 	public function test_custom_css_is_saved_without_html(): void {
 		$this->person( 'administrator' );
 
-		$this->assertSame( 'error', $this->save( array( 'css' => 'a{}</style><script>alert(1)</script>' ) )[0] );
-		$this->assertSame( 'success', $this->save( array( 'css' => ':root { --wpc-sidebar: #f4f1ec; }' ) )[0] );
+		$this->assertSame( 'error', $this->save_theme_and_css_if_sent( array( 'css' => 'a{}</style><script>alert(1)</script>' ) )[0] );
+		$this->assertSame( 'success', $this->save_theme_and_css_if_sent( array( 'css' => ':root { --wpc-sidebar: #f4f1ec; }' ) )[0] );
 		$this->assertSame( ':root { --wpc-sidebar: #f4f1ec; }', Appearance::custom_css() );
 	}
 

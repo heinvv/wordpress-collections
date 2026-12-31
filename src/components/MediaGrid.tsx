@@ -17,10 +17,8 @@ const KindIcon = ({ file }: { file: MediaFile }) => {
 interface MediaGridProps {
   files: MediaFile[];
   pickedIds?: number[];
-  /** Mark picked files with a check instead of their number, when their order does not matter. */
   isUnordered?: boolean;
   onChoose: (file: MediaFile) => void;
-  /** Why a file cannot be chosen here, such as a field's size limits. Such files are shown but cannot be picked. */
   reasonNotToChoose?: (file: MediaFile) => string | null;
 }
 

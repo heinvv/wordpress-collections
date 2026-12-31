@@ -21,7 +21,6 @@ final class ConditionsTest extends TestCase {
 		$this->assertTrue( Conditions::are_met( array(), array() ) );
 	}
 
-	/** @return iterable<string, array{array, mixed, bool}> */
 	public static function single_rules(): iterable {
 		yield 'equal, any case'              => array( self::rule( '==', 'Red' ), 'red', true );
 		yield 'not equal'                    => array( self::rule( '==', 'red' ), 'blue', false );

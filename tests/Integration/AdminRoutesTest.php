@@ -7,10 +7,6 @@ use CollectionsDashboard\Appearance;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Roles;
 
-/**
- * The settings screens in wp-admin (src/admin) read and save through these routes.
- * Only administrators of Collections get to them; data managers do not.
- */
 final class AdminRoutesTest extends RestTestCase {
 
 	public function tear_down(): void {
@@ -23,7 +19,6 @@ final class AdminRoutesTest extends RestTestCase {
 		parent::tear_down();
 	}
 
-	/** @return string[][] */
 	public static function routes(): array {
 		return array(
 			array( 'GET', '/admin/setup' ),

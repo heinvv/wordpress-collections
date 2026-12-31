@@ -72,6 +72,8 @@ final class Star_Rating_Source implements FieldSource {
 add_action( 'wpcollections_register_field_sources', static fn( $sources ) => $sources->add( new Star_Rating_Source() ) );
 ```
 
+`fields()` gets `$post_id` 0 for the collection as a whole, or the id of one entry, for sources whose fields differ per entry. `read()` returns the value as it is stored; the field type shapes it for the form. `write()` gets a value that was cleaned and checked. A source with the same `name()` as an earlier one replaces it, and its fields carry that name as their `source`.
+
 A field that is simply a meta key does not need a source: the loose meta source shows meta keys already. Write a source when the value lives somewhere else, or to give the field a type of its own, as here.
 
 ### 2. What a safe value is: a field type in PHP
@@ -114,10 +116,10 @@ add_action( 'wpcollections_enqueue_scripts', static function (): void {
 	const { React, registerFieldType } = window.wpCollections;
 	const h = React.createElement;
 	// A stored value can be anything, such as -1 typed in wp-admin: keep it to 0–5.
-	const stars = ( value ) => Math.max( 0, Math.min( 5, Math.trunc( Number( value ) ) || 0 ) );
+	const starsKeptBetweenZeroAndFive = ( value ) => Math.max( 0, Math.min( 5, Math.trunc( Number( value ) ) || 0 ) );
 
 	const Stars = ( { value, onChange, controlId, field } ) => {
-		const current = stars( value );
+		const current = starsKeptBetweenZeroAndFive( value );
 		return h( 'div', { id: controlId, role: 'radiogroup', 'aria-label': field.label },
 			[ 1, 2, 3, 4, 5 ].map( ( star ) =>
 				h( 'button', {
@@ -134,7 +136,7 @@ add_action( 'wpcollections_enqueue_scripts', static function (): void {
 
 	registerFieldType( 'stars', {
 		control: Stars,                                   // in the form
-		format: ( value ) => '★'.repeat( stars( value ) ),  // in the list, the review and previews
+		format: ( value ) => '★'.repeat( starsKeptBetweenZeroAndFive( value ) ),  // in the list, the review and previews
 	} );
 } )();
 ```
@@ -244,7 +246,7 @@ window.wpCollections.registerCheck( ( values, { collection } ) => {
 } );
 ```
 
-The check gets every value in the form by field id, and `kind`, `id`, `collection` and `isNew`. It returns a function that takes the check out again. A browser check is for convenience: keep the rule in `wpcollections_entry_problems` too, because the server decides.
+The check gets every value in the form by field id, and `kind`, `id`, `collection` and `isNew`. It returns a function that takes the check out again. When several checks give a message for the same field, the first one shows; a check that throws is skipped. A browser check is for convenience: keep the rule in `wpcollections_entry_problems` too, because the server decides.
 
 ### Allow or refuse an action
 
@@ -417,6 +419,8 @@ add_filter( 'wpcollections_media_folder_sources', function ( array $sources ): a
 } );
 ```
 
+`move()` puts files in one folder and takes them out of any other; folder `0` takes them out of every folder.
+
 The first active source is used. The built-in ones are in [`includes/MediaFolders/`](../includes/MediaFolders).
 
 ### Abilities, sign-in and translations
@@ -439,35 +443,35 @@ add_filter( 'wpcollections_translation_directories', function ( array $directori
 
 ### PHP hooks
 
-| Hook | Arguments | Use |
-|---|---|---|
-| Action `wpcollections_register_field_sources` | `$sources` | `$sources->add( FieldSource )`: fields from somewhere of your own |
-| Action `wpcollections_register_field_types` | `$types` | `$types->add( FieldType )`: a new field type, or a new way for a built-in one |
-| Filter `wpcollections_post_types` | `$post_types` | Add or remove post types before anything else |
-| Filter `wpcollections_enabled_by_default` | `$on, $post_type` | Whether a collection is on before an administrator saves Setup |
-| Filter `wpcollections_fields` | `$fields, $post_type, $post_id` | Add, remove or rename fields from any source |
-| Filter `wpcollections_read_value` | `$value, $field, $object_id` | The value of a field added with `wpcollections_fields` and a `source` of its own |
-| Action `wpcollections_write_value` | `$field, $object_id, $value` | Store the value of such a field when it is published |
-| Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | A reason to make a field read-only for one entry |
-| Filter `wpcollections_meta_relation` | `$post_types, $meta_key, $post_type, $arguments` | The post types a registered array of integers points to, so it can be changed as a list of entries |
-| Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Checks that look at several fields; messages by field id |
-| Filter `wpcollections_can` | `$allowed, $action, $kind, $id` | Allow or refuse `read`, `edit`, `publish` or `remove` for one entry or options page |
-| Action `wpcollections_saved` | `$kind, $object_id, $values` | After a change was saved; it waits |
-| Filter `wpcollections_before_publish` | `$error, $kind, $object_id, $values` | Return a `WP_Error` to stop a change from going live |
-| Action `wpcollections_published` | `$kind, $object_id` | After a change went live, or was sent for review |
-| Action `wpcollections_discarded` | `$kind, $object_id, $was_new` | After waiting changes were thrown away |
-| Filter `wpcollections_media_usage` | `$used, $attachment_id` | Places that use a file (`kind`, `id`, `title`, `collection`) |
-| Filter `wpcollections_media_folder_sources` | `$sources` | Media folders from another plugin (`FolderSource`) |
-| Action `wpcollections_enqueue_scripts` | | Enqueue scripts and styles on the app page |
-| Filter `wpcollections_slot` | `$html_pieces, $slot` | Change or remove the HTML in a slot |
-| Filter `wpcollections_theme` | `$theme` | The theme, whatever is saved |
-| Filter `wpcollections_custom_css` | `$css` | CSS printed after the app's styles |
-| Filter `wpcollections_appearance_preview_entry` | `$post_id` (0) | The entry the Appearance preview opens; 0 keeps the newest |
-| Filter `wpcollections_sign_in_page` | `$enabled` | Use the sign-in page of Collections or wp-login.php |
-| Filter `wpcollections_ability` | `$arguments, $name` | Change an ability, or leave it out by returning `null` |
-| Filter `wpcollections_translation_directories` | `$directories, $locale` | Folders with the app's translations |
+| Hook | Arguments | Use | Since |
+|---|---|---|---|
+| Action `wpcollections_register_field_sources` | `$sources` | `$sources->add( FieldSource )`: fields from somewhere of your own | 0.1.0 |
+| Action `wpcollections_register_field_types` | `$types` | `$types->add( FieldType )`: a new field type, or a new way for a built-in one | 0.1.0 |
+| Filter `wpcollections_post_types` | `$post_types` | Add or remove post types before anything else | 0.1.0 |
+| Filter `wpcollections_enabled_by_default` | `$on, $post_type` | Whether a collection is on before an administrator saves Setup | 0.1.0 |
+| Filter `wpcollections_fields` | `$fields, $post_type, $post_id` | Add, remove or rename fields from any source | 0.1.0 |
+| Filter `wpcollections_read_value` | `$value, $field, $object_id` | The value of a field added with `wpcollections_fields` and a `source` of its own | 0.1.0 |
+| Action `wpcollections_write_value` | `$field, $object_id, $value` | Store the value of such a field when it is published | 0.1.0 |
+| Filter `wpcollections_read_only_reason` | `$reason, $field, $object_id` | A reason to make a field read-only for one entry | 0.1.0 |
+| Filter `wpcollections_meta_relation` | `$post_types, $meta_key, $post_type, $arguments` | The post types a registered array of integers points to, so it can be changed as a list of entries | 0.1.0 |
+| Filter `wpcollections_entry_problems` | `$problems, $fields, $values, $kind, $object_id` | Checks that look at several fields; messages by field id | 0.1.0 |
+| Filter `wpcollections_can` | `$allowed, $action, $kind, $id` | Allow or refuse `read`, `edit`, `publish` or `remove` for one entry or options page | 0.1.0 |
+| Action `wpcollections_saved` | `$kind, $object_id, $values` | After a change was saved; it waits | 0.1.0 |
+| Filter `wpcollections_before_publish` | `$error, $kind, $object_id, $values` | Return a `WP_Error` to stop a change from going live | 0.1.0 |
+| Action `wpcollections_published` | `$kind, $object_id` | After a change went live, or was sent for review | 0.1.0 |
+| Action `wpcollections_discarded` | `$kind, $object_id, $was_new` | After waiting changes were thrown away | 0.1.0 |
+| Filter `wpcollections_media_usage` | `$used, $attachment_id` | Places that use a file (`kind`, `id`, `title`, `collection`) | 0.1.0 |
+| Filter `wpcollections_media_folder_sources` | `$sources` | Media folders from another plugin (`FolderSource`) | 0.1.0 |
+| Action `wpcollections_enqueue_scripts` | | Enqueue scripts and styles on the app page | 0.1.0 |
+| Filter `wpcollections_slot` | `$html_pieces, $slot` | Change or remove the HTML in a slot | 0.1.0 |
+| Filter `wpcollections_theme` | `$theme` | The theme, whatever is saved | 0.1.0 |
+| Filter `wpcollections_custom_css` | `$css` | CSS printed after the app's styles | 0.1.0 |
+| Filter `wpcollections_appearance_preview_entry` | `$post_id` (0) | The entry the Appearance preview opens; 0 keeps the newest | 0.1.0 |
+| Filter `wpcollections_sign_in_page` | `$enabled` | Use the sign-in page of Collections or wp-login.php | 0.1.0 |
+| Filter `wpcollections_ability` | `$arguments, $name` | Change an ability, or leave it out by returning `null` | 0.1.0 |
+| Filter `wpcollections_translation_directories` | `$directories, $locale` | Folders with the app's translations | 0.1.0 |
 
-Every hook has a `@since` tag where it fires. A test (`tests/Unit/HooksDocumentedTest.php`) checks that, that every hook in this table is in the code, and that every hook in the code is documented.
+Since is the version a hook first came in. The code has no comments (see CLAUDE.md), so this table is the documentation of each hook. A test (`tests/Unit/HooksDocumentedTest.php`) checks that every hook in this table is in the code, that every hook in the code is in this table, and that each one says since when.
 
 ### PHP functions and classes
 

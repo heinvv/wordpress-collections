@@ -6,14 +6,13 @@ use CollectionsDashboard\Conditions;
 use CollectionsDashboard\FieldValues;
 use CollectionsDashboard\Sources\MetaSource;
 
-/** The fields someone may see and change, with the reason when a field is read-only. */
 final class EntryForm {
 
 	public function __construct( private FieldValues $values ) {}
 
 	public function fields( Item $item ): array {
 		$object_id = $item->object_id();
-		$fields    = $this->with_known_terms( $item, array_values( array_filter( $item->fields(), static fn( array $field ) => $field['inForm'] ) ) );
+		$fields    = $this->settle_conditions( $item, array_values( array_filter( $item->fields(), static fn( array $field ) => $field['inForm'] ) ) );
 		foreach ( $fields as &$field ) {
 			$field['notice'] = $field['supported']
 				? $this->read_only_reason( $field, $object_id, (string) $item->collection() )
@@ -25,29 +24,19 @@ final class EntryForm {
 		return $fields;
 	}
 
-	/**
-	 * A field group can depend on terms that are not in the form, such as categories that Setup
-	 * leaves out. The saved terms decide those, as in the WordPress editor; fields that
-	 * cannot show for this entry are left out.
-	 */
-	private function with_known_terms( Item $item, array $fields ): array {
-		$in_form = array_column( $fields, 'key' );
-		$known   = array();
+	private function settle_conditions( Item $item, array $fields ): array {
+		$field_keys_in_form = array_column( $fields, 'key' );
+		$terms_outside_form = array();
 		foreach ( $item->fields() as $field ) {
-			if ( 'taxonomy' === $field['source'] && ! in_array( $field['key'], $in_form, true ) ) {
-				$terms                  = $item->object_id() ? $this->values->read( $field, $item->object_id() ) : array();
-				$known[ $field['key'] ] = is_array( $terms ) ? $terms : array();
+			if ( 'taxonomy' === $field['source'] && ! in_array( $field['key'], $field_keys_in_form, true ) ) {
+				$terms                               = $item->object_id() ? $this->values->read( $field, $item->object_id() ) : array();
+				$terms_outside_form[ $field['key'] ] = is_array( $terms ) ? $terms : array();
 			}
 		}
-		return Conditions::settle_fields( $fields, $known );
+		return Conditions::settle_fields( $fields, $terms_outside_form );
 	}
 
 	private function read_only_reason( array $field, int|string $object_id, string $post_type ): string {
-		/**
-		 * Lets a plugin make a field read-only for one entry. Return the reason, or '' to leave it editable.
-		 *
-		 * @since 0.1.0
-		 */
 		return (string) apply_filters( 'wpcollections_read_only_reason', $this->own_read_only_reason( $field, $object_id, $post_type ), $field, $object_id );
 	}
 

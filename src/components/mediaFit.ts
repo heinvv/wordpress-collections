@@ -3,10 +3,6 @@ import type { MediaFile, MediaLimits } from '../types';
 
 const formatSize = (bytes: number): string => (bytes >= 1024 * 1024 ? sprintf(/* translators: %s: a size in megabytes */ __('%s MB', 'collections-dashboard'), String(Math.round((bytes / 1024 / 1024) * 10) / 10)) : sprintf(/* translators: %s: a size in kilobytes */ __('%s KB', 'collections-dashboard'), String(Math.round(bytes / 1024))));
 
-/**
- * Why a file does not fit a field, or null when it does: the field's file types, then its
- * width, height and size limits. The server checks the same when the entry is saved.
- */
 export const misfit = (file: MediaFile, limits: MediaLimits = {}, mimeTypes = ''): string | null => {
   const allowed = mimeTypes
     .split(',')

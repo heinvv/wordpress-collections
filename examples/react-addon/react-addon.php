@@ -12,7 +12,6 @@ add_action(
 	static function (): void {
 		$file = __DIR__ . '/build/index.js';
 		if ( is_readable( $file ) ) {
-			// This dependency puts React on the page before the script runs.
 			wp_enqueue_script( 'collections-react-addon', plugins_url( 'build/index.js', __FILE__ ), array( 'collections-dashboard-react' ), (string) filemtime( $file ), true );
 		}
 	}
