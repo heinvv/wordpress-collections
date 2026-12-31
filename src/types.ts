@@ -228,6 +228,7 @@ export interface StartData {
   waiting: number;
   uploadLimit: number;
   canUpload?: boolean;
+  wordpressClosedNote?: boolean;
 }
 
 export interface CollectionSchema {

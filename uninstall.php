@@ -24,3 +24,6 @@ foreach ( array( 'wpcollections_settings', 'wpcollections_role_version', 'wpcoll
 delete_post_meta_by_key( '_wpcollections_staged' );
 delete_post_meta_by_key( '_wpcollections_staged_at' );
 delete_post_meta_by_key( '_wpcollections_history' );
+delete_option( 'wpcollections_setup_guide' );
+delete_option( 'wpcollections_setup_guide_open' );
+delete_metadata( 'user', 0, 'wpcollections_saw_wordpress_closed_note', '', true );

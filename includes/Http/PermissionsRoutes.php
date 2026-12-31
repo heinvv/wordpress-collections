@@ -9,6 +9,7 @@ use CollectionsDashboard\People;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Roles;
 use CollectionsDashboard\Settings;
+use CollectionsDashboard\SetupGuide;
 
 final class PermissionsRoutes extends AdminRoutes {
 
@@ -43,6 +44,7 @@ final class PermissionsRoutes extends AdminRoutes {
 					'dashboard' => $role['dashboard'],
 					'fixed'     => $role['fixed'],
 					'custom'    => $role['custom'],
+					'byDefault' => SetupGuide::where_role_works_by_default( $role['name'] ),
 				),
 				$this->roles->all()
 			)
@@ -74,6 +76,7 @@ final class PermissionsRoutes extends AdminRoutes {
 			'candidates'     => $candidates,
 			'canChangeRoles' => current_user_can( 'promote_users' ),
 			'canCreateUsers' => current_user_can( 'create_users' ),
+			'guideUrl'       => SetupGuide::url(),
 		);
 	}
 

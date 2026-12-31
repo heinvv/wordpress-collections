@@ -14,6 +14,8 @@ use CollectionsDashboard\SetupAdmin;
 
 final class StartRoutes extends Routes {
 
+	public const SAW_THE_WORDPRESS_CLOSED_NOTE_META = 'wpcollections_saw_wordpress_closed_note';
+
 	public function __construct(
 		private Settings $settings,
 		private FieldDetector $detector,
@@ -23,6 +25,7 @@ final class StartRoutes extends Routes {
 
 	public function register(): void {
 		$this->route( 'GET', '/start', array( $this, 'start' ) );
+		$this->route( 'POST', '/start/wordpress-closed-note', array( $this, 'saw_the_wordpress_closed_note' ) );
 	}
 
 	public function start(): array {
@@ -61,7 +64,13 @@ final class StartRoutes extends Routes {
 			'waiting'        => $this->entries->waiting_count(),
 			'uploadLimit'    => wp_max_upload_size(),
 			'canUpload'      => $this->permissions->can_upload(),
+			'wordpressClosedNote' => Role::is_locked_out_of_wordpress( $user ) && ! get_user_meta( $user->ID, self::SAW_THE_WORDPRESS_CLOSED_NOTE_META, true ),
 		);
+	}
+
+	public function saw_the_wordpress_closed_note(): array {
+		update_user_meta( get_current_user_id(), self::SAW_THE_WORDPRESS_CLOSED_NOTE_META, '1' );
+		return array( 'ok' => true );
 	}
 
 	private static function role_display_name( \WP_User $user ): string {

@@ -95,6 +95,12 @@ final class Settings {
 		return null;
 	}
 
+	public function switch_collection( string $collection, bool $enabled ): void {
+		$settings = $this->all();
+		$settings['collections'][ $collection ]['enabled'] = $enabled;
+		update_option( self::OPTION_NAME, $settings );
+	}
+
 	public function save_collection( string $collection, bool $enabled, array $fields, array $order = array(), ?bool $seo = null ): void {
 		$settings                               = $this->all();
 		$seo_tab_as_sent_or_as_it_was           = $seo ?? $settings['collections'][ $collection ]['seo'] ?? null;
