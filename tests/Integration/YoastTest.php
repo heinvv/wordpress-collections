@@ -4,6 +4,7 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
+use CollectionsDashboard\Sources\SeoPlugins;
 
 final class YoastTest extends RestTestCase {
 
@@ -131,6 +132,9 @@ final class YoastTest extends RestTestCase {
 	}
 
 	public function test_no_switch_where_yoast_has_no_box(): void {
+		if ( count( SeoPlugins::active() ) > 1 ) {
+			$this->markTestSkipped( 'Another SEO plugin still has its box on pages.' );
+		}
 		\WPSEO_Options::set( 'display-metabox-pt-page', false );
 		$this->person( 'administrator' );
 
