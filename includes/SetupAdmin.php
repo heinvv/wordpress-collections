@@ -63,7 +63,7 @@ final class SetupAdmin {
 
 	/**
 	 * Saves the address (do: address) or one collection (do: collection), and returns the
-	 * notice to show: its kind and text. The Setup screen sends it through AdminRoutes.
+	 * notice to show: its kind and text. The Setup screen sends it through SetupRoutes.
 	 *
 	 * @param array $sent What to save, unslashed.
 	 */

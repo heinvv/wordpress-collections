@@ -46,7 +46,7 @@ final class AppearanceAdmin {
 
 	/**
 	 * Saves the theme, the sidebar's brand and custom CSS, and returns the notice to show: its
-	 * kind and text. The Appearance screen sends it through AdminRoutes.
+	 * kind and text. The Appearance screen sends it through AppearanceRoutes.
 	 *
 	 * @param array $sent theme (see Appearance::clean_theme), and brand, login and css when they were sent.
 	 */
