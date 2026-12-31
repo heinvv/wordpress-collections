@@ -6,6 +6,7 @@ use CollectionsDashboard\AdminScreen;
 use CollectionsDashboard\Appearance;
 use CollectionsDashboard\Role;
 use CollectionsDashboard\Roles;
+use CollectionsDashboard\SetupListPreview;
 
 final class AdminRoutesTest extends RestTestCase {
 
@@ -46,6 +47,28 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertSame( 'appearance', AdminScreen::screen_of( 'collections_page_collections-dashboard-appearance' ) );
 		$this->assertSame( 'sign-in', AdminScreen::screen_of( 'collections_page_collections-dashboard-sign-in' ) );
 		$this->assertNull( AdminScreen::screen_of( 'edit.php' ) );
+	}
+
+	public function test_setup_shows_sample_rows_of_the_list_with_short_texts(): void {
+		$this->person( 'administrator' );
+		self::factory()->post->create(
+			array(
+				'post_title'   => 'Spring menu',
+				'post_excerpt' => str_repeat( 'Fresh asparagus and new potatoes ', 3 ),
+			)
+		);
+
+		$sample = $this->call( 'GET', '/admin/setup/post' )->get_data()['sample'];
+
+		$this->assertLessThanOrEqual( 3, count( $sample ) );
+		$this->assertSame( 'Spring menu', $sample[0]['title'] );
+		$this->assertStringEndsWith( 'ago', $sample[0]['edited'] );
+		$this->assertIsObject( $sample[0]['values'] );
+		$this->assertSame( 'Yes', SetupListPreview::sample_text( true ) );
+		$this->assertSame( '', SetupListPreview::sample_text( null ) );
+		$this->assertSame( '3 items', SetupListPreview::sample_text( array( 4, 5, 6 ) ) );
+		$this->assertSame( 'red, green', SetupListPreview::sample_text( array( 'red', 'green' ) ) );
+		$this->assertSame( 40, mb_strlen( SetupListPreview::sample_text( str_repeat( 'long words ', 10 ) ) ) );
 	}
 
 	public function test_setup_lists_the_collections_and_changes_the_address(): void {

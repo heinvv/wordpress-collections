@@ -64,11 +64,19 @@ export interface InnerLayout {
   subFields: InnerField[];
 }
 
+export interface SampleRow {
+  id: number;
+  title: string;
+  edited: string;
+  values: Record<string, string>;
+}
+
 export interface SetupCollection extends SetupItem {
   seo: boolean | null;
   seoPlugin: string | null;
   fields: SetupField[];
   entries: { id: number; title: string }[];
+  sample?: SampleRow[];
 }
 
 export interface AdminRole {

@@ -9,7 +9,6 @@ import ShownIcon from '@mui/icons-material/VisibilityOutlined';
 import HiddenIcon from '@mui/icons-material/VisibilityOffOutlined';
 import Autocomplete from '@mui/material/Autocomplete';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
@@ -17,7 +16,7 @@ import Popover from '@mui/material/Popover';
 import TextField from '@mui/material/TextField';
 import { __, sprintf } from '@wordpress/i18n';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
-import type { InnerField, Place, SetupField } from './adminApi';
+import type { InnerField, Place, SampleRow, SetupField } from './adminApi';
 import { arrange, dropField, moveField, positionOf } from './fieldOrder';
 import {
   Card,
@@ -26,10 +25,16 @@ import {
   Column,
   ColumnName,
   Columns,
+  ColumnHead,
+  Crumb,
   Details,
   Editor,
   EmptyColumn,
+  EmptyValue,
   EntryBar,
+  EntryFrame,
+  EntryFrameTop,
+  EntryPills,
   GroupLine,
   Handle,
   Hidden,
@@ -42,10 +47,14 @@ import {
   LayoutName,
   Key,
   LabelButton,
-  ListStrip,
+  ListPreview,
+  ListPreviewTop,
   ListToggle,
   LiveRegion,
   Note,
+  NotOnThisEntry,
+  PreviewFrame,
+  PreviewTable,
   Sample,
   StripHint,
   StripName,
@@ -133,9 +142,13 @@ interface FormEditorProps {
   entry?: Entry | null;
   onEntry?: (entry: Entry | null) => void;
   only?: string[] | null;
+  collectionLabel?: string;
+  sample?: SampleRow[];
 }
 
-export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entries = [], entry = null, onEntry, only = null }: FormEditorProps) => {
+const ENTRIES_AS_PILLS = 5;
+
+export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entries = [], entry = null, onEntry, only = null, collectionLabel = __('Entries', 'collections-dashboard'), sample = [] }: FormEditorProps) => {
   const [dragged, setDragged] = useState<string | null>(null);
   const [handleHeld, setHandleHeld] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -192,6 +205,8 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
 
   const listed = fields.filter((field) => field.listable && field.inList);
   const addable = fields.filter((field) => field.listable && !field.inList);
+  const pillEntries = entries.slice(0, ENTRIES_AS_PILLS);
+  const fieldsNotOnThisEntry = entry ? fields.filter((field) => isShown(field) && !onEntryForm(field)).map(nameDataManagersSee) : [];
   const hidden = fields.filter((field) => !isShown(field) && onEntryForm(field) && (field.place !== 'seo' || hasTabs));
   const detailed = details && fields.find((field) => field.id === details.id);
   const hasSeveralFieldGroups = new Set(fields.map((field) => field.group).filter(Boolean)).size > 1;
@@ -318,59 +333,8 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
     </Hidden>
   );
 
-  return (
-    <Editor>
-      {onEntry && entries.length > 0 && (
-        <EntryBar>
-          <Autocomplete
-            options={entries}
-            value={entry}
-            onChange={(_event, next) => onEntry(next)}
-            getOptionLabel={(option) => option.title}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            renderInput={(params) => <TextField {...params} label={__('Form of', 'collections-dashboard')} placeholder={__('All entries', 'collections-dashboard')} />}
-            sx={{ width: 320, maxWidth: '100%' }}
-          />
-          <StripHint>
-            {entry
-              ? sprintf(
-                  /* translators: %s: an entry, such as a page */
-                  __('The fields %s gets. Field groups can be for some entries only, such as one page or template. The order and labels are the same for all.', 'collections-dashboard'),
-                  entry.title,
-                )
-              : __('Every field, of all entries. Pick one to see only the fields it gets.', 'collections-dashboard')}
-          </StripHint>
-        </EntryBar>
-      )}
-      {hasAside && (
-        <ListStrip>
-          <StripName id="wpc-list-columns">{__('List columns', 'collections-dashboard')}</StripName>
-          <Chip label={__('Name', 'collections-dashboard')} />
-          {listed.map((field) => (
-            <Chip
-              key={field.id}
-              label={nameDataManagersSee(field)}
-              variant="outlined"
-              onDelete={() => update(field.id, { inList: false })}
-              deleteIcon={<RemoveIcon titleAccess={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameDataManagersSee(field))} />}
-            />
-          ))}
-          <Chip label={__('Last edited', 'collections-dashboard')} />
-          {addable.length > 0 && (
-            <Button size="small" variant="text" startIcon={<AddIcon />} onClick={(event) => setAdding(event.currentTarget)} aria-haspopup="menu">
-              {__('Add column', 'collections-dashboard')}
-            </Button>
-          )}
-          <StripHint>{__('In the order of the form. Name and Last edited are always there.', 'collections-dashboard')}</StripHint>
-          <Menu anchorEl={adding} open={adding !== null} onClose={() => setAdding(null)}>
-            {addable.map((field) => (
-              <MenuItem key={field.id} onClick={() => (update(field.id, { inList: true }), setAdding(null))}>
-                {nameDataManagersSee(field)}
-              </MenuItem>
-            ))}
-          </Menu>
-        </ListStrip>
-      )}
+  const formColumns = (
+    <>
       <Columns hasAside={hasAside} onDrop={finishDragOnDrop}>
         {column('main', !hasAside && hiddenFields)}
         {hasAside && column('aside', hiddenFields)}
@@ -379,6 +343,122 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
         <Columns hasAside={false} onDrop={finishDragOnDrop}>
           {column('seo')}
         </Columns>
+      )}
+    </>
+  );
+
+  return (
+    <Editor>
+      {onEntry && entries.length > 0 && (
+        <EntryBar>
+          <EntryPills role="group" aria-label={__('See the form of', 'collections-dashboard')}>
+            <StripName>{__('See the form of', 'collections-dashboard')}</StripName>
+            <Button size="small" variant={entry ? 'outlined' : 'contained'} aria-pressed={!entry} onClick={() => onEntry(null)}>
+              {sprintf(/* translators: %s: a collection, such as Pages */ __('All %s', 'collections-dashboard'), collectionLabel.toLowerCase())}
+            </Button>
+            {pillEntries.map((option) => (
+              <Button key={option.id} size="small" variant={entry?.id === option.id ? 'contained' : 'outlined'} aria-pressed={entry?.id === option.id} onClick={() => onEntry(option)}>
+                {option.title}
+              </Button>
+            ))}
+            {entries.length > ENTRIES_AS_PILLS && (
+              <Autocomplete
+                size="small"
+                options={entries.slice(ENTRIES_AS_PILLS)}
+                value={entry && !pillEntries.some((option) => option.id === entry.id) ? entry : null}
+                onChange={(_event, next) => onEntry(next)}
+                getOptionLabel={(option) => option.title}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                renderInput={(params) => <TextField {...params} label={__('Form of another entry', 'collections-dashboard')} />}
+                sx={{ width: 240, maxWidth: '100%' }}
+              />
+            )}
+          </EntryPills>
+        </EntryBar>
+      )}
+      {hasAside && (
+        <ListPreview aria-labelledby="wpc-list-preview">
+          <ListPreviewTop>
+            <StripName id="wpc-list-preview">{sprintf(/* translators: %s: a collection, such as Pages */ __('The list of %s', 'collections-dashboard'), collectionLabel)}</StripName>
+            <StripHint>{__('What data managers see first, before they open an entry', 'collections-dashboard')}</StripHint>
+            {addable.length > 0 && (
+              <Button size="small" variant="text" startIcon={<AddIcon />} onClick={(event) => setAdding(event.currentTarget)} aria-haspopup="menu">
+                {__('Add column', 'collections-dashboard')}
+              </Button>
+            )}
+          </ListPreviewTop>
+          <PreviewFrame>
+            <PreviewTable aria-labelledby="wpc-list-preview">
+              <thead>
+                <tr>
+                  <th scope="col">{__('Name', 'collections-dashboard')}</th>
+                  {listed.map((field) => (
+                    <th scope="col" key={field.id}>
+                      <ColumnHead>
+                        {nameDataManagersSee(field)}
+                        <IconButton size="small" onClick={() => update(field.id, { inList: false })} aria-label={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameDataManagersSee(field))}>
+                          <RemoveIcon sx={{ fontSize: 14 }} />
+                        </IconButton>
+                      </ColumnHead>
+                    </th>
+                  ))}
+                  <th scope="col">{__('Last edited', 'collections-dashboard')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sample.map((row) => (
+                  <tr key={row.id}>
+                    <th scope="row">{row.title}</th>
+                    {listed.map((field) => (
+                      <td key={field.id}>{row.values[field.id] || <EmptyValue>—</EmptyValue>}</td>
+                    ))}
+                    <td>
+                      <EmptyValue>{row.edited}</EmptyValue>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </PreviewTable>
+          </PreviewFrame>
+          <StripHint>
+            {sample.length === 0
+              ? __('No entries yet. A column per field with In list on, in the order of the form. Name and Last edited are always there.', 'collections-dashboard')
+              : __('A column per field with In list on, in the order of the form. Name and Last edited are always there.', 'collections-dashboard')}
+          </StripHint>
+          <Menu anchorEl={adding} open={adding !== null} onClose={() => setAdding(null)}>
+            {addable.map((field) => (
+              <MenuItem key={field.id} onClick={() => (update(field.id, { inList: true }), setAdding(null))}>
+                {nameDataManagersSee(field)}
+              </MenuItem>
+            ))}
+          </Menu>
+        </ListPreview>
+      )}
+      {entry ? (
+        <>
+          <EntryFrame aria-label={sprintf(/* translators: %s: an entry, such as a page */ __('The form of %s', 'collections-dashboard'), entry.title)}>
+            <EntryFrameTop>
+              <Crumb>{collectionLabel}</Crumb>
+              <Crumb aria-hidden>›</Crumb>
+              <strong>{entry.title}</strong>
+              <span>{sprintf(/* translators: %s: an entry, such as a page */ __('As a data manager sees it when editing %s', 'collections-dashboard'), entry.title)}</span>
+            </EntryFrameTop>
+            {formColumns}
+          </EntryFrame>
+          <NotOnThisEntry>
+            {fieldsNotOnThisEntry.length > 0
+              ? sprintf(
+                  /* translators: 1: names of fields, 2: an entry, such as a page, 3: a collection, such as pages */
+                  __('Not on %2$s: %1$s. Pick All %3$s to arrange every field. The order and labels are the same for all.', 'collections-dashboard'),
+                  fieldsNotOnThisEntry.join(', '),
+                  entry.title,
+                  collectionLabel.toLowerCase(),
+                )
+              : sprintf(/* translators: %s: an entry, such as a page */ __('%s gets every field. The order and labels are the same for all.', 'collections-dashboard'), entry.title)}
+          </NotOnThisEntry>
+        </>
+      ) : (
+        formColumns
       )}
       <Popover open={Boolean(detailed)} anchorEl={details?.anchor} onClose={() => setDetails(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
         {detailed && (

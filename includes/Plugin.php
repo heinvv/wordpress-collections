@@ -26,7 +26,7 @@ final class Plugin {
 		$appearance->register();
 		( new AdminScreen( $settings ) )->register();
 		$admin_routes = array(
-			new Http\SetupRoutes( $settings, $field_detector, $setup ),
+			new Http\SetupRoutes( $settings, $field_detector, $setup, new SetupListPreview( $field_values ) ),
 			new Http\PermissionsRoutes( $settings, $people, new Roles() ),
 			new Http\AppearanceRoutes( $settings, $field_detector, $appearance ),
 		);

@@ -70,6 +70,27 @@ export const formatDetailed = (field: Field | SubField, value: unknown, referenc
     .join('\n');
 };
 
+export const formatItems = (field: Field | SubField, value: unknown, references: References): string[] | null => {
+  if (registeredFieldType(field.type)?.format || value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) {
+    return null;
+  }
+  switch (field.type) {
+    case 'select':
+    case 'checkbox':
+      return asList(value).map((item) => field.choices?.find((choice) => choice.value === item)?.label ?? String(item));
+    case 'terms':
+    case 'taxonomy':
+      return asList(value).map((id) => references.terms[id] ?? `#${id}`);
+    case 'user':
+      return asList(value).map((id) => references.users[id] ?? `#${id}`);
+    case 'post_object':
+    case 'relationship':
+      return asList(value).map((id) => references.posts[id] ?? String(id));
+    default:
+      return null;
+  }
+};
+
 export const formatValue = (field: Field | SubField, value: unknown, references: References): string => {
   if (field.type === 'true_false') {
     return value ? __('Yes', 'collections-dashboard') : __('No', 'collections-dashboard');
