@@ -385,7 +385,7 @@ add_filter( 'wpcollections_media_usage', function ( array $used, int $attachment
 
 ### Media folders from another plugin
 
-FileBird, Real Media Library, HappyFiles and plugins that keep folders in a taxonomy work already. For another one, implement `FolderSource`:
+FileBird, Real Media Library, HappyFiles and plugins that keep folders in a taxonomy work already. FileBird and Real Media Library move files with their own code, so their counts and hooks stay right, and FileBird shows only the folders it would show the person: the shared ones, or their own when each person has their own folders. For another plugin, implement `FolderSource`:
 
 ```php
 use CollectionsDashboard\MediaFolders\FolderSource;

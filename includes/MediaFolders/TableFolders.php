@@ -6,7 +6,12 @@ final class TableFolders implements FolderSource {
 
 	private const NO_ATTACHMENT_ID = 0;
 
-	public function __construct( private string $constant_its_plugin_defines, private array $unprefixed_table_and_column_names ) {}
+	public function __construct(
+		private string $constant_its_plugin_defines,
+		private array $unprefixed_table_and_column_names,
+		private ?\Closure $moves_with_the_plugins_own_code_or_says_it_cannot = null,
+		private ?\Closure $folder_owner_the_plugin_shows = null
+	) {}
 
 	public static function filebird(): self {
 		return new self(
@@ -19,7 +24,17 @@ final class TableFolders implements FolderSource {
 				'links'   => 'fbv_attachment_folder',
 				'folder'  => 'folder_id',
 				'file'    => 'attachment_id',
-			)
+				'owner'   => 'created_by',
+			),
+			static function ( array $attachment_ids, int $folder ): bool {
+				$filebird_folder_model = '\\FileBird\\Model\\Folder';
+				if ( ! method_exists( $filebird_folder_model, 'setFoldersForPosts' ) ) {
+					return false;
+				}
+				$filebird_folder_model::setFoldersForPosts( $attachment_ids, $folder );
+				return true;
+			},
+			static fn(): int => (int) apply_filters( 'fbv_folder_created_by', 0 )
 		);
 	}
 
@@ -34,7 +49,14 @@ final class TableFolders implements FolderSource {
 				'links'   => 'realmedialibrary_posts',
 				'folder'  => 'fid',
 				'file'    => 'attachment',
-			)
+			),
+			static function ( array $attachment_ids, int $folder ): bool {
+				if ( ! function_exists( 'wp_rml_move' ) || ! function_exists( '_wp_rml_root' ) ) {
+					return false;
+				}
+				wp_rml_move( $folder ?: _wp_rml_root(), $attachment_ids );
+				return true;
+			}
 		);
 	}
 
@@ -56,8 +78,9 @@ final class TableFolders implements FolderSource {
 	public function folders(): array {
 		global $wpdb;
 		$names = $this->unprefixed_table_and_column_names;
+		$only_the_owners_folders = $this->folder_owner_the_plugin_shows ? $wpdb->prepare( "WHERE `{$names['owner']}` = %d", ( $this->folder_owner_the_plugin_shows )() ) : ''; // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table and column names are fixed in this class, not input.
-		$rows = $wpdb->get_results( "SELECT `{$names['id']}` AS id, `{$names['name']}` AS name, `{$names['parent']}` AS parent FROM `{$wpdb->prefix}{$names['folders']}` ORDER BY `{$names['name']}`", ARRAY_A );
+		$rows                    = $wpdb->get_results( "SELECT `{$names['id']}` AS id, `{$names['name']}` AS name, `{$names['parent']}` AS parent FROM `{$wpdb->prefix}{$names['folders']}` {$only_the_owners_folders} ORDER BY `{$names['name']}`", ARRAY_A );
 		return Folders::in_tree_order(
 			array_map(
 				static fn( array $row ) => array(
@@ -81,6 +104,10 @@ final class TableFolders implements FolderSource {
 	}
 
 	public function move( array $attachment_ids, int $folder ): void {
+		$attachment_ids = array_map( 'intval', $attachment_ids );
+		if ( $this->moves_with_the_plugins_own_code_or_says_it_cannot && ( $this->moves_with_the_plugins_own_code_or_says_it_cannot )( $attachment_ids, $folder ) ) {
+			return;
+		}
 		global $wpdb;
 		$names = $this->unprefixed_table_and_column_names;
 		$links = $wpdb->prefix . $names['links'];
