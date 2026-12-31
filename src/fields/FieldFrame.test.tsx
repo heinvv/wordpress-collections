@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { renderField } from '../test/fieldsHarness';
 import { makeField, makeSubField } from './fixtures';
@@ -20,6 +20,17 @@ describe('FieldFrame', () => {
   it('shows the field name to people who asked to see keys', () => {
     renderField(makeField({ type: 'text', label: 'Venue', name: 'venue_name' }), null, { showsKeys: true });
     expect(screen.getByText('venue_name')).toBeInTheDocument();
+  });
+
+  it('copies the field key with one click', async () => {
+    renderField(makeField({ type: 'text', label: 'Venue', name: 'venue_name' }), null, { showsKeys: true });
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy venue_name' }));
+
+    expect(writeText).toHaveBeenCalledWith('venue_name');
+    expect(await screen.findByRole('button', { name: 'Copied venue_name' })).toBeInTheDocument();
+    writeText.mockRestore();
   });
 
   it('shows what is wrong with the value', () => {
