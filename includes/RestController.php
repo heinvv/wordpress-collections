@@ -19,18 +19,19 @@ final class RestController {
 	/** @var Routes[] */
 	private array $areas;
 
-	public function __construct( Settings $settings, FieldDetector $detector, Entries $entries, Permissions $permissions, Media $media, ?AdminRoutes $admin = null ) {
-		$this->areas = array(
-			new StartRoutes( $settings, $detector, $entries, $permissions ),
-			new CollectionRoutes( $detector, $entries ),
-			new ItemRoutes( $entries ),
-			new ChangeRoutes( $entries ),
-			new ChoiceRoutes( $detector, $entries ),
-			new MediaRoutes( $entries, $permissions, $media ),
+	/** @param AdminRoutes[] $admin The routes of the settings screens in wp-admin, one class per screen. */
+	public function __construct( Settings $settings, FieldDetector $detector, Entries $entries, Permissions $permissions, Media $media, array $admin = array() ) {
+		$this->areas = array_merge(
+			array(
+				new StartRoutes( $settings, $detector, $entries, $permissions ),
+				new CollectionRoutes( $detector, $entries ),
+				new ItemRoutes( $entries ),
+				new ChangeRoutes( $entries ),
+				new ChoiceRoutes( $detector, $entries ),
+				new MediaRoutes( $entries, $permissions, $media ),
+			),
+			$admin
 		);
-		if ( $admin ) {
-			$this->areas[] = $admin;
-		}
 	}
 
 	public function register(): void {
