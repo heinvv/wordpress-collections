@@ -57,7 +57,7 @@ final class MediaFoldersTest extends RestTestCase {
 			define( 'NJFB_VERSION', 'test' );
 		}
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		$wpdb->query( "CREATE TABLE {$wpdb->prefix}fbv ( id bigint NOT NULL AUTO_INCREMENT, name varchar(250) NOT NULL, parent int NOT NULL DEFAULT 0, PRIMARY KEY (id) )" );
+		$wpdb->query( "CREATE TABLE {$wpdb->prefix}fbv ( id bigint NOT NULL AUTO_INCREMENT, name varchar(250) NOT NULL, parent int NOT NULL DEFAULT 0, created_by int DEFAULT 0, PRIMARY KEY (id) )" );
 		$wpdb->query( "CREATE TABLE {$wpdb->prefix}fbv_attachment_folder ( folder_id int NOT NULL, attachment_id bigint NOT NULL )" );
 		// phpcs:enable
 		$wpdb->insert( $wpdb->prefix . 'fbv', array( 'name' => 'Logos' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -71,5 +71,25 @@ final class MediaFoldersTest extends RestTestCase {
 		$folders->move( array( $this->second ), $logos );
 		$this->assertSame( array( $this->second ), array_column( ( new \CollectionsDashboard\MediaLibrary( $folders ) )->find( array( 'folder' => $logos ) )['files'], 'id' ) );
 		$this->assertSame( '1', $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->prefix}fbv_attachment_folder" ), 'Once, not twice.' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	public function test_filebird_shows_the_folders_it_would_show_itself(): void {
+		global $wpdb;
+		if ( ! defined( 'NJFB_VERSION' ) ) {
+			define( 'NJFB_VERSION', 'test' );
+		}
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "CREATE TABLE {$wpdb->prefix}fbv ( id bigint NOT NULL AUTO_INCREMENT, name varchar(250) NOT NULL, parent int NOT NULL DEFAULT 0, created_by int DEFAULT 0, PRIMARY KEY (id) )" );
+		$wpdb->query( "CREATE TABLE {$wpdb->prefix}fbv_attachment_folder ( folder_id int NOT NULL, attachment_id bigint NOT NULL )" );
+		// phpcs:enable
+		$wpdb->insert( $wpdb->prefix . 'fbv', array( 'name' => 'Shared' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->insert( $wpdb->prefix . 'fbv', array( 'name' => 'Mine', 'created_by' => get_current_user_id() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+
+		$this->assertSame( array( 'Shared' ), array_column( ( new Folders() )->all(), 'name' ), 'By default FileBird shows the shared folders.' );
+
+		$each_person_has_their_own_folders = static fn() => get_current_user_id();
+		add_filter( 'fbv_folder_created_by', $each_person_has_their_own_folders );
+		$this->assertSame( array( 'Mine' ), array_column( ( new Folders() )->all(), 'name' ) );
+		remove_filter( 'fbv_folder_created_by', $each_person_has_their_own_folders );
 	}
 }
