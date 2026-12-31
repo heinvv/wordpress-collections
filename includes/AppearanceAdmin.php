@@ -41,6 +41,9 @@ final class AppearanceAdmin {
 	public function save( array $sent ): array {
 		$css    = isset( $sent['css'] ) && is_string( $sent['css'] ) ? $sent['css'] : null;
 		$result = Appearance::save( $sent['theme'] ?? array(), $css, $sent['brand'] ?? null, $sent['login'] ?? null );
+		if ( ! is_wp_error( $result ) && isset( $sent['slotContent'] ) ) {
+			SlotContent::save( $sent['slotContent'] );
+		}
 		return is_wp_error( $result ) ? array( 'error', $result->get_error_message() ) : array( 'success', __( 'Appearance saved. Everyone sees it from the next page they open.', 'collections-dashboard' ) );
 	}
 

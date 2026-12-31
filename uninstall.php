@@ -18,7 +18,7 @@ foreach ( array_keys( wp_roles()->roles ) as $collections_dashboard_role_name ) 
 	}
 }
 
-foreach ( array( 'wpcollections_settings', 'wpcollections_role_version', 'wpcollections_role_defaults', 'wpcollections_staged_singles', 'wpcollections_history_singles' ) as $collections_dashboard_option ) {
+foreach ( array( 'wpcollections_settings', 'wpcollections_role_version', 'wpcollections_role_defaults', 'wpcollections_staged_singles', 'wpcollections_history_singles', 'wpcollections_slot_content' ) as $collections_dashboard_option ) {
 	delete_option( $collections_dashboard_option );
 }
 delete_post_meta_by_key( '_wpcollections_staged' );

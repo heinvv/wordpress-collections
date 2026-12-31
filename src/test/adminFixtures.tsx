@@ -122,6 +122,8 @@ export const makeAppearance = (overrides: Partial<AppearanceState> = {}): Appear
   brandImages: { logo: null, logoDark: null },
   site: { name: 'Example site', icon: null },
   templates: [],
+  slotContent: { madeBy: { name: '', line: '', url: '', logo: 0 }, html: {} },
+  slotContentLogo: null,
   login: makeSignIn(),
   loginImage: null,
   signInPreviewUrl: 'https://example.test/data/sign-in?preview=1',

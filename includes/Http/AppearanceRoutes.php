@@ -8,6 +8,7 @@ use CollectionsDashboard\Appearance;
 use CollectionsDashboard\AppearanceAdmin;
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;
+use CollectionsDashboard\SlotContent;
 
 final class AppearanceRoutes extends AdminRoutes {
 
@@ -47,6 +48,8 @@ final class AppearanceRoutes extends AdminRoutes {
 				'icon' => get_site_icon_url( 96 ) ?: null,
 			),
 			'templates'        => $stored['templates'],
+			'slotContent'      => SlotContent::stored(),
+			'slotContentLogo'  => SlotContent::logo_url( SlotContent::stored()['madeBy']['logo'] ),
 			'canEditCss'       => Appearance::can_edit_css(),
 			'changedByCode'    => wp_json_encode( Appearance::theme() ) !== wp_json_encode( $stored['theme'] ),
 			'defaults'         => Appearance::defaults(),
@@ -83,7 +86,7 @@ final class AppearanceRoutes extends AdminRoutes {
 
 	public function save_appearance( WP_REST_Request $request ): array|WP_Error {
 		$sent = array( 'theme' => (array) ( $request['theme'] ?? array() ) );
-		foreach ( array( 'brand', 'login' ) as $key ) {
+		foreach ( array( 'brand', 'login', 'slotContent' ) as $key ) {
 			if ( is_array( $request[ $key ] ) ) {
 				$sent[ $key ] = $request[ $key ];
 			}

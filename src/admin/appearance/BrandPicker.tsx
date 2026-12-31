@@ -32,7 +32,7 @@ export const chooseImage = (title: string, onChoose: (id: number, url: string) =
 
 type Images = { logo: string | null; logoDark: string | null };
 
-const LogoChoice = ({ label, isDark, image, fallback, onChoose, onRemove }: { label: string; isDark?: boolean; image: string | null; fallback: string | null; onChoose: () => void; onRemove: () => void }) => (
+export const LogoChoice = ({ label, isDark, image, fallback, onChoose, onRemove }: { label: string; isDark?: boolean; image: string | null; fallback: string | null; onChoose: () => void; onRemove: () => void }) => (
   <Choice>
     <Typography variant="h3" component="span">
       {label}
