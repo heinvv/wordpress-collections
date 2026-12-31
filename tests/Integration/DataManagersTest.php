@@ -34,8 +34,8 @@ final class DataManagersTest extends RestTestCase {
 		$me    = $this->person( 'administrator' );
 		$other = self::factory()->user->create( array( 'role' => 'administrator' ) );
 
-		$this->assertSame( 422, $this->connect( $other )->get_status() );
-		$this->assertSame( 422, $this->connect( $me )->get_status() );
+		$this->assertSame( 403, $this->connect( $other )->get_status() );
+		$this->assertSame( 403, $this->connect( $me )->get_status() );
 		$this->assertNotContains( Role::NAME, get_userdata( $other )->roles );
 	}
 
@@ -70,8 +70,8 @@ final class DataManagersTest extends RestTestCase {
 		$this->person( 'administrator' );
 		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
 
-		$this->assertSame( 422, $this->call( 'DELETE', '/admin/people/' . $editor )->get_status() );
-		$this->assertSame( 422, $this->call( 'DELETE', '/admin/people/999999' )->get_status() );
+		$this->assertSame( 404, $this->call( 'DELETE', '/admin/people/' . $editor )->get_status() );
+		$this->assertSame( 404, $this->call( 'DELETE', '/admin/people/999999' )->get_status() );
 	}
 
 	public function test_an_invitation_makes_a_data_manager_and_emails_a_link_to_choose_a_password(): void {
@@ -124,7 +124,7 @@ final class DataManagersTest extends RestTestCase {
 
 		$this->assertSame( 422, $this->invite( 'Bad', 'not an address' )->get_status() );
 		$this->assertSame( 'This person already has an account. Find them under "Existing user".', $this->invite( 'Taken', 'taken@example.test' )->get_data()['message'] );
-		$this->assertSame( 422, $this->invite( 'Login', 'login@example.test' )->get_status() );
+		$this->assertSame( 409, $this->invite( 'Login', 'login@example.test' )->get_status() );
 	}
 
 	public function test_an_invitation_that_wordpress_refuses_says_why(): void {
@@ -148,6 +148,6 @@ final class DataManagersTest extends RestTestCase {
 		$author = self::factory()->user->create( array( 'role' => 'author' ) );
 		$this->no( 'promote_user' );
 
-		$this->assertSame( 422, $this->connect( $author )->get_status() );
+		$this->assertSame( 403, $this->connect( $author )->get_status() );
 	}
 }

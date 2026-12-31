@@ -99,6 +99,14 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertNotContains( Role::NAME, get_userdata( $author )->roles );
 	}
 
+	public function test_role_errors_without_a_status_answer_422(): void {
+		$this->person( 'administrator' );
+		$answer = $this->call( 'POST', '/admin/roles', array( 'label' => '', 'basedOn' => 'author' ) );
+
+		$this->assertSame( 422, $answer->get_status() );
+		$this->assertSame( 'Give the role a name.', $answer->get_data()['message'] );
+	}
+
 	public function test_appearance_is_saved_and_custom_css_needs_its_capability(): void {
 		$this->person( 'administrator' );
 		$theme = array_merge( Appearance::defaults(), array( 'preset' => 'paper', 'accent' => '#0E7490' ) );

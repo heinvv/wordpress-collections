@@ -34,7 +34,7 @@ describe('RoleScreen', () => {
     expect(capability(/Edit posts/)).not.toBeChecked();
   });
 
-  it.fails('shows Save in the bar once a permission changes, and saves the ticked ones', async () => {
+  it('shows Save in the bar once a permission changes, and saves the ticked ones', async () => {
     api.answer('GET /admin/roles/editor_plus', 200, makeRole());
     api.answer('PUT /admin/roles/editor_plus', 200, { message: 'Permissions saved.', kind: 'success' });
     const { user } = renderAdmin(<RoleScreen name="editor_plus" />);

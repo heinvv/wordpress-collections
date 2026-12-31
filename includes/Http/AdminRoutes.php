@@ -3,6 +3,7 @@
 namespace CollectionsDashboard\Http;
 
 use WP_Error;
+use CollectionsDashboard\AdminMenu;
 use CollectionsDashboard\RestController;
 use CollectionsDashboard\Role;
 
@@ -18,6 +19,21 @@ abstract class AdminRoutes extends Routes {
 				'permission_callback' => static fn() => current_user_can( Role::ADMINISTER ) && ( ! $changes_roles || current_user_can( 'promote_users' ) ),
 			)
 		);
+	}
+
+	protected static function told_about( string $did, array|string|bool|WP_Error $result, array $more = array() ): array|WP_Error {
+		if ( is_wp_error( $result ) ) {
+			return self::with_a_status( $result );
+		}
+		return self::told( AdminMenu::notice( $did, $result ), $more );
+	}
+
+	private static function with_a_status( WP_Error $error ): WP_Error {
+		$data = $error->get_error_data();
+		if ( ! is_array( $data ) || empty( $data['status'] ) ) {
+			$error->add_data( array( 'status' => 422 ) + ( is_array( $data ) ? $data : array() ) );
+		}
+		return $error;
 	}
 
 	protected static function told( array $notice, array $more = array() ): array|WP_Error {
