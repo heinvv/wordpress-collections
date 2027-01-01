@@ -9,6 +9,7 @@ use CollectionsDashboard\Entries\EntryQuery;
 use CollectionsDashboard\Entries\Items;
 use CollectionsDashboard\Entries\ListEntries;
 use CollectionsDashboard\Entries\OpenEntry;
+use CollectionsDashboard\Entries\PreviewChanges;
 use CollectionsDashboard\Entries\PublishChanges;
 use CollectionsDashboard\Entries\ReviewChanges;
 use CollectionsDashboard\Entries\SaveEntry;
@@ -19,6 +20,7 @@ final class Entries {
 	public const STATUSES = array( 'publish', 'draft', 'pending', 'private', 'future' );
 
 	private Items $items;
+	private PreviewChanges $preview_changes;
 	private ListEntries $list_entries;
 	private OpenEntry $open_entry;
 	private SaveEntry $save_entry;
@@ -31,6 +33,7 @@ final class Entries {
 	public function __construct( FieldDetector $detector, FieldValues $values, StagedChanges $staged_changes, private Permissions $permissions ) {
 		$form                  = new EntryForm( $values );
 		$this->items           = new Items( $detector, $staged_changes, $permissions );
+		$this->preview_changes = new PreviewChanges( $this->items, $values, $permissions );
 		$this->list_entries    = new ListEntries( $this->items, new EntryQuery( $permissions ), $detector, $values );
 		$this->open_entry      = new OpenEntry( $this->items, $form, $values, $staged_changes, $permissions );
 		$this->save_entry      = new SaveEntry( $this->items, $form, $detector, $values, $staged_changes, $permissions );
@@ -39,6 +42,10 @@ final class Entries {
 		$this->discard_changes = new DiscardChanges( $this->items, $staged_changes, $permissions );
 		$this->trash_entry     = new TrashEntry( $staged_changes, $permissions );
 		$this->edit_lock       = new EditLock();
+	}
+
+	public function preview_changes(): PreviewChanges {
+		return $this->preview_changes;
 	}
 
 	public function enabled_post_types(): array {

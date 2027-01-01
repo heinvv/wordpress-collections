@@ -28,6 +28,8 @@ The form follows what a post type supports: title, editor (content), excerpt and
 
 ACF field groups follow their location rules, as in the WordPress editor. A group that only applies to some categories or terms shows as soon as someone picks one in the form, before saving and on a new entry too; an entry without a category counts as Uncategorized, as in ACF. When the taxonomy is not in the form, the saved terms decide. ACF decides the other rules, such as the template, for each entry.
 
+**Page beside the form.** On an entry with a page on the website, "Page beside the form" shows that page next to the form with the saved changes in it, before they are published. It reloads after each save and keeps its scroll position. The page is the theme's own, opened with a signed address that only works for someone who may change the entry. For that one request, the waiting values are written to memory instead of the database: post meta writes are caught and database writes are blocked. The preview shows the title, content, excerpt, featured image, ACF fields and registered meta. Values from other sources (SEO plugins, Meta Box, Pods, WooCommerce, terms) show once published.
+
 The column beside the form has the settings of WordPress's own side panel, where the post type has them:
 
 | Field | When | Shown by default |

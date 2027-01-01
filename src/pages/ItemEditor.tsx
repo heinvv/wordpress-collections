@@ -1,5 +1,6 @@
 import ChevronIcon from '@mui/icons-material/KeyboardArrowRightOutlined';
 import OpenIcon from '@mui/icons-material/OpenInNewOutlined';
+import PageIcon from '@mui/icons-material/VerticalSplitOutlined';
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Checkbox from '@mui/material/Checkbox';
@@ -24,6 +25,7 @@ import { type BarMenuItem, EntryBar, type FieldProblem } from './EntryBar';
 import { ItemDialogs } from './ItemDialogs';
 import { groupIntoSections, isAsideField } from './itemFields';
 import { ItemHistory } from './ItemHistory';
+import { PagePreview } from './PagePreview';
 import { SearchPreview } from './SearchPreview';
 import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, FormColumn, FormSection, ItemHeader, ReadOnlyFields, TabPanel } from './ItemPage.styles';
 import { useAutosave } from './useAutosave';
@@ -66,6 +68,9 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const isReadOnly = !can.edit;
   const form = useEntryForm(detail, { isReadOnly, showsKeys: canAdminister });
   const actions = useEntryActions(detail, form);
+  const [isShowingPage, setShowingPage] = useState(false);
+  const [pageVersion, setPageVersion] = useState(0);
+  useEffect(() => setPageVersion((current) => current + 1), [detail]);
 
   const isNew = detail.id === 'new';
   const canSave = isNew || form.isDirty;
@@ -193,6 +198,11 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
         <Actions>
           <PageSlot name="entry.actions" collection={detail.collection} entry={slotEntry} isInline />
           {changes.count > 0 && <ChangeStepper count={changes.count} position={changes.position} label={changes.current?.label} onStep={changes.step} />}
+          {detail.preview && (
+            <Button startIcon={<PageIcon />} aria-pressed={isShowingPage} onClick={() => setShowingPage((current) => !current)}>
+              {__('Page beside the form', 'collections-dashboard')}
+            </Button>
+          )}
           {detail.link && (
             <Button startIcon={<OpenIcon />} href={detail.link} target="_blank" rel="noreferrer">
               {__('View page', 'collections-dashboard')}
@@ -202,7 +212,7 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
       </ItemHeader>
 
       <EntryContext.Provider value={form.entryContext}>
-        <Columns key={form.version} data-collection={detail.collection}>
+        <Columns key={form.version} data-collection={detail.collection} isShowingPage={isShowingPage && Boolean(detail.preview)}>
           <FormColumn>
             <Form
               noValidate
@@ -308,6 +318,8 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               {!isNew && <ItemHistory history={detail.history} />}
             </Aside>
           ) : null}
+
+          {isShowingPage && detail.preview && <PagePreview url={detail.preview} version={pageVersion} onClose={() => setShowingPage(false)} />}
         </Columns>
       </EntryContext.Provider>
 
