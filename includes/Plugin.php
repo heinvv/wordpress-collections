@@ -38,5 +38,6 @@ final class Plugin {
 		( new WooCommerce() )->register();
 		( new Elementor() )->register();
 		( new FieldCustomizer() )->register();
+		( new SlotContent() )->register();
 	}
 }

@@ -23,6 +23,8 @@ Eight templates, the six colours that set the look in light and dark mode, six f
 | Density | Comfortable, Compact | Compact uses smaller controls, text and table cells, so more rows fit. |
 | Style | Flat, Material | Material raises panels with a shadow instead of a line, and sets button text in capitals, like MUI's own look. |
 | Logo and name | Two images and a name | Shown at the top of the sidebar instead of the site icon and title. The dark-mode logo is optional. |
+| Made by | A name, a line, a link and a logo | A card at the bottom of the sidebar, for the agency or person who looks after the website. See [SLOTS.md](SLOTS.md). |
+| Your own content | HTML per place | Text, links or pictures in a place in the app, without code. See [SLOTS.md](SLOTS.md). |
 | Custom CSS | Any CSS | Added after the app's own styles. Only shown to users with the `edit_css` capability, the same one the Customizer's Additional CSS uses. |
 
 Changes preview live in the app beside the options and only apply to everyone after **Save appearance**; the bar with that button says how many parts are not saved yet. While the colour tabs are open, the preview shows the mode being edited. The preview is the real app in a frame, opened with `?wpcollections_preview` on the edit page of the newest entry in the first collection of the menu, where the most of the look shows (the start page when there are no entries); the page sends it each change, and it only shows them, in that frame. The logo and name show in the preview after saving. **Default look** puts the theme back to the default in the preview and keeps the logo and custom CSS.

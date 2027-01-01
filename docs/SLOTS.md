@@ -16,6 +16,15 @@ Slots are places in the Collections app where a site or an agency adds its own c
 
 An empty slot takes no space. The dev site fills three of them (`docker/mu-plugins/fixture-slots.php`).
 
+## Without code, in Appearance
+
+An administrator fills slots from wp-admin › Collections › Appearance, with no PHP or JavaScript:
+
+- **Made by**: a name, a line under it, a link and a logo. They make a card at the bottom of the sidebar (`sidebar.bottom`), before anything code adds there. Without a name there is no card; without a logo the card shows the first letter of the name.
+- **Your own content**: choose a place and type HTML for it. The places are `sidebar.top`, `sidebar.bottom`, `header`, `footer`, `collection.top`, `entry.top` and `review.top`. The slots beside the form and in the top bar of the edit page are for add-ons, as they work with the entry.
+
+Both are saved with the rest of Appearance, in the `wpcollections_slot_content` option. The HTML is cleaned on saving and again on showing, as below, and the classes below work in it too. Code can still change or remove it with the `wpcollections_slot` filter.
+
 ## From PHP, with HTML
 
 ```php

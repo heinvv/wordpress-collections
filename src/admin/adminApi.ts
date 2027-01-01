@@ -171,6 +171,13 @@ export interface Brand {
   name: string;
 }
 
+export type SlotToFillWithoutCode = 'sidebar.top' | 'sidebar.bottom' | 'header' | 'footer' | 'collection.top' | 'entry.top' | 'review.top';
+
+export interface SlotContent {
+  madeBy: { name: string; line: string; url: string; logo: number };
+  html: Partial<Record<SlotToFillWithoutCode, string>>;
+}
+
 export interface SavedTemplate {
   id: string;
   name: string;
@@ -185,6 +192,8 @@ export interface AppearanceState {
   brandImages: { logo: string | null; logoDark: string | null };
   site: { name: string; icon: string | null };
   templates: SavedTemplate[];
+  slotContent: SlotContent;
+  slotContentLogo: string | null;
   login: SignInSettings;
   loginImage: string | null;
   signInPreviewUrl: string;

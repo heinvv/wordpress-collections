@@ -13,10 +13,11 @@ import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { cleanThemeSettings, fonts as fontFamilies, textSizes, withoutAccent, type Mode, type ThemeSettings } from '../design/themes';
 import { lightColor } from '../design/tokens';
-import { adminConfig, adminRequest, useAdminChange, useAppearance, type AppearanceState, type Brand, type Told } from './adminApi';
+import { adminConfig, adminRequest, useAdminChange, useAppearance, type AppearanceState, type Brand, type SlotContent, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row } from './AdminLayout.styles';
 import { BrandPicker } from './appearance/BrandPicker';
+import { MadeByEditor, SlotHtmlEditor } from './appearance/SlotContentEditor';
 import { Options } from './appearance/Options';
 import { useHeaderSave } from './headerSave';
 import { fontNames } from './appearance/fontNames';
@@ -46,13 +47,15 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
   const [css, setCss] = useState(state.css);
   const [brand, setBrand] = useState<Brand>(state.brand);
   const [images, setImages] = useState(state.brandImages);
+  const [slotContent, setSlotContent] = useState<SlotContent>(state.slotContent);
+  const [slotContentLogo, setSlotContentLogo] = useState(state.slotContentLogo);
   const [templateName, setTemplateName] = useState('');
   const [previewMode, setPreviewMode] = useState<Mode | null>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const send = usePreview(frame, theme, state.canEditCss ? css : null, previewMode, state.login, state.loginImage);
-  const changes = [JSON.stringify(theme) !== JSON.stringify(saved), css !== state.css, JSON.stringify(brand) !== JSON.stringify(state.brand)].filter(Boolean).length;
-  const appearanceToSave = state.canEditCss ? { theme, brand, css } : { theme, brand };
+  const changes = [JSON.stringify(theme) !== JSON.stringify(saved), css !== state.css, JSON.stringify(brand) !== JSON.stringify(state.brand), JSON.stringify(slotContent) !== JSON.stringify(state.slotContent)].filter(Boolean).length;
+  const appearanceToSave = state.canEditCss ? { theme, brand, slotContent, css } : { theme, brand, slotContent };
   const save = useAdminChange(() => adminRequest<Told>('PUT', '/admin/appearance', appearanceToSave));
   const saveTemplate = useAdminChange((name: string) => adminRequest<Told>('POST', '/admin/appearance/templates', { name, theme, css: state.canEditCss ? css : '' }));
   const deleteTemplate = useAdminChange((id: string) => adminRequest<Told>('DELETE', `/admin/appearance/templates/${id}`));
@@ -69,6 +72,8 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
     setCss(state.css);
     setBrand(state.brand);
     setImages(state.brandImages);
+    setSlotContent(state.slotContent);
+    setSlotContentLogo(state.slotContentLogo);
   };
   const reloadPreview = () => frame.current?.contentWindow?.location.reload();
   const store = () =>
@@ -188,6 +193,14 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
 
         <AdminSection title={__('Logo and name', 'collections-dashboard')} labelId="wpc-brand" text={__('At the top of the sidebar, linking to the website.', 'collections-dashboard')}>
           <BrandPicker brand={brand} images={images} site={state.site} onChange={(next, nextImages) => (setBrand(next), setImages(nextImages))} />
+        </AdminSection>
+
+        <AdminSection title={__('Made by', 'collections-dashboard')} labelId="wpc-made-by" text={__('A card at the bottom of the sidebar, for the agency or person who looks after the website.', 'collections-dashboard')}>
+          <MadeByEditor content={slotContent} logo={slotContentLogo} onChange={(next, logo) => (setSlotContent(next), setSlotContentLogo(logo))} />
+        </AdminSection>
+
+        <AdminSection title={__('Your own content', 'collections-dashboard')} labelId="wpc-slot-html" text={__('Put a short text, a link or a picture in a place in the app, such as a support line at the bottom of every screen. No code needed.', 'collections-dashboard')}>
+          <SlotHtmlEditor content={slotContent} onChange={setSlotContent} />
         </AdminSection>
 
         <AdminSection

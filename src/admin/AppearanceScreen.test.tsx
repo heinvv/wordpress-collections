@@ -59,6 +59,30 @@ describe('AppearanceScreen', () => {
     expect(screen.getByRole('link', { name: 'Edit the sign-in page' })).toHaveAttribute('href', adminUrls.signIn);
   });
 
+  it('saves a made-by card and HTML for a place in the app', async () => {
+    api.answer('PUT /admin/appearance', 200, told('Appearance saved.'));
+    const { user } = await open();
+    fireEvent.change(within(region('Made by')).getByRole('textbox', { name: 'Name' }), { target: { value: 'Studio Example' } });
+    fireEvent.change(within(region('Made by')).getByRole('textbox', { name: 'Link' }), { target: { value: 'https://studio.example' } });
+    fireEvent.change(within(region('Your own content')).getByRole('textbox', { name: 'HTML' }), { target: { value: '<p>Call us</p>' } });
+    expect(screen.getByRole('status')).toHaveTextContent('1 change not saved');
+    await user.click(saveButton());
+
+    expect(await screen.findByText('Appearance saved.')).toBeInTheDocument();
+    expect(api.sent('PUT /admin/appearance')[0]).toMatchObject({
+      slotContent: { madeBy: { name: 'Studio Example', url: 'https://studio.example', line: '', logo: 0 }, html: { footer: '<p>Call us</p>' } },
+    });
+  });
+
+  it('keeps HTML per place and shows which places have content', async () => {
+    const { user } = await open(makeAppearance({ slotContent: { madeBy: { name: '', line: '', url: '', logo: 0 }, html: { header: '<p>Hello</p>' } } }));
+    const content = region('Your own content');
+    expect(within(content).getByRole('textbox', { name: 'HTML' })).toHaveValue('');
+    await user.click(within(content).getByRole('combobox', { name: 'Place' }));
+    await user.click(screen.getByRole('option', { name: 'Top of every screen · has content' }));
+    expect(within(content).getByRole('textbox', { name: 'HTML' })).toHaveValue('<p>Hello</p>');
+  });
+
   it('counts the changed parts and saves the theme, brand and CSS', async () => {
     api.answer('PUT /admin/appearance', 200, told('Appearance saved.'));
     const { user } = await open();
