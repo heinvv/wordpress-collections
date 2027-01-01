@@ -14,6 +14,7 @@ final class Plugin {
 		$staged_changes = new StagedChanges();
 		$permissions    = new Permissions( $field_detector );
 		$entries        = new Entries( $field_detector, $field_values, $staged_changes, $permissions );
+		$entries->preview_changes()->register();
 		$people         = new People( $settings );
 		( new Abilities( $field_detector, $entries ) )->register();
 

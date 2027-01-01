@@ -185,6 +185,7 @@ export interface ItemDetail {
   history: HistoryLine[];
   can?: ItemPermissions;
   readOnly?: string | null;
+  preview?: string | null;
 }
 
 export interface ItemPermissions {

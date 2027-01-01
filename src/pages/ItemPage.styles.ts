@@ -28,7 +28,20 @@ export const Crumbs = styled('nav')(({ theme }) => ({
 
 export const Actions = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', gap: theme.spacing(1) }));
 
-export const Columns = styled('div')({ flex: 1, display: 'flex', flexWrap: 'wrap' });
+export const Columns = styled('div', { shouldForwardProp: (property) => property !== 'isShowingPage' })<{ isShowingPage?: boolean }>(({ theme, isShowingPage }) => ({
+  flex: 1,
+  display: 'flex',
+  flexWrap: 'wrap',
+  ...(isShowingPage && {
+    [theme.breakpoints.up('lg')]: {
+      display: 'grid',
+      gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
+      alignItems: 'start',
+      '& > aside': { gridColumn: 1, borderLeft: 0, borderTop: `1px solid ${theme.vars.palette.divider}` },
+      '& > section': { gridColumn: 2, gridRow: '1 / span 2' },
+    },
+  }),
+}));
 
 export const FormColumn = styled('div')(({ theme }) => ({
   flex: '999 1 520px',

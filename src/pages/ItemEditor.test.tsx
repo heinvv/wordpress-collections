@@ -315,4 +315,27 @@ describe('ItemEditor', () => {
     expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Venue')).toBeDisabled();
   });
+
+  describe('the page beside the form', () => {
+    const preview = 'https://example.test/concert/?preview=true&wpc_preview=5&wpc_preview_nonce=abc';
+
+    it('shows the page with the saved changes beside the form, and closes it', async () => {
+      const { user } = renderEditor(makeDetail({ preview }));
+      await user.click(button('Page beside the form'));
+
+      expect(button('Page beside the form')).toHaveAttribute('aria-pressed', 'true');
+      const page = screen.getByTitle('The page with your changes');
+      expect(page.getAttribute('src')).toMatch(/^https:\/\/example\.test\/concert\/\?preview=true&wpc_preview=5&wpc_preview_nonce=abc&wpc_version=\d+$/);
+      expect(screen.getByLabelText('Venue')).toBeInTheDocument();
+
+      await user.click(button('Close the page'));
+      expect(screen.queryByTitle('The page with your changes')).not.toBeInTheDocument();
+    });
+
+    it('offers no page without a preview address', () => {
+      renderEditor(makeDetail({ preview: null }));
+      expect(screen.queryByRole('button', { name: 'Page beside the form' })).not.toBeInTheDocument();
+    });
+  });
 });
+

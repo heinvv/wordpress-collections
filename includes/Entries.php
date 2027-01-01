@@ -8,6 +8,7 @@ use CollectionsDashboard\Entries\EntryQuery;
 use CollectionsDashboard\Entries\Items;
 use CollectionsDashboard\Entries\ListEntries;
 use CollectionsDashboard\Entries\OpenEntry;
+use CollectionsDashboard\Entries\PreviewChanges;
 use CollectionsDashboard\Entries\PublishChanges;
 use CollectionsDashboard\Entries\ReviewChanges;
 use CollectionsDashboard\Entries\SaveEntry;
@@ -26,7 +27,7 @@ final class Entries {
 	private DiscardChanges $discard_changes;
 	private TrashEntry $trash_entry;
 
-	public function __construct( FieldDetector $detector, FieldValues $values, StagedChanges $staged_changes, Permissions $permissions ) {
+	public function __construct( FieldDetector $detector, private FieldValues $values, StagedChanges $staged_changes, private Permissions $permissions ) {
 		$form                  = new EntryForm( $values );
 		$this->items           = new Items( $detector, $staged_changes, $permissions );
 		$this->list_entries    = new ListEntries( $this->items, new EntryQuery( $permissions ), $detector, $values );
@@ -36,6 +37,10 @@ final class Entries {
 		$this->publish_changes = new PublishChanges( $this->items, $form, $values, $staged_changes, $permissions );
 		$this->discard_changes = new DiscardChanges( $this->items, $staged_changes, $permissions );
 		$this->trash_entry     = new TrashEntry( $staged_changes, $permissions );
+	}
+
+	public function preview_changes(): PreviewChanges {
+		return new PreviewChanges( $this->items, $this->values, $this->permissions );
 	}
 
 	public function enabled_post_types(): array {

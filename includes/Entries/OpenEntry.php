@@ -40,6 +40,12 @@ final class OpenEntry {
 			'changed'    => array_keys( $change->values ),
 			'references' => $this->values->references_of_both( $fields, $values, $website_values_of_waiting_fields ),
 			'history'    => $this->staged_changes->history( $item->kind(), $item->id() ),
+			'preview'    => $can['edit'] ? self::preview_url( $item ) : null,
 		);
+	}
+
+	private static function preview_url( Item $item ): ?string {
+		$post = 'entry' === $item->kind() ? get_post( (int) $item->object_id() ) : null;
+		return $post && is_post_type_viewable( $post->post_type ) ? PreviewChanges::url( $post ) : null;
 	}
 }
