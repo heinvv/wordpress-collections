@@ -30,7 +30,7 @@ const tab = ({ theme }: { theme: Theme }) => ({
   color: color.textSecondary,
   textDecoration: 'none',
   cursor: 'pointer',
-  '& svg': { fontSize: 22 },
+  '& svg, & .wpc-icon': { fontSize: 22 },
   '& > span': { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' as const },
   '&.active': { color: theme.vars.palette.primary.main, fontWeight: 600 },
 });

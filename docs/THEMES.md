@@ -16,7 +16,7 @@ The page has three tabs. **Look** holds the template, colours, type and shape, l
 
 | Setting | Values | What it does |
 | --- | --- | --- |
-| Template | Repository (default), Paper, Slate, Contrast, Compact, Ocean, Typewriter, Material | Sets the colours for light and dark mode, and the corners, density, font, style and headings that suit it. Choosing one starts again from it: colours someone set are cleared; the text size, menu layout, phone menu, logo and custom CSS stay. |
+| Template | Repository (default), Paper, Slate, Contrast, Compact, Ocean, Typewriter, Material | Sets the colours for light and dark mode, and the corners, density, font, style and headings that suit it. Choosing one starts again from it: colours someone set are cleared; the text size, the Layout choices, logo and custom CSS stay. |
 | Colours | A hex colour per colour and mode | Background, Sidebar, Text, Secondary text, Lines and Accent come first; **All 21 colours** shows the rest. The shades in between (hover, selected, softer text, field borders, the accent under the pointer, text on the accent) follow the six unless they are set too. Each shows its contrast with the text, in red under 4.5:1. **Make dark mode from light** fills in the dark colours from the light ones. |
 | Font | Geist, System, Humanist, Serif, Typewriter, Roboto | None is downloaded: Geist comes with the plugin; the others are font stacks of fonts on people's devices (Typewriter is Courier, Roboto falls back to Helvetica or Arial). |
 | Text size | 15, 16 (default), 17, 18 px | The size of reading text; all other text scales with it. A site that saved 13 or 14 px before gets 16 px. |
@@ -26,6 +26,7 @@ The page has three tabs. **Look** holds the template, colours, type and shape, l
 | Style | Flat, with lines; Material, raised | Material raises panels with a shadow instead of a line, and sets button text in capitals, like MUI's own look. |
 | Logo and name | Two images and a name | Shown at the top of the sidebar instead of the site icon and title. The dark-mode logo is optional. |
 | Menu | Left (default), Right, Top bar | Under Layout. Left and Right are a sidebar. On the right, the phone menu slides in from the right too. In the top bar, each menu group opens as a dropdown, and a group with one link (Media, or a site with one collection) is a plain link. On a phone every layout shows the menu button, unless Menu on a phone says otherwise. The places in the sidebar (`sidebar.top`, `sidebar.bottom`, with the Made by card) show only in the phone menu with the top bar. Choosing a template keeps it. |
+| Icons in the menu | Show (default), Hide | Under Layout. Hides the icons in the sidebar and in the top bar's dropdowns; the tab bar keeps them. Each collection's icon is set in Setup, see [COLLECTIONS.md](COLLECTIONS.md). Choosing a template keeps it. |
 | Menu on a phone | Menu button (default), Tab bar at the bottom | Under Layout. The tab bar holds the first collections and Media, four at most, and a Menu tab that opens the whole menu. It is not shown on the edit page, which has its own bar at the bottom, nor on a computer. Choosing a template keeps it. |
 | Places in the app | A Made by card, and HTML per place | On its own tab. The Made by card sits at the bottom of the sidebar, for the agency or person who looks after the website; the other places take text, links or pictures, without code. See [SLOTS.md](SLOTS.md). |
 | Custom CSS | Any CSS | On its own tab. Added after the app's own styles. Only shown to users with the `edit_css` capability, the same one the Customizer's Additional CSS uses. |
@@ -68,7 +69,7 @@ The form posts to wp-login.php with `log`, `pwd`, `rememberme` and `redirect_to`
 
 Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css, brand, login, templates }`. The Appearance screen (`src/admin/AppearanceScreen.tsx`) reads and saves it through `GET` and `PUT /admin/appearance`, and saves and deletes templates through `POST /admin/appearance/templates` and `DELETE /admin/appearance/templates/{id}`. All need the administrator permission.
 
-A theme is `preset`, `corners`, `density`, `font`, `textSize`, `headings`, `style`, `layout` (`sidebar-left`, `sidebar-right` or `top-bar`), `phoneMenu` (`menu-button` or `tab-bar`), `accent` (an older setting: one accent colour for both modes, turned into colours when the page is opened) and `colors`, `{ light: {…}, dark: {…} }` with colour names as below, without `--wpc-`, in camel case: `{ "textSecondary": "#55524c" }`.
+A theme is `preset`, `corners`, `density`, `font`, `textSize`, `headings`, `style`, `layout` (`sidebar-left`, `sidebar-right` or `top-bar`), `phoneMenu` (`menu-button` or `tab-bar`), `menuIcons` (`shown` or `hidden`), `accent` (an older setting: one accent colour for both modes, turned into colours when the page is opened) and `colors`, `{ light: {…}, dark: {…} }` with colour names as below, without `--wpc-`, in camel case: `{ "textSecondary": "#55524c" }`.
 
 ## CSS variables
 

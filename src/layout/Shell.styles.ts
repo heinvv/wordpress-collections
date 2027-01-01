@@ -49,6 +49,7 @@ export const Sidebar = styled('nav')(({ theme }) => ({
   padding: theme.spacing(2, 1.5),
   overflowY: 'auto',
   backgroundColor: theme.vars.palette.surface.sidebar,
+  '&[data-icons="hidden"] :is(a, button) > :is(svg, .wpc-icon):first-child': { display: 'none' },
 }));
 
 export const SiteLink = styled('a')(({ theme }) => ({
@@ -94,7 +95,7 @@ export const navItem = ({ theme }: { theme: Theme }) => ({
   borderRadius: radius.item,
   color: color.inkSoft,
   textDecoration: 'none',
-  '& svg': { fontSize: 18, color: color.textSecondary },
+  '& svg, & .wpc-icon': { fontSize: 18, color: color.textSecondary },
   '&:hover': { backgroundColor: color.hover },
   '&.active': { backgroundColor: theme.vars.palette.surface.selected, color: theme.vars.palette.text.primary, fontWeight: 500 },
   '@media (pointer: coarse)': { minHeight: 44 },
