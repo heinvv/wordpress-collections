@@ -467,6 +467,7 @@ add_filter( 'wpcollections_translation_directories', function ( array $directori
 | Filter `wpcollections_theme` | `$theme` | The theme, whatever is saved | 0.1.0 |
 | Filter `wpcollections_custom_css` | `$css` | CSS printed after the app's styles | 0.1.0 |
 | Filter `wpcollections_appearance_preview_entry` | `$post_id` (0) | The entry the Appearance preview opens; 0 keeps the newest | 0.1.0 |
+| Filter `wpcollections_hide_admin_notices` | `$hide` (true) | Whether the Collections pages in wp-admin leave out the notices of WordPress and other plugins | 0.1.0 |
 | Filter `wpcollections_sign_in_page` | `$enabled` | Use the sign-in page of Collections or wp-login.php | 0.1.0 |
 | Filter `wpcollections_ability` | `$arguments, $name` | Change an ability, or leave it out by returning `null` | 0.1.0 |
 | Filter `wpcollections_translation_directories` | `$directories, $locale` | Folders with the app's translations | 0.1.0 |
