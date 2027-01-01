@@ -101,7 +101,6 @@ registerSlot( 'entry.actions', ( { collection, entry } ) =>
 
 HTML added from PHP shows the same on every entry, so use a component when the content depends on the entry.
 
-## Not yet
+## The sign-in page has no slots
 
-- The sign-in page. Change it under Collections → Sign-in page in wp-admin, or with its own CSS there; it posts to wp-login.php, so `authenticate` and `wp_login` filters still run. When it is switched off, wp-login.php has its own `login_head`, `login_message` and `login_footer` hooks.
-- A setting in Setup for an agency name and logo, without code. Ask if you want it: it would fill `sidebar.bottom` through this same API.
+The sign-in page is not part of the app, so slots don't show there. Change it without code under Collections › Sign-in page in wp-admin: the layout, background, image, heading and text, and its own CSS (see [THEMES.md](THEMES.md)). It takes the logo and name from Appearance. It posts to wp-login.php, so `authenticate` and `wp_login` filters still run. When it is switched off, wp-login.php has its own `login_head`, `login_message` and `login_footer` hooks.
