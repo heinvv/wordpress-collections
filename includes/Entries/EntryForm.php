@@ -4,6 +4,7 @@ namespace CollectionsDashboard\Entries;
 
 use CollectionsDashboard\Conditions;
 use CollectionsDashboard\FieldValues;
+use CollectionsDashboard\Permissions;
 use CollectionsDashboard\Sources\MetaSource;
 
 final class EntryForm {
@@ -47,6 +48,9 @@ final class EntryForm {
 				return $reason;
 			}
 		}
+		if ( 'core:post_author' === $field['id'] && ! self::may_change_who_wrote_it( $post_type ) ) {
+			return __( 'Only people who may change everyone\'s entries can choose who wrote it.', 'collections-dashboard' );
+		}
 		if ( 'core:post_content' === $field['id'] ) {
 			if ( 'builder' === get_post_meta( (int) $object_id, '_elementor_edit_mode', true ) ) {
 				return __( 'This page is designed in Elementor. Anything without a field here can only be changed there.', 'collections-dashboard' );
@@ -65,6 +69,11 @@ final class EntryForm {
 			}
 		}
 		return '';
+	}
+
+	private static function may_change_who_wrote_it( string $post_type ): bool {
+		$capability_to_edit_others = get_post_type_object( $post_type )?->cap->edit_others_posts ?? 'edit_others_posts';
+		return Permissions::has_full_access() || current_user_can( $capability_to_edit_others );
 	}
 
 	private static function has_changed_layouts( array $field, int|string $object_id ): bool {

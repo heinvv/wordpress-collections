@@ -159,4 +159,57 @@ final class PageSettingsTest extends RestTestCase {
 
 		$this->assertSame( $older, $entries[0]['id'] );
 	}
+
+	public function test_the_author_can_be_changed_once_shown(): void {
+		$writer = self::factory()->user->create( array( 'role' => 'editor' ) );
+		self::turn_on_fields( 'page', 'core:post_author' );
+
+		$this->save_and_publish( $this->page, array( 'core:post_author' => $writer ) );
+
+		$this->assertSame( $writer, (int) get_post( $this->page )->post_author );
+		$this->assertSame( $writer, ( (array) $this->call( 'GET', '/items/entry/' . $this->page )->get_data()['values'] )['core:post_author'] );
+	}
+
+	public function test_the_author_choices_are_people_who_can_write(): void {
+		self::factory()->user->create( array( 'role' => 'author', 'display_name' => 'Ada Writer' ) );
+		self::factory()->user->create( array( 'role' => 'subscriber', 'display_name' => 'Sam Reader' ) );
+		self::turn_on_fields( 'post', 'core:post_author' );
+
+		$labels = array_column( $this->get( '/choices', array( 'field' => 'core:post_author:post' ) )->get_data(), 'label' );
+
+		$this->assertContains( 'Ada Writer', $labels );
+		$this->assertNotContains( 'Sam Reader', $labels );
+	}
+
+	public function test_only_people_who_may_change_everyones_entries_choose_the_author(): void {
+		self::turn_on_fields( 'post', 'core:post_author' );
+		$editor = self::factory()->user->create( array( 'role' => 'editor' ) );
+		$author = $this->person( 'author' );
+		$post   = self::factory()->post->create( array( 'post_author' => $author, 'post_status' => 'draft' ) );
+
+		$this->assertNotEmpty( $this->fields( $post )['core:post_author']['notice'] );
+
+		$this->call( 'PUT', '/items/entry/' . $post, array( 'values' => array( 'core:post_author' => $editor ) ) );
+		$this->assertSame( array(), $this->call( 'GET', '/changes' )->get_data(), 'The author is not a change this person can make.' );
+		$this->assertSame( $author, (int) get_post( $post )->post_author );
+	}
+
+	public function test_people_who_cannot_write_pages_are_not_their_author(): void {
+		$author_of_posts_only = self::factory()->user->create( array( 'role' => 'author' ) );
+		self::turn_on_fields( 'page', 'core:post_author' );
+
+		$saved = $this->call( 'PUT', '/items/entry/' . $this->page, array( 'values' => array( 'core:post_author' => $author_of_posts_only ) ) );
+
+		$this->assertSame( 422, $saved->get_status() );
+	}
+
+	public function test_a_new_entry_without_an_author_is_written_by_whoever_made_it(): void {
+		$me = get_current_user_id();
+		self::turn_on_fields( 'post', 'core:post_author' );
+
+		$id = $this->call( 'POST', '/collections/post/entries', array( 'values' => array( 'core:post_title' => 'Hello', 'core:post_author' => null ) ) )->get_data()['id'];
+		$this->call( 'POST', '/changes/publish', array( 'items' => array( array( 'kind' => 'entry', 'id' => (string) $id ) ) ) );
+
+		$this->assertSame( $me, (int) get_post( $id )->post_author );
+	}
 }

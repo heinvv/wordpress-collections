@@ -51,6 +51,9 @@ final class WordPressSource implements FieldSource {
 				'instructions' => __( 'Empty means the moment it goes on the website. A date in the future schedules it.', 'collections-dashboard' ),
 			)
 		);
+		if ( post_type_supports( $post_type, 'author' ) ) {
+			$fields[] = self::author_field( $post_type );
+		}
 		array_push( $fields, ...self::page_attributes_box_fields( $post_type, $post_id ) );
 		if ( is_post_type_viewable( $post_type ) ) {
 			$fields[] = Field::describe(
@@ -115,6 +118,35 @@ final class WordPressSource implements FieldSource {
 			);
 		}
 		return Field::describe( 'core:post_status', self::NAME, 'select', __( 'On the website', 'collections-dashboard' ), 'post_status', array( 'choices' => $status_choices ) );
+	}
+
+	private static function author_field( string $post_type ): array {
+		$key_unique_across_collections = 'core:post_author:' . $post_type;
+		return Field::describe(
+			'core:post_author',
+			self::NAME,
+			'user',
+			__( 'Author', 'collections-dashboard' ),
+			'post_author',
+			array(
+				'key'            => $key_unique_across_collections,
+				'placement'      => 'aside',
+				'shownByDefault' => false,
+				'roles'          => self::roles_that_can_write( $post_type ),
+				'instructions'   => __( 'Who wrote it, as the website shows it. Empty means whoever made it.', 'collections-dashboard' ),
+			)
+		);
+	}
+
+	private static function roles_that_can_write( string $post_type ): array {
+		$capability_to_write = get_post_type_object( $post_type )?->cap->edit_posts ?? 'edit_posts';
+		$roles               = array();
+		foreach ( wp_roles()->role_objects as $name => $role ) {
+			if ( $role->has_cap( $capability_to_write ) ) {
+				$roles[] = $name;
+			}
+		}
+		return $roles;
 	}
 
 	private static function page_attributes_box_fields( string $post_type, int $post_id ): array {
@@ -199,6 +231,8 @@ final class WordPressSource implements FieldSource {
 				return $publishes_immediately ? null : get_post_field( 'post_date', $post_id, 'raw' );
 			case 'post_parent':
 				return (int) get_post_field( 'post_parent', $post_id, 'raw' ) ?: null;
+			case 'post_author':
+				return (int) get_post_field( 'post_author', $post_id, 'raw' ) ?: null;
 			case 'menu_order':
 				return (string) (int) get_post_field( 'menu_order', $post_id, 'raw' );
 			case 'page_template':
@@ -227,9 +261,13 @@ final class WordPressSource implements FieldSource {
 		foreach ( $values_by_column as $name => $value ) {
 			$values_by_column[ $name ] = match ( $name ) {
 				'comment_status' => $value ? 'open' : 'closed',
-				'post_parent', 'menu_order' => (int) $value,
+				'post_parent', 'menu_order', 'post_author' => (int) $value,
 				default => $value ?? '',
 			};
+		}
+		$author_left_empty = array_key_exists( 'post_author', $values_by_column ) && 0 === $values_by_column['post_author'];
+		if ( $author_left_empty ) {
+			unset( $values_by_column['post_author'] );
 		}
 		if ( array_key_exists( 'post_date', $values_by_column ) ) {
 			$keeps_draft_date                  = '' !== $values_by_column['post_date'];

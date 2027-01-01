@@ -34,6 +34,7 @@ The column beside the form has the settings of WordPress's own side panel, where
 | --- | --- | --- |
 | On the website: Visible / Hidden | Always. Private only shows on an entry that is private already, so nobody makes one public by accident | Yes |
 | Publish date | Always. Empty means the moment it goes live; a date in the future schedules it, as in WordPress. The list tags it Scheduled | Yes |
+| Author | `author`. Only people whose role may write in the post type can be chosen. Only people who may change everyone's entries (`edit_others_posts`) can change it; others see who wrote it. Empty means whoever made the entry | No |
 | Parent | Hierarchical post types, such as pages. The entry itself and its children cannot be chosen | Yes |
 | Template | The theme has templates for the post type | Yes |
 | Order (`menu_order`) | `page-attributes` | No |
@@ -43,7 +44,7 @@ The column beside the form has the settings of WordPress's own side panel, where
 
 An admin turns the others on in Setup. Lists can be sorted by publish date, slug and order.
 
-Not supported yet: the author, a password, post formats and pingbacks.
+Left out on purpose: a password, post formats and pingbacks. They stay in WordPress.
 
 ## WooCommerce
 
