@@ -178,11 +178,11 @@ describe('FormEditor', () => {
       expect(screen.queryByRole('button', { name: 'Hide Title from the form' })).not.toBeInTheDocument();
     });
 
-    it('renames a field for data managers', async () => {
+    it('renames a field in Collections', async () => {
       const onFields = vi.fn();
       const { user } = renderWithApp(<Editor onFields={onFields} />);
       await user.click(button('Rename Price'));
-      await user.type(screen.getByRole('textbox', { name: 'Label of Price for data managers' }), 'Price in euros{Enter}');
+      await user.type(screen.getByRole('textbox', { name: 'Label of Price in Collections' }), 'Price in euros{Enter}');
       expect(button('Rename Price in euros')).toBeInTheDocument();
       expect(screen.getByText('was Price')).toBeInTheDocument();
       expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:price').custom).toBe('Price in euros');
@@ -226,7 +226,7 @@ describe('FormEditor', () => {
       expect(button('Take Country of origin out of the list')).toBeInTheDocument();
     });
 
-    it('shows the list as data managers see it, with sample rows', async () => {
+    it('shows the list as it shows in Collections, with sample rows', async () => {
       const { user } = renderWithApp(<Editor />);
       const list = within(screen.getByRole('table', { name: 'The list of Pages' }));
       expect(list.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Name', 'Price', 'Last edited']);
@@ -255,7 +255,7 @@ describe('FormEditor', () => {
       expect(namesIn('Form')).toEqual(['Title', 'Price', 'Country of origin']);
       expect(screen.queryByRole('button', { name: 'Show Care in the form' })).not.toBeInTheDocument();
       const frame = screen.getByRole('region', { name: 'The form of About us' });
-      expect(frame).toHaveTextContent('Pages›About usAs a data manager sees it when editing About us');
+      expect(frame).toHaveTextContent('Pages›About usAs it shows in Collections when editing About us');
       expect(screen.getByText('Not on About us: Story. Pick All pages to arrange every field. The order and labels are the same for all.')).toBeInTheDocument();
 
       await user.click(button('All pages'));
