@@ -62,6 +62,8 @@ export const makeRole = (overrides: Partial<RoleDetail> = {}): RoleDetail => ({
   label: 'Editor plus',
   custom: true,
   people: 0,
+  isDataManager: false,
+  everything: false,
   groups: [
     {
       label: 'Posts',
@@ -78,14 +80,23 @@ export const makePermissions = (overrides: Partial<PermissionsOverview> = {}): P
   url: 'https://example.test/data/',
   address: 'example.test/data',
   roles: [
-    { name: 'administrator', label: 'Administrator', people: 1, access: true, dashboard: 'open', fixed: true, custom: false },
-    { name: 'author', label: 'Author', people: 3, access: false, dashboard: 'closed', fixed: false, custom: false },
-    { name: 'shop', label: 'Shop', people: 0, access: true, dashboard: 'closed', fixed: false, custom: true },
+    { name: 'administrator', label: 'Administrator', people: 1, access: true, dashboard: 'open', fixed: true, custom: false, granted: ['edit_posts', 'publish_posts'], everything: false },
+    { name: 'author', label: 'Author', people: 3, access: false, dashboard: 'closed', fixed: false, custom: false, granted: ['edit_posts'], everything: false },
+    { name: 'shop', label: 'Shop', people: 0, access: true, dashboard: 'closed', fixed: false, custom: true, granted: [], everything: false },
   ],
   people: [{ id: 7, name: 'Nora', email: 'nora@example.test', editUrl: 'https://example.test/wp-admin/user-edit.php?user_id=7' }],
   candidates: [{ id: 8, name: 'Sam', login: 'sam' }],
   canChangeRoles: true,
   canCreateUsers: true,
+  permissions: [
+    {
+      label: 'Posts',
+      capabilities: [
+        { name: 'edit_posts', label: 'Write their own entries' },
+        { name: 'publish_posts', label: 'Publish them' },
+      ],
+    },
+  ],
   ...overrides,
 });
 

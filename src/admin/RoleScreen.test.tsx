@@ -80,6 +80,24 @@ describe('RoleScreen', () => {
     expect(screen.queryByRole('button', { name: 'Remove role' })).not.toBeInTheDocument();
   });
 
+  it('explains that data managers may do everything until the role is changed', async () => {
+    const everything = [{ label: 'Posts', capabilities: [{ name: 'edit_posts', label: 'Edit posts', granted: true }] }];
+    api.answer('GET /admin/roles/data_manager', 200, makeRole({ name: 'data_manager', label: 'Data manager', custom: false, isDataManager: true, everything: true, groups: everything }));
+    renderAdmin(<RoleScreen name="data_manager" />);
+    expect(await screen.findByText(/may change everything in Collections now/)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: /Edit posts/ })).toBeChecked();
+    expect(screen.queryByRole('button', { name: 'Let data managers change everything' })).not.toBeInTheDocument();
+  });
+
+  it('lets data managers change everything again once the role was changed', async () => {
+    api.answer('GET /admin/roles/data_manager', 200, makeRole({ name: 'data_manager', label: 'Data manager', custom: false, isDataManager: true }));
+    api.answer('POST /admin/roles/data_manager/everything', 200, { message: 'Data managers may change everything in Collections again.', kind: 'success' });
+    const { user } = renderAdmin(<RoleScreen name="data_manager" />);
+    await user.click(await screen.findByRole('button', { name: 'Let data managers change everything' }));
+    expect(await screen.findByText('Data managers may change everything in Collections again.')).toBeInTheDocument();
+    expect(api.routes()).toContain('POST /admin/roles/data_manager/everything');
+  });
+
   it('says when the role did not load, and tries again', async () => {
     api.answer('GET /admin/roles/editor_plus', 404, { code: 'not_found', message: 'No such role.' });
     const { user } = renderAdmin(<RoleScreen name="editor_plus" />);

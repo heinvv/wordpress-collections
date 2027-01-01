@@ -24,6 +24,7 @@ const RoleForm = ({ name, role }: { name: string; role: RoleDetail }) => {
   const [isRemoving, setIsRemoving] = useState(false);
   const save = useAdminChange(() => adminRequest<Told>('PUT', `/admin/roles/${name}`, { capabilities: [...granted] }));
   const remove = useAdminChange(() => adminRequest<Told>('DELETE', `/admin/roles/${name}`));
+  const doEverything = useAdminChange(() => adminRequest<Told>('POST', `/admin/roles/${name}/everything`));
 
   const discard = () => {
     setGranted(grantedIn(role));
@@ -57,7 +58,15 @@ const RoleForm = ({ name, role }: { name: string; role: RoleDetail }) => {
 
   return (
     <>
-      <AdminSection title={__('Permissions', 'collections-dashboard')} labelId="wpc-capabilities">
+      <AdminSection
+        title={__('Permissions', 'collections-dashboard')}
+        labelId="wpc-capabilities"
+        text={
+          role.everything
+            ? __('Data managers may change everything in Collections now, whatever these permissions. Once you save a change here, they may only do what is ticked, in Collections and in WordPress. Collections that come with their own WordPress permissions, such as shop products, then follow those too.', 'collections-dashboard')
+            : undefined
+        }
+      >
         {role.groups.map((group) => (
           <Group key={group.label}>
             <Typography component="legend" variant="h3" sx={{ mb: 0.5 }}>
@@ -79,6 +88,15 @@ const RoleForm = ({ name, role }: { name: string; role: RoleDetail }) => {
           </Group>
         ))}
       </AdminSection>
+      {role.isDataManager && !role.everything && (
+        <AdminSection title={__('Back to everything', 'collections-dashboard')} labelId="wpc-everything" text={__('Data managers may change everything in Collections again, and these permissions are taken away from the role.', 'collections-dashboard')}>
+          <Actions>
+            <Button variant="outlined" disabled={doEverything.isPending} onClick={() => doEverything.mutate(undefined, { onSuccess: (answer) => tell(answer.message), onError: tellProblem })}>
+              {__('Let data managers change everything', 'collections-dashboard')}
+            </Button>
+          </Actions>
+        </AdminSection>
+      )}
       {role.custom && (
         <AdminSection title={__('Remove this role', 'collections-dashboard')} labelId="wpc-remove" text={__('Possible once nobody has it.', 'collections-dashboard')}>
           <Actions>

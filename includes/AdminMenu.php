@@ -66,6 +66,9 @@ final class AdminMenu {
 		if ( 'roles' === $do || 'role_caps' === $do ) {
 			return array( 'success', __( 'Saved. The change counts from the next thing people do.', 'collections-dashboard' ) );
 		}
+		if ( 'data_manager_everything' === $do ) {
+			return array( 'success', __( 'Data managers may change everything in Collections again.', 'collections-dashboard' ) );
+		}
 		if ( 'add_role' === $do ) {
 			return array( 'success', __( 'Role added. Choose what it may do, then give it to people under Users.', 'collections-dashboard' ) );
 		}

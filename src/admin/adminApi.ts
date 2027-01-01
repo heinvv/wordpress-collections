@@ -120,6 +120,13 @@ export interface AdminRole {
   fixed: boolean;
   custom: boolean;
   byDefault?: WhereRoleWorks;
+  granted: string[];
+  everything: boolean;
+}
+
+export interface PermissionGroup {
+  label: string;
+  capabilities: { name: string; label: string }[];
 }
 
 export interface Person {
@@ -144,6 +151,7 @@ export interface PermissionsOverview {
   canChangeRoles: boolean;
   canCreateUsers: boolean;
   guideUrl?: string;
+  permissions: PermissionGroup[];
 }
 
 export interface RoleDetail {
@@ -151,6 +159,8 @@ export interface RoleDetail {
   label: string;
   custom: boolean;
   people: number;
+  isDataManager: boolean;
+  everything: boolean;
   groups: { label: string; capabilities: { name: string; label: string; granted: boolean }[] }[];
 }
 

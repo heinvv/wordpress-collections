@@ -34,6 +34,36 @@ describe('PermissionsScreen', () => {
     expect(await screen.findByText('Broken.')).toBeInTheDocument();
   });
 
+  describe('what each role may do', () => {
+    const dataManager = { name: 'data_manager', label: 'Data manager', people: 1, access: true, dashboard: 'closed' as const, fixed: true, custom: false, granted: ['edit_posts', 'publish_posts'], everything: true };
+
+    it('shows every permission against every role, with links to the roles', async () => {
+      await open();
+      const compare = within(region('What each role may do'));
+      expect(compare.getByRole('link', { name: 'Author' })).toHaveAttribute('href', `${adminUrls.permissions}&role=author`);
+      const publish = compare.getByRole('row', { name: /Publish them/ });
+      expect(within(publish).getAllByRole('img').map((cell) => cell.getAttribute('aria-label'))).toEqual(['Yes', 'No', 'No']);
+    });
+
+    it('says data managers may do everything until their role is changed, and links to it', async () => {
+      await open(makePermissions({ roles: [dataManager, ...makePermissions().roles.slice(1)] }));
+      expect(within(region('What each role may do')).getByText(/until you change what the role may do/)).toBeInTheDocument();
+      expect(within(region('Data managers')).getByRole('link', { name: 'What data managers may do' })).toHaveAttribute('href', `${adminUrls.permissions}&role=data_manager`);
+      expect(within(region('Data managers')).getByText(/may change every entry/)).toBeInTheDocument();
+    });
+
+    it('says data managers follow their role once it is changed', async () => {
+      await open(makePermissions({ roles: [{ ...dataManager, everything: false }, ...makePermissions().roles.slice(1)] }));
+      expect(within(region('Data managers')).getByText(/may do what their role allows/)).toBeInTheDocument();
+      expect(within(region('What each role may do')).queryByText(/until you change what the role may do/)).not.toBeInTheDocument();
+    });
+
+    it('shows role names without links to people who may not change roles', async () => {
+      await open(makePermissions({ canChangeRoles: false }));
+      expect(within(region('What each role may do')).queryByRole('link', { name: 'Author' })).not.toBeInTheDocument();
+    });
+  });
+
   describe('roles', () => {
     it('lists each role with its people and what it may do', async () => {
       await open();
