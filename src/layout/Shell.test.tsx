@@ -89,6 +89,19 @@ describe('Shell', () => {
     expect(screen.getByRole('button', { name: 'Show menu', hidden: true })).toBeInTheDocument();
   });
 
+  it('shows a narrow rail of icons, widened with a button that the browser remembers', async () => {
+    window.localStorage.removeItem('collections-dashboard-rail');
+    const { container, user } = await renderShellWithLayout('icon-rail');
+    const sidebar = container.querySelector('[data-area="sidebar"]') as HTMLElement;
+    expect(within(sidebar).getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/content/event');
+    expect(within(sidebar).queryByText('Collections')).toBeNull();
+    await user.click(within(sidebar).getByRole('button', { name: 'Widen the menu' }));
+    expect(within(sidebar).getByText('Collections')).toBeInTheDocument();
+    expect(window.localStorage.getItem('collections-dashboard-rail')).toBe('wide');
+    await user.click(within(sidebar).getByRole('button', { name: 'Narrow the menu' }));
+    expect(window.localStorage.getItem('collections-dashboard-rail')).toBe('narrow');
+  });
+
   it('shows the menu as a bar across the top, with a menu per group', async () => {
     const { container, user } = await renderShellWithLayout(
       'top-bar',

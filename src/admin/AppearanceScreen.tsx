@@ -36,7 +36,7 @@ const densities = { comfortable: __('Comfortable', 'collections-dashboard'), com
 const headings = { regular: _x('Regular', 'headings', 'collections-dashboard'), bold: __('Bold', 'collections-dashboard') } as const;
 const menuIconNames = { shown: __('Show', 'collections-dashboard'), hidden: __('Hide', 'collections-dashboard') } as const;
 const phoneMenuNames = { 'menu-button': __('Menu button', 'collections-dashboard'), 'tab-bar': __('Tab bar at the bottom', 'collections-dashboard') } as const;
-const layoutNames = { 'sidebar-left': __('Left', 'collections-dashboard'), 'sidebar-right': __('Right', 'collections-dashboard'), 'top-bar': __('Top bar', 'collections-dashboard') } as const;
+const layoutNames = { 'sidebar-left': __('Left', 'collections-dashboard'), 'sidebar-right': __('Right', 'collections-dashboard'), 'top-bar': __('Top bar', 'collections-dashboard'), 'icon-rail': __('Icon rail', 'collections-dashboard') } as const;
 const styles = { flat: __('Flat, with lines', 'collections-dashboard'), material: __('Material, raised', 'collections-dashboard') } as const;
 const sizes = Object.fromEntries(textSizes.map((value) => [String(value), sprintf(/* translators: %d: a number of pixels */ __('%d px', 'collections-dashboard'), value)])) as Record<string, string>;
 

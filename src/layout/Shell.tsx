@@ -11,6 +11,7 @@ import { DesktopSidebar, Frame, Main, PhoneBar, PhoneSidebar } from './Shell.sty
 import { SidebarContent } from './SidebarContent';
 import { TabBar } from './TabBar';
 import { TopBar } from './TopBar';
+import { useRailWidth } from './useRailWidth';
 import { FooterArea, HeaderArea, Slot } from './Slot';
 import { WaitingBar } from './WaitingBar';
 import { WordPressClosedNote } from './WordPressClosedNote';
@@ -20,6 +21,8 @@ export const Shell = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { layout, phoneMenu } = useShownThemeSettings();
+  const railWidth = useRailWidth();
+  const isRail = layout === 'icon-rail';
 
   useEffect(() => setIsMenuOpen(false), [location.pathname]);
 
@@ -39,8 +42,8 @@ export const Shell = () => {
       {layout === 'top-bar' ? (
         <TopBar start={start.data} />
       ) : (
-        <DesktopSidebar data-area="sidebar" layout={layout}>
-          <SidebarContent start={start.data} />
+        <DesktopSidebar data-area="sidebar" layout={layout} isNarrow={isRail && railWidth.isNarrow}>
+          <SidebarContent start={start.data} rail={isRail ? railWidth : undefined} />
         </DesktopSidebar>
       )}
       <PhoneSidebar anchor={layout === 'sidebar-right' ? 'right' : 'left'} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
