@@ -41,6 +41,7 @@ final class AppearanceTest extends RestTestCase {
 				'textSize' => 22,
 				'headings' => 'bold',
 				'style'    => 'brutalist',
+				'sidebar'  => 'middle',
 				'accent'   => '#2563EB',
 				'colors'   => array(
 					'light' => array(
@@ -63,6 +64,7 @@ final class AppearanceTest extends RestTestCase {
 				'textSize' => 16,
 				'headings' => 'bold',
 				'style'    => 'flat',
+				'sidebar'  => 'left',
 				'accent'   => '#2563eb',
 				'colors'   => array(
 					'light' => array( 'primary' => '#0055aa' ),
@@ -80,6 +82,12 @@ final class AppearanceTest extends RestTestCase {
 			$this->assertSame( array( $name, $font, $style ), array( Appearance::theme()['preset'], Appearance::theme()['font'], Appearance::theme()['style'] ) );
 		}
 		$this->assertSame( Appearance::PRESETS, array_keys( Appearance::preset_details() ) );
+	}
+
+	public function test_the_sidebar_can_go_on_the_right(): void {
+		$this->person( 'administrator' );
+		$this->save_theme_and_css_if_sent( array( 'sidebar' => 'right' ) );
+		$this->assertSame( 'right', Appearance::theme()['sidebar'] );
 	}
 
 	public function test_templates_are_saved_by_name(): void {

@@ -1,6 +1,7 @@
 import { ThemeProvider } from '@mui/material/styles';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { makeTheme, modeStorageKey, savedThemeSettings } from '../theme';
+import { ShownThemeSettings } from './shownThemeSettings';
 import { cleanThemeSettings, resolveTheme, type ThemeSettings } from './themes';
 
 const customCssId = 'wpcollections-custom-css';
@@ -49,7 +50,7 @@ export const AppThemeProvider = ({ children }: { children: ReactNode }) => {
   const theme = useMemo(() => makeTheme(resolveTheme(shown)), [shown]);
   return (
     <ThemeProvider theme={theme} modeStorageKey={modeStorageKey} colorSchemeStorageKey={`${modeStorageKey}-scheme`} disableTransitionOnChange>
-      {children}
+      <ShownThemeSettings.Provider value={shown}>{children}</ShownThemeSettings.Provider>
     </ThemeProvider>
   );
 };

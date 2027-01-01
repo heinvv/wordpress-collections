@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { config } from '../api';
+import { AppThemeProvider } from '../design/AppTheme';
 import { fakeApi, type FakeApi } from '../test/fakeApi';
 import { makeStart } from '../test/layoutFixtures';
 import { renderWithApp } from '../test/render';
@@ -19,6 +20,7 @@ beforeEach(() => {
 
 afterEach(() => {
   config.slots = undefined;
+  window.collectionsDashboardTheme = undefined;
 });
 
 const renderShell = (path = '/') => {
@@ -47,6 +49,19 @@ describe('Shell', () => {
     expect(sidebar.querySelector('[data-nav-item="media"]')).toHaveAttribute('href', '/media');
     expect(sidebar.querySelector('[data-nav-group="singles"] [data-nav-item="contact"]')).toHaveTextContent('Contact details');
     expect(sidebar.querySelector('[data-nav-item="setup"]')).not.toBeNull();
+  });
+
+  it('puts the sidebar on the right when the look says so', async () => {
+    window.collectionsDashboardTheme = { sidebar: 'right' };
+    api.answer('GET /start', 200, makeStart());
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ index: true, element: <PageShowingSite /> }] }]);
+    const { container } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    expect(container.querySelector('[data-layout="sidebar-right"]')).toHaveStyle({ flexDirection: 'row-reverse' });
   });
 
   it('says what went wrong and tries again', async () => {
