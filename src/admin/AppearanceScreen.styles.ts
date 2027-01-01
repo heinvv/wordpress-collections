@@ -155,3 +155,36 @@ export const Variables = styled('ul')(({ theme }) => ({
   columns: 2,
   '& li': { ...theme.typography.code, lineHeight: 1.7 },
 }));
+
+export const AppearanceTabs = styled('div')({ borderBottom: `1px solid ${color.line}` });
+
+export const PlaceList = styled('ul')({ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' });
+
+export const PlaceItem = styled('li', { shouldForwardProp: (prop) => prop !== 'isOpen' })<{ isOpen: boolean }>(({ theme, isOpen }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(1.5),
+  padding: theme.spacing(1, 0, isOpen ? 2 : 1),
+  borderTop: `1px solid ${color.line}`,
+  '&:first-of-type': { borderTop: 0 },
+}));
+
+export const PlaceTop = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  '& > :first-of-type': { flex: 1, minWidth: 0 },
+  '& > .MuiButton-root': { flex: 'none', minWidth: 64 },
+}));
+
+export const PlaceState = styled('span', { shouldForwardProp: (prop) => prop !== 'hasContent' })<{ hasContent: boolean }>(({ theme, hasContent }) => ({
+  ...theme.typography.caption,
+  maxWidth: 160,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  padding: '2px 8px',
+  borderRadius: radius.tag,
+  color: hasContent ? color.ink : color.textSecondary,
+  border: `1px solid ${hasContent ? color.lineStrong : color.line}`,
+}));

@@ -2,6 +2,8 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Link from '@mui/material/Link';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
@@ -17,14 +19,14 @@ import { adminConfig, adminRequest, useAdminChange, useAppearance, type Appearan
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row } from './AdminLayout.styles';
 import { BrandPicker } from './appearance/BrandPicker';
-import { MadeByEditor, SlotHtmlEditor } from './appearance/SlotContentEditor';
+import { PlacesEditor } from './appearance/SlotContentEditor';
 import { Options } from './appearance/Options';
 import { useHeaderSave } from './headerSave';
 import { fontNames } from './appearance/fontNames';
 import { usePreview } from './appearance/usePreview';
 import { ColorEditor } from './appearance/ColorEditor';
 import { TemplateGallery, ThemeSwatch } from './appearance/TemplateGallery';
-import { Choices, Columns, CssEditor, FontName, Preview, SavedItem, SavedList, Variables } from './AppearanceScreen.styles';
+import { AppearanceTabs, Choices, Columns, CssEditor, FontName, Preview, SavedItem, SavedList, Variables } from './AppearanceScreen.styles';
 import { downloadTemplate, readTemplateFile } from './templateFile';
 
 const themesDoc = 'https://github.com/heinvv/wordpress-collections/blob/main/docs/THEMES.md';
@@ -40,6 +42,18 @@ const radiusVariableNames = ['tag', 'item', 'control', 'panel', 'dialog'].map((t
 
 const themeWithAccentAsColours = (theme: unknown) => withoutAccent(cleanThemeSettings(theme));
 
+const appearanceTabs = { look: __('Look', 'collections-dashboard'), places: __('Places in the app', 'collections-dashboard'), css: __('Custom CSS', 'collections-dashboard') } as const;
+type AppearanceTab = keyof typeof appearanceTabs;
+
+const isAppearanceTab = (name: string): name is AppearanceTab => Object.hasOwn(appearanceTabs, name);
+
+const tabInAddress = (): AppearanceTab => {
+  const name = window.location.hash.slice(1);
+  return isAppearanceTab(name) ? name : 'look';
+};
+
+const showTabInAddress = (tab: AppearanceTab) => window.history.replaceState(null, '', tab === 'look' ? window.location.pathname + window.location.search : `#${tab}`);
+
 const AppearanceForm = ({ state }: { state: AppearanceState }) => {
   const { tell, tellProblem } = useMessages();
   const [saved] = useState(() => themeWithAccentAsColours(state.theme));
@@ -51,6 +65,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
   const [slotContentLogo, setSlotContentLogo] = useState(state.slotContentLogo);
   const [templateName, setTemplateName] = useState('');
   const [previewMode, setPreviewMode] = useState<Mode | null>(null);
+  const [tab, setTab] = useState<AppearanceTab>(tabInAddress);
   const frame = useRef<HTMLIFrameElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const send = usePreview(frame, theme, state.canEditCss ? css : null, previewMode, state.login, state.loginImage);
@@ -107,162 +122,177 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
     tell(__('Template loaded. Check the preview, then save.', 'collections-dashboard'));
   };
 
+  const chooseTab = (next: AppearanceTab) => {
+    setTab(next);
+    showTabInAddress(next);
+  };
+
   return (
-    <Columns>
-      <form onSubmit={submit}>
-        <AdminSection
-          title={__('Template', 'collections-dashboard')}
-          labelId="wpc-theme"
-          text={__('Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay.', 'collections-dashboard')}
-          aside={
-            <Button size="small" variant="text" onClick={() => setTheme(themeWithAccentAsColours(undefined))}>
-              {__('Default look', 'collections-dashboard')}
-            </Button>
-          }
-        >
-          <TemplateGallery presets={state.presets} theme={theme} onChoose={setTheme} />
-        </AdminSection>
-
-        <AdminSection title={__('Your templates', 'collections-dashboard')} labelId="wpc-templates" text={__('Keep the look you made under a name, or bring one from another site as a file.', 'collections-dashboard')}>
-          {state.templates.length > 0 && (
-            <SavedList>
-              {state.templates.map((template) => (
-                <SavedItem key={template.id}>
-                  <Typography variant="body2" component="span" noWrap>
-                    {template.name}
-                  </Typography>
-                  <ThemeSwatch theme={cleanThemeSettings(template.theme)} />
-                  <Button size="small" onClick={() => apply(template)}>
-                    {__('Use', 'collections-dashboard')}
-                  </Button>
-                  <Tooltip title={__('Download as a file', 'collections-dashboard')}>
-                    <IconButton size="small" onClick={() => downloadTemplate({ name: template.name, theme: cleanThemeSettings(template.theme), css: template.css })} aria-label={sprintf(/* translators: %s: template name */ __('Download %s', 'collections-dashboard'), template.name)}>
-                      <DownloadIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title={__('Delete', 'collections-dashboard')}>
-                    <IconButton
-                      size="small"
-                      onClick={() => deleteTemplate.mutate(template.id, { onSuccess: (answer) => tell(answer.message), onError: tellProblem })}
-                      aria-label={sprintf(/* translators: %s: template name */ __('Delete %s', 'collections-dashboard'), template.name)}
-                    >
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  </Tooltip>
-                </SavedItem>
-              ))}
-            </SavedList>
-          )}
-          <Row>
-            <TextField size="small" label={__('Template name', 'collections-dashboard')} value={templateName} onChange={(event) => setTemplateName(event.target.value)} />
-            <Button
-              disabled={templateName.trim() === '' || saveTemplate.isPending}
-              onClick={() => saveTemplate.mutate(templateName.trim(), { onSuccess: (answer) => tell(answer.message), onError: tellProblem })}
-            >
-              {__('Save as template', 'collections-dashboard')}
-            </Button>
-          </Row>
-          <Row>
-            <Button size="small" variant="text" onClick={() => downloadTemplate({ name: templateName.trim() || __('Collections template', 'collections-dashboard'), theme, css: state.canEditCss ? css : '' })}>
-              {__('Download this look as a file', 'collections-dashboard')}
-            </Button>
-            <Button size="small" variant="text" onClick={() => file.current?.click()}>
-              {__('Load a template file', 'collections-dashboard')}
-            </Button>
-            <input ref={file} type="file" accept="application/json,.json" hidden onChange={(event) => (void importFile(event.target.files?.[0]), (event.target.value = ''))} />
-          </Row>
-        </AdminSection>
-
-        <AdminSection title={__('Colours', 'collections-dashboard')} labelId="wpc-colours" text={__('Six colours set the look; the shades in between follow them. Light and dark mode each have their own.', 'collections-dashboard')}>
-          <ColorEditor theme={theme} mode={previewMode ?? 'light'} onMode={setPreviewMode} onChange={(colors) => change({ colors })} />
-        </AdminSection>
-
-        <AdminSection title={__('Type and shape', 'collections-dashboard')} labelId="wpc-type">
-          <Choices>
-            <Options label={__('Font', 'collections-dashboard')} value={theme.font} options={fontNames} onChange={(font) => change({ font })} render={(font, label) => <FontName family={fontFamilies[font]}>{label}</FontName>} />
-            <Typography variant="body2" color="textSecondary">
-              {__('None of these is downloaded: Geist comes with Collections, the others are on people’s computers, or one like it is.', 'collections-dashboard')}
-            </Typography>
-            <Options label={__('Text size', 'collections-dashboard')} value={String(theme.textSize)} options={sizes} onChange={(value) => change({ textSize: Number(value) as ThemeSettings['textSize'] })} />
-            <Options label={__('Headings', 'collections-dashboard')} value={theme.headings} options={headings} onChange={(value) => change({ headings: value })} />
-            <Options label={__('Corners', 'collections-dashboard')} value={theme.corners} options={corners} onChange={(value) => change({ corners: value })} />
-            <Options label={__('Density', 'collections-dashboard')} value={theme.density} options={densities} onChange={(value) => change({ density: value })} />
-            <Options label={__('Style', 'collections-dashboard')} value={theme.style} options={styles} onChange={(value) => change({ style: value })} />
-          </Choices>
-        </AdminSection>
-
-        <AdminSection title={__('Logo and name', 'collections-dashboard')} labelId="wpc-brand" text={__('At the top of the sidebar, linking to the website.', 'collections-dashboard')}>
-          <BrandPicker brand={brand} images={images} site={state.site} onChange={(next, nextImages) => (setBrand(next), setImages(nextImages))} />
-        </AdminSection>
-
-        <AdminSection title={__('Made by', 'collections-dashboard')} labelId="wpc-made-by" text={__('A card at the bottom of the sidebar, for the agency or person who looks after the website.', 'collections-dashboard')}>
-          <MadeByEditor content={slotContent} logo={slotContentLogo} onChange={(next, logo) => (setSlotContent(next), setSlotContentLogo(logo))} />
-        </AdminSection>
-
-        <AdminSection title={__('Your own content', 'collections-dashboard')} labelId="wpc-slot-html" text={__('Put a short text, a link or a picture in a place in the app, such as a support line at the bottom of every screen. No code needed.', 'collections-dashboard')}>
-          <SlotHtmlEditor content={slotContent} onChange={setSlotContent} />
-        </AdminSection>
-
-        <AdminSection
-          title={__('Sign-in page', 'collections-dashboard')}
-          labelId="wpc-sign-in"
-          text={__('Where people sign in to Collections takes the template’s colours, font and logo. Its picture, texts and layout have a page of their own.', 'collections-dashboard')}
-          aside={
-            <Button size="small" variant="outlined" href={adminConfig.urls?.signIn}>
-              {__('Edit the sign-in page', 'collections-dashboard')}
-            </Button>
-          }
-        />
-
-        <AdminSection
-          title={__('Custom CSS', 'collections-dashboard')}
-          labelId="wpc-css"
-          text={
+    <>
+      <AppearanceTabs>
+        <Tabs value={tab} onChange={(_event, next: AppearanceTab) => chooseTab(next)} variant="scrollable" aria-label={__('Parts of the appearance', 'collections-dashboard')}>
+          {Object.entries(appearanceTabs).map(([name, label]) => (
+            <Tab key={name} value={name} label={label} id={`wpc-appearance-tab-${name}`} aria-controls="wpc-appearance-panel" />
+          ))}
+        </Tabs>
+      </AppearanceTabs>
+      <Columns>
+        <form onSubmit={submit} id="wpc-appearance-panel" role="tabpanel" aria-labelledby={`wpc-appearance-tab-${tab}`}>
+          {tab === 'look' && (
             <>
-              {__('Added after the app’s own styles. Every colour and corner is a CSS variable; set them under', 'collections-dashboard')} <code>[data-color-scheme="dark"]</code> {__('for dark mode.', 'collections-dashboard')}{' '}
-              <Link href={themesDoc} target="_blank" rel="noreferrer">
-                {__('How to change the look, with examples', 'collections-dashboard')}
-              </Link>
-            </>
-          }
-        >
-          {state.canEditCss ? (
-            <CssEditor>
-              <TextField
-                multiline
-                minRows={8}
-                value={css}
-                onChange={(event) => setCss(event.target.value)}
-                placeholder=":root { --wpc-sidebar: #f4f1ec; }"
-                slotProps={{ htmlInput: { spellCheck: false, 'aria-labelledby': 'wpc-css' } }}
-                fullWidth
-              />
-            </CssEditor>
-          ) : (
-            <Typography variant="body2">{__('Only people who may edit CSS on this site can change it.', 'collections-dashboard')}</Typography>
-          )}
-          <details>
-            <Typography component="summary" variant="body2">
-              {__('The variables', 'collections-dashboard')}
-            </Typography>
-            <Variables>
-              {[...colorVariableNames, ...radiusVariableNames].map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </Variables>
-          </details>
-        </AdminSection>
+              <AdminSection
+                title={__('Template', 'collections-dashboard')}
+                labelId="wpc-theme"
+                text={__('Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay.', 'collections-dashboard')}
+                aside={
+                  <Button size="small" variant="text" onClick={() => setTheme(themeWithAccentAsColours(undefined))}>
+                    {__('Default look', 'collections-dashboard')}
+                  </Button>
+                }
+              >
+                <TemplateGallery presets={state.presets} theme={theme} onChoose={setTheme} />
+              </AdminSection>
 
-      </form>
-      <Preview>
-        <iframe
-          ref={frame}
-          src={state.previewUrl}
-          title={__('Preview of Collections', 'collections-dashboard')}
-          onLoad={send}
-        />
-      </Preview>
-    </Columns>
+              <AdminSection title={__('Your templates', 'collections-dashboard')} labelId="wpc-templates" text={__('Keep the look you made under a name, or bring one from another site as a file.', 'collections-dashboard')}>
+                {state.templates.length > 0 && (
+                  <SavedList>
+                    {state.templates.map((template) => (
+                      <SavedItem key={template.id}>
+                        <Typography variant="body2" component="span" noWrap>
+                          {template.name}
+                        </Typography>
+                        <ThemeSwatch theme={cleanThemeSettings(template.theme)} />
+                        <Button size="small" onClick={() => apply(template)}>
+                          {__('Use', 'collections-dashboard')}
+                        </Button>
+                        <Tooltip title={__('Download as a file', 'collections-dashboard')}>
+                          <IconButton size="small" onClick={() => downloadTemplate({ name: template.name, theme: cleanThemeSettings(template.theme), css: template.css })} aria-label={sprintf(/* translators: %s: template name */ __('Download %s', 'collections-dashboard'), template.name)}>
+                            <DownloadIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title={__('Delete', 'collections-dashboard')}>
+                          <IconButton
+                            size="small"
+                            onClick={() => deleteTemplate.mutate(template.id, { onSuccess: (answer) => tell(answer.message), onError: tellProblem })}
+                            aria-label={sprintf(/* translators: %s: template name */ __('Delete %s', 'collections-dashboard'), template.name)}
+                          >
+                            <DeleteIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </SavedItem>
+                    ))}
+                  </SavedList>
+                )}
+                <Row>
+                  <TextField size="small" label={__('Template name', 'collections-dashboard')} value={templateName} onChange={(event) => setTemplateName(event.target.value)} />
+                  <Button
+                    disabled={templateName.trim() === '' || saveTemplate.isPending}
+                    onClick={() => saveTemplate.mutate(templateName.trim(), { onSuccess: (answer) => tell(answer.message), onError: tellProblem })}
+                  >
+                    {__('Save as template', 'collections-dashboard')}
+                  </Button>
+                </Row>
+                <Row>
+                  <Button size="small" variant="text" onClick={() => downloadTemplate({ name: templateName.trim() || __('Collections template', 'collections-dashboard'), theme, css: state.canEditCss ? css : '' })}>
+                    {__('Download this look as a file', 'collections-dashboard')}
+                  </Button>
+                  <Button size="small" variant="text" onClick={() => file.current?.click()}>
+                    {__('Load a template file', 'collections-dashboard')}
+                  </Button>
+                  <input ref={file} type="file" accept="application/json,.json" hidden onChange={(event) => (void importFile(event.target.files?.[0]), (event.target.value = ''))} />
+                </Row>
+              </AdminSection>
+
+              <AdminSection title={__('Colours', 'collections-dashboard')} labelId="wpc-colours" text={__('Six colours set the look; the shades in between follow them. Light and dark mode each have their own.', 'collections-dashboard')}>
+                <ColorEditor theme={theme} mode={previewMode ?? 'light'} onMode={setPreviewMode} onChange={(colors) => change({ colors })} />
+              </AdminSection>
+
+              <AdminSection title={__('Type and shape', 'collections-dashboard')} labelId="wpc-type">
+                <Choices>
+                  <Options label={__('Font', 'collections-dashboard')} value={theme.font} options={fontNames} onChange={(font) => change({ font })} render={(font, label) => <FontName family={fontFamilies[font]}>{label}</FontName>} />
+                  <Typography variant="body2" color="textSecondary">
+                    {__('None of these is downloaded: Geist comes with Collections, the others are on people’s computers, or one like it is.', 'collections-dashboard')}
+                  </Typography>
+                  <Options label={__('Text size', 'collections-dashboard')} value={String(theme.textSize)} options={sizes} onChange={(value) => change({ textSize: Number(value) as ThemeSettings['textSize'] })} />
+                  <Options label={__('Headings', 'collections-dashboard')} value={theme.headings} options={headings} onChange={(value) => change({ headings: value })} />
+                  <Options label={__('Corners', 'collections-dashboard')} value={theme.corners} options={corners} onChange={(value) => change({ corners: value })} />
+                  <Options label={__('Density', 'collections-dashboard')} value={theme.density} options={densities} onChange={(value) => change({ density: value })} />
+                  <Options label={__('Style', 'collections-dashboard')} value={theme.style} options={styles} onChange={(value) => change({ style: value })} />
+                </Choices>
+              </AdminSection>
+
+              <AdminSection title={__('Logo and name', 'collections-dashboard')} labelId="wpc-brand" text={__('At the top of the sidebar, linking to the website.', 'collections-dashboard')}>
+                <BrandPicker brand={brand} images={images} site={state.site} onChange={(next, nextImages) => (setBrand(next), setImages(nextImages))} />
+              </AdminSection>
+
+              <AdminSection
+                title={__('Sign-in page', 'collections-dashboard')}
+                labelId="wpc-sign-in"
+                text={__('Where people sign in to Collections takes the template’s colours, font and logo. Its picture, texts and layout have a page of their own.', 'collections-dashboard')}
+                aside={
+                  <Button size="small" variant="outlined" href={adminConfig.urls?.signIn}>
+                    {__('Edit the sign-in page', 'collections-dashboard')}
+                  </Button>
+                }
+              />
+            </>
+          )}
+          {tab === 'places' && (
+            <AdminSection title={__('Places in the app', 'collections-dashboard')} labelId="wpc-places" text={__('Put a short text, a link or a picture in a place in the app, such as a support line at the bottom of every screen. No code needed. The preview shows it once you save.', 'collections-dashboard')}>
+              <PlacesEditor content={slotContent} logo={slotContentLogo} onChange={(next, logo) => (setSlotContent(next), setSlotContentLogo(logo))} />
+            </AdminSection>
+          )}
+          {tab === 'css' && (
+            <AdminSection
+              title={__('Custom CSS', 'collections-dashboard')}
+              labelId="wpc-css"
+              text={
+                <>
+                  {__('Added after the app’s own styles. Every colour and corner is a CSS variable; set them under', 'collections-dashboard')} <code>[data-color-scheme="dark"]</code> {__('for dark mode.', 'collections-dashboard')}{' '}
+                  <Link href={themesDoc} target="_blank" rel="noreferrer">
+                    {__('How to change the look, with examples', 'collections-dashboard')}
+                  </Link>
+                </>
+              }
+            >
+              {state.canEditCss ? (
+                <CssEditor>
+                  <TextField
+                    multiline
+                    minRows={8}
+                    value={css}
+                    onChange={(event) => setCss(event.target.value)}
+                    placeholder=":root { --wpc-sidebar: #f4f1ec; }"
+                    slotProps={{ htmlInput: { spellCheck: false, 'aria-labelledby': 'wpc-css' } }}
+                    fullWidth
+                  />
+                </CssEditor>
+              ) : (
+                <Typography variant="body2">{__('Only people who may edit CSS on this site can change it.', 'collections-dashboard')}</Typography>
+              )}
+              <details>
+                <Typography component="summary" variant="body2">
+                  {__('The variables', 'collections-dashboard')}
+                </Typography>
+                <Variables>
+                  {[...colorVariableNames, ...radiusVariableNames].map((name) => (
+                    <li key={name}>{name}</li>
+                  ))}
+                </Variables>
+              </details>
+            </AdminSection>
+          )}
+        </form>
+        <Preview>
+          <iframe
+            ref={frame}
+            src={state.previewUrl}
+            title={__('Preview of Collections', 'collections-dashboard')}
+            onLoad={send}
+          />
+        </Preview>
+      </Columns>
+    </>
   );
 };
 
