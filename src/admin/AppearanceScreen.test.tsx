@@ -62,8 +62,8 @@ describe('AppearanceScreen', () => {
   it('saves a made-by card and HTML for a place in the app', async () => {
     api.answer('PUT /admin/appearance', 200, told('Appearance saved.'));
     const { user } = await open();
-    await user.type(within(region('Made by')).getByRole('textbox', { name: 'Name' }), 'Studio Example');
-    await user.type(within(region('Made by')).getByRole('textbox', { name: 'Link' }), 'https://studio.example');
+    fireEvent.change(within(region('Made by')).getByRole('textbox', { name: 'Name' }), { target: { value: 'Studio Example' } });
+    fireEvent.change(within(region('Made by')).getByRole('textbox', { name: 'Link' }), { target: { value: 'https://studio.example' } });
     fireEvent.change(within(region('Your own content')).getByRole('textbox', { name: 'HTML' }), { target: { value: '<p>Call us</p>' } });
     expect(screen.getByRole('status')).toHaveTextContent('1 change not saved');
     await user.click(saveButton());
