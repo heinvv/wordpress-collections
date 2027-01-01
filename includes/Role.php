@@ -13,6 +13,7 @@ final class Role {
 	private const ROLE_VERSION                    = '1';
 	private const DEFAULT_ROLES_GOT_ACCESS_OPTION = 'wpcollections_role_defaults';
 	public const DEFAULT_ROLES                    = array( 'editor', 'author', 'contributor' );
+	private const FOLLOWS_ITS_PERMISSIONS_OPTION  = 'wpcollections_data_manager_follows_permissions';
 
 	public static function install(): void {
 		$is_new_site = false === get_option( self::DEFAULT_ROLES_GOT_ACCESS_OPTION );
@@ -48,6 +49,18 @@ final class Role {
 
 	public static function deactivate(): void {
 		delete_option( self::ROLE_VERSION_OPTION );
+	}
+
+	public static function data_manager_may_do_everything(): bool {
+		return '1' !== get_option( self::FOLLOWS_ITS_PERMISSIONS_OPTION );
+	}
+
+	public static function let_data_manager_follow_its_permissions( bool $follows ): void {
+		if ( $follows ) {
+			update_option( self::FOLLOWS_ITS_PERMISSIONS_OPTION, '1', false );
+		} else {
+			delete_option( self::FOLLOWS_ITS_PERMISSIONS_OPTION );
+		}
 	}
 
 	public static function dashboard_of_role( string $role ): string {

@@ -27,6 +27,7 @@ final class PermissionsRoutes extends AdminRoutes {
 		$this->admin_route( 'GET', '/admin/roles/' . self::ROLE, array( $this, 'role' ) );
 		$this->admin_route( 'PUT', '/admin/roles/' . self::ROLE, array( $this, 'save_role' ), true );
 		$this->admin_route( 'DELETE', '/admin/roles/' . self::ROLE, array( $this, 'delete_role' ), true );
+		$this->admin_route( 'POST', '/admin/roles/' . Role::NAME . '/everything', array( $this, 'let_data_manager_do_everything' ), true );
 		$this->admin_route( 'POST', '/admin/people', array( $this, 'connect' ) );
 		$this->admin_route( 'POST', '/admin/invitations', array( $this, 'invite' ) );
 		$this->admin_route( 'DELETE', '/admin/people/(?P<user>\d+)', array( $this, 'disconnect' ) );
@@ -35,7 +36,7 @@ final class PermissionsRoutes extends AdminRoutes {
 	public function permissions(): array {
 		$roles      = array_values(
 			array_map(
-				static fn( array $role ) => array(
+				fn( array $role ) => array(
 					'name'      => $role['name'],
 					'label'     => $role['label'],
 					'people'    => $role['people'],
@@ -44,6 +45,8 @@ final class PermissionsRoutes extends AdminRoutes {
 					'fixed'     => $role['fixed'],
 					'custom'    => $role['custom'],
 					'byDefault' => SetupGuide::where_role_works_by_default( $role['name'] ),
+					'granted'   => $this->roles->granted( $role['name'] ),
+					'everything' => Roles::may_do_everything( $role['name'] ),
 				),
 				$this->roles->all()
 			)
@@ -76,7 +79,26 @@ final class PermissionsRoutes extends AdminRoutes {
 			'canChangeRoles' => current_user_can( 'promote_users' ),
 			'canCreateUsers' => current_user_can( 'create_users' ),
 			'guideUrl'       => SetupGuide::url(),
+			'permissions'    => self::capability_groups(),
 		);
+	}
+
+	private static function capability_groups(): array {
+		$groups = array();
+		foreach ( Roles::capability_groups() as $group => $capabilities ) {
+			$groups[] = array(
+				'label'        => $group,
+				'capabilities' => array_map(
+					static fn( string $capability, string $label ) => array(
+						'name'  => $capability,
+						'label' => $label,
+					),
+					array_keys( $capabilities ),
+					$capabilities
+				),
+			);
+		}
+		return $groups;
 	}
 
 	public function save_roles( WP_REST_Request $request ): array|WP_Error {
@@ -95,32 +117,33 @@ final class PermissionsRoutes extends AdminRoutes {
 	public function role( WP_REST_Request $request ): array|WP_Error {
 		$name = (string) $request['role'];
 		$role = $this->roles->all()[ $name ] ?? null;
-		if ( ! $role || $role['fixed'] ) {
+		if ( ! $role ) {
 			return self::not_found();
 		}
-		$object = get_role( $name );
-		$groups = array();
-		foreach ( Roles::capability_groups() as $group => $capabilities ) {
-			$groups[] = array(
-				'label'        => $group,
+		$granted = $this->roles->granted( $name );
+		$groups  = array_map(
+			static fn( array $group ) => array(
+				'label'        => $group['label'],
 				'capabilities' => array_map(
-					static fn( string $capability, string $label ) => array(
-						'name'    => $capability,
-						'label'   => $label,
-						'granted' => (bool) $object?->has_cap( $capability ),
-					),
-					array_keys( $capabilities ),
-					$capabilities
+					static fn( array $capability ) => $capability + array( 'granted' => in_array( $capability['name'], $granted, true ) ),
+					$group['capabilities']
 				),
-			);
-		}
-		return array(
-			'name'   => $name,
-			'label'  => $role['label'],
-			'custom' => $role['custom'],
-			'people' => $role['people'],
-			'groups' => $groups,
+			),
+			self::capability_groups()
 		);
+		return array(
+			'name'          => $name,
+			'label'         => $role['label'],
+			'custom'        => $role['custom'],
+			'people'        => $role['people'],
+			'isDataManager' => Role::NAME === $name,
+			'everything'    => Roles::may_do_everything( $name ),
+			'groups'        => $groups,
+		);
+	}
+
+	public function let_data_manager_do_everything(): array|WP_Error {
+		return self::told_about( 'data_manager_everything', $this->roles->let_data_manager_do_everything() );
 	}
 
 	public function save_role( WP_REST_Request $request ): array|WP_Error {

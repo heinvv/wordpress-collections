@@ -94,6 +94,7 @@ final class MetaSourceTest extends TestCase {
 	private function as_data_manager(): void {
 		Functions\when( 'current_user_can' )->justReturn( false );
 		Functions\when( 'wp_get_current_user' )->justReturn( (object) array( 'roles' => array( 'data_manager' ) ) );
+		Functions\when( 'get_option' )->justReturn( false );
 		Functions\when( 'get_current_user_id' )->justReturn( 5 );
 	}
 

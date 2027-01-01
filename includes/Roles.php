@@ -72,6 +72,25 @@ final class Roles {
 		return 'administrator' === $name || Role::NAME === $name ? null : get_role( $name );
 	}
 
+	private static function role_whose_permissions_may_be_changed_here( string $name ): ?\WP_Role {
+		return 'administrator' === $name ? null : get_role( $name );
+	}
+
+	public static function may_do_everything( string $name ): bool {
+		return Role::NAME === $name && Role::data_manager_may_do_everything();
+	}
+
+	public function granted( string $name ): array {
+		$role = get_role( $name );
+		if ( ! $role ) {
+			return array();
+		}
+		if ( self::may_do_everything( $name ) ) {
+			return self::offered_capabilities();
+		}
+		return array_values( array_filter( self::offered_capabilities(), static fn( string $capability ) => $role->has_cap( $capability ) ) );
+	}
+
 	public function set_access( array $names, array $open_dashboards = array() ): bool {
 		Role::set_role_dashboards( array_intersect( $open_dashboards, array_keys( $this->all() ) ) );
 		foreach ( array_keys( $this->all() ) as $name ) {
@@ -89,7 +108,7 @@ final class Roles {
 	}
 
 	public function set_capabilities( string $name, array $granted ): bool|\WP_Error {
-		$role = self::role_that_may_be_changed_here( $name );
+		$role = self::role_whose_permissions_may_be_changed_here( $name );
 		if ( ! $role ) {
 			return new \WP_Error( 'wpcollections_role', __( 'This role cannot be changed here.', 'collections-dashboard' ) );
 		}
@@ -100,6 +119,18 @@ final class Roles {
 				$role->remove_cap( $capability );
 			}
 		}
+		if ( Role::NAME === $name ) {
+			Role::let_data_manager_follow_its_permissions( true );
+		}
+		return true;
+	}
+
+	public function let_data_manager_do_everything(): bool {
+		$role = get_role( Role::NAME );
+		foreach ( self::offered_capabilities() as $capability ) {
+			$role?->remove_cap( $capability );
+		}
+		Role::let_data_manager_follow_its_permissions( false );
 		return true;
 	}
 

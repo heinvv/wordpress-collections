@@ -20,6 +20,7 @@ import { adminConfig, adminRequest, useAdminChange, usePermissions, type AdminRo
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row, TableFrame } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
+import { Granted } from './RoleScreen.styles';
 
 const roleUrl = (name: string) => `${adminConfig.urls?.permissions ?? ''}&role=${encodeURIComponent(name)}`;
 
@@ -179,7 +180,64 @@ const AddRole = ({ roles }: { roles: AdminRole[] }) => {
   );
 };
 
-const PeopleSection = ({ people }: { people: Person[] }) => {
+const CompareRoles = ({ overview }: { overview: PermissionsOverview }) => {
+  const columns = overview.roles.length + 1;
+  return (
+    <AdminSection
+      title={__('What each role may do', 'collections-dashboard')}
+      labelId="wpc-compare"
+      text={__('These are WordPress permissions, so they count in WordPress itself too. Choose a role to change them.', 'collections-dashboard')}
+    >
+      <TableFrame>
+        <Table size="small" aria-labelledby="wpc-compare">
+          <TableHead>
+            <TableRow>
+              <TableCell>{__('Permission', 'collections-dashboard')}</TableCell>
+              {overview.roles.map((role) => (
+                <TableCell key={role.name} align="center">
+                  {overview.canChangeRoles ? <a href={roleUrl(role.name)}>{role.label}</a> : role.label}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+          {overview.permissions.map((group) => (
+            <TableBody key={group.label}>
+              <TableRow>
+                <TableCell component="th" scope="colgroup" colSpan={columns}>
+                  <Typography variant="subtitle2">{group.label}</Typography>
+                </TableCell>
+              </TableRow>
+              {group.capabilities.map((capability) => (
+                <TableRow key={capability.name}>
+                  <TableCell component="th" scope="row">
+                    {capability.label}
+                  </TableCell>
+                  {overview.roles.map((role) => {
+                    const isGranted = role.granted.includes(capability.name);
+                    return (
+                      <TableCell key={role.name} align="center">
+                        <Granted isGranted={isGranted} aria-label={isGranted ? __('Yes', 'collections-dashboard') : __('No', 'collections-dashboard')} role="img">
+                          {isGranted ? '●' : '–'}
+                        </Granted>
+                      </TableCell>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableBody>
+          ))}
+        </Table>
+      </TableFrame>
+      {overview.roles.some((role) => role.everything) && (
+        <Typography variant="body2" color="textSecondary">
+          {__('Data managers may change everything in Collections, whatever their WordPress permissions, until you change what the role may do.', 'collections-dashboard')}
+        </Typography>
+      )}
+    </AdminSection>
+  );
+};
+
+const PeopleSection = ({ people, dataManager, canChangeRoles }: { people: Person[]; dataManager?: AdminRole; canChangeRoles: boolean }) => {
   const told = useToldHandlers();
   const [leaving, setLeaving] = useState<Person | null>(null);
   const disconnect = useAdminChange((person: Person) => adminRequest<Told>('DELETE', `/admin/people/${person.id}`));
@@ -187,7 +245,14 @@ const PeopleSection = ({ people }: { people: Person[] }) => {
     <AdminSection
       title={__('Data managers', 'collections-dashboard')}
       labelId="wpc-people"
-      text={__('Data managers may change every entry in Collections, whatever their own role. The WordPress dashboard is closed for them.', 'collections-dashboard')}
+      text={
+        <>
+          {dataManager?.everything === false
+            ? __('Data managers may do what their role allows in Collections, whatever their own role. The WordPress dashboard is closed for them.', 'collections-dashboard')
+            : __('Data managers may change every entry in Collections, whatever their own role. The WordPress dashboard is closed for them.', 'collections-dashboard')}{' '}
+          {dataManager && canChangeRoles && <a href={roleUrl(dataManager.name)}>{__('What data managers may do', 'collections-dashboard')}</a>}
+        </>
+      }
     >
       <TableFrame>
         <Table size="small" aria-labelledby="wpc-people">
@@ -314,7 +379,8 @@ export const PermissionsScreen = () => {
       }
     >
       <RolesSection overview={overview} />
-      <PeopleSection people={overview.people} />
+      <CompareRoles overview={overview} />
+      <PeopleSection people={overview.people} dataManager={overview.roles.find((role) => role.fixed)} canChangeRoles={overview.canChangeRoles} />
       <GiveAccessSection overview={overview} />
       <AdminSection
         title={__('Login', 'collections-dashboard')}

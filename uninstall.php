@@ -27,3 +27,4 @@ delete_post_meta_by_key( '_wpcollections_history' );
 delete_option( 'wpcollections_setup_guide' );
 delete_option( 'wpcollections_setup_guide_open' );
 delete_metadata( 'user', 0, 'wpcollections_saw_wordpress_closed_note', '', true );
+delete_option( 'wpcollections_data_manager_follows_permissions' );
