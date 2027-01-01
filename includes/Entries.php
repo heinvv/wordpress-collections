@@ -19,6 +19,7 @@ final class Entries {
 	public const STATUSES = array( 'publish', 'draft', 'pending', 'private', 'future' );
 
 	private Items $items;
+	private PreviewChanges $preview_changes;
 	private ListEntries $list_entries;
 	private OpenEntry $open_entry;
 	private SaveEntry $save_entry;
@@ -27,9 +28,10 @@ final class Entries {
 	private DiscardChanges $discard_changes;
 	private TrashEntry $trash_entry;
 
-	public function __construct( FieldDetector $detector, private FieldValues $values, StagedChanges $staged_changes, private Permissions $permissions ) {
+	public function __construct( FieldDetector $detector, FieldValues $values, StagedChanges $staged_changes, Permissions $permissions ) {
 		$form                  = new EntryForm( $values );
 		$this->items           = new Items( $detector, $staged_changes, $permissions );
+		$this->preview_changes = new PreviewChanges( $this->items, $values, $permissions );
 		$this->list_entries    = new ListEntries( $this->items, new EntryQuery( $permissions ), $detector, $values );
 		$this->open_entry      = new OpenEntry( $this->items, $form, $values, $staged_changes, $permissions );
 		$this->save_entry      = new SaveEntry( $this->items, $form, $detector, $values, $staged_changes, $permissions );
@@ -40,7 +42,7 @@ final class Entries {
 	}
 
 	public function preview_changes(): PreviewChanges {
-		return new PreviewChanges( $this->items, $this->values, $this->permissions );
+		return $this->preview_changes;
 	}
 
 	public function enabled_post_types(): array {
