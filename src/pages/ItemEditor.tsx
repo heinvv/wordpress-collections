@@ -1,4 +1,3 @@
-import DeleteIcon from '@mui/icons-material/DeleteOutlined';
 import ChevronIcon from '@mui/icons-material/KeyboardArrowRightOutlined';
 import OpenIcon from '@mui/icons-material/OpenInNewOutlined';
 import Alert from '@mui/material/Alert';
@@ -12,6 +11,7 @@ import { __, _n, sprintf } from '@wordpress/i18n';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { StateTag } from '../components/StateTag';
+import { formatMoment } from '../format';
 import { EntryContext } from '../fields/EntryContext';
 import { FieldContext } from '../fields/FieldContext';
 import { FieldFrame } from '../fields/FieldFrame';
@@ -20,21 +20,44 @@ import { PageSlot } from '../layout/Slot';
 import { useStartData } from '../layout/useStartData';
 import type { Field, ItemDetail } from '../types';
 import { ChangeStepper } from './ChangeStepper';
+import { type BarMenuItem, EntryBar, type FieldProblem } from './EntryBar';
 import { ItemDialogs } from './ItemDialogs';
 import { groupIntoSections, isAsideField } from './itemFields';
 import { ItemHistory } from './ItemHistory';
 import { SearchPreview } from './SearchPreview';
 import { Actions, Aside, AsideSection, BreakableCode, Columns, Crumbs, Form, FormColumn, FormSection, ItemHeader, ReadOnlyFields, TabPanel } from './ItemPage.styles';
+import { useAutosave } from './useAutosave';
 import { useChanges } from './useChanges';
+import { useEditLock } from './useEditLock';
 import { useEntryActions } from './useEntryActions';
 import { useEntryForm } from './useEntryForm';
 
 const CONTENT_TAB = 'content';
+const SECTION_TAB_PREFIX = 'part-';
+const LONG_FORM_FIELD_COUNT = 8;
+const STATUS_REFRESH_MS = 30_000;
 
-const tabOf = (field: Field): string => field.tab ?? CONTENT_TAB;
-
-const tabLabel = (name: string): string =>
+const otherTabLabel = (name: string): string =>
   name === CONTENT_TAB ? __('Content', 'collections-dashboard') : name === 'seo' ? __('SEO', 'collections-dashboard') : name.charAt(0).toUpperCase() + name.slice(1);
+
+const useNowEvery = (milliseconds: number, isOn: boolean) => {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isOn) {
+      return undefined;
+    }
+    const timer = window.setInterval(() => setNow(Date.now()), milliseconds);
+    return () => window.clearInterval(timer);
+  }, [milliseconds, isOn]);
+  return now;
+};
+
+const showField = (fieldId: string) =>
+  window.requestAnimationFrame(() => {
+    const frame = document.querySelector<HTMLElement>(`[data-field-id="${CSS.escape(fieldId)}"]`);
+    frame?.scrollIntoView({ block: 'center' });
+    frame?.querySelector<HTMLElement>('input:not([type="hidden"]), textarea, select, [contenteditable="true"], [role="combobox"], button')?.focus({ preventScroll: true });
+  });
 
 export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const { canAdminister, collections, siteUrl } = useStartData();
@@ -52,34 +75,94 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
   const tabbedFields = form.visibleFields.filter((field) => field.tab);
   const mainFields = form.visibleFields.filter((field) => !field.tab && !isAsideField(field));
   const asideFields = form.visibleFields.filter((field) => !field.tab && isAsideField(field));
-  const tabs = [CONTENT_TAB, ...new Set(tabbedFields.map(tabOf))];
-  const [chosenTab, setTab] = useState(CONTENT_TAB);
-  const tab = tabs.includes(chosenTab) ? chosenTab : CONTENT_TAB;
+  const contentSections = groupIntoSections(mainFields);
+  const namedSections = contentSections.filter((section) => section.title);
+  const splitsContentIntoTabs = namedSections.length > 1 && mainFields.length >= LONG_FORM_FIELD_COUNT;
+  const fieldsAboveTabs = splitsContentIntoTabs ? contentSections.filter((section) => !section.title).flatMap((section) => section.fields) : [];
+  const contentTabs = splitsContentIntoTabs ? namedSections.map((_section, index) => `${SECTION_TAB_PREFIX}${index}`) : [CONTENT_TAB];
+  const contentTabOfField = new Map(
+    splitsContentIntoTabs
+      ? namedSections.flatMap((section, index) => section.fields.map((field) => [field.id, `${SECTION_TAB_PREFIX}${index}`] as const))
+      : mainFields.map((field) => [field.id, CONTENT_TAB] as const),
+  );
+  const tabOf = (field: Field): string | null => field.tab ?? contentTabOfField.get(field.id) ?? null;
+  const sectionOfTab = (name: string) => (name.startsWith(SECTION_TAB_PREFIX) ? namedSections[Number(name.slice(SECTION_TAB_PREFIX.length))] : undefined);
+  const tabLabel = (name: string): string => {
+    const section = sectionOfTab(name);
+    return section ? section.title : otherTabLabel(name);
+  };
+  const tabs = [...contentTabs, ...new Set(tabbedFields.map((field) => field.tab ?? CONTENT_TAB))];
+  const [chosenTab, setTab] = useState(tabs[0]);
+  const tab = tabs.includes(chosenTab) ? chosenTab : tabs[0];
   const changes = useChanges(detail, form, [
     ...groupIntoSections(mainFields).flatMap((section) => section.fields),
     ...tabbedFields,
     ...asideFields,
   ]);
   const shownAsideFields = asideFields.filter(changes.isShown);
-  const sectionsOf = (name: string) => groupIntoSections((name === CONTENT_TAB ? mainFields : tabbedFields.filter((field) => tabOf(field) === name)).filter(changes.isShown));
+  const sectionsOf = (name: string) => {
+    const section = sectionOfTab(name);
+    if (section) {
+      return [{ title: '', fields: section.fields.filter(changes.isShown) }];
+    }
+    return groupIntoSections((name === CONTENT_TAB ? mainFields : tabbedFields.filter((field) => tabOf(field) === name)).filter(changes.isShown));
+  };
   const previewField = tabbedFields.find((field) => field.preview);
   const preview = previewField?.preview;
 
   const currentChange = changes.current;
   useEffect(() => {
-    if (currentChange && tabOf(currentChange) !== tab) {
-      setTab(tabOf(currentChange));
+    const changeTab = currentChange && tabOf(currentChange);
+    if (currentChange && changeTab && changeTab !== tab) {
+      setTab(changeTab);
       window.requestAnimationFrame(() => document.querySelector(`[data-field-id="${CSS.escape(currentChange.id)}"]`)?.scrollIntoView({ block: 'center' }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentChange]);
   const problemTabs = new Set(form.visibleFields.filter((field) => field.id in form.problems).map(tabOf));
   useEffect(() => {
-    if (problemTabs.size > 0 && !problemTabs.has(tab)) {
-      setTab([...problemTabs][0]);
+    const tabsWithProblems = [...problemTabs].filter((name): name is string => name !== null);
+    if (tabsWithProblems.length > 0 && !problemTabs.has(tab)) {
+      setTab(tabsWithProblems[0]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.problems]);
+  const problems: FieldProblem[] = form.visibleFields.filter((field) => field.id in form.problems).map((field) => ({ fieldId: field.id, label: field.label, message: form.problems[field.id] }));
+  const fix = (fieldId: string) => {
+    const field = form.visibleFields.find((candidate) => candidate.id === fieldId);
+    const fieldTab = field && tabOf(field);
+    if (fieldTab) {
+      setTab(fieldTab);
+    }
+    showField(fieldId);
+  };
+
+  const lock = useEditLock(detail, isReadOnly);
+  useAutosave({ edits: form.edits, isOn: !isNew && !isReadOnly, isBusy: actions.isBusy, save: () => void actions.saveQuietly() });
+  const now = useNowEvery(STATUS_REFRESH_MS, actions.savedAt !== null);
+  const savedLine = actions.savedAt && now ? sprintf(/* translators: %s: when, such as 2 min ago */ __('Saved %s.', 'collections-dashboard'), formatMoment(actions.savedAt).toLocaleLowerCase()) : '';
+  const statusText = isReadOnly
+    ? __('You can read this entry, but not change it.', 'collections-dashboard')
+    : isNew
+      ? __('New entry. Not saved yet.', 'collections-dashboard')
+      : actions.isSaving
+        ? __('Saving…', 'collections-dashboard')
+        : form.isDirty
+          ? __('Changes not saved yet.', 'collections-dashboard')
+          : detail.state === 'new'
+            ? [__('Not on the website yet.', 'collections-dashboard'), savedLine].filter(Boolean).join(' ')
+            : detail.state === 'edited'
+              ? [__('Changes not on the website yet.', 'collections-dashboard'), savedLine].filter(Boolean).join(' ')
+              : __('The same as on the website.', 'collections-dashboard');
+  const canRemove = !isNew && detail.kind === 'entry' && detail.state !== 'new' && can.remove;
+  const menu: BarMenuItem[] = isReadOnly
+    ? []
+    : [
+        ...(!isNew && isWaiting
+          ? [{ label: detail.state === 'new' ? __('Remove this new entry', 'collections-dashboard') : __('Discard changes', 'collections-dashboard'), onClick: () => actions.ask('discard'), isRisky: detail.state === 'new' }]
+          : []),
+        ...(canRemove ? [{ label: __('Remove entry', 'collections-dashboard'), onClick: () => actions.ask('trash'), isRisky: true }] : []),
+      ];
 
   const renderField = (field: Field) => (
     <FieldFrame
@@ -115,21 +198,6 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               {__('View page', 'collections-dashboard')}
             </Button>
           )}
-          {!isReadOnly && (
-            <>
-              {!isNew && isWaiting && (
-                <Button disabled={actions.isBusy} onClick={() => actions.ask('discard')}>
-                  {__('Discard', 'collections-dashboard')}
-                </Button>
-              )}
-              <Button disabled={actions.isBusy || !canSave} loading={actions.isSaving} onClick={() => void actions.save()}>
-                {__('Save', 'collections-dashboard')}
-              </Button>
-              <Button variant="contained" disabled={actions.isBusy || !(isNew || isWaiting)} loading={actions.isPublishing} onClick={() => void actions.publish()}>
-                {can.publish ? __('Publish', 'collections-dashboard') : __('Send for review', 'collections-dashboard')}
-              </Button>
-            </>
-          )}
         </Actions>
       </ItemHeader>
 
@@ -147,7 +215,31 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
             >
               <Typography variant="h1">{title}</Typography>
               {detail.readOnly && <Alert severity="info">{detail.readOnly}</Alert>}
+              {lock.editing && (
+                <Alert
+                  severity="warning"
+                  action={
+                    <>
+                      <Button color="inherit" size="small" onClick={lock.takeOver}>
+                        {__('Take over', 'collections-dashboard')}
+                      </Button>
+                      <Button color="inherit" size="small" component={Link} to={detail.collection ? `/content/${detail.collection}` : '/'}>
+                        {__('Back to the list', 'collections-dashboard')}
+                      </Button>
+                    </>
+                  }
+                >
+                  {sprintf(/* translators: %s: a person's name */ __('%s is editing this entry. Your changes could overwrite theirs.', 'collections-dashboard'), lock.editing.name)}
+                </Alert>
+              )}
               <PageSlot name="entry.top" collection={detail.collection} entry={slotEntry} />
+              {fieldsAboveTabs.length > 0 && (
+                <ReadOnlyFields disabled={isReadOnly}>
+                  <FormGrid>
+                    <div>{fieldsAboveTabs.filter(changes.isShown).map(renderField)}</div>
+                  </FormGrid>
+                </ReadOnlyFields>
+              )}
               {tabs.length > 1 && (
                 <Tabs value={tab} onChange={(_event, next: string) => setTab(next)} aria-label={__('Parts of the form', 'collections-dashboard')}>
                   {tabs.map((name) => (
@@ -214,17 +306,25 @@ export const ItemEditor = ({ detail }: { detail: ItemDetail }) => {
               )}
               <PageSlot name="entry.aside" collection={detail.collection} entry={slotEntry} />
               {!isNew && <ItemHistory history={detail.history} />}
-              {!isNew && detail.kind === 'entry' && detail.state !== 'new' && can.remove && (
-                <div>
-                  <Button color="error" variant="text" startIcon={<DeleteIcon />} onClick={() => actions.ask('trash')}>
-                    {__('Remove entry', 'collections-dashboard')}
-                  </Button>
-                </div>
-              )}
             </Aside>
           ) : null}
         </Columns>
       </EntryContext.Provider>
+
+      <EntryBar status={statusText} isWaiting={isNew || isWaiting} problems={problems} onFix={fix} menu={menu}>
+        {!isReadOnly && (
+          <>
+            {(isNew || form.isDirty) && (
+              <Button disabled={actions.isBusy || !canSave} loading={actions.isSaving} onClick={() => void actions.save()}>
+                {__('Save', 'collections-dashboard')}
+              </Button>
+            )}
+            <Button variant="contained" disabled={actions.isBusy || !(isNew || isWaiting)} loading={actions.isPublishing} onClick={() => void actions.publish()}>
+              {can.publish ? __('Publish', 'collections-dashboard') : __('Send for review', 'collections-dashboard')}
+            </Button>
+          </>
+        )}
+      </EntryBar>
 
       <ItemDialogs actions={actions} title={title} isNewEntry={detail.state === 'new'} />
     </FieldContext.Provider>

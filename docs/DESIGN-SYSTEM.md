@@ -142,7 +142,7 @@ An administrator can choose a preset, corners, density, font and an accent colou
 - **Sidebar:** site card (links to the website), then groups with small grey labels: Collections, Single entries, Files, and for administrators Administrator. The signed-in person and Sign out sit at the bottom.
 - **Waiting bar:** a full-width row above collection pages while changes wait: amber square, "N changes not on the website yet", "Review and publish".
 - **Collection page:** title, search, Filter, Add button; then a table framed in `lineFrame`. Below 600 px the table becomes a list of rows.
-- **Entry page:** a sticky header with breadcrumb, state tag and actions (View page, Discard, Save, Publish); a centred form of up to 720 px; on the right an aside with status, featured image, taxonomies, web address and history. Below 1200 px the aside moves under the form.
+- **Entry page:** a sticky header with breadcrumb, state tag, the change stepper and View page; a centred form of up to 720 px, split into tabs when it is long; on the right an aside with status, featured image, taxonomies, web address and history. Below 1200 px the aside moves under the form. A sticky bar at the bottom holds the status line with a dot (amber while waiting), "N to fix", Save (only while something is not saved yet), the one primary button (Publish) and ⋯ with Discard changes and Remove entry.
 
 ## Components
 
