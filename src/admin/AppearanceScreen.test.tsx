@@ -11,6 +11,7 @@ let api: FakeApi;
 
 beforeEach(() => {
   api = fakeApi();
+  window.history.replaceState(null, '', window.location.pathname);
 });
 
 const told = (message: string) => ({ message, kind: 'success' });
@@ -24,6 +25,7 @@ const open = async (state: AppearanceState = makeAppearance()) => {
 
 const saveButton = () => screen.getByRole('button', { name: 'Save appearance' });
 const region = (name: string) => screen.getByRole('region', { name });
+const openTab = (user: { click: (element: Element) => Promise<void> }, name: string) => user.click(screen.getByRole('tab', { name }));
 const savedTheme = () => (api.sent('PUT /admin/appearance')[0] as { theme: typeof defaultThemeSettings }).theme;
 
 const catchDownloads = () => {
@@ -62,9 +64,12 @@ describe('AppearanceScreen', () => {
   it('saves a made-by card and HTML for a place in the app', async () => {
     api.answer('PUT /admin/appearance', 200, told('Appearance saved.'));
     const { user } = await open();
-    fireEvent.change(within(region('Made by')).getByRole('textbox', { name: 'Name' }), { target: { value: 'Studio Example' } });
-    fireEvent.change(within(region('Made by')).getByRole('textbox', { name: 'Link' }), { target: { value: 'https://studio.example' } });
-    fireEvent.change(within(region('Your own content')).getByRole('textbox', { name: 'HTML' }), { target: { value: '<p>Call us</p>' } });
+    await openTab(user, 'Places in the app');
+    await user.click(screen.getByRole('button', { name: 'Edit Made by card' }));
+    fireEvent.change(within(region('Made by card')).getByRole('textbox', { name: 'Name' }), { target: { value: 'Studio Example' } });
+    fireEvent.change(within(region('Made by card')).getByRole('textbox', { name: 'Link' }), { target: { value: 'https://studio.example' } });
+    await user.click(screen.getByRole('button', { name: 'Edit Bottom of every screen' }));
+    fireEvent.change(within(region('Bottom of every screen')).getByRole('textbox', { name: 'HTML' }), { target: { value: '<p>Call us</p>' } });
     expect(screen.getByRole('status')).toHaveTextContent('1 change not saved');
     await user.click(saveButton());
 
@@ -74,13 +79,38 @@ describe('AppearanceScreen', () => {
     });
   });
 
-  it('keeps HTML per place and shows which places have content', async () => {
-    const { user } = await open(makeAppearance({ slotContent: { madeBy: { name: '', line: '', url: '', logo: 0 }, html: { header: '<p>Hello</p>' } } }));
-    const content = region('Your own content');
-    expect(within(content).getByRole('textbox', { name: 'HTML' })).toHaveValue('');
-    await user.click(within(content).getByRole('combobox', { name: 'Place' }));
-    await user.click(screen.getByRole('option', { name: 'Top of every screen · has content' }));
-    expect(within(content).getByRole('textbox', { name: 'HTML' })).toHaveValue('<p>Hello</p>');
+  it('lists every place with whether it has content, and opens one at a time', async () => {
+    const { user } = await open(makeAppearance({ slotContent: { madeBy: { name: 'Studio Example', line: '', url: '', logo: 0 }, html: { header: '<p>Hello</p>' } } }));
+    await openTab(user, 'Places in the app');
+    const places = within(region('Places in the app')).getAllByRole('listitem');
+    expect(places.map((place) => place.textContent)).toEqual([
+      'Sidebar, under the site nameEmptyEdit',
+      'Sidebar, at the bottomEmptyEdit',
+      'Made by cardStudio ExampleEdit',
+      'Top of every screenHas contentEdit',
+      'Bottom of every screenEmptyEdit',
+      'Above every listEmptyEdit',
+      'Above every formEmptyEdit',
+      'Above the Review pageEmptyEdit',
+    ]);
+    await user.click(screen.getByRole('button', { name: 'Edit Top of every screen' }));
+    expect(within(region('Top of every screen')).getByRole('textbox', { name: 'HTML' })).toHaveValue('<p>Hello</p>');
+    await user.click(screen.getByRole('button', { name: 'Edit Above every list' }));
+    expect(screen.queryByRole('region', { name: 'Top of every screen' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Close Above every list' })).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('keeps the chosen tab in the address, and keeps changes across tabs', async () => {
+    window.history.replaceState(null, '', '#places');
+    const { user } = await open();
+    expect(screen.getByRole('tab', { name: 'Places in the app' })).toHaveAttribute('aria-selected', 'true');
+    await openTab(user, 'Custom CSS');
+    expect(window.location.hash).toBe('#css');
+    fireEvent.change(within(region('Custom CSS')).getByRole('textbox'), { target: { value: ':root {}' } });
+    await openTab(user, 'Look');
+    expect(window.location.hash).toBe('');
+    await openTab(user, 'Custom CSS');
+    expect(within(region('Custom CSS')).getByRole('textbox')).toHaveValue(':root {}');
   });
 
   it('counts the changed parts and saves the theme, brand and CSS', async () => {
@@ -94,6 +124,7 @@ describe('AppearanceScreen', () => {
     await user.click(screen.getByRole('button', { name: '18 px' }));
     await user.click(screen.getByRole('button', { name: 'Serif' }));
     await user.type(within(region('Logo and name')).getByRole('textbox', { name: 'Name' }), 'Shop');
+    await openTab(user, 'Custom CSS');
     fireEvent.change(within(region('Custom CSS')).getByRole('textbox'), { target: { value: ':root {}' } });
     expect(screen.getByRole('status')).toHaveTextContent('3 changes not saved');
     await user.click(saveButton());
@@ -125,8 +156,9 @@ describe('AppearanceScreen', () => {
   it('leaves the CSS out for someone who may not edit it', async () => {
     api.answer('PUT /admin/appearance', 200, told('Appearance saved.'));
     const { user } = await open(makeAppearance({ canEditCss: false }));
-    expect(screen.getByText('Only people who may edit CSS on this site can change it.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Round' }));
+    await openTab(user, 'Custom CSS');
+    expect(screen.getByText('Only people who may edit CSS on this site can change it.')).toBeInTheDocument();
     await user.click(saveButton());
     await screen.findByText('Appearance saved.');
     expect(api.sent('PUT /admin/appearance')[0]).not.toHaveProperty('css');
@@ -185,6 +217,7 @@ describe('AppearanceScreen', () => {
       api.answer('PUT /admin/appearance', 200, told('Appearance saved.'));
       const { user } = await open(makeAppearance({ templates: [saved] }));
       await user.click(screen.getByRole('button', { name: 'Use' }));
+      await openTab(user, 'Custom CSS');
       expect(within(region('Custom CSS')).getByRole('textbox')).toHaveValue('body { color: brown; }');
       await user.click(saveButton());
       await screen.findByText('Appearance saved.');
@@ -216,6 +249,7 @@ describe('AppearanceScreen', () => {
 
       expect(await screen.findByText('Template loaded. Check the preview, then save.')).toBeInTheDocument();
       expect(screen.getByRole('textbox', { name: 'Template name' })).toHaveValue('Winter');
+      await openTab(user, 'Custom CSS');
       expect(within(region('Custom CSS')).getByRole('textbox')).toHaveValue('a {}');
       await user.click(saveButton());
       await waitFor(() => expect(savedTheme().density).toBe('compact'));
