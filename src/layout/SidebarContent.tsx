@@ -19,14 +19,15 @@ import type { StartData } from '../types';
 import { NavExternal, NavGroup, NavItem, NavLabel, NavName, PersonRow, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
 
 interface ItemProps {
+  name: string;
   to: string;
   icon: ReactNode;
   label: string;
   count?: number;
 }
 
-const Item = ({ to, icon, label, count }: ItemProps) => (
-  <NavItem to={to}>
+const Item = ({ name, to, icon, label, count }: ItemProps) => (
+  <NavItem to={to} data-nav-item={name}>
     {icon}
     <NavName>{label}</NavName>
     {count !== undefined && (
@@ -40,7 +41,7 @@ const Item = ({ to, icon, label, count }: ItemProps) => (
 export const SidebarContent = ({ start }: { start: StartData }) => (
   <Sidebar aria-label={__('Content', 'collections-dashboard')}>
     <Tooltip title={__('Open the website', 'collections-dashboard')}>
-      <SiteLink href={start.siteUrl} target="_blank" rel="noreferrer">
+      <SiteLink href={start.siteUrl} target="_blank" rel="noreferrer" data-area="site">
         <SiteMark aria-hidden>
           {start.icon ? (
             <>
@@ -64,41 +65,41 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
     </Tooltip>
     <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />
 
-    <NavGroup>
+    <NavGroup data-nav-group="collections">
       <NavLabel>{__('Collections', 'collections-dashboard')}</NavLabel>
       {start.collections.map((collection) => (
-        <Item key={collection.name} to={`/content/${collection.name}`} icon={<FolderIcon />} label={collection.label} count={collection.count} />
+        <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<FolderIcon />} label={collection.label} count={collection.count} />
       ))}
     </NavGroup>
 
     {start.singles.length > 0 && (
-      <NavGroup>
+      <NavGroup data-nav-group="singles">
         <NavLabel>{__('Single entries', 'collections-dashboard')}</NavLabel>
         {start.singles.map((single) => (
-          <Item key={single.name} to={`/single/${single.name}`} icon={<ArticleIcon />} label={single.label} />
+          <Item key={single.name} name={single.name} to={`/single/${single.name}`} icon={<ArticleIcon />} label={single.label} />
         ))}
       </NavGroup>
     )}
 
-    <NavGroup>
+    <NavGroup data-nav-group="files">
       <NavLabel>{__('Files', 'collections-dashboard')}</NavLabel>
-      <Item to="/media" icon={<ImageIcon />} label={__('Media', 'collections-dashboard')} count={start.mediaCount} />
+      <Item name="media" to="/media" icon={<ImageIcon />} label={__('Media', 'collections-dashboard')} count={start.mediaCount} />
     </NavGroup>
 
     {start.canAdminister && (
-      <NavGroup>
+      <NavGroup data-nav-group="administrator">
         <NavLabel>{__('Administrator', 'collections-dashboard')}</NavLabel>
-        <NavExternal href={start.permissionsUrl}>
+        <NavExternal href={start.permissionsUrl} data-nav-item="permissions">
           <PeopleIcon />
           <NavName>{__('Permissions', 'collections-dashboard')}</NavName>
           <OpenIcon fontSize="inherit" />
         </NavExternal>
-        <NavExternal href={start.setupUrl}>
+        <NavExternal href={start.setupUrl} data-nav-item="setup">
           <TuneIcon />
           <NavName>{__('Setup', 'collections-dashboard')}</NavName>
           <OpenIcon fontSize="inherit" />
         </NavExternal>
-        <NavExternal href={start.appearanceUrl}>
+        <NavExternal href={start.appearanceUrl} data-nav-item="appearance">
           <PaletteIcon />
           <NavName>{__('Appearance', 'collections-dashboard')}</NavName>
           <OpenIcon fontSize="inherit" />
@@ -107,7 +108,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
     )}
 
     <Slot name="sidebar.bottom" start={start} wrap={(content) => <SidebarBottomArea>{content}</SidebarBottomArea>} />
-    <PersonRow>
+    <PersonRow data-area="person">
       <Stacked>
         <Typography variant="subtitle2">{start.person.name}</Typography>
         <Typography variant="caption" color="textSecondary">

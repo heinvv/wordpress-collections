@@ -35,6 +35,20 @@ describe('Shell', () => {
     expect(screen.getAllByRole('navigation', { name: 'Content' }).length).toBeGreaterThan(0);
   });
 
+  it('marks its areas, menu groups and menu items with stable attributes for CSS', async () => {
+    api.answer('GET /start', 200, makeStart({ canAdminister: true, singles: [{ name: 'contact', label: 'Contact details', enabled: true }] }));
+    const { container } = renderShell();
+    await screen.findByText('Page of Harbour Festival');
+    expect(container.querySelector('[data-layout="sidebar-left"]')).not.toBeNull();
+    expect(['sidebar', 'main', 'phone-bar', 'site', 'person'].filter((area) => !container.querySelector(`[data-area="${area}"]`))).toEqual([]);
+    const sidebar = container.querySelector('[data-area="sidebar"]') as HTMLElement;
+    expect([...sidebar.querySelectorAll('[data-nav-group]')].map((group) => group.getAttribute('data-nav-group'))).toEqual(['collections', 'singles', 'files', 'administrator']);
+    expect(sidebar.querySelector('[data-nav-group="collections"] [data-nav-item="event"]')).toHaveTextContent('Events');
+    expect(sidebar.querySelector('[data-nav-item="media"]')).toHaveAttribute('href', '/media');
+    expect(sidebar.querySelector('[data-nav-group="singles"] [data-nav-item="contact"]')).toHaveTextContent('Contact details');
+    expect(sidebar.querySelector('[data-nav-item="setup"]')).not.toBeNull();
+  });
+
   it('says what went wrong and tries again', async () => {
     api.answer('GET /start', 500, { message: 'The database is away.' });
     const { user } = renderShell();

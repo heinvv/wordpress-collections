@@ -92,6 +92,55 @@ Dark mode sets `data-color-scheme="dark"` on `<html>`. Target it to change only 
 
 Custom CSS is printed in a `<style id="wpcollections-custom-css">` element at the end of the page, after the app's styles. It cannot contain HTML (`</` is refused).
 
+## The layout and the menu
+
+The frame of the app has attributes that stay the same between versions, so CSS that uses them keeps working after an update. The generated class names (`css-…`) change and are not for this.
+
+| Attribute | What it marks |
+| --- | --- |
+| `[data-layout="sidebar-left"]` | The frame around the sidebar and the page. The value says which layout is on; today there is one |
+| `[data-area="sidebar"]` | The sidebar on a computer (on a phone it opens as a menu instead) |
+| `[data-area="site"]` | The site's logo, name and address at the top of the sidebar |
+| `[data-area="person"]` | The row with the person's name, the colour mode and Sign out |
+| `[data-area="main"]` | Everything right of the sidebar: the page, with the header and footer slots |
+| `[data-area="phone-bar"]` | The bar with the menu button, shown only on a phone |
+| `[data-nav-group="collections"]` | A group in the menu: `collections`, `singles`, `files` or `administrator` |
+| `[data-nav-item="product"]` | A link in the menu: the collection or single entry by its name (the post type), or `media`, `permissions`, `setup`, `appearance` |
+
+The places for your own content have `data-slot`, see [SLOTS.md](SLOTS.md).
+
+### Examples
+
+The sidebar on the right:
+
+```css
+[data-layout] { flex-direction: row-reverse; }
+[data-area="sidebar"] { border-right: 0; border-left: 1px solid var(--wpc-line); }
+```
+
+A floating sidebar, as a card with a margin:
+
+```css
+[data-area="sidebar"] {
+	top: 12px;
+	height: calc(100dvh - 24px);
+	margin: 12px 0 12px 12px;
+	border: 1px solid var(--wpc-line);
+	border-radius: var(--wpc-radius-panel);
+	overflow: hidden;
+	box-shadow: 0 4px 16px rgb(0 0 0 / 0.08);
+}
+```
+
+Hide a link, or a whole group:
+
+```css
+[data-nav-item="media"] { display: none; }
+[data-nav-group="singles"] { display: none; }
+```
+
+When a group has one link, such as Files with only Media, hide the group, or its heading stays behind. Hiding a link only hides it: the page can still be opened by its address, and what people may do is still decided by their permissions.
+
 ## The edit page
 
 The Appearance preview opens an entry's edit page, because that is where data managers spend their time: labels, fields, instructions, buttons and the side column all show there. Everything on this page can be styled with custom CSS, from the Custom CSS box or in code (below).

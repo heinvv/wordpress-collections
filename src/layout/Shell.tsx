@@ -30,15 +30,15 @@ export const Shell = () => {
   const showsWaiting = start.data.waiting > 0 && !isEditing && location.pathname !== '/changes';
 
   return (
-    <Frame>
-      <DesktopSidebar>
+    <Frame data-layout="sidebar-left">
+      <DesktopSidebar data-area="sidebar">
         <SidebarContent start={start.data} />
       </DesktopSidebar>
       <PhoneSidebar open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
         <SidebarContent start={start.data} />
       </PhoneSidebar>
-      <Main>
-        <PhoneBar>
+      <Main data-area="main">
+        <PhoneBar data-area="phone-bar">
           <IconButton aria-label={__('Show menu', 'collections-dashboard')} onClick={() => setIsMenuOpen(true)}>
             <MenuIcon />
           </IconButton>
