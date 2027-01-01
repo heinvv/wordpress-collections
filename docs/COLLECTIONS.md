@@ -1,6 +1,6 @@
 # Which post types become collections
 
-Every post type with an admin screen (`show_ui`) becomes a collection by itself. Setup decides which of them data managers see.
+Every post type with an admin screen (`show_ui`) becomes a collection by itself. Setup decides which of them show in Collections.
 
 ## § Setup
 
