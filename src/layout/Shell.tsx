@@ -9,6 +9,7 @@ import { useShownThemeSettings } from '../design/shownThemeSettings';
 import { useStart } from '../queries';
 import { DesktopSidebar, Frame, Main, PhoneBar, PhoneSidebar } from './Shell.styles';
 import { SidebarContent } from './SidebarContent';
+import { TabBar } from './TabBar';
 import { TopBar } from './TopBar';
 import { FooterArea, HeaderArea, Slot } from './Slot';
 import { WaitingBar } from './WaitingBar';
@@ -18,7 +19,7 @@ export const Shell = () => {
   const start = useStart();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { layout } = useShownThemeSettings();
+  const { layout, phoneMenu } = useShownThemeSettings();
 
   useEffect(() => setIsMenuOpen(false), [location.pathname]);
 
@@ -30,6 +31,7 @@ export const Shell = () => {
   }
 
   const isEditing = /^\/(content\/[^/]+\/|single\/)/.test(location.pathname);
+  const showsTabBar = phoneMenu === 'tab-bar' && !isEditing;
   const showsWaiting = start.data.waiting > 0 && !isEditing && location.pathname !== '/changes';
 
   return (
@@ -46,9 +48,11 @@ export const Shell = () => {
       </PhoneSidebar>
       <Main data-area="main">
         <PhoneBar data-area="phone-bar">
-          <IconButton aria-label={__('Show menu', 'collections-dashboard')} onClick={() => setIsMenuOpen(true)}>
-            <MenuIcon />
-          </IconButton>
+          {!showsTabBar && (
+            <IconButton aria-label={__('Show menu', 'collections-dashboard')} onClick={() => setIsMenuOpen(true)}>
+              <MenuIcon />
+            </IconButton>
+          )}
           <Typography variant="h3" component="span">
             {start.data.siteName}
           </Typography>
@@ -58,6 +62,7 @@ export const Shell = () => {
         {showsWaiting && <WaitingBar count={start.data.waiting} />}
         <Outlet context={start.data} />
         <Slot name="footer" start={start.data} wrap={(content) => <FooterArea>{content}</FooterArea>} />
+        {showsTabBar && <TabBar start={start.data} onMenu={() => setIsMenuOpen(true)} />}
       </Main>
       <ScrollRestoration />
     </Frame>

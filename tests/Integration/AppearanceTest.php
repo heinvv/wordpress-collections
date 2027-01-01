@@ -42,6 +42,7 @@ final class AppearanceTest extends RestTestCase {
 				'headings' => 'bold',
 				'style'    => 'brutalist',
 				'layout'   => 'sidebar-middle',
+				'phoneMenu' => 'burger',
 				'accent'   => '#2563EB',
 				'colors'   => array(
 					'light' => array(
@@ -65,6 +66,7 @@ final class AppearanceTest extends RestTestCase {
 				'headings' => 'bold',
 				'style'    => 'flat',
 				'layout'   => 'sidebar-left',
+				'phoneMenu' => 'menu-button',
 				'accent'   => '#2563eb',
 				'colors'   => array(
 					'light' => array( 'primary' => '#0055aa' ),
@@ -90,6 +92,8 @@ final class AppearanceTest extends RestTestCase {
 			$this->save_theme_and_css_if_sent( compact( 'layout' ) );
 			$this->assertSame( $layout, Appearance::theme()['layout'] );
 		}
+		$this->save_theme_and_css_if_sent( array( 'phoneMenu' => 'tab-bar' ) );
+		$this->assertSame( 'tab-bar', Appearance::theme()['phoneMenu'] );
 	}
 
 	public function test_templates_are_saved_by_name(): void {

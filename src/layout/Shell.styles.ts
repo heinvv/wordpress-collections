@@ -37,6 +37,7 @@ export const PhoneBar = styled('div')(({ theme }) => ({
   gap: theme.spacing(1),
   padding: theme.spacing(1, 1),
   borderBottom: `1px solid ${theme.vars.palette.divider}`,
+  '& > :first-child:not(button)': { paddingBlock: theme.spacing(0.75), paddingLeft: theme.spacing(1) },
   [theme.breakpoints.down('md')]: { display: 'flex' },
 }));
 

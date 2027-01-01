@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { config } from '../api';
@@ -67,6 +67,26 @@ describe('Shell', () => {
   it('puts the sidebar on the right when the look says so', async () => {
     const { container } = await renderShellWithLayout('sidebar-right');
     expect(container.querySelector('[data-layout="sidebar-right"]')).toHaveStyle({ flexDirection: 'row-reverse' });
+  });
+
+  it('shows a tab bar at the bottom on a phone when the look says so, but not while editing', async () => {
+    window.collectionsDashboardTheme = { phoneMenu: 'tab-bar' };
+    api.answer('GET /start', 200, makeStart());
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const { container, user } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    const tabs = container.querySelector('[data-area="tab-bar"]') as HTMLElement;
+    expect([...tabs.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['/content/event', '/media']);
+    expect(screen.queryByRole('button', { name: 'Show menu', hidden: true })).toBeNull();
+    await user.click(within(tabs).getByRole('button', { name: 'Menu', hidden: true }));
+    expect(await screen.findByRole('presentation')).toBeInTheDocument();
+    await act(() => router.navigate('/content/event/12'));
+    expect(container.querySelector('[data-area="tab-bar"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show menu', hidden: true })).toBeInTheDocument();
   });
 
   it('shows the menu as a bar across the top, with a menu per group', async () => {
