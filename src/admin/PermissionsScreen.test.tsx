@@ -94,7 +94,7 @@ describe('PermissionsScreen', () => {
       await user.click(table.getByRole('button', { name: 'Back to the default' }));
 
       expect(table.queryByText('Changed')).not.toBeInTheDocument();
-      expect(screen.getByRole('combobox', { name: 'Where Author works' })).toHaveTextContent('Collections only');
+      expect(screen.getByRole('combobox', { name: 'Where Author works' })).toHaveTextContent('Collections Dashboard. No access to WP-Admin');
       expect(screen.getByRole('combobox', { name: 'Where Shop works' })).toHaveTextContent('No access to Collections');
       expect(screen.getByRole('status')).toHaveTextContent('Changes not saved');
     });
@@ -102,14 +102,14 @@ describe('PermissionsScreen', () => {
     it('shows where each role works, in one choice', async () => {
       await open();
       expect(screen.getByRole('combobox', { name: 'Where Author works' })).toHaveTextContent('No access to Collections');
-      expect(screen.getByRole('combobox', { name: 'Where Shop works' })).toHaveTextContent('Collections only');
+      expect(screen.getByRole('combobox', { name: 'Where Shop works' })).toHaveTextContent('Collections Dashboard. No access to WP-Admin');
     });
 
     it('saves which roles use Collections and have the dashboard open', async () => {
       api.answer('PUT /admin/roles', 200, { message: 'Roles saved.', kind: 'success' });
       const { user } = await open();
-      await chooseWhere(user, 'Author', 'Collections only');
-      await chooseWhere(user, 'Shop', 'Collections and WordPress');
+      await chooseWhere(user, 'Author', 'Collections Dashboard. No access to WP-Admin');
+      await chooseWhere(user, 'Shop', 'Collections and WP-Admin');
       expect(screen.getByRole('status')).toHaveTextContent('Changes not saved');
       await user.click(screen.getByRole('button', { name: 'Save roles' }));
 
@@ -119,7 +119,7 @@ describe('PermissionsScreen', () => {
 
     it('puts the roles back on Discard', async () => {
       const { user } = await open();
-      await chooseWhere(user, 'Author', 'Collections only');
+      await chooseWhere(user, 'Author', 'Collections Dashboard. No access to WP-Admin');
       await user.click(screen.getByRole('button', { name: 'Discard' }));
       expect(screen.getByRole('combobox', { name: 'Where Author works' })).toHaveTextContent('No access to Collections');
       expect(screen.getByRole('status')).toHaveTextContent('All changes saved');

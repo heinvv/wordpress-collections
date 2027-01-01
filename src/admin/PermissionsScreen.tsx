@@ -67,7 +67,7 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
     <AdminSection
       title={__('Roles', 'collections-dashboard')}
       labelId="wpc-roles"
-      text={__('Where people with each role work. With Collections only, they have no WordPress dashboard, no toolbar and no application passwords; open the dashboard for one person on their profile. With no access, they keep WordPress as it is and cannot sign in to Collections. Administrators always keep the dashboard.', 'collections-dashboard')}
+      text={__('Where people with each role work. Without WP-Admin, they have no WordPress dashboard, no toolbar and no application passwords; open it for one person on their profile. With no access to Collections, they keep WP-Admin as it is and cannot sign in to Collections. Administrators always keep WP-Admin.', 'collections-dashboard')}
     >
       <TableFrame>
         <Table size="small" aria-labelledby="wpc-roles">

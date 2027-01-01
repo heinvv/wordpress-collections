@@ -73,7 +73,7 @@ const PeopleStep = ({ guide, worksIn, setWorksIn }: { guide: GuideState; worksIn
               </TableCell>
               <TableCell>
                 <Typography variant="body2" color="textSecondary">
-                  {__('Collections and WordPress, always', 'collections-dashboard')}
+                  {__('Collections and WP-Admin, always', 'collections-dashboard')}
                 </Typography>
               </TableCell>
               <TableCell align="right">
@@ -195,9 +195,9 @@ const DoneStep = ({ guide }: { guide: GuideState }) => (
       {__('You’re all set', 'collections-dashboard')}
     </Typography>
     <Summary>
-      <dt>{__('Collections only', 'collections-dashboard')}</dt>
+      <dt>{whereRoleWorksLabel('collections')}</dt>
       <dd>{labelsOf(guide.roles.filter((role) => role.worksIn === 'collections'))}</dd>
-      <dt>{__('Collections and WordPress', 'collections-dashboard')}</dt>
+      <dt>{whereRoleWorksLabel('both')}</dt>
       <dd>{labelsOf([{ label: __('Administrator', 'collections-dashboard') }, ...guide.roles.filter((role) => role.worksIn === 'both')])}</dd>
       <dt>{__('Content', 'collections-dashboard')}</dt>
       <dd>{labelsOf(guide.collections.filter((collection) => collection.enabled))}</dd>
