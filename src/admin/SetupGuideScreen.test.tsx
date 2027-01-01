@@ -48,11 +48,11 @@ describe('SetupGuideScreen', () => {
 
     await user.click(screen.getByRole('button', { name: 'Start' }));
     expect(screen.getByText(/editors, authors and contributors sign in to example.test\/data/)).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Where Editor works' })).toHaveTextContent('Collections only');
+    expect(screen.getByRole('combobox', { name: 'Where Editor works' })).toHaveTextContent('Collections Dashboard. No access to WP-Admin');
     expect(screen.getByRole('heading', { name: 'Added by Collections: Data manager' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('combobox', { name: 'Where Subscriber works' }));
-    await user.click(screen.getByRole('option', { name: 'Collections and WordPress' }));
+    await user.click(screen.getByRole('option', { name: 'Collections and WP-Admin' }));
     expect(screen.getByText('Changed')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Back to the default' }));
     expect(screen.queryByText('Changed')).not.toBeInTheDocument();
