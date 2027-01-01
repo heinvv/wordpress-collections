@@ -16,11 +16,23 @@ final class AdminScreen {
 
 	private const COLOR_MODE_STORAGE_KEY = 'collections-dashboard-mode';
 
+	private const NOTICE_HOOKS = array( 'admin_notices', 'all_admin_notices', 'network_admin_notices', 'user_admin_notices' );
+
 	public function __construct( private Settings $settings ) {}
 
 	public function register(): void {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 		add_filter( 'admin_body_class', array( $this, 'body_class' ) );
+		add_action( 'in_admin_header', array( $this, 'hide_notices_of_others' ) );
+	}
+
+	public function hide_notices_of_others(): void {
+		if ( ! self::current_screen_name() || ! apply_filters( 'wpcollections_hide_admin_notices', true ) ) {
+			return;
+		}
+		foreach ( self::NOTICE_HOOKS as $hook ) {
+			remove_all_actions( $hook );
+		}
 	}
 
 	public static function screen_of( string $hook ): ?string {

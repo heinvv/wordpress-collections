@@ -217,6 +217,34 @@ final class WpAdminPagesTest extends RestTestCase {
 		$this->assertSame( 'folded wpcollections-admin-page', $this->screen->body_class( 'folded' ) );
 	}
 
+	public function test_the_pages_of_collections_leave_out_the_notices_of_others(): void {
+		$notice_of_another_plugin = static function (): void {};
+		add_action( 'admin_notices', $notice_of_another_plugin );
+		add_action( 'all_admin_notices', $notice_of_another_plugin );
+
+		set_current_screen( 'edit.php' );
+		$this->screen->hide_notices_of_others();
+		$this->assertNotFalse( has_action( 'admin_notices', $notice_of_another_plugin ), 'Other pages keep them.' );
+
+		set_current_screen( self::SETUP_HOOK );
+		$this->screen->hide_notices_of_others();
+		$this->assertFalse( has_action( 'admin_notices', $notice_of_another_plugin ) );
+		$this->assertFalse( has_action( 'all_admin_notices', $notice_of_another_plugin ) );
+	}
+
+	public function test_a_site_can_keep_the_notices_on_the_pages_of_collections(): void {
+		$notice_of_another_plugin = static function (): void {};
+		add_action( 'admin_notices', $notice_of_another_plugin );
+		add_filter( 'wpcollections_hide_admin_notices', '__return_false' );
+
+		set_current_screen( self::SETUP_HOOK );
+		$this->screen->hide_notices_of_others();
+
+		$this->assertNotFalse( has_action( 'admin_notices', $notice_of_another_plugin ) );
+		remove_filter( 'wpcollections_hide_admin_notices', '__return_false' );
+		remove_action( 'admin_notices', $notice_of_another_plugin );
+	}
+
 	public function test_an_administrator_chooses_the_dashboard_of_one_data_manager_on_edit_user(): void {
 		$this->person( 'administrator' );
 		$user = $this->data_manager_with_an_own_role();
