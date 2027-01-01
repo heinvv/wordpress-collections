@@ -9,6 +9,7 @@ import { useShownThemeSettings } from '../design/shownThemeSettings';
 import { useStart } from '../queries';
 import { DesktopSidebar, Frame, Main, PhoneBar, PhoneSidebar } from './Shell.styles';
 import { SidebarContent } from './SidebarContent';
+import { TopBar } from './TopBar';
 import { FooterArea, HeaderArea, Slot } from './Slot';
 import { WaitingBar } from './WaitingBar';
 import { WordPressClosedNote } from './WordPressClosedNote';
@@ -17,7 +18,7 @@ export const Shell = () => {
   const start = useStart();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { sidebar } = useShownThemeSettings();
+  const { layout } = useShownThemeSettings();
 
   useEffect(() => setIsMenuOpen(false), [location.pathname]);
 
@@ -32,11 +33,15 @@ export const Shell = () => {
   const showsWaiting = start.data.waiting > 0 && !isEditing && location.pathname !== '/changes';
 
   return (
-    <Frame data-layout={`sidebar-${sidebar}`} sidebar={sidebar}>
-      <DesktopSidebar data-area="sidebar" sidebar={sidebar}>
-        <SidebarContent start={start.data} />
-      </DesktopSidebar>
-      <PhoneSidebar anchor={sidebar} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
+    <Frame data-layout={layout} layout={layout}>
+      {layout === 'top-bar' ? (
+        <TopBar start={start.data} />
+      ) : (
+        <DesktopSidebar data-area="sidebar" layout={layout}>
+          <SidebarContent start={start.data} />
+        </DesktopSidebar>
+      )}
+      <PhoneSidebar anchor={layout === 'sidebar-right' ? 'right' : 'left'} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
         <SidebarContent start={start.data} />
       </PhoneSidebar>
       <Main data-area="main">

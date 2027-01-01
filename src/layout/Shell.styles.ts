@@ -1,26 +1,29 @@
 import Drawer from '@mui/material/Drawer';
 import { styled, type Theme } from '@mui/material/styles';
 import { NavLink } from 'react-router';
-import type { SidebarSide } from '../design/themes';
+import type { Layout } from '../design/themes';
 import { color, radius } from '../design/tokens';
 
 const sidebarWidth = 252;
 
-const withoutSidebarProp = { shouldForwardProp: (prop: string) => prop !== 'sidebar' };
+const withoutLayoutProp = { shouldForwardProp: (prop: string) => prop !== 'layout' };
 
-export const Frame = styled('div', withoutSidebarProp)<{ sidebar: SidebarSide }>(({ sidebar }) => ({
+const directionOfLayout: Record<Layout, 'row' | 'row-reverse' | 'column'> = { 'sidebar-left': 'row', 'sidebar-right': 'row-reverse', 'top-bar': 'column' };
+
+export const Frame = styled('div', withoutLayoutProp)<{ layout: Layout }>(({ theme, layout }) => ({
   display: 'flex',
-  flexDirection: sidebar === 'right' ? 'row-reverse' : 'row',
+  flexDirection: directionOfLayout[layout],
   minHeight: '100dvh',
+  [theme.breakpoints.down('md')]: { flexDirection: 'row' },
 }));
 
-export const DesktopSidebar = styled('div', withoutSidebarProp)<{ sidebar: SidebarSide }>(({ theme, sidebar }) => ({
+export const DesktopSidebar = styled('div', withoutLayoutProp)<{ layout: Layout }>(({ theme, layout }) => ({
   width: sidebarWidth,
   flex: 'none',
   position: 'sticky',
   top: 0,
   height: '100dvh',
-  [sidebar === 'right' ? 'borderLeft' : 'borderRight']: `1px solid ${theme.vars.palette.divider}`,
+  [layout === 'sidebar-right' ? 'borderLeft' : 'borderRight']: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { display: 'none' },
 }));
 
@@ -80,7 +83,7 @@ export const NavGroup = styled('div')({ display: 'flex', flexDirection: 'column'
 
 export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.5, 1), color: theme.vars.palette.text.secondary }));
 
-const navItem = ({ theme }: { theme: Theme }) => ({
+export const navItem = ({ theme }: { theme: Theme }) => ({
   ...theme.typography.body1,
   display: 'flex',
   alignItems: 'center',

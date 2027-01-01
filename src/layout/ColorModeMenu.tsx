@@ -20,7 +20,7 @@ const modes: { mode: Mode; label: string; icon: typeof LightIcon }[] = [
   { mode: 'dark', label: __('Dark', 'collections-dashboard'), icon: DarkIcon },
 ];
 
-export const ColorModeMenu = () => {
+export const ColorModeMenu = ({ opensDownward = false }: { opensDownward?: boolean }) => {
   const { mode, setMode } = useColorScheme();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const menuId = useId();
@@ -45,8 +45,8 @@ export const ColorModeMenu = () => {
         anchorEl={anchor}
         open={Boolean(anchor)}
         onClose={() => setAnchor(null)}
-        anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-        transformOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+        anchorOrigin={{ vertical: opensDownward ? 'bottom' : 'top', horizontal: 'right' }}
+        transformOrigin={{ vertical: opensDownward ? 'top' : 'bottom', horizontal: 'right' }}
       >
         {modes.map(({ mode: option, label, icon: Icon }) => (
           <MenuItem
