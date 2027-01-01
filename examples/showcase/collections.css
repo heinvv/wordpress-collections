@@ -1,0 +1,24 @@
+.showcase-stars {
+	display: flex;
+	gap: 4px;
+}
+
+.showcase-stars__star {
+	border: 0;
+	padding: 0;
+	background: none;
+	cursor: pointer;
+	font: inherit;
+	font-size: 24px;
+	color: inherit;
+	opacity: 0.35;
+}
+
+.showcase-stars__star--on {
+	color: #e0a100;
+	opacity: 1;
+}
+
+.showcase-hint {
+	color: var(--mui-palette-text-secondary, inherit);
+}

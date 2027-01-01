@@ -23,6 +23,8 @@ The plugin's own features use the same API. Its field types, field sources and m
 | Support another media folder plugin | `wpcollections_media_folder_sources` | [Recipes](#media-folders-from-another-plugin) |
 | Let AI assistants and automations manage content | WordPress abilities | [ABILITIES.md](ABILITIES.md) |
 
+To see all of them working together, activate [`examples/showcase`](../examples/showcase): an Events collection that uses every hook and function on this page, one file per topic.
+
 ## Your first add-on: a star rating field
 
 [`examples/star-rating`](../examples/star-rating) is a whole add-on in two files, with no build step: a "Rating" field of 1 to 5 stars on posts. Copy the folder to `wp-content/plugins/`, activate it, and open a post in Collections.
