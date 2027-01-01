@@ -24,7 +24,7 @@ The `readonly`, `destructive` and `idempotent` annotations are set, so a client 
 
 ## Rules
 
-- **Who:** people with access to Collections (administrators and data managers), the same as the app. Others get an error.
+- **Who:** people who may open Collections (administrators, data managers and the roles that use Collections), the same as the app. Others get an error. Per entry, their WordPress role and `wpcollections_can` decide, as in the app.
 - **What:** only collections that are on in Setup, and only fields that are in the form. Fields the app cannot change are listed with `editable: false` and a `notice`.
 - **Checks:** values are cleaned and checked as in the app (required fields, ACF validation, allowed choices). Problems come back as a `wpcollections_invalid` error with a message per field id in `data.fields`.
 - **Nothing live by accident:** saving and creating only keep the change aside. An assistant needs `publish-changes` to put it on the website, and a person can review it first under "Review and publish" in the app.

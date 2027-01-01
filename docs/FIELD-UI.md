@@ -42,7 +42,7 @@ add_action( 'init', function () {
 | `collection` | The post type | `'product'` |
 | `name` | The meta key, ACF field name, taxonomy or `post_title` / `post_content` / `post_excerpt`; `*` is a wildcard | `'_sale_price'`, `'erp_*'` |
 | `type` | The field type: `text`, `number`, `select`, `image`, `wysiwyg`, `terms`, … | `'number'` |
-| `source` | `wordpress`, `taxonomy`, `acf`, `meta`, `woocommerce`, or the source of an add-on | `'acf'` |
+| `source` | `wordpress`, `taxonomy`, `acf`, `metabox`, `pods`, `meta`, `woocommerce`, `yoast`, `rankmath`, `aioseo`, or the source of an add-on | `'acf'` |
 | `id` | The field id as the app knows it; `*` is a wildcard | `'woo:sku'`, `'acf:field_123'` |
 
 **Changes:**

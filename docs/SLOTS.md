@@ -10,7 +10,7 @@ Slots are places in the Collections app where a site or an agency adds its own c
 | `footer` | At the bottom of every screen, under the content |
 | `entry.top` | On the edit page, under the title, above the fields |
 | `entry.aside` | On the edit page, in the column beside the form, above the history |
-| `entry.actions` | On the edit page, in the bar at the top, before "View page" and the buttons; pieces sit in a row |
+| `entry.actions` | On the edit page, in the bar at the top, before "Page beside the form" and "View page"; pieces sit in a row |
 | `collection.top` | On the list of a collection, under the search and filters |
 | `review.top` | On "Changes to publish", above the changes |
 

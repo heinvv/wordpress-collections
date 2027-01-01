@@ -2,7 +2,7 @@
 
 How Collections Dashboard looks and behaves. The values come from direction A, "Repository", on the [design canvas](https://claude.ai/artifact/2obzQuAABd5bTzn6ZhsWVT), and from the built app. Why it looks this way is in [IDENTITY.md](IDENTITY.md).
 
-The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.ts). The MUI theme in [`src/theme.ts`](../src/theme.ts) is built from it. Change a value in the tokens file first. Signing in uses the standard WordPress login screen.
+The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.ts). The MUI theme in [`src/theme.ts`](../src/theme.ts) is built from it. Change a value in the tokens file first. The sign-in page (`src/sign-in/`) uses the same tokens and theme.
 
 ## Principles
 
@@ -33,6 +33,9 @@ The source of truth for values is [`src/design/tokens.ts`](../src/design/tokens.
 | `waiting` | `#d97706` | Square and dots for unpublished changes |
 | `waitingText` | `#8a4b08` | Text of "Edited" and "New" tags |
 | `waitingBackground` | `#fdf0d5` | Background of "Edited" and "New" tags |
+| `primary` | `#18181b` | The primary button and other accents |
+| `primaryHover` | `#333338` | Hover on the primary button |
+| `primaryText` | `#ffffff` | Text on the primary button |
 
 Contrast of text pairs, checked against WCAG 2.2:
 
@@ -69,7 +72,8 @@ The app follows the device by default and has a menu next to "Sign out" with thr
 | `lineHover` | `#7d7d86` | `error` | `#f2857c` |
 | `lineStrong` | `#65656f` | | |
 | `waiting` | `#f59e0b` | `waitingText` | `#fbc46a` |
-| | | `waitingBackground` | `#3a2606` |
+| `primary` | `#ececee` | `waitingBackground` | `#3a2606` |
+| `primaryHover` | `#d4d4d8` | `primaryText` | `#111113` |
 
 Contrast in dark mode, checked against WCAG 2.2:
 
@@ -87,7 +91,7 @@ In dark mode the primary button turns light with dark text, so "one filled butto
 
 ## Type
 
-Geist (variable) for everything, Geist Mono for web addresses, slugs and field keys. Both are bundled with the plugin; nothing loads from a font service.
+Geist (variable) for everything, bundled with the plugin; nothing loads from a font service. Web addresses, slugs and field keys use the device's monospace font (`font.code`).
 
 | Style | Size | Weight | Line height | Use |
 |---|---|---|---|---|
@@ -134,7 +138,7 @@ These are the default theme's values. Each token is a CSS variable (`--wpc-radiu
 
 ## Themes
 
-An administrator can choose a preset, corners, density, font and an accent colour on Appearance, and add custom CSS. The tokens above are the Repository preset, the default. Components only use `color` and `radius` tokens, so every theme reaches them. Presets must keep ink at 7:1 and secondary text at 4.5:1; the tests check this. See [THEMES.md](THEMES.md).
+An administrator can choose a template, colours, font, text size, headings, corners, density and style on Appearance, and add custom CSS. The tokens above are the Repository preset, the default. Components only use `color` and `radius` tokens, so every theme reaches them. Presets must keep ink at 7:1 and secondary text at 4.5:1; the tests check this. See [THEMES.md](THEMES.md).
 
 ## Layout
 
@@ -142,7 +146,7 @@ An administrator can choose a preset, corners, density, font and an accent colou
 - **Sidebar:** site card (links to the website), then groups with small grey labels: Collections, Single entries, Files, and for administrators Administrator. The signed-in person and Sign out sit at the bottom.
 - **Waiting bar:** a full-width row above collection pages while changes wait: amber square, "N changes not on the website yet", "Review and publish".
 - **Collection page:** title, search, Filter, Add button; then a table framed in `lineFrame`. Below 600 px the table becomes a list of rows.
-- **Entry page:** a sticky header with breadcrumb, state tag, the change stepper and View page; a centred form of up to 720 px, split into tabs when it is long; on the right an aside with status, featured image, taxonomies, web address and history. Below 1200 px the aside moves under the form. A sticky bar at the bottom holds the status line with a dot (amber while waiting), "N to fix", Save (only while something is not saved yet), the one primary button (Publish) and ⋯ with Discard changes and Remove entry.
+- **Entry page:** a sticky header with breadcrumb, state tag, the change stepper, Page beside the form and View page; a centred form of up to 720 px, split into tabs when it is long; on the right an aside with status, featured image, taxonomies, web address and history. Below 1200 px the aside moves under the form. A sticky bar at the bottom holds the status line with a dot (amber while waiting), "N to fix", Save (only while something is not saved yet), the one primary button (Publish) and ⋯ with Discard changes and Remove entry.
 
 ## Components
 
@@ -181,7 +185,7 @@ The voice is in [IDENTITY.md](IDENTITY.md). In the interface:
 
 - Buttons are verbs, with the object when it helps: "Add boat", "Publish 2 changes".
 - Confirmations say what changed for the website: "On the website now."
-- Labels come from WordPress and ACF unchanged. The app never renames a field.
+- Labels come from WordPress and ACF. Only an administrator changes them, in Setup or in code.
 - No technical words for data managers: no "post", "meta", "draft" or "slug" in labels.
 
 ## Icons
