@@ -1,0 +1,11 @@
+import { __ } from '@wordpress/i18n';
+import type { WhereRoleWorks } from './adminApi';
+
+export const whereRolesWork: WhereRoleWorks[] = ['collections', 'both', 'none'];
+
+export const whereRoleWorksLabel = (worksIn: WhereRoleWorks) =>
+  ({
+    collections: __('Collections only', 'collections-dashboard'),
+    both: __('Collections and WordPress', 'collections-dashboard'),
+    none: __('No access to Collections', 'collections-dashboard'),
+  })[worksIn];

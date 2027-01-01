@@ -17,6 +17,7 @@ import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { adminConfig, adminRequest, useAdminChange, useGuide, type GuideState, type Told, type WhereRoleWorks } from './adminApi';
 import { AdminScreen } from './AdminLayout';
+import { whereRoleWorksLabel, whereRolesWork } from './whereRoleWorks';
 import { TableFrame } from './AdminLayout.styles';
 import { AddedRole, CollectionChoice, CollectionChoices, DefaultNote, GuideActions, GuideCard, StepItem, StepList, Summary } from './SetupGuide.styles';
 
@@ -35,13 +36,6 @@ const stepNames = () => [
   _x('Address', 'setup guide step', 'collections-dashboard'),
   _x('Done', 'setup guide step', 'collections-dashboard'),
 ];
-
-export const whereRoleWorksLabel = (worksIn: WhereRoleWorks) =>
-  ({
-    collections: __('Collections only', 'collections-dashboard'),
-    both: __('Collections and WordPress', 'collections-dashboard'),
-    none: __('No access to Collections', 'collections-dashboard'),
-  })[worksIn];
 
 const peopleCount = (people: number) => sprintf(/* translators: %d: number of people */ _n('%d person', '%d people', people, 'collections-dashboard'), people);
 
@@ -103,7 +97,7 @@ const PeopleStep = ({ guide, worksIn, setWorksIn }: { guide: GuideState; worksIn
                     inputProps={{ 'aria-label': sprintf(/* translators: %s: a role */ __('Where %s works', 'collections-dashboard'), role.label) }}
                     sx={{ minWidth: 260 }}
                   >
-                    {(['collections', 'both', 'none'] as const).map((choice) => (
+                    {whereRolesWork.map((choice) => (
                       <MenuItem key={choice} value={choice}>
                         {whereRoleWorksLabel(choice)}
                       </MenuItem>

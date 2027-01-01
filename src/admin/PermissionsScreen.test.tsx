@@ -18,6 +18,10 @@ const open = async (overview = makePermissions()) => {
   return rendered;
 };
 const region = (name: string) => screen.getByRole('region', { name });
+const chooseWhere = async (user: { click: (element: Element) => Promise<void> }, role: string, worksIn: string) => {
+  await user.click(screen.getByRole('combobox', { name: `Where ${role} works` }));
+  await user.click(screen.getByRole('option', { name: worksIn }));
+};
 
 describe('PermissionsScreen', () => {
   withAdminConfig('permissions');
@@ -77,7 +81,7 @@ describe('PermissionsScreen', () => {
 
     it('leaves the fixed role out of the roles table', async () => {
       await open();
-      expect(screen.queryByRole('checkbox', { name: 'Administrator uses Collections' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('combobox', { name: 'Where Administrator works' })).not.toBeInTheDocument();
     });
 
     it('marks roles changed from the default and puts them back', async () => {
@@ -90,17 +94,22 @@ describe('PermissionsScreen', () => {
       await user.click(table.getByRole('button', { name: 'Back to the default' }));
 
       expect(table.queryByText('Changed')).not.toBeInTheDocument();
-      expect(screen.getByRole('checkbox', { name: 'Author uses Collections' })).toBeChecked();
-      expect(screen.getByRole('checkbox', { name: 'Shop uses Collections' })).not.toBeChecked();
+      expect(screen.getByRole('combobox', { name: 'Where Author works' })).toHaveTextContent('Collections only');
+      expect(screen.getByRole('combobox', { name: 'Where Shop works' })).toHaveTextContent('No access to Collections');
       expect(screen.getByRole('status')).toHaveTextContent('Changes not saved');
+    });
+
+    it('shows where each role works, in one choice', async () => {
+      await open();
+      expect(screen.getByRole('combobox', { name: 'Where Author works' })).toHaveTextContent('No access to Collections');
+      expect(screen.getByRole('combobox', { name: 'Where Shop works' })).toHaveTextContent('Collections only');
     });
 
     it('saves which roles use Collections and have the dashboard open', async () => {
       api.answer('PUT /admin/roles', 200, { message: 'Roles saved.', kind: 'success' });
       const { user } = await open();
-      await user.click(screen.getByRole('checkbox', { name: 'Author uses Collections' }));
-      await user.click(screen.getByRole('combobox', { name: 'WordPress dashboard for Shop' }));
-      await user.click(screen.getByRole('option', { name: 'Open' }));
+      await chooseWhere(user, 'Author', 'Collections only');
+      await chooseWhere(user, 'Shop', 'Collections and WordPress');
       expect(screen.getByRole('status')).toHaveTextContent('Changes not saved');
       await user.click(screen.getByRole('button', { name: 'Save roles' }));
 
@@ -110,15 +119,15 @@ describe('PermissionsScreen', () => {
 
     it('puts the roles back on Discard', async () => {
       const { user } = await open();
-      await user.click(screen.getByRole('checkbox', { name: 'Author uses Collections' }));
+      await chooseWhere(user, 'Author', 'Collections only');
       await user.click(screen.getByRole('button', { name: 'Discard' }));
-      expect(screen.getByRole('checkbox', { name: 'Author uses Collections' })).not.toBeChecked();
+      expect(screen.getByRole('combobox', { name: 'Where Author works' })).toHaveTextContent('No access to Collections');
       expect(screen.getByRole('status')).toHaveTextContent('All changes saved');
     });
 
     it('only shows the roles to someone who may not change them', async () => {
       await open(makePermissions({ canChangeRoles: false }));
-      expect(screen.getByRole('checkbox', { name: 'Author uses Collections' })).toBeDisabled();
+      expect(screen.getByRole('combobox', { name: 'Where Author works' })).toHaveAttribute('aria-disabled', 'true');
       expect(screen.getByText('Only people who may change roles in WordPress can change these.')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Save roles' })).not.toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'What it may do' })).not.toBeInTheDocument();

@@ -1,6 +1,5 @@
 import Autocomplete from '@mui/material/Autocomplete';
 import Button from '@mui/material/Button';
-import Checkbox from '@mui/material/Checkbox';
 import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import Table from '@mui/material/Table';
@@ -21,6 +20,7 @@ import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row, TableFrame } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
 import { Granted } from './RoleScreen.styles';
+import { whereRoleWorksLabel, whereRolesWork } from './whereRoleWorks';
 
 const roleUrl = (name: string) => `${adminConfig.urls?.permissions ?? ''}&role=${encodeURIComponent(name)}`;
 
@@ -30,6 +30,8 @@ const useToldHandlers = () => {
 };
 
 const whereRoleWorks = (role: AdminRole): WhereRoleWorks => (!role.access ? 'none' : role.dashboard === 'open' ? 'both' : 'collections');
+
+const roleWorkingIn = (worksIn: WhereRoleWorks): Partial<AdminRole> => (worksIn === 'none' ? { access: false } : { access: true, dashboard: worksIn === 'both' ? 'open' : 'closed' });
 
 const roleAsItComes = (role: AdminRole): AdminRole => (role.byDefault ? { ...role, access: role.byDefault !== 'none', dashboard: role.byDefault === 'both' ? 'open' : 'closed' } : role);
 
@@ -65,7 +67,7 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
     <AdminSection
       title={__('Roles', 'collections-dashboard')}
       labelId="wpc-roles"
-      text={__('The dashboard setting counts for roles that use Collections. With it closed, people work in Collections only: no dashboard, no toolbar, no application passwords. Change it for one person on their profile. Administrators always keep the dashboard.', 'collections-dashboard')}
+      text={__('Where people with each role work. With Collections only, they have no WordPress dashboard, no toolbar and no application passwords; open the dashboard for one person on their profile. With no access, they keep WordPress as it is and cannot sign in to Collections. Administrators always keep the dashboard.', 'collections-dashboard')}
     >
       <TableFrame>
         <Table size="small" aria-labelledby="wpc-roles">
@@ -73,8 +75,7 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
             <TableRow>
               <TableCell>{__('Role', 'collections-dashboard')}</TableCell>
               <TableCell>{__('People', 'collections-dashboard')}</TableCell>
-              <TableCell align="center">{__('Uses Collections', 'collections-dashboard')}</TableCell>
-              <TableCell>{__('WordPress dashboard', 'collections-dashboard')}</TableCell>
+              <TableCell>{__('Works in', 'collections-dashboard')}</TableCell>
               <TableCell />
               <TableCell />
             </TableRow>
@@ -88,23 +89,19 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
                 <TableCell>
                   <a href={`${adminConfig.urls?.users ?? ''}?role=${role.name}`}>{role.people}</a>
                 </TableCell>
-                <TableCell align="center">
-                  <Checkbox
-                    checked={role.access}
-                    disabled={role.fixed || !canChange}
-                    onChange={(event) => change(role.name, { access: event.target.checked })}
-                    slotProps={{ input: { 'aria-label': sprintf(/* translators: %s: a role */ __('%s uses Collections', 'collections-dashboard'), role.label) } }}
-                  />
-                </TableCell>
                 <TableCell>
                   <Select
-                    value={role.dashboard}
+                    size="small"
+                    value={whereRoleWorks(role)}
                     disabled={role.fixed || !canChange}
-                    onChange={(event) => change(role.name, { dashboard: event.target.value as AdminRole['dashboard'] })}
-                    inputProps={{ 'aria-label': sprintf(/* translators: %s: a role */ __('WordPress dashboard for %s', 'collections-dashboard'), role.label) }}
+                    onChange={(event) => change(role.name, roleWorkingIn(event.target.value as WhereRoleWorks))}
+                    inputProps={{ 'aria-label': sprintf(/* translators: %s: a role */ __('Where %s works', 'collections-dashboard'), role.label) }}
                   >
-                    <MenuItem value="closed">{__('Closed: Collections only', 'collections-dashboard')}</MenuItem>
-                    <MenuItem value="open">{_x('Open', 'the WordPress dashboard', 'collections-dashboard')}</MenuItem>
+                    {whereRolesWork.map((worksIn) => (
+                      <MenuItem key={worksIn} value={worksIn}>
+                        {whereRoleWorksLabel(worksIn)}
+                      </MenuItem>
+                    ))}
                   </Select>
                 </TableCell>
                 <TableCell>
