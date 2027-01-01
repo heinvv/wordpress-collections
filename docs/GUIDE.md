@@ -43,7 +43,7 @@ The media library is part of the app, so a data manager never needs the WordPres
 
 ## § The administrator decides what is shown
 
-Setup, in the WordPress dashboard under Collections, chooses the address of the app and, per collection, which fields data managers see in the form and in the list, in which order, under which label, and which go in the column beside the form. New fields appear by themselves as soon as they exist in ACF or on an entry.
+Setup, in the WordPress dashboard under Collections, chooses the address of the app and, per collection, which fields people see in the form and in the list, in which order, under which label, and which go in the column beside the form. New fields appear by themselves as soon as they exist in ACF or on an entry.
 
 ![Setup: the address, and a table of fields with checkboxes for form and list](../.wordpress-org/screenshot-5.png)
 
@@ -51,7 +51,7 @@ Setup, in the WordPress dashboard under Collections, chooses the address of the 
 
 ## § Your look, not ours
 
-Appearance, in the WordPress dashboard under Collections, offers five themes, corners, density, font and an accent colour, tried live on the app beside the options before saving. Custom CSS can change every colour and corner; see [THEMES.md](THEMES.md).
+Appearance, in the WordPress dashboard under Collections, offers eight templates, colours for light and dark mode, fonts, text size, corners, density and style, and a logo and name, tried live on the app beside the options before saving. Custom CSS can change every colour and corner; see [THEMES.md](THEMES.md).
 
 ![Appearance: five theme cards, the options for corners, density and font, and the app as a live preview](../.wordpress-org/screenshot-6.png)
 

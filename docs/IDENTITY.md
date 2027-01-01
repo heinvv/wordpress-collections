@@ -51,7 +51,7 @@ When the two pull in different directions, the data manager wins. Administrators
 - **Quiet and neutral:** near-white surfaces, near-black ink, grey for everything secondary.
 - **One signal colour:** amber means "waiting to go live". It is used for nothing else.
 - **Structure from lines, not boxes:** thin borders and dividers, no shadows on content, no gradients.
-- **Type does the work:** Geist for text, Geist Mono for addresses, slugs and field keys.
+- **Type does the work:** Geist for text, a monospace font for addresses, slugs and field keys.
 - **Content first:** photos of the entries themselves give the colour.
 - **Works on a phone:** the same app, with a list instead of a table and a menu that slides in.
 

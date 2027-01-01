@@ -23,7 +23,7 @@ The page has three tabs. **Look** holds the template, colours, type and shape, l
 | Headings | Regular, Bold | |
 | Corners | Square, Default, Round | Sets the corner radius of tags, list items, controls, panels and dialogs. |
 | Density | Comfortable, Compact | Compact uses smaller controls, text and table cells, so more rows fit. |
-| Style | Flat, Material | Material raises panels with a shadow instead of a line, and sets button text in capitals, like MUI's own look. |
+| Style | Flat, with lines; Material, raised | Material raises panels with a shadow instead of a line, and sets button text in capitals, like MUI's own look. |
 | Logo and name | Two images and a name | Shown at the top of the sidebar instead of the site icon and title. The dark-mode logo is optional. |
 | Sidebar | Left (default), Right | Under Layout. On a phone the menu slides in from the same side. Choosing a template keeps it. |
 | Places in the app | A Made by card, and HTML per place | On its own tab. The Made by card sits at the bottom of the sidebar, for the agency or person who looks after the website; the other places take text, links or pictures, without code. See [SLOTS.md](SLOTS.md). |

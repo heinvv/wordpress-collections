@@ -382,7 +382,7 @@ export const PermissionsScreen = () => {
       <AdminSection
         title={__('Login', 'collections-dashboard')}
         labelId="wpc-login"
-        text={__('Everyone signs in on the normal WordPress login page. Data managers are sent to Collections afterwards, never to the dashboard.', 'collections-dashboard')}
+        text={__('People sign in on the sign-in page of Collections, or on the WordPress login page if that page is switched off. Those without WP-Admin are sent to Collections afterwards, never to the dashboard.', 'collections-dashboard')}
       />
     </AdminScreen>
   );

@@ -25,7 +25,7 @@ Changes are saved apart from the website, and the bar at the top counts what is 
 
 = § A place of its own =
 
-The role "Data manager" can only use this place, with its own media library: the WordPress dashboard, the core REST API for editing and application passwords stay closed for it. Administrators give people access from the WordPress Users screen (screenshot 4).
+The role "Data manager" can only use this place, with its own media library: the WordPress dashboard, the core REST API for editing and application passwords stay closed for it. Administrators give people access, or invite them by email, on the Permissions page (screenshot 4).
 
 = § The administrator decides =
 
@@ -33,7 +33,7 @@ Setup chooses the address and, per collection, which fields are shown in the for
 
 = § Your look, not ours =
 
-Five themes, corners, density, font and an accent colour, tried live before saving, plus custom CSS. The app takes your brand, not the plugin's (screenshot 6).
+Eight templates, colours for light and dark mode, fonts, text size, corners, density and style, a logo and name, and a sign-in page of its own, tried live before saving, plus custom CSS. The app takes your brand, not the plugin's (screenshot 6).
 
 With WooCommerce, products are a collection with their prices, SKU, stock and gallery.
 

@@ -23,7 +23,7 @@ The plugin's own features use the same API. Its field types, field sources and m
 | Support another media folder plugin | `wpcollections_media_folder_sources` | [Recipes](#media-folders-from-another-plugin) |
 | Let AI assistants and automations manage content | WordPress abilities | [ABILITIES.md](ABILITIES.md) |
 
-To see all of them working together, activate [`examples/showcase`](../examples/showcase): an Events collection that uses every hook and function on this page, one file per topic.
+To see all of them working together, activate [`examples/showcase`](../examples/showcase): an Events collection that uses every hook and function on this page except `wpcollections_hide_admin_notices`, one file per topic.
 
 ## Your first add-on: a star rating field
 

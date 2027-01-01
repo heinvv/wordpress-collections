@@ -17,6 +17,7 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 | `includes/FieldDetector.php` | Finds collections and fields, guesses the type of loose meta |
 | `includes/FieldValues.php` | Reads, cleans, validates and writes one field |
 | `includes/Entries.php`, `includes/Entries/` | Lists, saves, publishes, one class per task; saved changes wait in `_wpcollections_staged` |
+| `includes/Sources/`, `includes/FieldTypes/` | Where fields come from (WordPress, taxonomies, ACF, Meta Box, Pods, WooCommerce, SEO plugins, loose meta), and what a value of each type may be |
 | `includes/Role.php`, `Roles.php`, `Access.php`, `People.php`, `Permissions.php` | The role, which roles use the app, the lock-out, giving access and per-entry checks |
 | `includes/Screen.php` | The address of the app |
 | `includes/SignInPage.php` | The sign-in page (`src/sign-in`); its form posts to wp-login.php |
@@ -24,8 +25,9 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 | `includes/WooCommerce.php` | Prices, stock and SKUs of products, through WooCommerce's own product API |
 | `includes/FieldCustomizer.php`, `includes/Slots.php` | What sites and agencies change: field labels, widths and controls; content in the sidebar, header and footer |
 | `includes/Abilities.php` | The same work as WordPress abilities, for AI assistants and automations |
-| `includes/AdminMenu.php`, `AdminScreen.php`, `Settings.php` | The Collections menu in wp-admin, its settings screens and the stored settings |
-| `src/` | React, TypeScript and MUI; styles in `.styles.ts` files. `src/admin/` holds the settings screens in wp-admin (Permissions, Setup, Appearance), with the app's theme and parts |
+| `includes/AdminMenu.php`, `AdminScreen.php`, `SetupAdmin.php`, `AppearanceAdmin.php`, `SetupGuide.php`, `Settings.php` | The Collections menu in wp-admin, its settings screens, the setup guide and the stored settings |
+| `includes/Appearance.php`, `SlotContent.php` | The stored look, the sign-in page's settings and the content of the places in the app |
+| `src/` | React, TypeScript and MUI; styles in `.styles.ts` files. `src/admin/` holds the settings screens in wp-admin (Setup, Appearance, Sign-in page, Permissions and the setup guide), with the app's theme and parts |
 | `website/` | The plugin's website, in Astro. Not part of the plugin zip |
 
 How these parts work together, and where a change belongs: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
@@ -47,7 +49,7 @@ The built app (`build/`) is not kept in git, so pull requests never conflict ove
 Needs Docker.
 
 ```sh
-npm run env:start   # WordPress + ACF + this plugin, set up the first time
+npm run env:start   # WordPress with ACF, WooCommerce, Meta Box, Pods, Elementor and this plugin, set up the first time
 npm run env:stop
 npm run env:reset   # start over with an empty site
 npm run wp -- user list
@@ -60,6 +62,8 @@ npm run wp -- user list
 | Mail | http://localhost:8892, every email the site sends |
 
 Checks that run against the site live in `docker/checks/`, for example `npm run wp -- eval-file wp-content/plugins/collections-dashboard/docker/checks/post-meta.php`. Fixtures that register test content are the `fixture-*.php` files in `docker/mu-plugins/`.
+
+Yoast SEO, Rank Math and All in One SEO are installed but not active: turn one on to try the SEO tab.
 
 There is a user per role to test access with: `editor`, `author`, `contributor`, `subscriber` and `data_manager`, each with its own name as the password. ACF Pro needs a license: put its zip in `docker/plugins/` and run `npm run env:start` again.
 
@@ -92,7 +96,7 @@ Google Map, icon picker, nav menu and third-party ACF field types, block content
 
 ## Extend
 
-Hooks and APIs for sites, agencies and other plugins. Start with [docs/DEVELOPERS.md](docs/DEVELOPERS.md): what you can extend, a whole add-on to copy ([examples/star-rating](examples/star-rating)), one that uses every hook ([examples/showcase](examples/showcase)), a snippet for each common task, and every hook.
+Hooks and APIs for sites, agencies and other plugins. Start with [docs/DEVELOPERS.md](docs/DEVELOPERS.md): what you can extend, a whole add-on to copy ([examples/star-rating](examples/star-rating)), one that uses nearly every hook ([examples/showcase](examples/showcase)), a snippet for each common task, and every hook.
 
 - [docs/COLLECTIONS.md](docs/COLLECTIONS.md): which post types are collections, and fields with a source of your own.
 - [docs/FIELD-UI.md](docs/FIELD-UI.md): change the label, width, place and control of chosen fields.

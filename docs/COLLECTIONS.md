@@ -1,6 +1,6 @@
 # Which post types become collections
 
-Every post type with an admin screen (`show_ui`) becomes a collection by itself. Setup decides which of them data managers see.
+Every post type with an admin screen (`show_ui`) becomes a collection by itself. Setup decides which of them show in Collections.
 
 ## § Setup
 
@@ -28,6 +28,8 @@ The form follows what a post type supports: title, editor (content), excerpt and
 
 ACF field groups follow their location rules, as in the WordPress editor. A group that only applies to some categories or terms shows as soon as someone picks one in the form, before saving and on a new entry too; an entry without a category counts as Uncategorized, as in ACF. When the taxonomy is not in the form, the saved terms decide. ACF decides the other rules, such as the template, for each entry.
 
+Fields with ACF conditional logic show and hide while someone fills in the form, as in the WordPress editor, inside groups and repeater rows too.
+
 **Page beside the form.** On an entry with a page on the website, "Page beside the form" shows that page next to the form with the saved changes in it, before they are published. It reloads after each save and keeps its scroll position. The page is the theme's own, opened with a signed address that only works for someone who may change the entry. For that one request, the waiting values are written to memory instead of the database: post meta writes are caught and database writes are blocked. The preview shows the title, content, excerpt, featured image, ACF fields and registered meta. Values from other sources (SEO plugins, Meta Box, Pods, WooCommerce, terms) show once published.
 
 The column beside the form has the settings of WordPress's own side panel, where the post type has them:
@@ -54,6 +56,7 @@ Left out on purpose: a password, post formats and pingbacks. They stay in WordPr
 - **The bar at the bottom.** It says where the entry stands ("Changes not on the website yet. Saved 2 min ago."), with Publish (or Send for review) as the one main button. Discard changes and Remove entry are under ⋯.
 - **To fix.** When a field has a problem, "N to fix" appears beside Publish. Its list goes to each field, in another tab too.
 - **Someone else editing.** The entry is held with WordPress's own post lock while it is open, and the lock is renewed every minute. Someone who opens it meanwhile, here or in the WordPress editor, sees who is editing. They can take it over or go back to the list.
+- **History.** The column beside the form ends with what happened to the entry in Collections: created, saved, published, sent for review or discarded, by whom, when, and which fields changed. The last 25 lines are kept.
 - **Tabs for long forms.** A form with 8 fields or more and more than one part (ACF field groups or tabs) shows each part as a tab. Shorter forms stay on one page.
 
 ## WooCommerce
@@ -134,7 +137,7 @@ AIOSEO's robots are all or nothing too: "use the default settings", or the post'
 
 ## Field sources
 
-Fields come from sources: WordPress itself, taxonomies, ACF, Meta Box, Pods, loose meta and WooCommerce. Each source finds the fields of a collection, reads their values and writes them when a change is published. An add-on can bring its own source by implementing `CollectionsDashboard\Sources\FieldSource`:
+Fields come from sources: WordPress itself, taxonomies, ACF, Meta Box, Pods, loose meta, WooCommerce and the SEO plugins. Each source finds the fields of a collection, reads their values and writes them when a change is published. An add-on can bring its own source by implementing `CollectionsDashboard\Sources\FieldSource`:
 
 ```php
 use CollectionsDashboard\Sources\Field;
@@ -160,7 +163,7 @@ add_action( 'wpcollections_register_field_sources', static fn( $sources ) => $so
 
 Its fields come after the built-in ones, then go through the `wpcollections_fields` filter like every other field. The older way, a field with a `source` of its own read and written through `wpcollections_read_value` and `wpcollections_write_value`, keeps working.
 
-The built-in sources are, in form order: WordPress itself (`WordPressSource`), WooCommerce products (`WooCommerceSource`), taxonomies (`TaxonomySource`), ACF (`AcfSource`, also for options pages), Meta Box (`MetaBoxSource`), Pods (`PodsSource`) and loose meta (`MetaSource`). Loose meta leaves out keys another source already shows.
+The built-in sources are, in form order: WordPress itself (`WordPressSource`), WooCommerce products (`WooCommerceSource`), taxonomies (`TaxonomySource`), ACF (`AcfSource`, also for options pages), Meta Box (`MetaBoxSource`), Pods (`PodsSource`), loose meta (`MetaSource`), then Yoast SEO (`YoastSource`), Rank Math (`RankMathSource`) and All in One SEO (`AioseoSource`). Loose meta leaves out keys another source already shows.
 
 ### Meta Box
 

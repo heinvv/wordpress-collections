@@ -8,15 +8,17 @@ You need a WordPress website with WordPress 6.5 or later and PHP 8.0 or later, a
 2. In the WordPress admin, go to Plugins, Add New, Upload Plugin, and choose the zip file.
 3. Choose Install Now, then Activate.
 
+On a new site, activating the plugin opens a setup guide: who works in Collections, which content is in it, and its address. You can leave it and finish it later from the Collections pages in wp-admin.
+
 ## Open it
 
-Go to `yoursite.com/data` and sign in with your WordPress account. Your pages, posts and products are already there.
+Go to `yoursite.com/data` and sign in with your WordPress account. Your pages, posts and products are already there. In wp-admin, the Collections menu has Open Collections, and the toolbar has a Collections link under the site name.
 
 Want another address than `/data`? Change it in the WordPress admin, under Collections, Setup.
 
 ## Give people access
 
-Give someone the role "Data manager" on the WordPress Users screen. They can then manage content in Collections, and the WordPress dashboard stays closed for them.
+In the WordPress admin, under Collections, Permissions, **Give access** makes someone with an account a data manager, or sends someone new an invitation by email. Data manager is added next to their own role. They can then manage content in Collections, and the WordPress dashboard stays closed for them.
 
 Which roles can use Collections is set in the WordPress admin, under Collections, Permissions.
 
