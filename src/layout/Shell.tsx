@@ -5,6 +5,7 @@ import { __ } from '@wordpress/i18n';
 import { useEffect, useState } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { Loading, Problem } from '../components/Notices';
+import { useShownThemeSettings } from '../design/shownThemeSettings';
 import { useStart } from '../queries';
 import { DesktopSidebar, Frame, Main, PhoneBar, PhoneSidebar } from './Shell.styles';
 import { SidebarContent } from './SidebarContent';
@@ -16,6 +17,7 @@ export const Shell = () => {
   const start = useStart();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { sidebar } = useShownThemeSettings();
 
   useEffect(() => setIsMenuOpen(false), [location.pathname]);
 
@@ -30,11 +32,11 @@ export const Shell = () => {
   const showsWaiting = start.data.waiting > 0 && !isEditing && location.pathname !== '/changes';
 
   return (
-    <Frame data-layout="sidebar-left">
-      <DesktopSidebar data-area="sidebar">
+    <Frame data-layout={`sidebar-${sidebar}`} sidebar={sidebar}>
+      <DesktopSidebar data-area="sidebar" sidebar={sidebar}>
         <SidebarContent start={start.data} />
       </DesktopSidebar>
-      <PhoneSidebar open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
+      <PhoneSidebar anchor={sidebar} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
         <SidebarContent start={start.data} />
       </PhoneSidebar>
       <Main data-area="main">

@@ -1,19 +1,26 @@
 import Drawer from '@mui/material/Drawer';
 import { styled, type Theme } from '@mui/material/styles';
 import { NavLink } from 'react-router';
+import type { SidebarSide } from '../design/themes';
 import { color, radius } from '../design/tokens';
 
 const sidebarWidth = 252;
 
-export const Frame = styled('div')({ display: 'flex', minHeight: '100dvh' });
+const withoutSidebarProp = { shouldForwardProp: (prop: string) => prop !== 'sidebar' };
 
-export const DesktopSidebar = styled('div')(({ theme }) => ({
+export const Frame = styled('div', withoutSidebarProp)<{ sidebar: SidebarSide }>(({ sidebar }) => ({
+  display: 'flex',
+  flexDirection: sidebar === 'right' ? 'row-reverse' : 'row',
+  minHeight: '100dvh',
+}));
+
+export const DesktopSidebar = styled('div', withoutSidebarProp)<{ sidebar: SidebarSide }>(({ theme, sidebar }) => ({
   width: sidebarWidth,
   flex: 'none',
   position: 'sticky',
   top: 0,
   height: '100dvh',
-  borderRight: `1px solid ${theme.vars.palette.divider}`,
+  [sidebar === 'right' ? 'borderLeft' : 'borderRight']: `1px solid ${theme.vars.palette.divider}`,
   [theme.breakpoints.down('md')]: { display: 'none' },
 }));
 

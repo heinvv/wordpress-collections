@@ -17,6 +17,7 @@ final class Appearance {
 	public const TEXT_SIZES = array( 15, 16, 17, 18 );
 	public const HEADINGS   = array( 'regular', 'bold' );
 	public const STYLES     = array( 'flat', 'material' );
+	public const SIDEBARS   = array( 'left', 'right' );
 
 	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
 
@@ -45,6 +46,7 @@ final class Appearance {
 			'textSize' => 16,
 			'headings' => 'regular',
 			'style'    => 'flat',
+			'sidebar'  => 'left',
 			'accent'   => '',
 			'colors'   => array(
 				'light' => array(),
@@ -87,6 +89,7 @@ final class Appearance {
 			'textSize' => in_array( $size, self::TEXT_SIZES, true ) ? $size : $defaults['textSize'],
 			'headings' => $pick( 'headings', self::HEADINGS ),
 			'style'    => $pick( 'style', self::STYLES ),
+			'sidebar'  => $pick( 'sidebar', self::SIDEBARS ),
 			'accent'   => self::lowercase_six_digit_hex_or_empty( $theme['accent'] ?? null ),
 			'colors'   => self::known_color_tokens( $theme['colors'] ?? null ),
 		);
