@@ -252,11 +252,11 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
                   setRenaming(null);
                 }
               }}
-              slotProps={{ htmlInput: { maxLength: 100, 'aria-label': sprintf(/* translators: %s: a field */ __('Label of %s for data managers', 'collections-dashboard'), field.label) } }}
+              slotProps={{ htmlInput: { maxLength: 100, 'aria-label': sprintf(/* translators: %s: a field */ __('Label of %s in Collections', 'collections-dashboard'), field.label) } }}
               sx={{ flex: '1 1 200px', maxWidth: 320 }}
             />
           ) : (
-            <LabelButton type="button" onClick={() => setRenaming(field.id)} aria-label={sprintf(/* translators: %s: a field's name for data managers */ __('Rename %s', 'collections-dashboard'), name)}>
+            <LabelButton type="button" onClick={() => setRenaming(field.id)} aria-label={sprintf(/* translators: %s: a field's name in Collections */ __('Rename %s', 'collections-dashboard'), name)}>
               <span>{name}</span>
               <EditIcon sx={{ fontSize: 15 }} />
             </LabelButton>
@@ -380,7 +380,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
         <ListPreview aria-labelledby="wpc-list-preview">
           <ListPreviewTop>
             <StripName id="wpc-list-preview">{sprintf(/* translators: %s: a collection, such as Pages */ __('The list of %s', 'collections-dashboard'), collectionLabel)}</StripName>
-            <StripHint>{__('What data managers see first, before they open an entry', 'collections-dashboard')}</StripHint>
+            <StripHint>{__('What people see first, before they open an entry', 'collections-dashboard')}</StripHint>
             {addable.length > 0 && (
               <Button size="small" variant="text" startIcon={<AddIcon />} onClick={(event) => setAdding(event.currentTarget)} aria-haspopup="menu">
                 {__('Add column', 'collections-dashboard')}
@@ -441,7 +441,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
               <Crumb>{collectionLabel}</Crumb>
               <Crumb aria-hidden>›</Crumb>
               <strong>{entry.title}</strong>
-              <span>{sprintf(/* translators: %s: an entry, such as a page */ __('As a data manager sees it when editing %s', 'collections-dashboard'), entry.title)}</span>
+              <span>{sprintf(/* translators: %s: an entry, such as a page */ __('As it shows in Collections when editing %s', 'collections-dashboard'), entry.title)}</span>
             </EntryFrameTop>
             {formColumns}
           </EntryFrame>

@@ -96,7 +96,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Collections → Setup in wp-admin: the form of one collection as data managers see it. Fields are dragged by their handle or moved with the arrows, renamed by clicking their name and hidden with the eye. The columns of the list are in the strip above.',
+          'Collections → Setup in wp-admin: the form of one collection as it shows in Collections. Fields are dragged by their handle or moved with the arrows, renamed by clicking their name and hidden with the eye. The columns of the list are in the strip above.',
       },
     },
   },
@@ -154,7 +154,7 @@ export const HidesAndShows: Story = {
 export const Renames: Story = {
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Rename Price' }));
-    await userEvent.type(canvas.getByRole('textbox', { name: 'Label of Price for data managers' }), 'Price in euros{Enter}');
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Label of Price in Collections' }), 'Price in euros{Enter}');
     await expect(canvas.getByRole('button', { name: 'Rename Price in euros' })).toBeInTheDocument();
     await expect(canvas.getByText('was Price')).toBeInTheDocument();
   },

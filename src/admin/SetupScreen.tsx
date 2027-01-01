@@ -122,8 +122,8 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
         labelId="wpc-collection"
         text={
           collection.data.single
-            ? __('This is the form as data managers see it. Drag the fields into order, or use the arrows. Click a name to rename it for data managers; the eye hides a field.', 'collections-dashboard')
-            : __('This is the form as data managers see it. Drag the fields into order, or use the arrows, and to the side column to show them beside the form. Click a name to rename it for data managers; the eye hides a field.', 'collections-dashboard')
+            ? __('This is the form as it shows in Collections. Drag the fields into order, or use the arrows. Click a name to rename it in Collections; the eye hides a field.', 'collections-dashboard')
+            : __('This is the form as it shows in Collections. Drag the fields into order, or use the arrows, and to the side column to show them beside the form. Click a name to rename it in Collections; the eye hides a field.', 'collections-dashboard')
         }
         aside={
           <Switches>
@@ -191,7 +191,7 @@ export const SetupScreen = () => {
       <AddressSection overview={setup.data} />
       <div>
         <Typography variant="h2" component="h2" sx={{ mb: 0.5 }}>
-          {__('What data managers see', 'collections-dashboard')}
+          {__('Forms and lists', 'collections-dashboard')}
         </Typography>
         <Typography variant="body2" color="textSecondary">
           {__('New fields appear by themselves as soon as they exist in ACF or on an entry.', 'collections-dashboard')}
