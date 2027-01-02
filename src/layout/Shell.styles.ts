@@ -102,6 +102,26 @@ export const NavGroup = styled('div')({ display: 'flex', flexDirection: 'column'
 
 export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.5, 1), color: theme.vars.palette.text.secondary }));
 
+export const NavTabs = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: theme.spacing(0.5),
+  paddingBottom: theme.spacing(1),
+  borderBottom: `1px solid ${theme.vars.palette.divider}`,
+}));
+
+export const NavTab = styled(ButtonBase)(({ theme }) => ({
+  ...theme.typography.caption,
+  minHeight: 28,
+  padding: theme.spacing(0.5, 1.25),
+  borderRadius: radius.item,
+  color: theme.vars.palette.text.secondary,
+  '&:hover': { color: color.ink, background: color.hover },
+  '&[aria-selected="true"]': { backgroundColor: theme.vars.palette.surface.selected, color: theme.vars.palette.text.primary },
+  '&:focus-visible': { outline: `2px solid ${theme.vars.palette.primary.main}`, outlineOffset: 1 },
+  '@media (pointer: coarse)': { minHeight: 44 },
+}));
+
 export const NavGroupToggle = styled(ButtonBase)(({ theme }) => ({
   ...theme.typography.caption,
   justifyContent: 'space-between',

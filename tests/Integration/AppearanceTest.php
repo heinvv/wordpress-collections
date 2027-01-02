@@ -108,6 +108,8 @@ final class AppearanceTest extends RestTestCase {
 		$this->assertSame( 'hidden', Appearance::theme()['menuIcons'] );
 		$this->save_theme_and_css_if_sent( array( 'menuGroups' => 'collapsible' ) );
 		$this->assertSame( 'collapsible', Appearance::theme()['menuGroups'] );
+		$this->save_theme_and_css_if_sent( array( 'menuGroups' => 'tabs' ) );
+		$this->assertSame( 'tabs', Appearance::theme()['menuGroups'] );
 		$this->save_theme_and_css_if_sent(
 			array(
 				'sidebarWidth'  => 'wide',
