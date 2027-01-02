@@ -34,7 +34,7 @@ const themesDoc = 'https://github.com/heinvv/wordpress-collections/blob/main/doc
 const corners = { square: __('Square', 'collections-dashboard'), default: _x('Default', 'corners', 'collections-dashboard'), round: __('Round', 'collections-dashboard') } as const;
 const densities = { comfortable: __('Comfortable', 'collections-dashboard'), compact: __('Compact', 'collections-dashboard') } as const;
 const headings = { regular: _x('Regular', 'headings', 'collections-dashboard'), bold: __('Bold', 'collections-dashboard') } as const;
-const sidebarSides = { left: __('Left', 'collections-dashboard'), right: __('Right', 'collections-dashboard') } as const;
+const layoutNames = { 'sidebar-left': __('Left', 'collections-dashboard'), 'sidebar-right': __('Right', 'collections-dashboard'), 'top-bar': __('Top bar', 'collections-dashboard') } as const;
 const styles = { flat: __('Flat, with lines', 'collections-dashboard'), material: __('Material, raised', 'collections-dashboard') } as const;
 const sizes = Object.fromEntries(textSizes.map((value) => [String(value), sprintf(/* translators: %d: a number of pixels */ __('%d px', 'collections-dashboard'), value)])) as Record<string, string>;
 
@@ -224,7 +224,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
 
               <AdminSection title={__('Layout', 'collections-dashboard')} labelId="wpc-layout">
                 <Choices>
-                  <Options label={__('Sidebar', 'collections-dashboard')} value={theme.sidebar} options={sidebarSides} onChange={(sidebar) => change({ sidebar })} />
+                  <Options label={__('Menu', 'collections-dashboard')} value={theme.layout} options={layoutNames} onChange={(layout) => change({ layout })} />
                 </Choices>
               </AdminSection>
 

@@ -26,13 +26,13 @@ describe('cleanThemeSettings', () => {
       textSize: '16',
       headings: 'bold',
       style: 'material',
-      sidebar: 'right',
+      layout: 'top-bar',
       colors: { light: { primary: '#ABCDEF', ink: 'red', unknown: '#000000' }, dark: [], sepia: { ink: '#000000' } },
     });
-    expect(cleaned).toMatchObject({ preset: 'typewriter', font: 'typewriter', textSize: 16, headings: 'bold', style: 'material', sidebar: 'right' });
+    expect(cleaned).toMatchObject({ preset: 'typewriter', font: 'typewriter', textSize: 16, headings: 'bold', style: 'material', layout: 'top-bar' });
     expect(cleaned.colors).toEqual({ light: { primary: '#abcdef' }, dark: {} });
     expect(cleanThemeSettings({ textSize: 20 }).textSize).toBe(16);
-    expect(cleanThemeSettings({ sidebar: 'top' }).sidebar).toBe('left');
+    expect(cleanThemeSettings({ layout: 'bottom-bar' }).layout).toBe('sidebar-left');
   });
 });
 

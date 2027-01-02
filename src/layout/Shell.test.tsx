@@ -51,17 +51,45 @@ describe('Shell', () => {
     expect(sidebar.querySelector('[data-nav-item="setup"]')).not.toBeNull();
   });
 
-  it('puts the sidebar on the right when the look says so', async () => {
-    window.collectionsDashboardTheme = { sidebar: 'right' };
-    api.answer('GET /start', 200, makeStart());
-    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ index: true, element: <PageShowingSite /> }] }]);
-    const { container } = renderWithApp(
+  const renderShellWithLayout = async (layout: string, start = makeStart()) => {
+    window.collectionsDashboardTheme = { layout };
+    api.answer('GET /start', 200, start);
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }, { index: true, element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const rendered = renderWithApp(
       <AppThemeProvider>
         <RouterProvider router={router} />
       </AppThemeProvider>,
     );
     await screen.findByText('Page of Harbour Festival');
+    return rendered;
+  };
+
+  it('puts the sidebar on the right when the look says so', async () => {
+    const { container } = await renderShellWithLayout('sidebar-right');
     expect(container.querySelector('[data-layout="sidebar-right"]')).toHaveStyle({ flexDirection: 'row-reverse' });
+  });
+
+  it('shows the menu as a bar across the top, with a menu per group', async () => {
+    const { container, user } = await renderShellWithLayout(
+      'top-bar',
+      makeStart({
+        canAdminister: true,
+        collections: [
+          { name: 'event', label: 'Events', singular: 'Event', enabled: true, count: 12, canPublish: true },
+          { name: 'product', label: 'Products', singular: 'Product', enabled: true, count: 3, canPublish: true },
+        ],
+      }),
+    );
+    expect(container.querySelector('[data-area="sidebar"]')).toBeNull();
+    const bar = container.querySelector('[data-area="top-bar"]') as HTMLElement;
+    expect(within(bar).getByRole('link', { name: 'Media' })).toHaveAttribute('href', '/media');
+    const collections = within(bar).getByRole('button', { name: 'Collections' });
+    expect(collections).toHaveAttribute('data-current', 'true');
+    await user.click(collections);
+    expect(await screen.findByRole('menuitem', { name: 'Events 12' })).toHaveAttribute('href', '/content/event');
+    await user.keyboard('{Escape}');
+    await user.click(within(bar).getByRole('button', { name: 'Administrator' }));
+    expect(await screen.findByRole('menuitem', { name: 'Setup' })).toHaveAttribute('data-nav-item', 'setup');
   });
 
   it('says what went wrong and tries again', async () => {
