@@ -383,20 +383,35 @@ describe('FormEditor', () => {
   });
 
   describe('the form of one entry', () => {
-    it('shows only the fields the chosen entry gets', async () => {
+    it('shows every field until one entry is found and chosen', async () => {
       const { user } = renderWithApp(<Editor withEntries only={fields.map((field) => field.id).filter((id) => id !== 'acf:story' && id !== 'acf:care')} />);
-      expect(button('All pages')).toHaveAttribute('aria-pressed', 'true');
-      await user.click(button('About us'));
+      expect(screen.getByRole('button', { name: 'Every field' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 
-      expect(button('About us')).toHaveAttribute('aria-pressed', 'true');
+      await user.click(screen.getByRole('button', { name: 'One entry' }));
+      const search = screen.getByRole('combobox', { name: 'Entry to see the form of' });
+      expect(search).toHaveFocus();
+      await user.type(search, 'abo');
+      await user.click(screen.getByRole('option', { name: 'About us' }));
+
       expect(namesIn('Form')).toEqual(['Title', 'Price', 'Country of origin']);
       expect(screen.queryByRole('button', { name: 'Show Care in the form' })).not.toBeInTheDocument();
       const frame = screen.getByRole('region', { name: 'The form of About us' });
       expect(frame).toHaveTextContent('Pages›About usAs it shows in Collections when editing About us');
-      expect(screen.getByText('Not on About us: Story. Pick All pages to arrange every field. The order and labels are the same for all.')).toBeInTheDocument();
+      expect(screen.getByText('Not on About us: Story. Choose Every field to arrange the fields of all pages. The order and labels are the same for all.')).toBeInTheDocument();
 
-      await user.click(button('All pages'));
+      await user.click(screen.getByRole('button', { name: 'Every field' }));
       expect(screen.queryByRole('region', { name: 'The form of About us' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    });
+
+    it('asks for entries as people type when the server searches', async () => {
+      const onSearchEntries = vi.fn();
+      const { user } = renderWithApp(<FormEditor fields={fields} hasAside onChange={() => undefined} entries={[{ id: 1, title: 'Home' }]} onEntry={() => undefined} onSearchEntries={onSearchEntries} />);
+      await user.click(screen.getByRole('button', { name: 'One entry' }));
+      await user.type(screen.getByRole('combobox', { name: 'Entry to see the form of' }), 'sp');
+      expect(onSearchEntries).toHaveBeenLastCalledWith('sp');
+      expect(screen.getByRole('option', { name: 'Home' })).toBeInTheDocument();
     });
   });
 

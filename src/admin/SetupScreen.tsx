@@ -8,13 +8,15 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
-import { adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, type SetupField, type Told } from './adminApi';
+import { adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, useSetupEntrySearch, type SetupField, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { AddressSection } from './AddressSection';
 import { StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
 import { FormEditor } from './FormEditor';
 import { arrange } from './fieldOrder';
+
+const WAIT_BEFORE_SEARCHING_IN_MS = 250;
 
 const collectionInUrl = () => new URLSearchParams(window.location.search).get('collection') ?? '';
 
@@ -33,6 +35,13 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
   const [isDirty, setIsDirty] = useState(false);
   const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
   const entryFields = useSetupEntry(name, entry?.id ?? null);
+  const [entrySearch, setEntrySearch] = useState('');
+  const [entrySearchAskedFor, setEntrySearchAskedFor] = useState('');
+  const foundEntries = useSetupEntrySearch(name, entrySearchAskedFor);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setEntrySearchAskedFor(entrySearch), WAIT_BEFORE_SEARCHING_IN_MS);
+    return () => window.clearTimeout(timer);
+  }, [entrySearch]);
   const save = useAdminChange(() =>
     adminRequest<Told>('PUT', `/admin/setup/${encodeURIComponent(name)}`, {
       enabled: isEnabled,
@@ -105,7 +114,8 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
           hasAside={!collection.data.single}
           showsTabs={hasSeoTab}
           onChange={change}
-          entries={collection.data.entries}
+          entries={entrySearch.trim() === '' ? collection.data.entries : (foundEntries.data ?? [])}
+          onSearchEntries={setEntrySearch}
           collectionLabel={collection.data.label}
           sample={collection.data.sample}
           entry={entry}

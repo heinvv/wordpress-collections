@@ -172,8 +172,6 @@ export const Key = styled('code')(({ theme }) => ({ ...theme.typography.code, wo
 
 export const LiveRegion = styled('div')({ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' });
 
-export const EntryPills = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing(1) }));
-
 export const EntryFrame = styled('section')(({ theme }) => ({
   margin: theme.spacing(3, 3, 0),
   border: `1px solid ${color.lineStrong}`,

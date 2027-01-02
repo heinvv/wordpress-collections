@@ -18,6 +18,8 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Popover from '@mui/material/Popover';
 import Tab from '@mui/material/Tab';
+import ToggleButton from '@mui/material/ToggleButton';
+import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import { __, _n, sprintf } from '@wordpress/i18n';
@@ -43,7 +45,6 @@ import {
   EntryBar,
   EntryFrame,
   EntryFrameTop,
-  EntryPills,
   GroupLine,
   Handle,
   Hidden,
@@ -137,19 +138,19 @@ interface FormEditorProps {
   entries?: Entry[];
   entry?: Entry | null;
   onEntry?: (entry: Entry | null) => void;
+  onSearchEntries?: (text: string) => void;
   only?: string[] | null;
   collectionLabel?: string;
   sample?: SampleRow[];
 }
 
-const ENTRIES_AS_PILLS = 5;
-
-export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entries = [], entry = null, onEntry, only = null, collectionLabel = __('Entries', 'collections-dashboard'), sample = [] }: FormEditorProps) => {
+export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entries = [], entry = null, onEntry, onSearchEntries, only = null, collectionLabel = __('Entries', 'collections-dashboard'), sample = [] }: FormEditorProps) => {
   const [dragged, setDragged] = useState<string | null>(null);
   const [handleHeld, setHandleHeld] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [details, setDetails] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const [view, setView] = useState<'form' | 'list'>('form');
+  const [wantsOneEntry, setWantsOneEntry] = useState(false);
   const [arranging, setArranging] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const [renamingHeading, setRenamingHeading] = useState<string | null>(null);
   const headingToRenameOnceTheMenuIsClosed = useRef<string | null>(null);
@@ -275,7 +276,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
 
   const listed = fields.filter((field) => field.listable && field.inList);
   const listable = fields.filter((field) => field.listable);
-  const pillEntries = entries.slice(0, ENTRIES_AS_PILLS);
+  const showsOneEntry = wantsOneEntry || entry !== null;
   const fieldsNotOnThisEntry = entry ? fields.filter((field) => isShown(field) && !onEntryForm(field)).map(nameInTheApp) : [];
   const hidden = fields.filter((field) => !isShown(field) && onEntryForm(field) && (field.place !== 'seo' || hasTabs));
   const detailed = details && fields.find((field) => field.id === details.id);
@@ -587,31 +588,48 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
       )}
       {view === 'form' && (
         <FormPanel role={hasAside ? 'tabpanel' : undefined} id="wpc-view-form-panel" aria-labelledby={hasAside ? 'wpc-view-form' : undefined}>
-          {onEntry && entries.length > 0 && (
+          {onEntry && (entries.length > 0 || showsOneEntry) && (
             <EntryBar>
-              <EntryPills role="group" aria-label={__('See the form of', 'collections-dashboard')}>
-                <StripName>{__('See the form of', 'collections-dashboard')}</StripName>
-                <Button size="small" variant={entry ? 'outlined' : 'contained'} aria-pressed={!entry} onClick={() => onEntry(null)}>
-                  {sprintf(/* translators: %s: a collection, such as Pages */ __('All %s', 'collections-dashboard'), collectionLabel.toLowerCase())}
-                </Button>
-                {pillEntries.map((option) => (
-                  <Button key={option.id} size="small" variant={entry?.id === option.id ? 'contained' : 'outlined'} aria-pressed={entry?.id === option.id} onClick={() => onEntry(option)}>
-                    {option.title}
-                  </Button>
-                ))}
-                {entries.length > ENTRIES_AS_PILLS && (
-                  <Autocomplete
-                    size="small"
-                    options={entries.slice(ENTRIES_AS_PILLS)}
-                    value={entry && !pillEntries.some((option) => option.id === entry.id) ? entry : null}
-                    onChange={(_event, next) => onEntry(next)}
-                    getOptionLabel={(option) => option.title}
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
-                    renderInput={(params) => <TextField {...params} label={__('Form of another entry', 'collections-dashboard')} />}
-                    sx={{ width: 240, maxWidth: '100%' }}
-                  />
-                )}
-              </EntryPills>
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={showsOneEntry ? 'one' : 'every'}
+                aria-label={__('Which form to show', 'collections-dashboard')}
+                onChange={(_event, next: 'every' | 'one' | null) => {
+                  if (next === 'every') {
+                    setWantsOneEntry(false);
+                    onEntry(null);
+                  }
+                  if (next === 'one') {
+                    setWantsOneEntry(true);
+                  }
+                }}
+              >
+                <ToggleButton value="every">{__('Every field', 'collections-dashboard')}</ToggleButton>
+                <ToggleButton value="one">{__('One entry', 'collections-dashboard')}</ToggleButton>
+              </ToggleButtonGroup>
+              {showsOneEntry && (
+                <Autocomplete
+                  size="small"
+                  options={entry && !entries.some((option) => option.id === entry.id) ? [entry, ...entries] : entries}
+                  value={entry}
+                  onChange={(_event, next) => onEntry(next)}
+                  onInputChange={(_event, text, reason) => reason === 'input' && onSearchEntries?.(text)}
+                  filterOptions={onSearchEntries ? (options) => options : undefined}
+                  getOptionLabel={(option) => option.title}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  noOptionsText={__('No entries found', 'collections-dashboard')}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      autoFocus={!entry}
+                      placeholder={sprintf(/* translators: %s: a collection, such as pages */ __('Find one of the %s to see its form…', 'collections-dashboard'), collectionLabel.toLowerCase())}
+                      slotProps={{ ...params.slotProps, htmlInput: { ...params.slotProps.htmlInput, 'aria-label': __('Entry to see the form of', 'collections-dashboard') } }}
+                    />
+                  )}
+                  sx={{ flex: '1 1 260px', maxWidth: 420 }}
+                />
+              )}
             </EntryBar>
           )}
           {entry ? (
@@ -629,7 +647,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
                 {fieldsNotOnThisEntry.length > 0
                   ? sprintf(
                       /* translators: 1: names of fields, 2: an entry, such as a page, 3: a collection, such as pages */
-                      __('Not on %2$s: %1$s. Pick All %3$s to arrange every field. The order and labels are the same for all.', 'collections-dashboard'),
+                      __('Not on %2$s: %1$s. Choose Every field to arrange the fields of all %3$s. The order and labels are the same for all.', 'collections-dashboard'),
                       fieldsNotOnThisEntry.join(', '),
                       entry.title,
                       collectionLabel.toLowerCase(),
