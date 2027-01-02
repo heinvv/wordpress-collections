@@ -17,7 +17,7 @@ describe('AdminScreens', () => {
   withAdminConfig('permissions');
 
   it('opens Setup', async () => {
-    api.answer('GET /admin/setup', 200, { path: 'data', url: 'https://example.test/data', home: 'https://example.test/', items: [] });
+    api.answer('GET /admin/setup', 200, { path: 'data', url: 'https://example.test/data', home: 'https://example.test/', items: [], menu: [] });
     renderAdmin(<AdminScreens screen="setup" />);
     expect(await heading('Setup')).toBeInTheDocument();
   });

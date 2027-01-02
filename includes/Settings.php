@@ -7,12 +7,49 @@ final class Settings {
 	private const OPTION_NAME = 'wpcollections_settings';
 	public const DEFAULT_PATH = 'data';
 
+	private const MENU_GROUP_LABEL_MAX_LENGTH = 40;
+
 	public function all(): array {
 		$saved = get_option( self::OPTION_NAME, array() );
 		return array(
 			'path'        => is_string( $saved['path'] ?? null ) && '' !== $saved['path'] ? $saved['path'] : self::DEFAULT_PATH,
 			'collections' => is_array( $saved['collections'] ?? null ) ? $saved['collections'] : array(),
+			'menu'        => is_array( $saved['menu'] ?? null ) ? $saved['menu'] : array(),
 		);
+	}
+
+	public function menu_groups(): array {
+		return array_values(
+			array_filter(
+				array_map(
+					static fn( $group ) => is_array( $group ) ? array(
+						'label'       => (string) ( $group['label'] ?? '' ),
+						'collections' => array_values( array_filter( (array) ( $group['collections'] ?? array() ), 'is_string' ) ),
+					) : null,
+					$this->all()['menu']
+				)
+			)
+		);
+	}
+
+	public function save_menu_groups( array $groups, array $known_collections ): void {
+		$already_in_a_group = array();
+		$kept               = array();
+		foreach ( $groups as $group ) {
+			$label = is_array( $group ) ? mb_substr( sanitize_text_field( (string) ( $group['label'] ?? '' ) ), 0, self::MENU_GROUP_LABEL_MAX_LENGTH ) : '';
+			if ( '' === $label ) {
+				continue;
+			}
+			$collections        = array_values( array_diff( array_intersect( array_filter( (array) ( $group['collections'] ?? array() ), 'is_string' ), $known_collections ), $already_in_a_group ) );
+			$already_in_a_group = array_merge( $already_in_a_group, $collections );
+			$kept[]             = array(
+				'label'       => $label,
+				'collections' => array_values( array_unique( $collections ) ),
+			);
+		}
+		$settings         = $this->all();
+		$settings['menu'] = $kept;
+		update_option( self::OPTION_NAME, $settings );
 	}
 
 	public function path(): string {

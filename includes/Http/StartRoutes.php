@@ -54,6 +54,7 @@ final class StartRoutes extends Routes {
 				),
 				$this->detector->collections()
 			),
+			'menu'           => array_values( (array) apply_filters( 'wpcollections_menu', $this->settings->menu_groups(), array_column( $this->detector->collections(), 'name' ) ) ),
 			'singles'        => array_values(
 				array_map(
 					static fn( array $single ) => array_diff_key( $single, array( 'postId' => 1, 'capability' => 1 ) ),

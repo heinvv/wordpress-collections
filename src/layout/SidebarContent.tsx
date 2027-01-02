@@ -14,6 +14,7 @@ import Typography from '@mui/material/Typography';
 import { __ } from '@wordpress/i18n';
 import type { ReactNode } from 'react';
 import { CollectionIcon } from '../components/CollectionIcon';
+import { collectionGroupsOf } from './collectionGroups';
 import { ColorModeMenu } from './ColorModeMenu';
 import { useLocation } from 'react-router';
 import { config } from '../api';
@@ -95,6 +96,8 @@ const Group = ({ name, label, narrow, mayClose, isOpen, onToggle, children }: Gr
   );
 };
 
+const isPageOf = (pathname: string, collection: string) => pathname === `/content/${collection}` || pathname.startsWith(`/content/${collection}/`);
+
 interface RailWidth {
   isNarrow: boolean;
   toggle: () => void;
@@ -142,11 +145,13 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
       </Tooltip>
       {!narrow && <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />}
 
-      <Group {...group('collections', pathname.startsWith('/content/'))} label={__('Collections', 'collections-dashboard')}>
-        {start.collections.map((collection) => (
-          <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<CollectionIcon icon={collection.icon} />} label={collection.label} count={collection.count} narrow={narrow} />
-        ))}
-      </Group>
+      {collectionGroupsOf(start).map((collectionGroup) => (
+        <Group key={collectionGroup.name} {...group(collectionGroup.name, collectionGroup.collections.some((collection) => isPageOf(pathname, collection.name)))} label={collectionGroup.label}>
+          {collectionGroup.collections.map((collection) => (
+            <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<CollectionIcon icon={collection.icon} />} label={collection.label} count={collection.count} narrow={narrow} />
+          ))}
+        </Group>
+      ))}
 
       {start.singles.length > 0 && (
         <Group {...group('singles', pathname.startsWith('/single/'))} label={__('Single entries', 'collections-dashboard')}>

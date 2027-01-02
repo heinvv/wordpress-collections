@@ -38,7 +38,7 @@ final class SettingsTest extends TestCase {
 
 	public function test_broken_saved_settings_fall_back_to_defaults(): void {
 		Functions\when( 'get_option' )->justReturn( array( 'path' => '', 'collections' => 'nonsense' ) );
-		$this->assertSame( array( 'path' => 'data', 'collections' => array() ), ( new Settings() )->all() );
+		$this->assertSame( array( 'path' => 'data', 'collections' => array(), 'menu' => array() ), ( new Settings() )->all() );
 	}
 
 	public function test_field_visibility_uses_the_field_defaults_until_saved(): void {

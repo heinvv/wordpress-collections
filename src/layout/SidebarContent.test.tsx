@@ -43,6 +43,23 @@ describe('SidebarContent', () => {
     expect(container.querySelector('[data-nav-item="note"] svg')).not.toBeNull();
   });
 
+  it('shows the groups the administrator made first, and the other collections under Collections', () => {
+    const { container } = renderSidebar(
+      makeStart({
+        collections: [
+          { name: 'event', label: 'Events', singular: 'Event', enabled: true, count: 12 },
+          { name: 'product', label: 'Products', singular: 'Product', enabled: true, count: 3 },
+        ],
+        menu: [{ label: 'Shop', collections: ['product', 'coupon'] }],
+      }),
+    );
+    const groupNames = [...container.querySelectorAll('[data-nav-group]')].map((group) => group.getAttribute('data-nav-group'));
+    expect(groupNames.slice(0, 2)).toEqual(['own-0', 'collections']);
+    expect(within(container.querySelector<HTMLElement>('[data-nav-group="own-0"]')!).getByText('Shop')).toBeInTheDocument();
+    expect(within(container.querySelector<HTMLElement>('[data-nav-group="own-0"]')!).getByRole('link', { name: 'Products 3' })).toBeInTheDocument();
+    expect(within(container.querySelector<HTMLElement>('[data-nav-group="collections"]')!).getByRole('link', { name: 'Events 12' })).toBeInTheDocument();
+  });
+
   it('shows the site icon, with its own version for dark mode', () => {
     const { container } = renderSidebar(makeStart({ icon: '/light.png', iconDark: '/dark.png' }));
     expect(container.querySelector('img[data-mode="light"]')).toHaveAttribute('src', '/light.png');
