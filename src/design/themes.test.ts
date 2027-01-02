@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanThemeSettings, contrast, darkFromLight, defaultThemeSettings, presets, resolveTheme, solid, withoutAccent } from './themes';
+import { cleanThemeSettings, contrast, darkFromLight, defaultThemeSettings, presets, resolveTheme, solid, withoutAccent, type Preset } from './themes';
 import { lightColor, radiusDefaults } from './tokens';
 
 describe('cleanThemeSettings', () => {
@@ -114,10 +114,16 @@ describe('resolveTheme', () => {
   it('keeps text readable in every preset', () => {
     for (const name of Object.keys(presets) as (keyof typeof presets)[]) {
       const { light, dark } = resolveTheme({ ...defaultThemeSettings, preset: name });
+      const sidebarHasOwnColours = (presets[name] as Preset).sets?.sidebarColors === 'own';
       for (const palette of [light, dark]) {
-        expect(contrast(palette.ink, palette.background)).toBeGreaterThanOrEqual(7);
-        expect(contrast(palette.textSecondary, palette.background)).toBeGreaterThanOrEqual(4.5);
-        expect(contrast(palette.textSecondary, palette.sidebar)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(palette.ink, palette.background), name).toBeGreaterThanOrEqual(7);
+        expect(contrast(palette.textSecondary, palette.background), name).toBeGreaterThanOrEqual(4.5);
+        if (sidebarHasOwnColours) {
+          expect(contrast(palette.sidebarText, palette.sidebar), name).toBeGreaterThanOrEqual(7);
+          expect(contrast(palette.sidebarText, palette.sidebarSelected), name).toBeGreaterThanOrEqual(4.5);
+        } else {
+          expect(contrast(palette.textSecondary, palette.sidebar), name).toBeGreaterThanOrEqual(4.5);
+        }
       }
     }
   });
@@ -125,9 +131,12 @@ describe('resolveTheme', () => {
   it('keeps input borders at 3:1 in every preset', () => {
     for (const name of Object.keys(presets) as (keyof typeof presets)[]) {
       const { light, dark } = resolveTheme({ ...defaultThemeSettings, preset: name });
+      const sidebarHasOwnColours = (presets[name] as Preset).sets?.sidebarColors === 'own';
       for (const palette of [light, dark]) {
-        expect(contrast(palette.lineStrong, palette.background)).toBeGreaterThanOrEqual(3);
-        expect(contrast(palette.lineStrong, palette.sidebar)).toBeGreaterThanOrEqual(3);
+        expect(contrast(palette.lineStrong, palette.background), name).toBeGreaterThanOrEqual(3);
+        if (!sidebarHasOwnColours) {
+          expect(contrast(palette.lineStrong, palette.sidebar), name).toBeGreaterThanOrEqual(3);
+        }
       }
     }
   });

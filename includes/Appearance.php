@@ -10,7 +10,7 @@ final class Appearance {
 
 	private const LOGIN_TEXT_MAX_LENGTH = 200;
 
-	public const PRESETS    = array( 'repository', 'paper', 'slate', 'contrast', 'compact', 'ocean', 'typewriter', 'material' );
+	public const PRESETS    = array( 'repository', 'paper', 'slate', 'contrast', 'compact', 'ocean', 'typewriter', 'material', 'night', 'signal', 'terracotta', 'playground', 'broadsheet', 'ledger' );
 	public const CORNERS    = array( 'square', 'default', 'round' );
 	public const DENSITY    = array( 'comfortable', 'compact' );
 	public const FONTS      = array( 'geist', 'system', 'humanist', 'serif', 'typewriter', 'roboto' );
@@ -40,6 +40,12 @@ final class Appearance {
 			'ocean'      => array( __( 'Ocean', 'collections-dashboard' ), __( 'Blue from top to bottom: sky-blue surfaces, deep blue buttons.', 'collections-dashboard' ), 'round', 'comfortable', ...$geist_flat_regular ),
 			'typewriter' => array( __( 'Typewriter', 'collections-dashboard' ), __( 'Courier on cream paper, ink-black lines and square corners.', 'collections-dashboard' ), 'square', 'comfortable', 'typewriter', 'flat', 'bold' ),
 			'material'   => array( __( 'Material', 'collections-dashboard' ), __( 'The MUI look: Roboto, blue, raised cards and buttons in capitals.', 'collections-dashboard' ), 'default', 'comfortable', 'roboto', 'material', 'regular' ),
+			'night'      => array( __( 'Night shift', 'collections-dashboard' ), __( 'A near-black sidebar beside a white page, with electric blue.', 'collections-dashboard' ), 'default', 'comfortable', ...$geist_flat_regular ),
+			'signal'     => array( __( 'Signal', 'collections-dashboard' ), __( 'Bold violet from top to bottom, round corners and a bar across the top.', 'collections-dashboard' ), 'round', 'comfortable', 'geist', 'flat', 'bold' ),
+			'terracotta' => array( __( 'Terracotta', 'collections-dashboard' ), __( 'Cream paper, a sand sidebar and clay buttons. Warm and calm.', 'collections-dashboard' ), 'round', 'comfortable', 'humanist', 'flat', 'regular' ),
+			'playground' => array( __( 'Playground', 'collections-dashboard' ), __( 'Mint and raspberry, very round, with the icon rail and a tab bar on phones.', 'collections-dashboard' ), 'round', 'comfortable', 'humanist', 'flat', 'bold' ),
+			'broadsheet' => array( __( 'Broadsheet', 'collections-dashboard' ), __( 'Serif headings, black on white, square corners and one newspaper red.', 'collections-dashboard' ), 'square', 'comfortable', 'serif', 'flat', 'bold' ),
+			'ledger'     => array( __( 'Ledger', 'collections-dashboard' ), __( 'Small type, tight rows, square corners and the icon rail: as many entries as fit.', 'collections-dashboard' ), 'square', 'compact', 'system', 'flat', 'regular' ),
 		);
 	}
 

@@ -62,6 +62,8 @@ export interface Preset {
   light: Partial<Palette>;
   dark: Partial<Palette>;
   suggests: Pick<ThemeSettings, 'corners' | 'density' | 'font' | 'style' | 'headings'>;
+  sets?: Partial<Pick<ThemeSettings, 'layout' | 'phoneMenu' | 'menuGroups' | 'header' | 'sidebarColors'>>;
+  derivesShades?: boolean;
 }
 
 const plain = { font: 'geist', style: 'flat', headings: 'regular' } as const;
@@ -174,6 +176,60 @@ export const presets = {
       primary: '#90caf9', primaryHover: '#b3dafb', primaryText: '#0d1b2a',
     },
     suggests: { font: 'roboto', style: 'material', headings: 'regular', corners: 'default', density: 'comfortable' },
+  },
+  night: {
+    label: __('Night shift', 'collections-dashboard'),
+    description: __('A near-black sidebar beside a white page, with electric blue.', 'collections-dashboard'),
+    light: { background: '#ffffff', ink: '#16181d', textSecondary: '#5d6370', line: 'rgba(22, 24, 29, 0.12)', sidebar: '#16181d', sidebarText: '#f2f3f5', sidebarSelected: '#2a2e37', primary: '#2f6bff' },
+    dark: { background: '#0e1014', ink: '#eceef2', textSecondary: '#9aa1ad', line: 'rgba(255, 255, 255, 0.1)', sidebar: '#07080b', sidebarText: '#eceef2', sidebarSelected: '#1f232b', primary: '#6b95ff' },
+    suggests: { ...plain, corners: 'default', density: 'comfortable' },
+    sets: { layout: 'sidebar-left', sidebarColors: 'own', menuGroups: 'open' },
+    derivesShades: true,
+  },
+  signal: {
+    label: __('Signal', 'collections-dashboard'),
+    description: __('Bold violet from top to bottom, round corners and a bar across the top.', 'collections-dashboard'),
+    light: { background: '#f7f5ff', ink: '#1d1640', textSecondary: '#5a5478', line: 'rgba(69, 39, 214, 0.14)', sidebar: '#4a2ad8', sidebarText: '#ffffff', sidebarSelected: '#2f1896', primary: '#5b3df5' },
+    dark: { background: '#120d2b', ink: '#ece9ff', textSecondary: '#a9a2d6', line: 'rgba(180, 165, 255, 0.16)', sidebar: '#2a1d7a', sidebarText: '#ffffff', sidebarSelected: '#3a2a9e', primary: '#9b87ff' },
+    suggests: { font: 'geist', style: 'flat', headings: 'bold', corners: 'round', density: 'comfortable' },
+    sets: { layout: 'top-bar', sidebarColors: 'own', menuGroups: 'open' },
+    derivesShades: true,
+  },
+  terracotta: {
+    label: __('Terracotta', 'collections-dashboard'),
+    description: __('Cream paper, a sand sidebar and clay buttons. Warm and calm.', 'collections-dashboard'),
+    light: { background: '#fbf6ef', ink: '#2e221a', textSecondary: '#6e5b4d', line: 'rgba(110, 80, 55, 0.16)', sidebar: '#f1e5d6', primary: '#a64b25' },
+    dark: { background: '#1a140f', ink: '#f3e9de', textSecondary: '#bba898', line: 'rgba(243, 233, 222, 0.14)', sidebar: '#14100c', primary: '#e08a5f' },
+    suggests: { font: 'humanist', style: 'flat', headings: 'regular', corners: 'round', density: 'comfortable' },
+    sets: { layout: 'sidebar-left', sidebarColors: 'page', menuGroups: 'collapsible' },
+    derivesShades: true,
+  },
+  playground: {
+    label: __('Playground', 'collections-dashboard'),
+    description: __('Mint and raspberry, very round, with the icon rail and a tab bar on phones.', 'collections-dashboard'),
+    light: { background: '#fbfffd', ink: '#13261e', textSecondary: '#4d6358', line: 'rgba(19, 38, 30, 0.12)', sidebar: '#dff5ea', sidebarText: '#0f3d2b', sidebarSelected: '#f9d3e2', primary: '#c72a66' },
+    dark: { background: '#0d1713', ink: '#e6f5ee', textSecondary: '#9cb8ab', line: 'rgba(230, 245, 238, 0.12)', sidebar: '#0f241b', sidebarText: '#e6f5ee', sidebarSelected: '#5a1f38', primary: '#ff7aa8' },
+    suggests: { font: 'humanist', style: 'flat', headings: 'bold', corners: 'round', density: 'comfortable' },
+    sets: { layout: 'icon-rail', phoneMenu: 'tab-bar', sidebarColors: 'own', menuGroups: 'open' },
+    derivesShades: true,
+  },
+  broadsheet: {
+    label: __('Broadsheet', 'collections-dashboard'),
+    description: __('Serif headings, black on white, square corners and one newspaper red.', 'collections-dashboard'),
+    light: { background: '#ffffff', ink: '#111111', textSecondary: '#555555', line: 'rgba(17, 17, 17, 0.28)', sidebar: '#ffffff', primary: '#c8102e' },
+    dark: { background: '#121212', ink: '#f2f2f2', textSecondary: '#b3b3b3', line: 'rgba(242, 242, 242, 0.28)', sidebar: '#121212', primary: '#ff5a6e' },
+    suggests: { font: 'serif', style: 'flat', headings: 'bold', corners: 'square', density: 'comfortable' },
+    sets: { layout: 'top-bar', sidebarColors: 'page', header: 'line', menuGroups: 'open' },
+    derivesShades: true,
+  },
+  ledger: {
+    label: __('Ledger', 'collections-dashboard'),
+    description: __('Small type, tight rows, square corners and the icon rail: as many entries as fit.', 'collections-dashboard'),
+    light: { background: '#fafaf9', ink: '#1f1f1d', textSecondary: '#5c5c57', line: 'rgba(31, 31, 29, 0.12)', sidebar: '#f0f0ee', primary: '#0f7b4f' },
+    dark: { background: '#121211', ink: '#ececea', textSecondary: '#a3a39e', line: 'rgba(236, 236, 234, 0.12)', sidebar: '#1a1a18', primary: '#4fc08d' },
+    suggests: { font: 'system', style: 'flat', headings: 'regular', corners: 'square', density: 'compact' },
+    sets: { layout: 'icon-rail', sidebarColors: 'page', menuGroups: 'collapsible' },
+    derivesShades: true,
   },
 } satisfies Record<string, Preset>;
 
@@ -333,8 +389,9 @@ const withSidebarFollowingThePage = (palette: Palette, given: Partial<Palette>):
 
 export const resolveTheme = (settings: ThemeSettings): ResolvedTheme => {
   const preset: Preset = presets[settings.preset];
+  const presetPalette = (base: Palette, presetColours: Partial<Palette>) => (preset.derivesShades ? withDerivedColors(base, presetColours) : { ...base, ...presetColours });
   const paletteOf = (base: Palette, presetColours: Partial<Palette>, own: Partial<Palette>) =>
-    withSidebarFollowingThePage(withDerivedColors(withAccent({ ...base, ...presetColours }, settings.accent), own), { ...presetColours, ...own });
+    withSidebarFollowingThePage(withDerivedColors(withAccent(presetPalette(base, presetColours), settings.accent), own), { ...presetColours, ...own });
   return {
     light: paletteOf(lightColor, preset.light, settings.colors.light),
     dark: paletteOf(darkColor, preset.dark, settings.colors.dark),
