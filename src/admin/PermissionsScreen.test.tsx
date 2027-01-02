@@ -78,10 +78,9 @@ describe('PermissionsScreen', () => {
 
     it('marks roles changed from the default and puts them back', async () => {
       const roles = makePermissions().roles.map((role) => ({ ...role, byDefault: role.name === 'author' ? ('collections' as const) : ('none' as const) }));
-      const { user } = await open(makePermissions({ roles, guideUrl: 'https://example.test/guide' }));
+      const { user } = await open(makePermissions({ roles }));
       const table = within(region('Roles'));
       expect(table.getAllByText('Changed')).toHaveLength(2);
-      expect(table.getByRole('link', { name: 'Open the setup guide' })).toHaveAttribute('href', 'https://example.test/guide');
 
       await user.click(table.getByRole('button', { name: 'Back to the default' }));
 

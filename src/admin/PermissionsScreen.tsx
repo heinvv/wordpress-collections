@@ -127,7 +127,6 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
             {__('Back to the default', 'collections-dashboard')}
           </Button>
         )}
-        {overview.guideUrl && <a href={overview.guideUrl}>{__('Open the setup guide', 'collections-dashboard')}</a>}
       </Row>
       {canChange && <AddRole roles={overview.roles} />}
     </AdminSection>

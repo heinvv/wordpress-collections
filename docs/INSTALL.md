@@ -8,7 +8,7 @@ You need a WordPress website with WordPress 6.5 or later and PHP 8.0 or later, a
 2. In the WordPress admin, go to Plugins, Add New, Upload Plugin, and choose the zip file.
 3. Choose Install Now, then Activate.
 
-On a new site, activating the plugin opens a setup guide: who works in Collections, which content is in it, and its address. You can leave it and finish it later from the Collections pages in wp-admin.
+Activating the plugin changes no role. Choose who works in Collections under **Collections → Permissions**, and which content it shows and its address under **Collections → Setup**.
 
 ## Open it
 
