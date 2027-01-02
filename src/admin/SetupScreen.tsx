@@ -15,6 +15,7 @@ import { StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
 import { FormEditor } from './FormEditor';
 import { IconPicker } from './IconPicker';
+import { MenuGroupsSection } from './MenuGroupsSection';
 import { arrange } from './fieldOrder';
 
 const collectionInUrl = () => new URLSearchParams(window.location.search).get('collection') ?? '';
@@ -149,6 +150,7 @@ export const SetupScreen = () => {
       title={__('Setup', 'collections-dashboard')}
     >
       <AddressSection overview={setup.data} />
+      <MenuGroupsSection menu={setup.data.menu ?? []} items={items} />
       <div>
         <Typography variant="h2" component="h2">
           {__('Forms and lists', 'collections-dashboard')}

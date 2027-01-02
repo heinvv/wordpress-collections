@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { request } from '../api';
+import type { MenuGroupSetting } from '../types';
 import type { ThemeSettings } from '../design/themes';
 import type { SignInSettings } from '../sign-in/signInConfig';
 
@@ -31,6 +32,7 @@ export interface SetupOverview {
   url: string;
   home: string;
   items: SetupItem[];
+  menu: MenuGroupSetting[];
 }
 
 export type Place = 'main' | 'aside' | 'seo';

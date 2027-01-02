@@ -18,6 +18,7 @@ const overview: SetupOverview = {
     { name: 'event', label: 'Events', enabled: true, single: false },
     { name: 'settings', label: 'Settings', enabled: false, single: true },
   ],
+  menu: [],
 };
 
 const makeCollection = (overrides: Partial<SetupCollection> = {}): SetupCollection => ({
