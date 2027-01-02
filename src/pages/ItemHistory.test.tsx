@@ -11,7 +11,7 @@ const lines = () => screen.getAllByRole('listitem').map((item) => item.querySele
 describe('ItemHistory', () => {
   it('says changes will show up when there are none yet', () => {
     renderWithApp(<ItemHistory history={[]} />);
-    expect(screen.getByText('Changes made here will show up in this list.')).toBeInTheDocument();
+    expect(screen.getByText('No changes yet.')).toBeInTheDocument();
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 

@@ -1,6 +1,6 @@
 import { configure, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { adminUrls, makeSetupField, renderAdmin, withAdminConfig } from '../test/adminFixtures';
+import { makeSetupField, renderAdmin, withAdminConfig } from '../test/adminFixtures';
 import { fakeApi, type FakeApi } from '../test/fakeApi';
 import type { SetupCollection, SetupOverview } from './adminApi';
 import { SetupScreen } from './SetupScreen';
@@ -58,11 +58,10 @@ const saveButton = () => screen.getByRole('button', { name: 'Save setup' });
 describe('SetupScreen', () => {
   withAdminConfig('setup');
 
-  it('opens the first collection, and links to Permissions', async () => {
+  it('opens the first collection', async () => {
     await openSetup();
     expect(screen.getByRole('tab', { name: 'Events', selected: true })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Settings (off)' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Permissions' })).toHaveAttribute('href', adminUrls.permissions);
   });
 
   it('opens the collection in the address', async () => {

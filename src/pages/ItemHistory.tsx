@@ -29,7 +29,7 @@ export const ItemHistory = ({ history }: { history: HistoryLine[] }) => {
       </Typography>
       {history.length === 0 ? (
         <Typography variant="body2" color="textSecondary">
-          {__('Changes made here will show up in this list.', 'collections-dashboard')}
+          {__('No changes yet.', 'collections-dashboard')}
         </Typography>
       ) : (
         <HistoryList>

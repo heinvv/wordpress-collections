@@ -144,7 +144,6 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
               <AdminSection
                 title={__('Template', 'collections-dashboard')}
                 labelId="wpc-theme"
-                text={__('Sets the colours, font and shape together. Change any of them below; the text size, logo and custom CSS stay.', 'collections-dashboard')}
                 aside={
                   <Button size="small" variant="text" onClick={() => setTheme(themeWithAccentAsColours(undefined))}>
                     {__('Default look', 'collections-dashboard')}
@@ -154,7 +153,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
                 <TemplateGallery presets={state.presets} theme={theme} onChoose={setTheme} />
               </AdminSection>
 
-              <AdminSection title={__('Your templates', 'collections-dashboard')} labelId="wpc-templates" text={__('Keep the look you made under a name, or bring one from another site as a file.', 'collections-dashboard')}>
+              <AdminSection title={__('Your templates', 'collections-dashboard')} labelId="wpc-templates">
                 {state.templates.length > 0 && (
                   <SavedList>
                     {state.templates.map((template) => (
@@ -204,16 +203,13 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
                 </Row>
               </AdminSection>
 
-              <AdminSection title={__('Colours', 'collections-dashboard')} labelId="wpc-colours" text={__('Six colours set the look; the shades in between follow them. Light and dark mode each have their own.', 'collections-dashboard')}>
+              <AdminSection title={__('Colours', 'collections-dashboard')} labelId="wpc-colours">
                 <ColorEditor theme={theme} mode={previewMode ?? 'light'} onMode={setPreviewMode} onChange={(colors) => change({ colors })} />
               </AdminSection>
 
               <AdminSection title={__('Type and shape', 'collections-dashboard')} labelId="wpc-type">
                 <Choices>
                   <Options label={__('Font', 'collections-dashboard')} value={theme.font} options={fontNames} onChange={(font) => change({ font })} render={(font, label) => <FontName family={fontFamilies[font]}>{label}</FontName>} />
-                  <Typography variant="body2" color="textSecondary">
-                    {__('None of these is downloaded: Geist comes with Collections, the others are on people’s computers, or one like it is.', 'collections-dashboard')}
-                  </Typography>
                   <Options label={__('Text size', 'collections-dashboard')} value={String(theme.textSize)} options={sizes} onChange={(value) => change({ textSize: Number(value) as ThemeSettings['textSize'] })} />
                   <Options label={__('Headings', 'collections-dashboard')} value={theme.headings} options={headings} onChange={(value) => change({ headings: value })} />
                   <Options label={__('Corners', 'collections-dashboard')} value={theme.corners} options={corners} onChange={(value) => change({ corners: value })} />
@@ -245,7 +241,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
             </>
           )}
           {tab === 'places' && (
-            <AdminSection title={__('Places in the app', 'collections-dashboard')} labelId="wpc-places" text={__('Put a short text, a link or a picture in a place in the app, such as a support line at the bottom of every screen. No code needed. The preview shows it once you save.', 'collections-dashboard')}>
+            <AdminSection title={__('Places in the app', 'collections-dashboard')} labelId="wpc-places">
               <PlacesEditor content={slotContent} logo={slotContentLogo} onChange={(next, logo) => (setSlotContent(next), setSlotContentLogo(logo))} />
             </AdminSection>
           )}
@@ -254,12 +250,9 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
               title={__('Custom CSS', 'collections-dashboard')}
               labelId="wpc-css"
               text={
-                <>
-                  {__('Added after the app’s own styles. Every colour and corner is a CSS variable; set them under', 'collections-dashboard')} <code>[data-color-scheme="dark"]</code> {__('for dark mode.', 'collections-dashboard')}{' '}
-                  <Link href={themesDoc} target="_blank" rel="noreferrer">
-                    {__('How to change the look, with examples', 'collections-dashboard')}
-                  </Link>
-                </>
+                <Link href={themesDoc} target="_blank" rel="noreferrer">
+                  {__('How to change the look, with examples', 'collections-dashboard')}
+                </Link>
               }
             >
               {state.canEditCss ? (
@@ -312,7 +305,7 @@ export const AppearanceScreen = () => {
     return <Loading />;
   }
   return (
-    <AdminScreen title={__('Appearance', 'collections-dashboard')} intro={__('How Collections looks for everyone who signs in. The preview changes while you choose; others see it once you save.', 'collections-dashboard')}>
+    <AdminScreen title={__('Appearance', 'collections-dashboard')}>
       {appearance.data.changedByCode && (
         <Alert severity="info">{__('Code on this site changes the theme with the wpcollections_theme filter, so the app may look different from what is chosen here.', 'collections-dashboard')}</Alert>
       )}

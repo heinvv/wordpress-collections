@@ -63,7 +63,7 @@ const RoleForm = ({ name, role }: { name: string; role: RoleDetail }) => {
         labelId="wpc-capabilities"
         text={
           role.everything
-            ? __('Data managers may change everything in Collections now, whatever these permissions. Once you save a change here, they may only do what is ticked, in Collections and in WordPress. Collections that come with their own WordPress permissions, such as shop products, then follow those too.', 'collections-dashboard')
+            ? __('Data managers may change everything now. Once you save, they may only do what is ticked.', 'collections-dashboard')
             : undefined
         }
       >
@@ -89,7 +89,7 @@ const RoleForm = ({ name, role }: { name: string; role: RoleDetail }) => {
         ))}
       </AdminSection>
       {role.isDataManager && !role.everything && (
-        <AdminSection title={__('Back to everything', 'collections-dashboard')} labelId="wpc-everything" text={__('Data managers may change everything in Collections again, and these permissions are taken away from the role.', 'collections-dashboard')}>
+        <AdminSection title={__('Back to everything', 'collections-dashboard')} labelId="wpc-everything">
           <Actions>
             <Button variant="outlined" disabled={doEverything.isPending} onClick={() => doEverything.mutate(undefined, { onSuccess: (answer) => tell(answer.message), onError: tellProblem })}>
               {__('Let data managers change everything', 'collections-dashboard')}
@@ -140,7 +140,6 @@ export const RoleScreen = ({ name }: { name: string }) => {
     <AdminScreen
       title={sprintf(/* translators: %s: a role */ __('%s: what this role may do', 'collections-dashboard'), role.data.label)}
       before={back}
-      intro={__('These are the WordPress permissions of the role, so they count in WordPress itself too. Other permissions of the role stay as they are.', 'collections-dashboard')}
     >
       <RoleForm name={name} role={role.data} />
     </AdminScreen>
