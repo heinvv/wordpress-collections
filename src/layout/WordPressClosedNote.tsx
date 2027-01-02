@@ -21,7 +21,7 @@ export const WordPressClosedNote = () => {
           {__('Your work is here now', 'collections-dashboard')}
         </Typography>
         <Typography variant="body2" color="textSecondary">
-          {__('Your website’s content is managed in Collections, so wp-admin is closed for your role. What you may do stays the same. Ask an administrator if you need wp-admin back.', 'collections-dashboard')}
+          {__('wp-admin is closed for your role. Ask an administrator if you need it back.', 'collections-dashboard')}
         </Typography>
       </NoteText>
       <Button variant="outlined" onClick={markAsSeen}>

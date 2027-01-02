@@ -67,7 +67,6 @@ const RolesSection = ({ overview }: { overview: PermissionsOverview }) => {
     <AdminSection
       title={__('Roles', 'collections-dashboard')}
       labelId="wpc-roles"
-      text={__('Where people with each role work. Without WP-Admin, they have no WordPress dashboard, no toolbar and no application passwords; open it for one person on their profile. With no access to Collections, they keep WP-Admin as it is and cannot sign in to Collections. Administrators always keep WP-Admin.', 'collections-dashboard')}
     >
       <TableFrame>
         <Table size="small" aria-labelledby="wpc-roles">
@@ -183,7 +182,6 @@ const CompareRoles = ({ overview }: { overview: PermissionsOverview }) => {
     <AdminSection
       title={__('What each role may do', 'collections-dashboard')}
       labelId="wpc-compare"
-      text={__('These are WordPress permissions, so they count in WordPress itself too. Choose a role to change them.', 'collections-dashboard')}
     >
       <TableFrame>
         <Table size="small" aria-labelledby="wpc-compare">
@@ -242,14 +240,7 @@ const PeopleSection = ({ people, dataManager, canChangeRoles }: { people: Person
     <AdminSection
       title={__('Data managers', 'collections-dashboard')}
       labelId="wpc-people"
-      text={
-        <>
-          {dataManager?.everything === false
-            ? __('Data managers may do what their role allows in Collections, whatever their own role. The WordPress dashboard is closed for them.', 'collections-dashboard')
-            : __('Data managers may change every entry in Collections, whatever their own role. The WordPress dashboard is closed for them.', 'collections-dashboard')}{' '}
-          {dataManager && canChangeRoles && <a href={roleUrl(dataManager.name)}>{__('What data managers may do', 'collections-dashboard')}</a>}
-        </>
-      }
+      text={dataManager && canChangeRoles && <a href={roleUrl(dataManager.name)}>{__('What data managers may do', 'collections-dashboard')}</a>}
     >
       <TableFrame>
         <Table size="small" aria-labelledby="wpc-people">
@@ -305,7 +296,7 @@ const GiveAccessSection = ({ overview }: { overview: PermissionsOverview }) => {
   const connect = useAdminChange((user: number) => adminRequest<Told>('POST', '/admin/people', { user }));
   const invite = useAdminChange(() => adminRequest<Told>('POST', '/admin/invitations', { name, email }));
   return (
-    <AdminSection title={__('Give access', 'collections-dashboard')} labelId="wpc-access" text={__('Data manager is added next to someone’s own role. They lose the dashboard, not their role.', 'collections-dashboard')}>
+    <AdminSection title={__('Give access', 'collections-dashboard')} labelId="wpc-access">
       <Row
         as="form"
         onSubmit={(event: FormEvent) => {
@@ -366,24 +357,11 @@ export const PermissionsScreen = () => {
   return (
     <AdminScreen
       title={__('Permissions & Login', 'collections-dashboard')}
-      intro={
-        <>
-          {/* translators: followed by the address of Collections */ __('Everyone in a role that uses Collections works at', 'collections-dashboard')} <a href={overview.url}>{overview.address}</a>.{' '}
-          {__('What they may change follows their role. Administrators always have access.', 'collections-dashboard')}{' '}
-          {/* translators: followed by a link to the Setup page */ __('Which collections and fields they see, and the address, are set up under', 'collections-dashboard')}{' '}
-          <a href={adminConfig.urls?.setup}>{__('Setup', 'collections-dashboard')}</a>.
-        </>
-      }
     >
       <RolesSection overview={overview} />
       <CompareRoles overview={overview} />
       <PeopleSection people={overview.people} dataManager={overview.roles.find((role) => role.fixed)} canChangeRoles={overview.canChangeRoles} />
       <GiveAccessSection overview={overview} />
-      <AdminSection
-        title={__('Login', 'collections-dashboard')}
-        labelId="wpc-login"
-        text={__('People sign in on the sign-in page of Collections, or on the WordPress login page if that page is switched off. Those without WP-Admin are sent to Collections afterwards, never to the dashboard.', 'collections-dashboard')}
-      />
     </AdminScreen>
   );
 };
