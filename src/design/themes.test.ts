@@ -28,9 +28,10 @@ describe('cleanThemeSettings', () => {
       style: 'material',
       layout: 'top-bar',
       phoneMenu: 'tab-bar',
+      menuIcons: 'hidden',
       colors: { light: { primary: '#ABCDEF', ink: 'red', unknown: '#000000' }, dark: [], sepia: { ink: '#000000' } },
     });
-    expect(cleaned).toMatchObject({ preset: 'typewriter', font: 'typewriter', textSize: 16, headings: 'bold', style: 'material', layout: 'top-bar', phoneMenu: 'tab-bar' });
+    expect(cleaned).toMatchObject({ preset: 'typewriter', font: 'typewriter', textSize: 16, headings: 'bold', style: 'material', layout: 'top-bar', phoneMenu: 'tab-bar', menuIcons: 'hidden' });
     expect(cleaned.colors).toEqual({ light: { primary: '#abcdef' }, dark: {} });
     expect(cleanThemeSettings({ textSize: 20 }).textSize).toBe(16);
     expect(cleanThemeSettings({ layout: 'bottom-bar' }).layout).toBe('sidebar-left');

@@ -1,5 +1,4 @@
 import ArticleIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import FolderIcon from '@mui/icons-material/FolderOutlined';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import OpenIcon from '@mui/icons-material/OpenInNewOutlined';
@@ -11,8 +10,10 @@ import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { __ } from '@wordpress/i18n';
 import type { ReactNode } from 'react';
+import { CollectionIcon } from '../components/CollectionIcon';
 import { ColorModeMenu } from './ColorModeMenu';
 import { config } from '../api';
+import { useShownThemeSettings } from '../design/shownThemeSettings';
 import { SidebarBottomArea, SidebarTopArea, Slot } from './Slot';
 import { Version } from './Version';
 import type { StartData } from '../types';
@@ -39,7 +40,7 @@ const Item = ({ name, to, icon, label, count }: ItemProps) => (
 );
 
 export const SidebarContent = ({ start }: { start: StartData }) => (
-  <Sidebar aria-label={__('Content', 'collections-dashboard')}>
+  <Sidebar aria-label={__('Content', 'collections-dashboard')} data-icons={useShownThemeSettings().menuIcons}>
     <Tooltip title={__('Open the website', 'collections-dashboard')}>
       <SiteLink href={start.siteUrl} target="_blank" rel="noreferrer" data-area="site">
         <SiteMark aria-hidden>
@@ -68,7 +69,7 @@ export const SidebarContent = ({ start }: { start: StartData }) => (
     <NavGroup data-nav-group="collections">
       <NavLabel>{__('Collections', 'collections-dashboard')}</NavLabel>
       {start.collections.map((collection) => (
-        <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<FolderIcon />} label={collection.label} count={collection.count} />
+        <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<CollectionIcon icon={collection.icon} />} label={collection.label} count={collection.count} />
       ))}
     </NavGroup>
 

@@ -31,6 +31,10 @@ final class Settings {
 		return (bool) ( $this->all()['collections'][ $collection ]['seo'] ?? true );
 	}
 
+	public function collection_icon( string $collection ): string {
+		return (string) ( $this->all()['collections'][ $collection ]['icon'] ?? '' );
+	}
+
 	public function field_visibility( string $collection, string $field_id, bool $default_form, bool $default_list ): array {
 		$saved = $this->all()['collections'][ $collection ]['fields'][ $field_id ] ?? array();
 		return array(
@@ -101,13 +105,15 @@ final class Settings {
 		update_option( self::OPTION_NAME, $settings );
 	}
 
-	public function save_collection( string $collection, bool $enabled, array $fields, array $order = array(), ?bool $seo = null ): void {
+	public function save_collection( string $collection, bool $enabled, array $fields, array $order = array(), ?bool $seo = null, ?string $icon = null ): void {
 		$settings                               = $this->all();
 		$seo_tab_as_sent_or_as_it_was           = $seo ?? $settings['collections'][ $collection ]['seo'] ?? null;
+		$icon_as_sent_or_as_it_was              = $icon ?? $settings['collections'][ $collection ]['icon'] ?? null;
 		$settings['collections'][ $collection ] = array_filter(
 			array(
 				'enabled' => $enabled,
 				'seo'     => $seo_tab_as_sent_or_as_it_was,
+				'icon'    => '' === $icon_as_sent_or_as_it_was ? null : $icon_as_sent_or_as_it_was,
 				'order'   => array_values( array_unique( array_filter( $order, 'is_string' ) ) ),
 				'fields'  => array_map(
 					static fn( $choice ) => array(

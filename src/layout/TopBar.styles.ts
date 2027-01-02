@@ -53,8 +53,9 @@ export const BarGroupButton = styled(Button)(({ theme }) => ({
 export const BarMenuItem = styled(MenuItem)(({ theme }) => ({
   gap: theme.spacing(1.5),
   minWidth: 200,
-  '& svg': { fontSize: 18, color: color.textSecondary },
+  '& svg, & .wpc-icon': { fontSize: 18, color: color.textSecondary },
   '&.active': { backgroundColor: theme.vars.palette.surface.selected, fontWeight: 500 },
+  '[data-icons="hidden"] > & > :is(svg, .wpc-icon):first-child': { display: 'none' },
 })) as typeof MenuItem;
 
 export const BarPerson = styled('div')(({ theme }) => ({

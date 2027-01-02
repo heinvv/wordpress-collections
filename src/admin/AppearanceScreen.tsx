@@ -34,6 +34,7 @@ const themesDoc = 'https://github.com/heinvv/wordpress-collections/blob/main/doc
 const corners = { square: __('Square', 'collections-dashboard'), default: _x('Default', 'corners', 'collections-dashboard'), round: __('Round', 'collections-dashboard') } as const;
 const densities = { comfortable: __('Comfortable', 'collections-dashboard'), compact: __('Compact', 'collections-dashboard') } as const;
 const headings = { regular: _x('Regular', 'headings', 'collections-dashboard'), bold: __('Bold', 'collections-dashboard') } as const;
+const menuIconNames = { shown: __('Show', 'collections-dashboard'), hidden: __('Hide', 'collections-dashboard') } as const;
 const phoneMenuNames = { 'menu-button': __('Menu button', 'collections-dashboard'), 'tab-bar': __('Tab bar at the bottom', 'collections-dashboard') } as const;
 const layoutNames = { 'sidebar-left': __('Left', 'collections-dashboard'), 'sidebar-right': __('Right', 'collections-dashboard'), 'top-bar': __('Top bar', 'collections-dashboard') } as const;
 const styles = { flat: __('Flat, with lines', 'collections-dashboard'), material: __('Material, raised', 'collections-dashboard') } as const;
@@ -223,6 +224,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
                 <Choices>
                   <Options label={__('Menu', 'collections-dashboard')} value={theme.layout} options={layoutNames} onChange={(layout) => change({ layout })} />
                   <Options label={__('Menu on a phone', 'collections-dashboard')} value={theme.phoneMenu} options={phoneMenuNames} onChange={(phoneMenu) => change({ phoneMenu })} />
+                  <Options label={__('Icons in the menu', 'collections-dashboard')} value={theme.menuIcons} options={menuIconNames} onChange={(menuIcons) => change({ menuIcons })} />
                 </Choices>
               </AdminSection>
             </>

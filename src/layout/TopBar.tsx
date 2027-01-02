@@ -1,6 +1,5 @@
 import ExpandIcon from '@mui/icons-material/ExpandMoreOutlined';
 import ArticleIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import FolderIcon from '@mui/icons-material/FolderOutlined';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
 import PaletteIcon from '@mui/icons-material/PaletteOutlined';
@@ -14,7 +13,9 @@ import { __ } from '@wordpress/i18n';
 import { useId, useState, type ReactNode } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { config } from '../api';
+import { useShownThemeSettings } from '../design/shownThemeSettings';
 import type { StartData } from '../types';
+import { CollectionIcon } from '../components/CollectionIcon';
 import { ColorModeMenu } from './ColorModeMenu';
 import { NavName, SiteMark } from './Shell.styles';
 import { Bar, BarGroupButton, BarLink, BarMenuItem, BarNav, BarPerson, BarSite } from './TopBar.styles';
@@ -39,7 +40,7 @@ const menuGroupsOf = (start: StartData): MenuGroup[] =>
     {
       name: 'collections',
       label: __('Collections', 'collections-dashboard'),
-      links: start.collections.map((collection) => ({ name: collection.name, label: collection.label, icon: <FolderIcon />, to: `/content/${collection.name}`, count: collection.count })),
+      links: start.collections.map((collection) => ({ name: collection.name, label: collection.label, icon: <CollectionIcon icon={collection.icon} />, to: `/content/${collection.name}`, count: collection.count })),
     },
     {
       name: 'singles',
@@ -65,6 +66,7 @@ const GroupInBar = ({ group }: { group: MenuGroup }) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   const menuId = useId();
   const [onlyLink] = group.links;
+  const { menuIcons } = useShownThemeSettings();
 
   if (group.links.length === 1 && onlyLink.to) {
     return (
@@ -91,7 +93,7 @@ const GroupInBar = ({ group }: { group: MenuGroup }) => {
       >
         {group.label}
       </BarGroupButton>
-      <Menu id={menuId} anchorEl={anchor} open={Boolean(anchor)} onClose={close}>
+      <Menu id={menuId} anchorEl={anchor} open={Boolean(anchor)} onClose={close} slotProps={{ list: { 'data-icons': menuIcons } as object }}>
         {group.links.map((link) =>
           link.to ? (
             <BarMenuItem key={link.name} component={NavLink} to={link.to} data-nav-item={link.name} onClick={close}>
