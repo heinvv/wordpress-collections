@@ -1,6 +1,7 @@
 import { styled, type Theme } from '@mui/material/styles';
 import { NavLink } from 'react-router';
 import { color } from '../design/tokens';
+import { ownMenuColours } from './menuColours';
 
 export const Tabs = styled('nav')(({ theme }) => ({
   position: 'sticky',
@@ -11,6 +12,7 @@ export const Tabs = styled('nav')(({ theme }) => ({
   paddingBottom: 'env(safe-area-inset-bottom)',
   borderTop: `1px solid ${theme.vars.palette.divider}`,
   backgroundColor: theme.vars.palette.surface.sidebar,
+  ...ownMenuColours,
   [theme.breakpoints.down('md')]: { display: 'flex' },
 }));
 

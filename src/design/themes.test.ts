@@ -30,9 +30,12 @@ describe('cleanThemeSettings', () => {
       phoneMenu: 'tab-bar',
       menuIcons: 'hidden',
       menuGroups: 'collapsible',
+      sidebarWidth: 'wide',
+      header: 'tinted',
+      sidebarColors: 'own',
       colors: { light: { primary: '#ABCDEF', ink: 'red', unknown: '#000000' }, dark: [], sepia: { ink: '#000000' } },
     });
-    expect(cleaned).toMatchObject({ preset: 'typewriter', font: 'typewriter', textSize: 16, headings: 'bold', style: 'material', layout: 'top-bar', phoneMenu: 'tab-bar', menuIcons: 'hidden', menuGroups: 'collapsible' });
+    expect(cleaned).toMatchObject({ preset: 'typewriter', font: 'typewriter', textSize: 16, headings: 'bold', style: 'material', layout: 'top-bar', phoneMenu: 'tab-bar', menuIcons: 'hidden', menuGroups: 'collapsible', sidebarWidth: 'wide', header: 'tinted', sidebarColors: 'own' });
     expect(cleaned.colors).toEqual({ light: { primary: '#abcdef' }, dark: {} });
     expect(cleanThemeSettings({ textSize: 20 }).textSize).toBe(16);
     expect(cleanThemeSettings({ layout: 'bottom-bar' }).layout).toBe('sidebar-left');
@@ -40,6 +43,13 @@ describe('cleanThemeSettings', () => {
 });
 
 describe('colours someone sets', () => {
+  it('gives the sidebar the text and selected colour of the page, unless it has its own', () => {
+    const paper = resolveTheme({ ...defaultThemeSettings, preset: 'paper' }).light;
+    expect([paper.sidebarText, paper.sidebarSelected]).toEqual([paper.ink, paper.selected]);
+    const own = resolveTheme({ ...defaultThemeSettings, sidebarColors: 'own', colors: { light: { sidebar: '#16181d', sidebarText: '#f2f3f5' }, dark: {} } }).light;
+    expect([own.sidebar, own.sidebarText, own.ink]).toEqual(['#16181d', '#f2f3f5', lightColor.ink]);
+  });
+
   it('win over the template, and the shades around them follow', () => {
     const resolved = resolveTheme({ ...defaultThemeSettings, colors: { light: { background: '#fff8e7', primary: '#0055aa' }, dark: {} } });
     expect(resolved.light.background).toBe('#fff8e7');

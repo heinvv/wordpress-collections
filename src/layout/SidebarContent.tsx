@@ -101,7 +101,7 @@ interface RailWidth {
 }
 
 export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailWidth }) => {
-  const { menuIcons, menuGroups } = useShownThemeSettings();
+  const { menuIcons, menuGroups, sidebarColors } = useShownThemeSettings();
   const narrow = rail?.isNarrow ?? false;
   const closedGroups = useClosedGroups();
   const { pathname } = useLocation();
@@ -112,7 +112,7 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
   };
 
   return (
-    <Sidebar aria-label={__('Content', 'collections-dashboard')} data-icons={rail ? 'shown' : menuIcons} data-narrow={narrow ? 'true' : undefined}>
+    <Sidebar aria-label={__('Content', 'collections-dashboard')} data-icons={rail ? 'shown' : menuIcons} data-narrow={narrow ? 'true' : undefined} data-colours={sidebarColors}>
       <Tooltip title={__('Open the website', 'collections-dashboard')} placement={narrow ? 'right' : 'bottom'}>
         <SiteLink href={start.siteUrl} target="_blank" rel="noreferrer" data-area="site">
           <SiteMark aria-hidden>

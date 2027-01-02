@@ -168,6 +168,17 @@ describe('AppearanceScreen', () => {
     expect(api.sent('PUT /admin/appearance')[0]).not.toHaveProperty('css');
   });
 
+  it('gives the sidebar its own colours', async () => {
+    api.answer('PUT /admin/appearance', 200, told('Appearance saved.'));
+    const { user } = await open();
+    expect(within(region('Sidebar colours')).queryByLabelText('Text in the sidebar')).toBeNull();
+    await user.click(within(region('Sidebar colours')).getByRole('button', { name: 'Own colours' }));
+    fireEvent.change(within(region('Sidebar colours')).getByLabelText('Text in the sidebar'), { target: { value: '#f2f3f5' } });
+    await user.click(saveButton());
+    await screen.findByText('Appearance saved.');
+    expect(savedTheme()).toMatchObject({ sidebarColors: 'own', colors: { light: { sidebarText: '#f2f3f5' } } });
+  });
+
   it('puts everything back on Discard', async () => {
     const { user } = await open();
     await user.click(screen.getByRole('button', { name: 'Round' }));

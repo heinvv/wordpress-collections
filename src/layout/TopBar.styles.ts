@@ -3,6 +3,7 @@ import MenuItem from '@mui/material/MenuItem';
 import { styled } from '@mui/material/styles';
 import { NavLink } from 'react-router';
 import { color, radius } from '../design/tokens';
+import { ownMenuColours } from './menuColours';
 import { navItem } from './Shell.styles';
 
 export const Bar = styled('header')(({ theme }) => ({
@@ -13,6 +14,7 @@ export const Bar = styled('header')(({ theme }) => ({
   padding: theme.spacing(0, 2),
   borderBottom: `1px solid ${theme.vars.palette.divider}`,
   backgroundColor: theme.vars.palette.surface.sidebar,
+  ...ownMenuColours,
   [theme.breakpoints.down('md')]: { display: 'none' },
 }));
 

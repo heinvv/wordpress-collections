@@ -38,6 +38,9 @@ export const presetTheme = (preset: Preset, current: ThemeSettings): ThemeSettin
   phoneMenu: current.phoneMenu,
   menuIcons: current.menuIcons,
   menuGroups: current.menuGroups,
+  sidebarWidth: current.sidebarWidth,
+  header: current.header,
+  sidebarColors: current.sidebarColors,
 });
 
 export const TemplateGallery = ({ presets, theme, onChoose }: { presets: Preset[]; theme: ThemeSettings; onChoose: (theme: ThemeSettings) => void }) => (

@@ -20,7 +20,7 @@ export const Shell = () => {
   const start = useStart();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { layout, phoneMenu } = useShownThemeSettings();
+  const { layout, phoneMenu, sidebarWidth, header } = useShownThemeSettings();
   const railWidth = useRailWidth();
   const isRail = layout === 'icon-rail';
 
@@ -42,14 +42,14 @@ export const Shell = () => {
       {layout === 'top-bar' ? (
         <TopBar start={start.data} />
       ) : (
-        <DesktopSidebar data-area="sidebar" layout={layout} isNarrow={isRail && railWidth.isNarrow}>
+        <DesktopSidebar data-area="sidebar" layout={layout} isNarrow={isRail && railWidth.isNarrow} sidebarWidth={sidebarWidth}>
           <SidebarContent start={start.data} rail={isRail ? railWidth : undefined} />
         </DesktopSidebar>
       )}
-      <PhoneSidebar anchor={layout === 'sidebar-right' ? 'right' : 'left'} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
+      <PhoneSidebar sidebarWidth={sidebarWidth} anchor={layout === 'sidebar-right' ? 'right' : 'left'} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
         <SidebarContent start={start.data} />
       </PhoneSidebar>
-      <Main data-area="main">
+      <Main data-area="main" data-header={header}>
         <PhoneBar data-area="phone-bar">
           {!showsTabBar && (
             <IconButton aria-label={__('Show menu', 'collections-dashboard')} onClick={() => setIsMenuOpen(true)}>

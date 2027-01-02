@@ -21,8 +21,11 @@ final class Appearance {
 	public const PHONE_MENUS = array( 'menu-button', 'tab-bar' );
 	public const MENU_ICONS  = array( 'shown', 'hidden' );
 	public const MENU_GROUPS = array( 'open', 'collapsible' );
+	public const SIDEBAR_WIDTHS = array( 'narrow', 'default', 'wide' );
+	public const HEADERS = array( 'plain', 'tinted', 'line' );
+	public const SIDEBAR_COLORS = array( 'page', 'own' );
 
-	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
+	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'sidebarText', 'sidebarSelected', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
 
 	public const TEMPLATE_FORMAT = 'collections-dashboard-template';
 
@@ -53,6 +56,9 @@ final class Appearance {
 			'phoneMenu' => 'menu-button',
 			'menuIcons' => 'shown',
 			'menuGroups' => 'open',
+			'sidebarWidth' => 'default',
+			'header' => 'plain',
+			'sidebarColors' => 'page',
 			'accent'   => '',
 			'colors'   => array(
 				'light' => array(),
@@ -99,6 +105,9 @@ final class Appearance {
 			'phoneMenu' => $pick( 'phoneMenu', self::PHONE_MENUS ),
 			'menuIcons' => $pick( 'menuIcons', self::MENU_ICONS ),
 			'menuGroups' => $pick( 'menuGroups', self::MENU_GROUPS ),
+			'sidebarWidth' => $pick( 'sidebarWidth', self::SIDEBAR_WIDTHS ),
+			'header' => $pick( 'header', self::HEADERS ),
+			'sidebarColors' => $pick( 'sidebarColors', self::SIDEBAR_COLORS ),
 			'accent'   => self::lowercase_six_digit_hex_or_empty( $theme['accent'] ?? null ),
 			'colors'   => self::known_color_tokens( $theme['colors'] ?? null ),
 		);
