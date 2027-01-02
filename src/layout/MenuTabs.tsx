@@ -1,10 +1,11 @@
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { __ } from '@wordpress/i18n';
-import { NavTab, NavTabs } from './Shell.styles';
+import { NavTab, NavTabs, RailTab, RailTabs } from './Shell.styles';
 
 export interface MenuTab {
   name: string;
   label: string;
+  icon?: ReactNode;
 }
 
 export const tabIdOf = (name: string) => `wpc-menu-tab-${name}`;
@@ -12,7 +13,7 @@ export const tabPanelIdOf = (name: string) => `wpc-menu-group-${name}`;
 
 const stepOfKey: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
 
-export const MenuTabs = ({ tabs, shown, onShow }: { tabs: MenuTab[]; shown: string; onShow: (name: string) => void }) => {
+export const MenuTabs = ({ tabs, shown, onShow, inRail = false }: { tabs: MenuTab[]; shown: string; onShow: (name: string) => void; inRail?: boolean }) => {
   const focusTab = (name: string) => {
     onShow(name);
     document.getElementById(tabIdOf(name))?.focus();
@@ -27,16 +28,19 @@ export const MenuTabs = ({ tabs, shown, onShow }: { tabs: MenuTab[]; shown: stri
       focusTab(tabs[target].name);
     }
   };
+  const List = inRail ? RailTabs : NavTabs;
+  const Tab = inRail ? RailTab : NavTab;
   return (
-    <NavTabs role="tablist" aria-label={__('Menu groups', 'collections-dashboard')} onKeyDown={moveWithKeys}>
+    <List role="tablist" aria-label={__('Menu groups', 'collections-dashboard')} aria-orientation={inRail ? 'vertical' : 'horizontal'} onKeyDown={moveWithKeys}>
       {tabs.map((tab) => {
         const isShown = tab.name === shown;
         return (
-          <NavTab key={tab.name} id={tabIdOf(tab.name)} role="tab" aria-selected={isShown} aria-controls={tabPanelIdOf(tab.name)} tabIndex={isShown ? 0 : -1} onClick={() => onShow(tab.name)}>
-            {tab.label}
-          </NavTab>
+          <Tab key={tab.name} id={tabIdOf(tab.name)} role="tab" aria-selected={isShown} aria-controls={tabPanelIdOf(tab.name)} tabIndex={isShown ? 0 : -1} onClick={() => onShow(tab.name)}>
+            {inRail && tab.icon}
+            <span>{tab.label}</span>
+          </Tab>
         );
       })}
-    </NavTabs>
+    </List>
   );
 };

@@ -43,7 +43,7 @@ export const Shell = () => {
         <TopBar start={start.data} />
       ) : (
         <DesktopSidebar data-area="sidebar" layout={layout} isNarrow={isRail && railWidth.isNarrow} sidebarWidth={sidebarWidth}>
-          <SidebarContent start={start.data} rail={isRail ? railWidth : undefined} />
+          <SidebarContent start={start.data} rail={isRail ? railWidth : undefined} hasTwoLevels={layout === 'two-levels'} />
         </DesktopSidebar>
       )}
       <PhoneSidebar sidebarWidth={sidebarWidth} anchor={layout === 'sidebar-right' ? 'right' : 'left'} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>

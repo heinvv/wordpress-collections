@@ -13,7 +13,7 @@ const railWidth = 68;
 
 const withoutLayoutProps = { shouldForwardProp: (prop: string) => prop !== 'layout' && prop !== 'isNarrow' && prop !== 'sidebarWidth' };
 
-const directionOfLayout: Record<Layout, 'row' | 'row-reverse' | 'column'> = { 'sidebar-left': 'row', 'sidebar-right': 'row-reverse', 'top-bar': 'column', 'icon-rail': 'row' };
+const directionOfLayout: Record<Layout, 'row' | 'row-reverse' | 'column'> = { 'sidebar-left': 'row', 'sidebar-right': 'row-reverse', 'top-bar': 'column', 'icon-rail': 'row', 'two-levels': 'row' };
 
 export const Frame = styled('div', withoutLayoutProps)<{ layout: Layout }>(({ theme, layout }) => ({
   display: 'flex',
@@ -23,7 +23,7 @@ export const Frame = styled('div', withoutLayoutProps)<{ layout: Layout }>(({ th
 }));
 
 export const DesktopSidebar = styled('div', withoutLayoutProps)<{ layout: Layout; isNarrow: boolean; sidebarWidth: SidebarWidth }>(({ theme, layout, isNarrow, sidebarWidth }) => ({
-  width: isNarrow ? railWidth : pixelsOfSidebarWidth[sidebarWidth],
+  width: isNarrow ? railWidth : pixelsOfSidebarWidth[sidebarWidth] + (layout === 'two-levels' ? railWidth : 0),
   flex: 'none',
   position: 'sticky',
   top: 0,
@@ -120,6 +120,41 @@ export const NavTab = styled(ButtonBase)(({ theme }) => ({
   '&[aria-selected="true"]': { backgroundColor: theme.vars.palette.surface.selected, color: theme.vars.palette.text.primary },
   '&:focus-visible': { outline: `2px solid ${theme.vars.palette.primary.main}`, outlineOffset: 1 },
   '@media (pointer: coarse)': { minHeight: 44 },
+}));
+
+export const TwoLevelFrame = styled('div')({ display: 'flex', height: '100%', '& > nav': { flex: 1, minWidth: 0 } });
+
+export const GroupRail = styled('div')(({ theme }) => ({
+  width: railWidth,
+  flex: 'none',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  padding: theme.spacing(2, 0.5),
+  overflowY: 'auto',
+  borderRight: `1px solid ${theme.vars.palette.divider}`,
+  backgroundColor: theme.vars.palette.surface.sidebar,
+  ...ownMenuColours,
+}));
+
+export const RailTabs = styled('div')(({ theme }) => ({ display: 'flex', flexDirection: 'column', gap: theme.spacing(0.5), width: '100%' }));
+
+export const RailTab = styled(ButtonBase)(({ theme }) => ({
+  ...theme.typography.caption,
+  flexDirection: 'column',
+  gap: theme.spacing(0.25),
+  width: '100%',
+  minHeight: 52,
+  padding: theme.spacing(0.75, 0.25),
+  borderRadius: radius.item,
+  color: theme.vars.palette.text.secondary,
+  fontSize: 11,
+  lineHeight: 1.2,
+  '& > span': { maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  '& :is(svg, .wpc-icon)': { fontSize: 20 },
+  '&:hover': { color: color.ink, background: color.hover },
+  '&[aria-selected="true"]': { backgroundColor: theme.vars.palette.surface.selected, color: theme.vars.palette.text.primary },
+  '&:focus-visible': { outline: `2px solid ${theme.vars.palette.primary.main}`, outlineOffset: -2 },
 }));
 
 export const NavGroupToggle = styled(ButtonBase)(({ theme }) => ({

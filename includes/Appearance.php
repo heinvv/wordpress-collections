@@ -17,7 +17,7 @@ final class Appearance {
 	public const TEXT_SIZES = array( 15, 16, 17, 18 );
 	public const HEADINGS   = array( 'regular', 'bold' );
 	public const STYLES     = array( 'flat', 'material' );
-	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar', 'icon-rail' );
+	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar', 'icon-rail', 'two-levels' );
 	public const PHONE_MENUS = array( 'menu-button', 'tab-bar' );
 	public const MENU_ICONS  = array( 'shown', 'hidden' );
 	public const MENU_GROUPS = array( 'open', 'collapsible', 'tabs' );
