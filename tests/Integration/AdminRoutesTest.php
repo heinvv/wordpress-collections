@@ -31,9 +31,6 @@ final class AdminRoutesTest extends RestTestCase {
 			array( 'POST', '/admin/invitations' ),
 			array( 'GET', '/admin/appearance' ),
 			array( 'PUT', '/admin/appearance' ),
-			array( 'GET', '/admin/guide' ),
-			array( 'PUT', '/admin/guide' ),
-			array( 'PUT', '/admin/guide/people' ),
 		);
 	}
 
@@ -49,7 +46,7 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertSame( 'permissions', AdminScreen::screen_of( 'toplevel_page_collections-dashboard' ) );
 		$this->assertSame( 'appearance', AdminScreen::screen_of( 'collections_page_collections-dashboard-appearance' ) );
 		$this->assertSame( 'sign-in', AdminScreen::screen_of( 'collections_page_collections-dashboard-sign-in' ) );
-		$this->assertSame( 'guide', AdminScreen::screen_of( 'admin_page_collections-dashboard-guide' ) );
+		$this->assertNull( AdminScreen::screen_of( 'admin_page_collections-dashboard-guide' ) );
 		$this->assertNull( AdminScreen::screen_of( 'edit.php' ) );
 	}
 

@@ -18,7 +18,6 @@ final class Role {
 	public static function install(): void {
 		$is_new_site = false === get_option( self::DEFAULT_ROLES_GOT_ACCESS_OPTION );
 		if ( $is_new_site ) {
-			SetupGuide::start();
 			add_option( self::DEFAULT_ROLES_GOT_ACCESS_OPTION, '1', '', false );
 		}
 		add_role(

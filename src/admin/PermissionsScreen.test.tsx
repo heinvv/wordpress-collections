@@ -26,12 +26,6 @@ const chooseWhere = async (user: { click: (element: Element) => Promise<void> },
 describe('PermissionsScreen', () => {
   withAdminConfig('permissions');
 
-  it('says where Collections is and links to Setup', async () => {
-    await open();
-    expect(screen.getByRole('link', { name: 'example.test/data' })).toHaveAttribute('href', 'https://example.test/data/');
-    expect(screen.getByRole('link', { name: 'Setup' })).toHaveAttribute('href', adminUrls.setup);
-  });
-
   it('says when the overview did not load', async () => {
     api.answer('GET /admin/permissions', 500, { code: 'error', message: 'Broken.' });
     renderAdmin(<PermissionsScreen />);
@@ -53,12 +47,10 @@ describe('PermissionsScreen', () => {
       await open(makePermissions({ roles: [dataManager, ...makePermissions().roles.slice(1)] }));
       expect(within(region('What each role may do')).getByText(/until you change what the role may do/)).toBeInTheDocument();
       expect(within(region('Data managers')).getByRole('link', { name: 'What data managers may do' })).toHaveAttribute('href', `${adminUrls.permissions}&role=data_manager`);
-      expect(within(region('Data managers')).getByText(/may change every entry/)).toBeInTheDocument();
     });
 
     it('says data managers follow their role once it is changed', async () => {
       await open(makePermissions({ roles: [{ ...dataManager, everything: false }, ...makePermissions().roles.slice(1)] }));
-      expect(within(region('Data managers')).getByText(/may do what their role allows/)).toBeInTheDocument();
       expect(within(region('What each role may do')).queryByText(/until you change what the role may do/)).not.toBeInTheDocument();
     });
 
@@ -86,10 +78,9 @@ describe('PermissionsScreen', () => {
 
     it('marks roles changed from the default and puts them back', async () => {
       const roles = makePermissions().roles.map((role) => ({ ...role, byDefault: role.name === 'author' ? ('collections' as const) : ('none' as const) }));
-      const { user } = await open(makePermissions({ roles, guideUrl: 'https://example.test/guide' }));
+      const { user } = await open(makePermissions({ roles }));
       const table = within(region('Roles'));
       expect(table.getAllByText('Changed')).toHaveLength(2);
-      expect(table.getByRole('link', { name: 'Open the setup guide' })).toHaveAttribute('href', 'https://example.test/guide');
 
       await user.click(table.getByRole('button', { name: 'Back to the default' }));
 

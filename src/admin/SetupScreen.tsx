@@ -11,7 +11,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
-import { adminConfig, adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, type SetupField, type SetupOverview, type Told } from './adminApi';
+import { adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, type SetupField, type SetupOverview, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row, StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
@@ -41,8 +41,7 @@ const AddressSection = ({ overview }: { overview: SetupOverview }) => {
       labelId="wpc-address"
       text={
         <>
-          {/* translators: followed by the current address */ __('Now at', 'collections-dashboard')} <a href={overview.url}>{overview.url.replace(/^https?:\/{2}/, '')}</a>.{' '}
-          {__('Links people saved to the old address stop working.', 'collections-dashboard')}
+          {/* translators: followed by the current address */ __('Now at', 'collections-dashboard')} <a href={overview.url}>{overview.url.replace(/^https?:\/{2}/, '')}</a>
         </>
       }
     >
@@ -125,11 +124,6 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
       <AdminSection
         title={collection.data.label}
         labelId="wpc-collection"
-        text={
-          collection.data.single
-            ? __('This is the form as it shows in Collections. Drag the fields into order, or use the arrows. Click a name to rename it in Collections; the eye hides a field.', 'collections-dashboard')
-            : __('This is the form as it shows in Collections. Drag the fields into order, or use the arrows, and to the side column to show them beside the form. Click a name to rename it in Collections; the eye hides a field.', 'collections-dashboard')
-        }
         aside={
           <Switches>
             <FormControlLabel
@@ -188,21 +182,11 @@ export const SetupScreen = () => {
   return (
     <AdminScreen
       title={__('Setup', 'collections-dashboard')}
-      intro={
-        <>
-          {__('What people see in Collections, and where.', 'collections-dashboard')}{' '}
-          {/* translators: followed by a link to the Permissions page */ __('Who can use Collections is set in', 'collections-dashboard')}{' '}
-          <a href={adminConfig.urls?.permissions}>{__('Permissions', 'collections-dashboard')}</a>.
-        </>
-      }
     >
       <AddressSection overview={setup.data} />
       <div>
-        <Typography variant="h2" component="h2" sx={{ mb: 0.5 }}>
+        <Typography variant="h2" component="h2">
           {__('Forms and lists', 'collections-dashboard')}
-        </Typography>
-        <Typography variant="body2" color="textSecondary">
-          {__('New fields appear by themselves as soon as they exist in ACF or on an entry.', 'collections-dashboard')}
         </Typography>
       </div>
       {items.length === 0 ? (
