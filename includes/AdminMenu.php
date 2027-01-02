@@ -59,37 +59,6 @@ final class AdminMenu {
 		return array_merge( $own, $links );
 	}
 
-	public static function notice( string $do, array|string|bool|\WP_Error $result ): array {
-		if ( is_wp_error( $result ) ) {
-			return array( 'error', $result->get_error_message() );
-		}
-		if ( 'roles' === $do || 'role_caps' === $do ) {
-			return array( 'success', __( 'Saved. The change counts from the next thing people do.', 'collections-dashboard' ) );
-		}
-		if ( 'data_manager_everything' === $do ) {
-			return array( 'success', __( 'Data managers may change everything in Collections again.', 'collections-dashboard' ) );
-		}
-		if ( 'add_role' === $do ) {
-			return array( 'success', __( 'Role added. Choose what it may do, then give it to people under Users.', 'collections-dashboard' ) );
-		}
-		if ( 'delete_role' === $do ) {
-			return array( 'success', __( 'Role removed.', 'collections-dashboard' ) );
-		}
-		if ( 'disconnect' === $do ) {
-			return array( 'success', __( 'Access taken away. They are signed out, and keep any other role they had, or are a subscriber now.', 'collections-dashboard' ) );
-		}
-		if ( 'invite' === $do && empty( $result['emailed'] ) ) {
-			/* translators: %s: email address */
-			return array( 'warning', sprintf( __( '%s was added, but the email could not be sent. Ask them to use "Lost your password?" on the login page.', 'collections-dashboard' ), $result['email'] ) );
-		}
-		if ( 'invite' === $do ) {
-			/* translators: %s: email address */
-			return array( 'success', sprintf( __( 'Invitation sent to %s.', 'collections-dashboard' ), $result['email'] ) );
-		}
-		/* translators: %s: name */
-		return array( 'success', sprintf( __( '%s is a data manager now, next to their own role.', 'collections-dashboard' ), $result['name'] ) );
-	}
-
 	public function render(): void {
 		if ( ! current_user_can( Role::ADMINISTER ) ) {
 			wp_safe_redirect( $this->settings->url() );

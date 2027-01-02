@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { adminConfig, type AppearanceState, type PermissionsOverview, type Preset, type RoleDetail, type SetupField } from '../admin/adminApi';
+import { adminConfig, type AppearanceState, type PermissionsOverview, type Preset, type SetupField } from '../admin/adminApi';
 import { MessageProvider } from '../components/Messages';
 import { defaultThemeSettings } from '../design/themes';
 import type { SignInSettings } from '../sign-in/signInConfig';
@@ -31,12 +31,6 @@ export const withAdminConfig = (screen: NonNullable<typeof adminConfig.screen>) 
   });
 };
 
-export const stubNavigation = () => {
-  const assign = vi.fn();
-  vi.stubGlobal('location', { ...window.location, assign, href: window.location.href, search: window.location.search, origin: window.location.origin });
-  return assign;
-};
-
 export const renderAdmin = (ui: ReactElement) => renderWithApp(<MessageProvider>{ui}</MessageProvider>);
 
 export const makeSetupField = (id: string, label: string, changes: Partial<SetupField> = {}): SetupField => ({
@@ -57,46 +51,14 @@ export const makeSetupField = (id: string, label: string, changes: Partial<Setup
   ...changes,
 });
 
-export const makeRole = (overrides: Partial<RoleDetail> = {}): RoleDetail => ({
-  name: 'editor_plus',
-  label: 'Editor plus',
-  custom: true,
-  people: 0,
-  isDataManager: false,
-  everything: false,
-  groups: [
-    {
-      label: 'Posts',
-      capabilities: [
-        { name: 'edit_posts', label: 'Edit posts', granted: true },
-        { name: 'publish_posts', label: 'Publish posts', granted: false },
-      ],
-    },
-  ],
-  ...overrides,
-});
-
 export const makePermissions = (overrides: Partial<PermissionsOverview> = {}): PermissionsOverview => ({
   url: 'https://example.test/data/',
   address: 'example.test/data',
   roles: [
-    { name: 'administrator', label: 'Administrator', people: 1, access: true, dashboard: 'open', fixed: true, custom: false, granted: ['edit_posts', 'publish_posts'], everything: false },
-    { name: 'author', label: 'Author', people: 3, access: false, dashboard: 'closed', fixed: false, custom: false, granted: ['edit_posts'], everything: false },
-    { name: 'shop', label: 'Shop', people: 0, access: true, dashboard: 'closed', fixed: false, custom: true, granted: [], everything: false },
+    { name: 'author', label: 'Author', people: 3, access: false, dashboard: 'closed' },
+    { name: 'shop', label: 'Shop', people: 0, access: true, dashboard: 'closed' },
   ],
-  people: [{ id: 7, name: 'Nora', email: 'nora@example.test', editUrl: 'https://example.test/wp-admin/user-edit.php?user_id=7' }],
-  candidates: [{ id: 8, name: 'Sam', login: 'sam' }],
   canChangeRoles: true,
-  canCreateUsers: true,
-  permissions: [
-    {
-      label: 'Posts',
-      capabilities: [
-        { name: 'edit_posts', label: 'Write their own entries' },
-        { name: 'publish_posts', label: 'Publish them' },
-      ],
-    },
-  ],
   ...overrides,
 });
 

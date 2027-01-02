@@ -27,8 +27,8 @@ wp plugin activate advanced-custom-fields woocommerce meta-box pods elementor co
 # Skip WooCommerce's setup wizard and its marketing pages on the local site.
 wp option update woocommerce_onboarding_profile '{"skipped":true}' --format=json >/dev/null
 
-# People to test access with, one for each core role plus a data manager.
-for role in editor author contributor subscriber data_manager; do
+# People to test access with, one for each core role.
+for role in editor author contributor subscriber; do
 	# Tests may change these roles; put them back.
 	wp user get "$role" >/dev/null 2>&1 && wp user set-role "$role" "$role" >/dev/null || wp user create "$role" "$role@example.com" --role="$role" --user_pass="$role"
 done

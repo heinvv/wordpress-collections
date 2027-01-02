@@ -87,50 +87,14 @@ export interface AdminRole {
   people: number;
   access: boolean;
   dashboard: 'open' | 'closed';
-  fixed: boolean;
-  custom: boolean;
   byDefault?: WhereRoleWorks;
-  granted: string[];
-  everything: boolean;
-}
-
-export interface PermissionGroup {
-  label: string;
-  capabilities: { name: string; label: string }[];
-}
-
-export interface Person {
-  id: number;
-  name: string;
-  email: string;
-  editUrl: string;
-}
-
-export interface Candidate {
-  id: number;
-  name: string;
-  login: string;
 }
 
 export interface PermissionsOverview {
   url: string;
   address: string;
   roles: AdminRole[];
-  people: Person[];
-  candidates: Candidate[];
   canChangeRoles: boolean;
-  canCreateUsers: boolean;
-  permissions: PermissionGroup[];
-}
-
-export interface RoleDetail {
-  name: string;
-  label: string;
-  custom: boolean;
-  people: number;
-  isDataManager: boolean;
-  everything: boolean;
-  groups: { label: string; capabilities: { name: string; label: string; granted: boolean }[] }[];
 }
 
 export interface Preset {
@@ -198,7 +162,6 @@ export const useSetupEntry = (name: string, id: number | null) =>
 export const usePermissions = () => useQuery({ queryKey: ['admin', 'permissions'], queryFn: () => request<PermissionsOverview>('GET', '/admin/permissions') });
 
 
-export const useRole = (name: string) => useQuery({ queryKey: ['admin', 'role', name], queryFn: () => request<RoleDetail>('GET', `/admin/roles/${name}`) });
 
 export const useAppearance = () => useQuery({ queryKey: ['admin', 'appearance'], queryFn: () => request<AppearanceState>('GET', '/admin/appearance') });
 

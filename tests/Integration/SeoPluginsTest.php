@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Sources\SeoPlugins;
 use CollectionsDashboard\Sources\YoastSource;
 
@@ -17,7 +16,7 @@ final class SeoPluginsTest extends RestTestCase {
 
 	private function seo_fields_of_a_page(): array {
 		$page = self::factory()->post->create( array( 'post_type' => 'page' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		return array_values( array_filter( $this->call( 'GET', '/items/entry/' . $page )->get_data()['fields'], static fn( array $field ) => 'seo' === ( $field['tab'] ?? null ) ) );
 	}
 

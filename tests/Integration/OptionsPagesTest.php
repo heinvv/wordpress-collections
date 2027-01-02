@@ -37,7 +37,7 @@ namespace CollectionsDashboard\Tests\Integration {
 				)
 			);
 			update_option( 'options_phone', '555-0100' );
-			$this->person( Role::NAME );
+			$this->person( 'editor' );
 		}
 
 		public function tear_down(): void {
@@ -180,7 +180,7 @@ namespace CollectionsDashboard\Tests\Integration {
 
 			$this->assertSame( 'success', $notice[0] );
 			$this->assertFalse( $setup->switches()[ 'options:' . self::PAGE ] );
-			$this->person( Role::NAME );
+			$this->person( 'editor' );
 			$this->assertSame( array(), $this->call( 'GET', '/start' )->get_data()['singles'] );
 		}
 	}

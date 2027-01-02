@@ -3,7 +3,6 @@
 namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\FieldCustomizer;
-use CollectionsDashboard\Role;
 
 final class FieldCustomizerTest extends RestTestCase {
 
@@ -16,7 +15,7 @@ final class FieldCustomizerTest extends RestTestCase {
 		update_post_meta( $this->post, 'price', '12' );
 		update_post_meta( $this->post, 'price_note', 'per kilo' );
 		update_post_meta( $this->post, 'internal_code', 'X1' );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	public function tear_down(): void {

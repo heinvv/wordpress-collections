@@ -88,9 +88,9 @@ final class WpAdminPagesTest extends RestTestCase {
 		}
 	}
 
-	private function data_manager_with_an_own_role(): \WP_User {
+	private function author_who_is_also_an_editor(): \WP_User {
 		$user = get_user_by( 'id', self::factory()->user->create( array( 'role' => 'author' ) ) );
-		$user->add_role( Role::NAME );
+		$user->add_role( 'editor' );
 		return $user;
 	}
 
@@ -104,7 +104,7 @@ final class WpAdminPagesTest extends RestTestCase {
 	}
 
 	public function test_the_menu_of_someone_who_only_uses_the_app_just_opens_it(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->assertSame( array( $this->settings->url() ), $this->build_menu() );
 	}
@@ -156,13 +156,13 @@ final class WpAdminPagesTest extends RestTestCase {
 	}
 
 	public function test_someone_who_may_not_set_up_collections_is_sent_from_permissions_to_the_app(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->assertSame( $this->settings->url(), $this->where_it_goes( fn() => $this->menu->render() ) );
 	}
 
 	public function test_someone_who_may_not_set_up_collections_is_stopped_on_the_other_pages(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$stopped = 0;
 		foreach ( array( fn() => $this->setup->render(), fn() => $this->appearance->render(), fn() => $this->appearance->render_sign_in() ) as $render ) {
 			try {
@@ -247,7 +247,7 @@ final class WpAdminPagesTest extends RestTestCase {
 
 	public function test_an_administrator_chooses_the_dashboard_of_one_data_manager_on_edit_user(): void {
 		$this->person( 'administrator' );
-		$user = $this->data_manager_with_an_own_role();
+		$user = $this->author_who_is_also_an_editor();
 
 		$row = $this->drawn( fn() => $this->menu->render_user_dashboard( $user ) );
 
@@ -280,7 +280,7 @@ final class WpAdminPagesTest extends RestTestCase {
 
 	public function test_saving_edit_user_keeps_the_dashboard_choice_or_goes_back_to_the_role(): void {
 		$this->person( 'administrator' );
-		$user                                       = $this->data_manager_with_an_own_role();
+		$user                                       = $this->author_who_is_also_an_editor();
 		$_REQUEST['wpcollections_dashboard_nonce'] = wp_create_nonce( 'wpcollections_dashboard_' . $user->ID );
 
 		$_POST['wpcollections_dashboard'] = 'open';
@@ -293,7 +293,7 @@ final class WpAdminPagesTest extends RestTestCase {
 	}
 
 	public function test_saving_edit_user_without_the_choice_or_without_the_right_changes_nothing(): void {
-		$user = $this->data_manager_with_an_own_role();
+		$user = $this->author_who_is_also_an_editor();
 		update_user_meta( $user->ID, Role::DASHBOARD_META, 'closed' );
 
 		$this->person( 'administrator' );
@@ -309,22 +309,12 @@ final class WpAdminPagesTest extends RestTestCase {
 
 	public function test_saving_edit_user_needs_the_form_of_the_page(): void {
 		$this->person( 'administrator' );
-		$user                             = $this->data_manager_with_an_own_role();
+		$user                             = $this->author_who_is_also_an_editor();
 		$_POST['wpcollections_dashboard'] = 'open';
 		$_REQUEST['wpcollections_dashboard_nonce'] = 'forged';
 
 		$this->expectException( WPDieException::class );
 		$this->menu->save_user_dashboard( $user->ID );
-	}
-
-	public function test_the_administrator_is_told_what_each_change_on_permissions_did(): void {
-		$this->assertSame( 'error', AdminMenu::notice( 'roles', new \WP_Error( 'no', 'Nope' ) )[0] );
-		$this->assertStringContainsString( 'Role added', AdminMenu::notice( 'add_role', 'shop_staff' )[1] );
-		$this->assertSame( array( 'success', 'Role removed.' ), AdminMenu::notice( 'delete_role', true ) );
-		$this->assertStringContainsString( 'Access taken away', AdminMenu::notice( 'disconnect', true )[1] );
-		$this->assertSame( 'warning', AdminMenu::notice( 'invite', array( 'email' => 'maria@example.test', 'emailed' => false ) )[0] );
-		$this->assertSame( array( 'success', 'Invitation sent to maria@example.test.' ), AdminMenu::notice( 'invite', array( 'email' => 'maria@example.test', 'emailed' => true ) ) );
-		$this->assertSame( array( 'success', 'Maria is a data manager now, next to their own role.' ), AdminMenu::notice( 'connect', array( 'name' => 'Maria' ) ) );
 	}
 
 	public function test_saving_appearance_tells_whether_it_worked(): void {

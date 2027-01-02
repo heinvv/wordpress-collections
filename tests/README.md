@@ -44,7 +44,7 @@ The integration tests install WordPress into their own database, `wordpress_test
 
 - Name the test after the behaviour, in plain words: `test_saving_does_not_change_the_website`.
 - **Unit:** extend `Tests\Unit\TestCase`. Mock a WordPress function with `Functions\when( 'get_option' )->justReturn( … )`, or `Functions\expect( … )->once()` when the call itself is the point. Use `#[DataProvider]` for many cases of one rule.
-- **Integration:** extend `Tests\Integration\RestTestCase`. Make people and posts with `self::factory()`, act as someone with `$this->person( 'data_manager' )`, and call routes with `$this->call( 'PUT', '/items/entry/5', [ … ] )`. Each test runs in a database transaction that is rolled back.
+- **Integration:** extend `Tests\Integration\RestTestCase`. Make people and posts with `self::factory()`, act as someone with `$this->person( 'editor' )`, and call routes with `$this->call( 'PUT', '/items/entry/5', [ … ] )`. Each test runs in a database transaction that is rolled back.
 - The older `docker/checks/*.php` scripts check the ACF field types end to end; they can move into the integration suite over time.
 
 PHPUnit 12 needs PHP 8.3, so the tests run on 8.3 (the Docker site's version); the plugin itself still supports PHP 8.0.

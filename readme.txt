@@ -25,7 +25,7 @@ Changes are saved apart from the website, and the bar at the top counts what is 
 
 = § A place of its own =
 
-The role "Data manager" can only use this place, with its own media library: the WordPress dashboard, the core REST API for editing and application passwords stay closed for it. Administrators give people access, or invite them by email, on the Permissions page (screenshot 4).
+Choose per role where it works. A role that works in Collections only gets this place, with its own media library: the WordPress dashboard, the toolbar and application passwords stay closed for it. Collections uses your site's roles and adds none of its own (screenshot 4).
 
 = § The administrator decides =
 

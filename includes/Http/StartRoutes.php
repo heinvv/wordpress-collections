@@ -78,7 +78,7 @@ final class StartRoutes extends Routes {
 			return translate_user_role( 'Administrator' );
 		}
 		$names = wp_roles()->get_names();
-		$role  = in_array( Role::NAME, $user->roles, true ) ? Role::NAME : ( $user->roles[0] ?? '' );
+		$role  = $user->roles[0] ?? '';
 		return isset( $names[ $role ] ) ? translate_user_role( $names[ $role ] ) : '';
 	}
 }

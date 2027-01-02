@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeAppearance, makePermissions, makeRole, renderAdmin, withAdminConfig } from '../test/adminFixtures';
+import { makeAppearance, makePermissions, renderAdmin, withAdminConfig } from '../test/adminFixtures';
 import { fakeApi, type FakeApi } from '../test/fakeApi';
 import { AdminScreens } from './AdminScreens';
 
@@ -38,12 +38,5 @@ describe('AdminScreens', () => {
     api.answer('GET /admin/permissions', 200, makePermissions());
     renderAdmin(<AdminScreens screen="permissions" />);
     expect(await heading('Permissions & Login')).toBeInTheDocument();
-  });
-
-  it('opens one role on Permissions with ?role=', async () => {
-    window.history.replaceState(null, '', '/wp-admin/admin.php?page=collections&role=editor_plus');
-    api.answer('GET /admin/roles/editor_plus', 200, makeRole());
-    renderAdmin(<AdminScreens screen="permissions" />);
-    expect(await heading('Editor plus: what this role may do')).toBeInTheDocument();
   });
 });

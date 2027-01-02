@@ -22,7 +22,7 @@ Of the four directions on the design canvas, direction A, "Repository", was chos
 ## Who it is for
 
 - **Data managers:** the client, an office manager or a broker who keeps boats, events or team members up to date. They are not developers and do not want to learn WordPress.
-- **Administrators:** the developer or agency who built the site. They set it up once, decide what data managers see, and give people access.
+- **Administrators:** the developer or agency who built the site. They set it up once, decide what data managers see, and choose which roles work in Collections.
 
 When the two pull in different directions, the data manager wins. Administrators still have wp-admin.
 
@@ -32,7 +32,7 @@ When the two pull in different directions, the data manager wins. Administrators
 2. **It finds things by itself.** Post types, ACF fields, options pages, taxonomies and meta fields appear without configuration. Setup exists to hide things, not to describe them.
 3. **Nothing goes live by accident.** Saving and publishing are separate steps. Before publishing, people can see exactly what changes, old next to new.
 4. **Never break the website.** Anything it cannot edit safely, such as block content, Elementor pages, Google Map fields or ACF Pro fields without ACF Pro, is shown read-only and kept exactly as it is.
-5. **A closed door is a feature.** People with the Data manager role cannot reach the WordPress dashboard, the core editing API or application passwords. This is the promise to the site owner.
+5. **A closed door is a feature.** People whose role works in Collections only cannot reach the WordPress dashboard, the toolbar or application passwords. This is the promise to the site owner.
 6. **Plain words.** It says "not on the website yet", not "pending revision". Field keys, post types and other technical names are only shown to administrators.
 7. **Calm over clever.** One clear primary action per screen, few colours, no decoration that does not carry meaning.
 
