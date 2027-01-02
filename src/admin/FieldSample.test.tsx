@@ -11,6 +11,19 @@ describe('FieldSample', () => {
     ['image', 'Choose an image'],
     ['text', 'Some text'],
     ['link', 'Link text'],
+    ['file', 'Choose a file'],
+    ['google map', 'Map'],
+    ['gallery', 'Choose images'],
+    ['radio', 'Option one'],
+    ['button group', 'Option two'],
+    ['date time picker', '12 May, 14:30'],
+    ['time picker', '14:30'],
+    ['color picker', '#2563eb'],
+    ['icon picker', 'Choose an icon'],
+    ['oembed', 'https://youtube.com/…'],
+    ['url', 'https://'],
+    ['password', '••••••••'],
+    ['number', '12'],
   ])('draws a %s field as its control, with a sample value', (type, sample) => {
     renderWithApp(<FieldSample type={type} />);
     expect(screen.getByText(sample)).toBeInTheDocument();
@@ -26,6 +39,12 @@ describe('FieldSample', () => {
     renderWithApp(<FieldSample type="wysiwyg" />);
     expect(screen.getByText('H2')).toBeInTheDocument();
     expect(screen.getByText('Link')).toBeInTheDocument();
+  });
+
+  it('draws a range as a slider, without a text', () => {
+    const { container } = renderWithApp(<FieldSample type="range" />);
+    expect(container.textContent).toBe('');
+    expect(container.firstElementChild).not.toBeEmptyDOMElement();
   });
 
   it('draws choices as boxes or circles to tick', () => {

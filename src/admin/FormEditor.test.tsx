@@ -53,7 +53,7 @@ const Editor = ({
   );
 };
 
-const column = (name: string) => within(screen.getByRole('list', { name }));
+const column = (name: string) => within(screen.queryByRole('group', { name }) ?? screen.getByRole('list', { name }));
 const namesIn = (name: string) => column(name).queryAllByRole('listitem').map((item) => within(item).getAllByRole('button')[0].textContent);
 const button = (name: string) => screen.getByRole('button', { name });
 
@@ -112,7 +112,7 @@ describe('FormEditor', () => {
     });
 
     it('steps past a hidden field', async () => {
-      const { user } = renderWithApp(<Editor />);
+      const { user } = renderWithApp(<Editor start={fields.map((field) => ({ ...field, group: '' }))} />);
       await user.click(button('Move Story up'));
       expect(namesIn('Form')).toEqual(['Title', 'Price', 'Story', 'Country of origin']);
     });
@@ -185,17 +185,18 @@ describe('FormEditor', () => {
     it('changes a width from the keyboard and says it', async () => {
       const onFields = vi.fn();
       const { user } = renderWithApp(<Editor start={rowFields} onFields={onFields} />);
-      await user.click(button('Width of Notes: Whole row'));
+      await user.click(button('Width and heading of Notes'));
       await user.click(screen.getByRole('menuitem', { name: 'Half a row' }));
       expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:notes').width).toBe('half');
       expect(screen.getByText('Notes: Half a row')).toBeInTheDocument();
       expect(screen.getByText('Drop a field')).toBeInTheDocument();
     });
 
-    it('offers no width for the title and a wysiwyg, which take a whole row', () => {
-      renderWithApp(<Editor start={rowFields} />);
-      expect(screen.queryByRole('button', { name: /Width of Title/ })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Width of Story/ })).not.toBeInTheDocument();
+    it('offers no width for the title and a wysiwyg, which take a whole row', async () => {
+      const { user } = renderWithApp(<Editor start={rowFields} />);
+      await user.click(button('Width and heading of Story'));
+      expect(screen.queryByRole('menuitem', { name: 'Half a row' })).not.toBeInTheDocument();
+      expect(screen.getByRole('menuitem', { name: 'New heading' })).toBeInTheDocument();
     });
 
     it('adds an empty row and drops a field into it', async () => {
@@ -225,6 +226,107 @@ describe('FormEditor', () => {
       const sent = onFields.mock.lastCall?.[0] as SetupField[];
       expect(sent.map((field) => field.id)).toEqual(['core:post_title', 'acf:city', 'acf:notes', 'acf:country', 'acf:story']);
       expect(sent.find((field) => field.id === 'acf:notes')?.width).toBe('half');
+    });
+  });
+
+  describe('headings', () => {
+    const sectionFields = [
+      makeSetupField('core:post_title', 'Title', { fixed: true, listable: false }),
+      makeSetupField('acf:size', 'Size', { type: 'textarea', section: 'Details' }),
+      makeSetupField('acf:colour', 'Colour', { type: 'textarea', section: 'Details' }),
+      makeSetupField('acf:stock', 'Stock', { type: 'textarea', section: 'Shop' }),
+    ];
+    const headings = () => screen.queryAllByRole('button', { name: /^Rename the heading/ }).map((heading) => heading.textContent);
+
+    it('shows the headings from ACF above their fields', () => {
+      renderWithApp(<Editor start={sectionFields} />);
+      expect(headings()).toEqual(['Details', 'Shop']);
+    });
+
+    it('moves a field under the next heading with its arrow, and says it', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Move Colour down'));
+      expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:colour').section).toBe('Shop');
+      expect(screen.getByText('Colour is under the heading Shop')).toBeInTheDocument();
+    });
+
+    it('renames a heading for all its fields', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Rename the heading Details'));
+      const input = screen.getByRole('textbox', { name: 'Heading Details' });
+      await user.clear(input);
+      await user.type(input, 'Sizes{Enter}');
+      const sent = onFields.mock.lastCall?.[0] as SetupField[];
+      expect(sent.filter((field) => field.section === 'Sizes').map((field) => field.id)).toEqual(['acf:size', 'acf:colour']);
+      expect(headings()).toEqual(['Sizes', 'Shop']);
+    });
+
+    it('puts a field under another heading, or a new one, from its menu', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Width and heading of Stock'));
+      await user.click(screen.getByRole('menuitem', { name: 'Details' }));
+      expect(headings()).toEqual(['Details']);
+      await user.click(button('Width and heading of Size'));
+      await user.click(screen.getByRole('menuitem', { name: 'New heading' }));
+      expect(screen.getByRole('textbox', { name: 'Heading New heading' })).toHaveFocus();
+      expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:size').section).toBe('New heading');
+    });
+
+    it('puts a field at the end of the heading it goes under', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Width and heading of Size'));
+      await user.click(screen.getByRole('menuitem', { name: 'Shop' }));
+      expect((onFields.mock.lastCall?.[0] as SetupField[]).map((field) => field.id)).toEqual(['core:post_title', 'acf:colour', 'acf:stock', 'acf:size']);
+    });
+
+    it('keeps the heading when renaming is cancelled with Escape', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Rename the heading Details'));
+      await user.type(screen.getByRole('textbox', { name: 'Heading Details' }), ' and more{Escape}');
+      expect(headings()).toEqual(['Details', 'Shop']);
+      expect(onFields).not.toHaveBeenCalled();
+    });
+
+    it('takes a field from under its heading with No heading in its menu', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Width and heading of Stock'));
+      await user.click(screen.getByRole('menuitem', { name: 'No heading' }));
+      expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:stock').section).toBe('');
+      expect(headings()).toEqual(['Details']);
+    });
+
+    it('closes the menu of a field with Escape', async () => {
+      const { user } = renderWithApp(<Editor start={sectionFields} />);
+      await user.click(button('Width and heading of Stock'));
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    it('drags a field onto a heading, to go under it', () => {
+      const onFields = vi.fn();
+      renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      const stock = screen.getAllByRole('listitem').find((item) => item.textContent?.includes('Stock')) as HTMLElement;
+      const handle = stock.querySelector('[aria-hidden]') as HTMLElement;
+      fireEvent.pointerDown(handle);
+      fireEvent.dragStart(stock, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
+      fireEvent.dragOver(button('Rename the heading Details'));
+      fireEvent.dragEnd(stock);
+      fireEvent.pointerUp(handle);
+
+      const sent = onFields.mock.lastCall?.[0] as SetupField[];
+      expect(sent.find((field) => field.id === 'acf:stock')?.section).toBe('Details');
+      expect(sent.map((field) => field.id)).toEqual(['core:post_title', 'acf:stock', 'acf:size', 'acf:colour']);
+    });
+
+    it('uses the field groups as headings when there are several, as the form does', () => {
+      renderWithApp(<Editor />);
+      expect(headings()).toEqual(['Product details', 'Home page']);
     });
   });
 
@@ -268,59 +370,99 @@ describe('FormEditor', () => {
       expect(details).toHaveTextContent('wysiwyg');
       expect(details).toHaveTextContent('Home page, only where Page is Home');
     });
+
+    it('closes the details and the Add row menu with Escape', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Details of Story'));
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+      await user.click(button('Add row'));
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
   });
 
-  describe('list columns', () => {
-    it('adds a field to the list and takes it out again', async () => {
+  describe('the list', () => {
+    const openList = async (user: { click: (element: Element) => Promise<void> }) => user.click(screen.getByRole('tab', { name: 'List' }));
+    const chip = (name: string) => within(screen.getByRole('group', { name: 'Columns' })).getByRole('button', { name });
+
+    it('puts the form and the list on two tabs', async () => {
       const { user } = renderWithApp(<Editor />);
-      await user.click(button('In list: Story'));
-      expect(button('In list: Story')).toHaveAttribute('aria-pressed', 'true');
-      await user.click(button('Take Price out of the list'));
-      expect(button('In list: Price')).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByRole('tab', { name: 'Form' })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      await openList(user);
+      expect(screen.getByRole('tabpanel')).toContainElement(screen.getByRole('table', { name: 'The list of Pages' }));
+      expect(screen.queryByRole('list', { name: 'Form' })).not.toBeInTheDocument();
     });
 
-    it('adds a column from the menu', async () => {
+    it('turns a column on and off with its chip, and takes it out from its header', async () => {
       const { user } = renderWithApp(<Editor />);
-      await user.click(button('Add column'));
-      await user.click(screen.getByRole('menuitem', { name: 'Country of origin' }));
-      expect(button('In list: Country of origin')).toHaveAttribute('aria-pressed', 'true');
-      expect(button('Take Country of origin out of the list')).toBeInTheDocument();
+      await openList(user);
+      await user.click(chip('Story'));
+      expect(chip('Story')).toHaveAttribute('aria-pressed', 'true');
+      await user.click(screen.getByRole('button', { name: 'Take Price out of the list' }));
+      expect(chip('Price')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('offers a chip only for fields that can be a column', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await openList(user);
+      const chips = within(screen.getByRole('group', { name: 'Columns' })).getAllByRole('button').map((button) => button.textContent);
+      expect(chips).not.toContain('Title');
+      expect(chips).not.toContain('Featured image');
     });
 
     it('shows the list as it shows in Collections, with sample rows', async () => {
       const { user } = renderWithApp(<Editor />);
+      await openList(user);
       const list = within(screen.getByRole('table', { name: 'The list of Pages' }));
       expect(list.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Name', 'Price', 'Last edited']);
       expect(list.getByRole('rowheader', { name: 'Home' }).closest('tr')).toHaveTextContent('Home122 days ago');
       expect(list.getByRole('rowheader', { name: 'About us' }).closest('tr')).toHaveTextContent('About us—1 hour ago');
 
-      await user.click(button('In list: Country of origin'));
+      await user.click(chip('Country of origin'));
 
       expect(list.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Name', 'Price', 'Country of origin', 'Last edited']);
       expect(list.getByRole('rowheader', { name: 'Home' }).closest('tr')).toHaveTextContent('Kenya');
     });
 
-    it('offers no column to add when all are in the list', () => {
-      renderWithApp(<Editor start={[makeSetupField('acf:price', 'Price', { inList: true })]} />);
-      expect(screen.queryByRole('button', { name: 'Add column' })).not.toBeInTheDocument();
+    it('has no list tab for a collection without a list', () => {
+      renderWithApp(<Editor hasAside={false} />);
+      expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+      expect(screen.getByRole('list', { name: 'Form' })).toBeInTheDocument();
     });
   });
 
   describe('the form of one entry', () => {
-    it('shows only the fields the chosen entry gets', async () => {
+    it('shows every field until one entry is found and chosen', async () => {
       const { user } = renderWithApp(<Editor withEntries only={fields.map((field) => field.id).filter((id) => id !== 'acf:story' && id !== 'acf:care')} />);
-      expect(button('All pages')).toHaveAttribute('aria-pressed', 'true');
-      await user.click(button('About us'));
+      expect(screen.getByRole('button', { name: 'Every field' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 
-      expect(button('About us')).toHaveAttribute('aria-pressed', 'true');
+      await user.click(screen.getByRole('button', { name: 'One entry' }));
+      const search = screen.getByRole('combobox', { name: 'Entry to see the form of' });
+      expect(search).toHaveFocus();
+      await user.type(search, 'abo');
+      await user.click(screen.getByRole('option', { name: 'About us' }));
+
       expect(namesIn('Form')).toEqual(['Title', 'Price', 'Country of origin']);
       expect(screen.queryByRole('button', { name: 'Show Care in the form' })).not.toBeInTheDocument();
       const frame = screen.getByRole('region', { name: 'The form of About us' });
       expect(frame).toHaveTextContent('Pages›About usAs it shows in Collections when editing About us');
-      expect(screen.getByText('Not on About us: Story. Pick All pages to arrange every field. The order and labels are the same for all.')).toBeInTheDocument();
+      expect(screen.getByText('Not on About us: Story. Choose Every field to arrange the fields of all pages. The order and labels are the same for all.')).toBeInTheDocument();
 
-      await user.click(button('All pages'));
+      await user.click(screen.getByRole('button', { name: 'Every field' }));
       expect(screen.queryByRole('region', { name: 'The form of About us' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    });
+
+    it('asks for entries as people type when the server searches', async () => {
+      const onSearchEntries = vi.fn();
+      const { user } = renderWithApp(<FormEditor fields={fields} hasAside onChange={() => undefined} entries={[{ id: 1, title: 'Home' }]} onEntry={() => undefined} onSearchEntries={onSearchEntries} />);
+      await user.click(screen.getByRole('button', { name: 'One entry' }));
+      await user.type(screen.getByRole('combobox', { name: 'Entry to see the form of' }), 'sp');
+      expect(onSearchEntries).toHaveBeenLastCalledWith('sp');
+      expect(screen.getByRole('option', { name: 'Home' })).toBeInTheDocument();
     });
   });
 

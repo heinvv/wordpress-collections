@@ -6,6 +6,7 @@ import { FormEditor } from './FormEditor';
 
 const field = (id: string, label: string, type: string, place: Place = 'main', changes: Partial<SetupField> = {}): SetupField => ({
   width: '',
+  section: '',
   id,
   label,
   custom: '',
@@ -79,8 +80,21 @@ const entryFields: Record<number, string[]> = {
   2: fields.map((each) => each.id).filter(isInAboutUsGroups),
 };
 
-const Stateful = ({ hasAside, hasSeoTab = false, hasEntries = false, nested = false }: { hasAside: boolean; hasSeoTab?: boolean; hasEntries?: boolean; nested?: boolean }) => {
-  const start = nested ? nestedFields : hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
+const Stateful = ({
+  hasAside,
+  hasSeoTab = false,
+  hasEntries = false,
+  nested = false,
+  oneFieldGroup = false,
+}: {
+  hasAside: boolean;
+  hasSeoTab?: boolean;
+  hasEntries?: boolean;
+  nested?: boolean;
+  oneFieldGroup?: boolean;
+}) => {
+  const inTheirGroups = nested ? nestedFields : hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
+  const start = oneFieldGroup ? inTheirGroups.map((each) => ({ ...each, group: '', where: '' })) : inTheirGroups;
   const [shown, setShown] = useState(start);
   const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
   return hasEntries ? (
@@ -132,10 +146,11 @@ export const MovesIntoTheSideColumn: Story = {
 };
 
 export const SkipsHiddenFields: Story = {
+  args: { hasAside: true, oneFieldGroup: true },
   parameters: { docs: { description: { story: 'A hidden field keeps its spot, but the arrows step past it: one click always moves the field you can see.' } } },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Move Story up' }));
-    const form = within(canvas.getByRole('list', { name: 'Form' })).getAllByRole('listitem');
+    const form = within(canvas.getByRole('group', { name: 'Form' })).getAllByRole('listitem');
     await expect(form[2]).toHaveTextContent('Story');
     await expect(form[3]).toHaveTextContent('Country of origin');
   },
@@ -162,27 +177,32 @@ export const Renames: Story = {
 };
 
 export const ListColumns: Story = {
+  parameters: { docs: { description: { story: 'The list has a tab of its own: the columns as they show in Collections, and a chip per field to turn its column on and off.' } } },
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'In list: Story' }));
-    await expect(canvas.getByRole('button', { name: 'In list: Story' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByRole('tab', { name: 'List' }));
+    const chips = within(canvas.getByRole('group', { name: 'Columns' }));
+    await userEvent.click(chips.getByRole('button', { name: 'Story' }));
+    await expect(chips.getByRole('button', { name: 'Story' })).toHaveAttribute('aria-pressed', 'true');
     const columnOfStoryInTheListPreview = canvas.getByRole('button', { name: 'Take Story out of the list' });
     await expect(columnOfStoryInTheListPreview).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Take Price out of the list' }));
-    await expect(canvas.getByRole('button', { name: 'In list: Price' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(chips.getByRole('button', { name: 'Price' })).toHaveAttribute('aria-pressed', 'false');
   },
 };
 
 export const FormOfOneEntry: Story = {
   args: { hasEntries: true },
-  parameters: { docs: { description: { story: 'Field groups can be for some entries only, such as one page. Picking an entry shows only the fields it gets; the order and labels stay the same for all.' } } },
+  parameters: { docs: { description: { story: 'Field groups can be for some entries only, such as one page. One entry has a search to find an entry; it then shows only the fields that entry gets. The order and labels stay the same for all.' } } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Rename Story' })).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: 'About us' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'One entry' }));
+    await userEvent.type(canvas.getByRole('combobox', { name: 'Entry to see the form of' }), 'abo');
+    await userEvent.click(await within(document.body).findByRole('option', { name: 'About us' }));
     await expect(canvas.queryByRole('button', { name: 'Rename Story' })).not.toBeInTheDocument();
     const showCareButton = canvas.queryByRole('button', { name: 'Show Care in the form' });
     await expect(showCareButton).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Move Price down' }));
-    const form = within(canvas.getByRole('list', { name: 'Form' })).getAllByRole('listitem');
+    const form = within(canvas.getByRole('group', { name: 'Form' })).getAllByRole('listitem');
     const placePastCountryOfOrigin = form[2];
     await expect(placePastCountryOfOrigin).toHaveTextContent('Price');
   },

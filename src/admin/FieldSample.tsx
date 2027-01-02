@@ -32,13 +32,14 @@ const TextLines = ({ compact, count }: SampleProps & { count: number }) => (
 );
 
 const TextEditor = ({ compact }: SampleProps) => (
-  <Editor>
+  <Editor compact={compact}>
     <EditorTools>
       <span>B</span>
       <span>I</span>
       <span>U</span>
       <span>H2</span>
       <span>{__('• List', 'collections-dashboard')}</span>
+      {!compact && <span>{__('1. List', 'collections-dashboard')}</span>}
       <span>{__('Link', 'collections-dashboard')}</span>
     </EditorTools>
     <TextLines compact={compact} count={compact ? 2 : 4} />

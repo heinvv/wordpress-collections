@@ -16,6 +16,8 @@ final class SetupRoutes extends AdminRoutes {
 
 	private const MAX_PREVIEW_ENTRIES = 100;
 
+	private const MAX_ENTRIES_FOUND = 20;
+
 	private const DEEPEST_NESTING_SETUP_DRAWS = 3;
 
 	public function __construct(
@@ -29,6 +31,7 @@ final class SetupRoutes extends AdminRoutes {
 		$this->admin_route( 'GET', '/admin/setup', array( $this, 'setup' ) );
 		$this->admin_route( 'PUT', '/admin/setup/address', array( $this, 'save_address' ) );
 		$this->admin_route( 'GET', '/admin/setup/(?P<name>[\w:-]+)', array( $this, 'setup_collection' ) );
+		$this->admin_route( 'GET', '/admin/setup/(?P<name>[\w-]+)/entries', array( $this, 'find_entries' ) );
 		$this->admin_route( 'GET', '/admin/setup/(?P<name>[\w-]+)/entries/(?P<id>\d+)', array( $this, 'setup_entry' ) );
 		$this->admin_route( 'PUT', '/admin/setup/(?P<name>[\w:-]+)', array( $this, 'save_setup_collection' ) );
 	}
@@ -87,6 +90,7 @@ final class SetupRoutes extends AdminRoutes {
 				'inForm'   => $field['inForm'],
 				'inList'   => $field['inList'],
 				'listable' => $field['listable'],
+				'section'  => (string) ( $field['section'] ?? '' ),
 				'width'    => in_array( $field['width'] ?? '', FieldCustomizer::WIDTHS_SETUP_OFFERS, true ) ? $field['width'] : '',
 				'place'    => isset( $field['tab'] ) ? (string) $field['tab'] : ( FieldDetector::is_aside( $field ) ? 'aside' : 'main' ),
 				'fixed'    => 'core:post_title' === $field['id'],
@@ -135,17 +139,29 @@ final class SetupRoutes extends AdminRoutes {
 		return $inner;
 	}
 
-	private function entries_to_show_the_form_of( string $post_type ): array {
+	public function find_entries( WP_REST_Request $request ): array|WP_Error {
+		$name = (string) $request['name'];
+		if ( ! isset( $this->setup->items()[ $name ] ) || str_starts_with( $name, 'options:' ) ) {
+			return self::not_found();
+		}
+		return $this->entries_to_show_the_form_of( $name, sanitize_text_field( (string) $request['search'] ), self::MAX_ENTRIES_FOUND );
+	}
+
+	private function entries_to_show_the_form_of( string $post_type, string $search = '', int $how_many = self::MAX_PREVIEW_ENTRIES ): array {
 		$ids = get_posts(
-			array(
-				'post_type'      => $post_type,
-				'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
-				'posts_per_page' => self::MAX_PREVIEW_ENTRIES,
-				'orderby'        => array(
-					'menu_order' => 'ASC',
-					'title'      => 'ASC',
-				),
-				'fields'         => 'ids',
+			array_filter(
+				array(
+					'post_type'      => $post_type,
+					'post_status'    => array( 'publish', 'future', 'draft', 'pending', 'private' ),
+					'posts_per_page' => $how_many,
+					'orderby'        => array(
+						'menu_order' => 'ASC',
+						'title'      => 'ASC',
+					),
+					'fields'         => 'ids',
+					's'              => $search,
+					'search_columns' => '' === $search ? array() : array( 'post_title' ),
+				)
 			)
 		);
 		return array_map(
@@ -170,8 +186,9 @@ final class SetupRoutes extends AdminRoutes {
 	}
 
 	public function save_setup_collection( WP_REST_Request $request ): array|WP_Error {
-		$fields = array();
-		$widths = (array) ( $request['widths'] ?? array() );
+		$fields   = array();
+		$widths   = (array) ( $request['widths'] ?? array() );
+		$sections = (array) ( $request['sections'] ?? array() );
 		foreach ( (array) ( $request['fields'] ?? array() ) as $field ) {
 			if ( is_array( $field ) && is_string( $field['id'] ?? null ) ) {
 				$fields[ $field['id'] ] = array(
@@ -181,6 +198,9 @@ final class SetupRoutes extends AdminRoutes {
 					'place' => (string) ( $field['place'] ?? '' ),
 					'width' => (string) ( $widths[ $field['id'] ] ?? '' ),
 				);
+				if ( isset( $sections[ $field['id'] ] ) && is_string( $sections[ $field['id'] ] ) ) {
+					$fields[ $field['id'] ]['section'] = $sections[ $field['id'] ];
+				}
 			}
 		}
 		$notice = $this->setup->save(

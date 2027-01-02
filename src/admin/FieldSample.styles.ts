@@ -33,12 +33,14 @@ export const Lines = styled('div', { shouldForwardProp: (prop) => prop !== 'comp
 
 export const Line = styled('span')({ display: 'block', height: 8, borderRadius: 4, backgroundColor: color.line });
 
-export const Editor = styled('div')(({ theme }) => ({
+const HEIGHT_OF_THE_TEXT_IN_A_FULL_EDITOR = 110;
+
+export const Editor = styled('div', { shouldForwardProp: (prop) => prop !== 'compact' })<{ compact: boolean }>(({ theme, compact }) => ({
   overflow: 'hidden',
   border: `1px solid ${color.lineStrong}`,
   borderRadius: theme.spacing(0.75),
   backgroundColor: color.background,
-  '& > div:last-child': { border: 0, borderRadius: 0 },
+  '& > div:last-child': { border: 0, borderRadius: 0, boxSizing: 'border-box', minHeight: compact ? 0 : HEIGHT_OF_THE_TEXT_IN_A_FULL_EDITOR },
 }));
 
 export const EditorTools = styled('div')(({ theme }) => ({

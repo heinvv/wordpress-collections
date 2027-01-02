@@ -135,6 +135,7 @@ describe('SetupScreen', () => {
             { id: 'yoast:title', form: true, list: false, label: '', place: 'seo' },
           ],
           widths: { 'core:post_title': '', 'acf:venue': '', 'acf:poster': '', 'yoast:title': '' },
+          sections: { 'core:post_title': '', 'acf:venue': '', 'acf:poster': '', 'yoast:title': '' },
         },
       ]);
       expect(saveButton()).toBeDisabled();
@@ -198,10 +199,13 @@ describe('SetupScreen', () => {
       expect(await screen.findByText('Setup saved.')).toBeInTheDocument();
     });
 
-    it('shows the form of one entry with only the fields it gets', async () => {
+    it('finds one entry and shows its form with only the fields it gets', async () => {
       api.answer('GET /admin/setup/event/entries/2', 200, { id: 2, fields: ['core:post_title', 'acf:poster'] });
+      api.answer('GET /admin/setup/event/entries?search=Lec', 200, [{ id: 2, title: 'Lecture' }]);
       const { user } = await openSetup();
-      await user.click(screen.getByRole('button', { name: 'Lecture' }));
+      await user.click(screen.getByRole('button', { name: 'One entry' }));
+      await user.type(screen.getByRole('combobox', { name: 'Entry to see the form of' }), 'Lec');
+      await user.click(await screen.findByRole('option', { name: 'Lecture' }));
 
       await waitFor(() => expect(screen.queryByRole('button', { name: 'Rename Venue' })).not.toBeInTheDocument());
       expect(screen.getByRole('button', { name: 'Rename Poster' })).toBeInTheDocument();

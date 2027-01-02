@@ -50,6 +50,7 @@ export interface SetupField {
   listable: boolean;
   place: Place;
   width: SetupWidth;
+  section: string;
   fixed: boolean;
   group: string;
   where: string;
@@ -163,6 +164,13 @@ export const useSetupEntry = (name: string, id: number | null) =>
     queryKey: ['admin', 'setup', name, 'entry', id],
     queryFn: () => request<{ id: number; fields: string[] }>('GET', `/admin/setup/${encodeURIComponent(name)}/entries/${id}`),
     enabled: id !== null,
+  });
+
+export const useSetupEntrySearch = (name: string, search: string) =>
+  useQuery({
+    queryKey: ['admin', 'setup', name, 'entries', search],
+    queryFn: () => request<{ id: number; title: string }[]>('GET', `/admin/setup/${encodeURIComponent(name)}/entries?search=${encodeURIComponent(search)}`),
+    enabled: search.trim() !== '',
   });
 
 export const usePermissions = () => useQuery({ queryKey: ['admin', 'permissions'], queryFn: () => request<PermissionsOverview>('GET', '/admin/permissions') });
