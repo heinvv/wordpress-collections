@@ -19,7 +19,7 @@ export const PreviewPane = styled('section')(({ theme }) => ({
 export const PreviewBar = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
+  justifyContent: 'flex-end',
   gap: theme.spacing(1),
   padding: theme.spacing(1, 1, 1, 2),
   borderBottom: `1px solid ${theme.vars.palette.divider}`,

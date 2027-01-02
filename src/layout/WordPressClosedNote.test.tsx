@@ -9,7 +9,7 @@ describe('WordPressClosedNote', () => {
     const api = fakeApi();
     api.answer('POST /start/wordpress-closed-note', 200, { ok: true });
     const { user } = renderWithApp(<WordPressClosedNote />);
-    expect(screen.getByRole('note', { name: 'Your work is here now' })).toHaveTextContent('What you may do stays the same.');
+    expect(screen.getByRole('note', { name: 'Your work is here now' })).toHaveTextContent('wp-admin is closed for your role.');
 
     await user.click(screen.getByRole('button', { name: 'Got it' }));
 

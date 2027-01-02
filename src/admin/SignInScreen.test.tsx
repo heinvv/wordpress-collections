@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { defaultThemeSettings } from '../design/themes';
-import { adminUrls, makeAppearance, makeSignIn, renderAdmin, withAdminConfig } from '../test/adminFixtures';
+import { makeAppearance, makeSignIn, renderAdmin, withAdminConfig } from '../test/adminFixtures';
 import { fakeApi, type FakeApi } from '../test/fakeApi';
 import type { AppearanceState } from './adminApi';
 import { SignInScreen } from './SignInScreen';
@@ -31,10 +31,9 @@ describe('SignInScreen', () => {
     expect(await screen.findByText('No sign-in page.')).toBeInTheDocument();
   });
 
-  it('shows a preview and links to Appearance', async () => {
+  it('shows a preview', async () => {
     await open();
     expect(screen.getByTitle('Preview of the sign-in page')).toHaveAttribute('src', 'https://example.test/data/sign-in?preview=1');
-    expect(screen.getByRole('link', { name: 'Appearance' })).toHaveAttribute('href', adminUrls.appearance);
   });
 
   it('warns when code on the site changes the theme', async () => {

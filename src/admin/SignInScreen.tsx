@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { cleanThemeSettings, withoutAccent } from '../design/themes';
-import { adminConfig, adminRequest, useAdminChange, useAppearance, type AppearanceState, type Told } from './adminApi';
+import { adminRequest, useAdminChange, useAppearance, type AppearanceState, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { fontNames } from './appearance/fontNames';
 import { SignInEditor } from './appearance/SignInEditor';
@@ -38,7 +38,7 @@ const SignInForm = ({ state }: { state: AppearanceState }) => {
   return (
     <Columns>
       <form onSubmit={submit}>
-        <AdminSection title={__('Sign-in page', 'collections-dashboard')} labelId="wpc-sign-in" text={__('Its picture, texts and layout. The page takes the colours, font and logo of the template chosen on Appearance.', 'collections-dashboard')}>
+        <AdminSection title={__('Sign-in page', 'collections-dashboard')} labelId="wpc-sign-in">
           <SignInEditor login={login} image={image} fontNames={fontNames} canEditCss={state.canEditCss} onChange={(next, nextImage) => (setLogin(next), setImage(nextImage))} />
         </AdminSection>
       </form>
@@ -60,12 +60,6 @@ export const SignInScreen = () => {
   return (
     <AdminScreen
       title={__('Sign-in page', 'collections-dashboard')}
-      intro={
-        <>
-          {__('Where people sign in to Collections. The preview changes while you choose; others see it once you save.', 'collections-dashboard')}{' '}
-          {/* translators: followed by a link to the Appearance page */ __('Colours, font and logo are set in', 'collections-dashboard')} <a href={adminConfig.urls?.appearance}>{__('Appearance', 'collections-dashboard')}</a>.
-        </>
-      }
     >
       {appearance.data.changedByCode && (
         <Alert severity="info">{__('Code on this site changes the theme with the wpcollections_theme filter, so the page may look different from what is chosen here.', 'collections-dashboard')}</Alert>

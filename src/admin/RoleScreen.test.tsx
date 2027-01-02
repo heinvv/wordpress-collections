@@ -84,7 +84,7 @@ describe('RoleScreen', () => {
     const everything = [{ label: 'Posts', capabilities: [{ name: 'edit_posts', label: 'Edit posts', granted: true }] }];
     api.answer('GET /admin/roles/data_manager', 200, makeRole({ name: 'data_manager', label: 'Data manager', custom: false, isDataManager: true, everything: true, groups: everything }));
     renderAdmin(<RoleScreen name="data_manager" />);
-    expect(await screen.findByText(/may change everything in Collections now/)).toBeInTheDocument();
+    expect(await screen.findByText(/may change everything now/)).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: /Edit posts/ })).toBeChecked();
     expect(screen.queryByRole('button', { name: 'Let data managers change everything' })).not.toBeInTheDocument();
   });
