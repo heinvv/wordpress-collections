@@ -64,7 +64,7 @@ describe('SidebarContent', () => {
   it('shows the wp-admin screens to administrators only', () => {
     renderSidebar(makeStart());
     expect(screen.queryByRole('link', { name: 'Setup' })).not.toBeInTheDocument();
-    expect(screen.getByText('Data manager')).toBeInTheDocument();
+    expect(screen.queryByText('Data manager')).not.toBeInTheDocument();
     renderSidebar(makeStart({ canAdminister: true }));
     expect(screen.getByRole('link', { name: 'Permissions' })).toHaveAttribute('href', makeStart().permissionsUrl);
     expect(screen.getByRole('link', { name: 'Setup' })).toHaveAttribute('href', makeStart().setupUrl);
