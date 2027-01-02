@@ -16,7 +16,10 @@ final class Role {
 	private const FOLLOWS_ITS_PERMISSIONS_OPTION  = 'wpcollections_data_manager_follows_permissions';
 
 	public static function install(): void {
-		add_option( self::DEFAULT_ROLES_GOT_ACCESS_OPTION, '1', '', false );
+		$is_new_site = false === get_option( self::DEFAULT_ROLES_GOT_ACCESS_OPTION );
+		if ( $is_new_site ) {
+			add_option( self::DEFAULT_ROLES_GOT_ACCESS_OPTION, '1', '', false );
+		}
 		add_role(
 			self::NAME,
 			__( 'Data manager', 'collections-dashboard' ),
