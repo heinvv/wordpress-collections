@@ -111,37 +111,6 @@ export const ListToggle = styled('button')(({ theme }) => ({
   '&[aria-pressed="true"]': { borderColor: color.primary, backgroundColor: color.primary, color: color.primaryText },
 }));
 
-const sampleHeights = { line: 36, text: 64, rich: 84, picture: 88, switch: 24 };
-const compactSampleHeights = { line: 32, text: 48, rich: 60, picture: 56, switch: 24 };
-
-export const Sample = styled('div', { shouldForwardProp: (prop) => prop !== 'kind' && prop !== 'compact' })<{ kind: 'line' | 'text' | 'rich' | 'picture' | 'switch'; compact?: boolean }>(({ theme, kind, compact }) => ({
-  ...theme.typography.body2,
-  display: 'flex',
-  alignItems: kind === 'line' || kind === 'switch' ? 'center' : 'flex-start',
-  justifyContent: kind === 'picture' ? 'center' : 'flex-start',
-  height: (compact ? compactSampleHeights : sampleHeights)[kind],
-  padding: kind === 'switch' ? 0 : theme.spacing(kind === 'line' ? 0 : 1, 1.25),
-  boxSizing: 'border-box',
-  border: kind === 'switch' || kind === 'picture' ? 0 : `1px solid ${color.lineStrong}`,
-  borderRadius: theme.spacing(0.75),
-  backgroundColor: kind === 'picture' ? color.selected : 'transparent',
-  alignContent: 'center',
-  color: color.textSecondary,
-  flexWrap: 'wrap',
-}));
-
-export const Toolbar = styled('span')(({ theme }) => ({
-  display: 'flex',
-  gap: theme.spacing(1.25),
-  width: '100%',
-  margin: theme.spacing(-1, -1.25, 0),
-  padding: theme.spacing(0.5, 1.25),
-  borderBottom: `1px solid ${color.line}`,
-  fontWeight: 600,
-}));
-
-export const SwitchShape = styled('span')({ width: 34, height: 20, borderRadius: 10, backgroundColor: color.lineStrong });
-
 export const Note = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: color.textSecondary }));
 
 export const GroupLine = styled('span')(({ theme }) => ({ ...theme.typography.caption, color: color.textSecondary, paddingLeft: theme.spacing(3.5) }));

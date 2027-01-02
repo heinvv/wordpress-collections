@@ -55,13 +55,11 @@ import {
   NotOnThisEntry,
   PreviewFrame,
   PreviewTable,
-  Sample,
   StripHint,
   StripName,
-  SwitchShape,
-  Toolbar,
   Was,
 } from './FormEditor.styles';
+import { FieldSample } from './FieldSample';
 
 const columnNames: Record<Place, string> = { main: __('Form', 'collections-dashboard'), aside: __('Side column', 'collections-dashboard'), seo: __('SEO tab', 'collections-dashboard') };
 
@@ -71,34 +69,6 @@ const isShown = (field: SetupField) => field.inForm || field.fixed;
 
 const fullOrder = (fields: SetupField[]) => fields.map((field) => `${field.place}:${field.id}`).join(' ');
 const shownOrder = (fields: SetupField[], isVisible: (field: SetupField) => boolean) => fullOrder(arrange(fields).filter(isVisible));
-
-type SampleKind = 'line' | 'text' | 'rich' | 'picture' | 'switch';
-
-const sampleKind = (type: string): SampleKind => {
-  if (/wysiwyg|editor|content/.test(type)) {
-    return 'rich';
-  }
-  if (/textarea|structured|repeater|group|flexible/.test(type)) {
-    return 'text';
-  }
-  if (/image|gallery|file|media|thumbnail/.test(type)) {
-    return 'picture';
-  }
-  if (/true false|toggle|boolean/.test(type)) {
-    return 'switch';
-  }
-  return 'line';
-};
-
-const FieldSample = ({ type, compact = false }: { type: string; compact?: boolean }) => {
-  const kind = sampleKind(type);
-  return (
-    <Sample kind={kind} compact={compact} aria-hidden>
-      {kind === 'rich' && <Toolbar>B I U</Toolbar>}
-      {kind === 'switch' ? <SwitchShape /> : type}
-    </Sample>
-  );
-};
 
 const hasInside = (field: InnerField) => Boolean(field.subFields?.length || field.layouts?.length);
 
