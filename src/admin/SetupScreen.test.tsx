@@ -102,8 +102,10 @@ describe('SetupScreen', () => {
       const { user } = await openSetup();
       const address = screen.getByRole('textbox', { name: 'Address of Collections' });
       expect(screen.getByRole('button', { name: 'Change address' })).toBeDisabled();
+      expect(screen.queryByText('Links people saved to the old address stop working.')).not.toBeInTheDocument();
       await user.clear(address);
       await user.type(address, 'content');
+      expect(screen.getByText('Links people saved to the old address stop working.')).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Change address' }));
 
       expect(await screen.findByText('The address is now /content.')).toBeInTheDocument();

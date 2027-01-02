@@ -1,19 +1,17 @@
-import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import InputAdornment from '@mui/material/InputAdornment';
 import Switch from '@mui/material/Switch';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
-import { adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, type SetupField, type SetupOverview, type Told } from './adminApi';
+import { adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, type SetupField, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
-import { Row, StickyTabs, Switches } from './AdminLayout.styles';
+import { AddressSection } from './AddressSection';
+import { StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
 import { FormEditor } from './FormEditor';
 import { arrange } from './fieldOrder';
@@ -24,40 +22,6 @@ const keepCollectionInAddress = (name: string) => {
   const url = new URL(window.location.href);
   url.searchParams.set('collection', name);
   window.history.replaceState(null, '', url);
-};
-
-const AddressSection = ({ overview }: { overview: SetupOverview }) => {
-  const { tell, tellProblem } = useMessages();
-  const [path, setPath] = useState(overview.path);
-  const save = useAdminChange((next: string) => adminRequest<Told & { path: string }>('PUT', '/admin/setup/address', { path: next }));
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    save.mutate(path, { onSuccess: (answer) => (setPath(answer.path), tell(answer.message)), onError: tellProblem });
-  };
-  return (
-    <AdminSection
-      title={__('Address', 'collections-dashboard')}
-      labelId="wpc-address"
-      text={
-        <>
-          {/* translators: followed by the current address */ __('Now at', 'collections-dashboard')} <a href={overview.url}>{overview.url.replace(/^https?:\/{2}/, '')}</a>
-        </>
-      }
-    >
-      <Row as="form" onSubmit={submit}>
-        <TextField
-          label={__('Address of Collections', 'collections-dashboard')}
-          value={path}
-          onChange={(event) => setPath(event.target.value)}
-          required
-          slotProps={{ input: { startAdornment: <InputAdornment position="start">{overview.home}</InputAdornment> } }}
-        />
-        <Button type="submit" disabled={save.isPending || path === overview.path}>
-          {__('Change address', 'collections-dashboard')}
-        </Button>
-      </Row>
-    </AdminSection>
-  );
 };
 
 const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: boolean) => void }) => {
