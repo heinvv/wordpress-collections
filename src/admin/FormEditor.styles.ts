@@ -262,7 +262,8 @@ export const SectionHeading = styled('div')(({ theme }) => ({
 }));
 
 export const SectionHeadingButton = styled('button')(({ theme }) => ({
-  ...theme.typography.h6,
+  ...theme.typography.subtitle1,
+  fontWeight: 600,
   display: 'inline-flex',
   alignItems: 'center',
   gap: theme.spacing(0.75),
