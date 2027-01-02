@@ -283,6 +283,47 @@ describe('FormEditor', () => {
       expect((onFields.mock.lastCall?.[0] as SetupField[]).map((field) => field.id)).toEqual(['core:post_title', 'acf:colour', 'acf:stock', 'acf:size']);
     });
 
+    it('keeps the heading when renaming is cancelled with Escape', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Rename the heading Details'));
+      await user.type(screen.getByRole('textbox', { name: 'Heading Details' }), ' and more{Escape}');
+      expect(headings()).toEqual(['Details', 'Shop']);
+      expect(onFields).not.toHaveBeenCalled();
+    });
+
+    it('takes a field from under its heading with No heading in its menu', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Width and heading of Stock'));
+      await user.click(screen.getByRole('menuitem', { name: 'No heading' }));
+      expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:stock').section).toBe('');
+      expect(headings()).toEqual(['Details']);
+    });
+
+    it('closes the menu of a field with Escape', async () => {
+      const { user } = renderWithApp(<Editor start={sectionFields} />);
+      await user.click(button('Width and heading of Stock'));
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    it('drags a field onto a heading, to go under it', () => {
+      const onFields = vi.fn();
+      renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      const stock = screen.getAllByRole('listitem').find((item) => item.textContent?.includes('Stock')) as HTMLElement;
+      const handle = stock.querySelector('[aria-hidden]') as HTMLElement;
+      fireEvent.pointerDown(handle);
+      fireEvent.dragStart(stock, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
+      fireEvent.dragOver(button('Rename the heading Details'));
+      fireEvent.dragEnd(stock);
+      fireEvent.pointerUp(handle);
+
+      const sent = onFields.mock.lastCall?.[0] as SetupField[];
+      expect(sent.find((field) => field.id === 'acf:stock')?.section).toBe('Details');
+      expect(sent.map((field) => field.id)).toEqual(['core:post_title', 'acf:stock', 'acf:size', 'acf:colour']);
+    });
+
     it('uses the field groups as headings when there are several, as the form does', () => {
       renderWithApp(<Editor />);
       expect(headings()).toEqual(['Product details', 'Home page']);
@@ -328,6 +369,16 @@ describe('FormEditor', () => {
       expect(details).toHaveTextContent('story');
       expect(details).toHaveTextContent('wysiwyg');
       expect(details).toHaveTextContent('Home page, only where Page is Home');
+    });
+
+    it('closes the details and the Add row menu with Escape', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await user.click(button('Details of Story'));
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('presentation')).not.toBeInTheDocument();
+      await user.click(button('Add row'));
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
     });
   });
 
