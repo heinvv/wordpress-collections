@@ -215,6 +215,10 @@ final class FieldDetector {
 			if ( '' !== $place ) {
 				$field['placement'] = $place;
 			}
+			$width = $this->settings->field_width( $collection, $field['id'] );
+			if ( '' !== $width ) {
+				$field['width'] = $width;
+			}
 		}
 		unset( $field );
 		$order = array_flip( $this->settings->field_order( $collection ) );

@@ -69,6 +69,22 @@ final class AcfLocationRulesTest extends RestTestCase {
 		$this->assertSame( array( 'acf:field_sec_size' => 'Details', 'acf:field_sec_colour' => 'More', 'acf:field_sec_after' => '' ), $fields );
 	}
 
+	public function test_the_acf_wrapper_width_is_where_the_width_of_a_field_starts(): void {
+		$field_of_width = static fn( string $name, string $percent ) => array( 'key' => 'field_width_' . $name, 'name' => $name, 'label' => ucfirst( $name ), 'type' => 'text', 'wrapper' => array( 'width' => $percent ) );
+		$this->group(
+			'widths',
+			array( array( self::rule( 'post_type', 'post' ) ) ),
+			array( $field_of_width( 'third', '33' ), $field_of_width( 'half', '50' ), $field_of_width( 'full', '100' ), $field_of_width( 'unset', '' ) )
+		);
+
+		$fields = array_column( $this->acf->fields( 'post' ), null, 'id' );
+
+		$this->assertSame( 'third', $fields['acf:field_width_third']['width'] );
+		$this->assertSame( 'half', $fields['acf:field_width_half']['width'] );
+		$this->assertSame( 'full', $fields['acf:field_width_full']['width'] );
+		$this->assertArrayNotHasKey( 'width', $fields['acf:field_width_unset'] );
+	}
+
 	public function test_page_rules_apply_to_pages_only_and_are_put_in_words(): void {
 		$group = $this->group( 'contact', array( array( self::rule( 'page_template', 'contact.php' ) ) ) );
 

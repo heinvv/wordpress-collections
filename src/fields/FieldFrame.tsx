@@ -4,7 +4,7 @@ import { __ } from '@wordpress/i18n';
 import { useId } from 'react';
 import { CopyKey } from '../components/CopyKey';
 import type { Field, SubField } from '../types';
-import { hasOwnInput, isSmallField } from './controlTypes';
+import { hasOwnInput, isSmallField, takesAWholeRow } from './controlTypes';
 import { FieldControl } from './FieldControl';
 import { useFieldContext } from './FieldContext';
 import { ChangedMark, FieldBox, LabelRow, MarkedLabel } from './fields.styles';
@@ -38,7 +38,7 @@ export const FieldFrame = ({ field, value, onChange, problem, website, isCurrent
 
   return (
     <FieldBox
-      data-width={field.width && field.width !== 'auto' ? field.width : isSmallField(field) ? 'small' : 'full'}
+      data-width={takesAWholeRow(field) ? 'full' : field.width && field.width !== 'auto' ? field.width : isSmallField(field) ? 'small' : 'full'}
       data-field={field.name}
       {...('id' in field ? { 'data-field-id': field.id, tabIndex: -1 } : {})}
       {...(isCurrentChange ? { 'data-current': '' } : {})}

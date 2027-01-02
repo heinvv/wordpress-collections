@@ -37,7 +37,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
     adminRequest<Told>('PUT', `/admin/setup/${encodeURIComponent(name)}`, {
       enabled: isEnabled,
       ...(collection.data?.seo !== null && { seo: hasSeoTab }),
-      fields: arrange(fields).map((field) => ({ id: field.id, form: field.inForm, list: field.inList, label: field.custom, place: field.place })),
+      fields: arrange(fields).map((field) => ({ id: field.id, form: field.inForm, list: field.inList, label: field.custom, place: field.place, width: field.width })),
     }),
   );
 

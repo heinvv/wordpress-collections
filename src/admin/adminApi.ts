@@ -65,6 +65,8 @@ export interface SetupOverview {
 
 export type Place = 'main' | 'aside' | 'seo';
 
+export type SetupWidth = '' | 'full' | 'half' | 'third';
+
 export interface SetupField {
   id: string;
   label: string;
@@ -77,6 +79,7 @@ export interface SetupField {
   inList: boolean;
   listable: boolean;
   place: Place;
+  width: SetupWidth;
   fixed: boolean;
   group: string;
   where: string;

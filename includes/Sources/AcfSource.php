@@ -11,6 +11,10 @@ final class AcfSource implements FieldSource {
 
 	private const PAGINATION_OFF = 0;
 
+	private const LARGEST_PERCENT_FOR_A_THIRD = 40;
+
+	private const LARGEST_PERCENT_FOR_A_HALF = 60;
+
 	private FieldTypes $field_types_the_app_can_edit;
 
 	public function __construct( ?FieldTypes $types = null ) {
@@ -327,9 +331,24 @@ final class AcfSource implements FieldSource {
 			$field['source']  = self::NAME;
 			$field['group']   = $group['title'];
 			$field['section'] = $section;
-			$fields[]         = $field;
+			$width_from_acf   = self::width_of_wrapper( $acf_field );
+			if ( '' !== $width_from_acf ) {
+				$field['width'] = $width_from_acf;
+			}
+			$fields[] = $field;
 		}
 		return $fields;
+	}
+
+	private static function width_of_wrapper( array $acf_field ): string {
+		$percent = (float) ( $acf_field['wrapper']['width'] ?? 0 );
+		if ( $percent <= 0 ) {
+			return '';
+		}
+		if ( $percent <= self::LARGEST_PERCENT_FOR_A_THIRD ) {
+			return 'third';
+		}
+		return $percent <= self::LARGEST_PERCENT_FOR_A_HALF ? 'half' : 'full';
 	}
 
 	public function describe_acf_field( array $acf_field ): array {

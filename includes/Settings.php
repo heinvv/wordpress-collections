@@ -48,6 +48,10 @@ final class Settings {
 		return (string) ( $this->all()['collections'][ $collection ]['fields'][ $field_id ]['label'] ?? '' );
 	}
 
+	public function field_width( string $collection, string $field_id ): string {
+		return (string) ( $this->all()['collections'][ $collection ]['fields'][ $field_id ]['width'] ?? '' );
+	}
+
 	public function field_place( string $collection, string $field_id ): string {
 		return (string) ( $this->all()['collections'][ $collection ]['fields'][ $field_id ]['place'] ?? '' );
 	}
@@ -115,6 +119,7 @@ final class Settings {
 						'list'  => (bool) ( $choice['list'] ?? false ),
 						'label' => (string) ( $choice['label'] ?? '' ),
 						'place' => in_array( $choice['place'] ?? '', FieldCustomizer::PLACEMENTS, true ) ? $choice['place'] : '',
+						'width' => in_array( $choice['width'] ?? '', FieldCustomizer::WIDTHS_SETUP_OFFERS, true ) ? $choice['width'] : '',
 					),
 					$fields
 				),

@@ -64,7 +64,7 @@ export const Card = styled('div', { shouldForwardProp: (prop) => prop !== 'isDra
   opacity: isDragged ? 0.45 : 1,
 }));
 
-export const CardTop = styled('div')(({ theme }) => ({ display: 'flex', alignItems: 'center', gap: theme.spacing(0.5), minHeight: 34, minWidth: 0 }));
+export const CardTop = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing(0.5), minHeight: 34, minWidth: 0 }));
 
 export const Handle = styled('span')({
   display: 'inline-flex',
@@ -222,3 +222,32 @@ export const PreviewTable = styled('table')(({ theme }) => ({
 export const ColumnHead = styled('span')(({ theme }) => ({ display: 'inline-flex', alignItems: 'center', gap: theme.spacing(0.25) }));
 
 export const EmptyValue = styled('span')({ color: color.textSecondary });
+
+export const Row = styled('div')(({ theme }) => ({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: theme.spacing(0.75),
+  padding: theme.spacing(1),
+  border: `1.5px dashed ${color.lineStrong}`,
+  borderRadius: theme.spacing(1.25),
+}));
+
+export const RowName = styled('span')(({ theme }) => ({ ...theme.typography.caption, fontWeight: 600, color: color.textSecondary }));
+
+export const RowColumns = styled('div', { shouldForwardProp: (prop) => prop !== 'columns' })<{ columns: number }>(({ theme, columns }) => ({
+  display: 'grid',
+  gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
+  alignItems: 'start',
+  gap: theme.spacing(1),
+}));
+
+export const Slot = styled('div')(({ theme }) => ({
+  ...theme.typography.caption,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: 64,
+  border: `1px dashed ${color.lineStrong}`,
+  borderRadius: theme.spacing(1),
+  color: color.textSecondary,
+}));

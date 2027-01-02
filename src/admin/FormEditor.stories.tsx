@@ -5,6 +5,7 @@ import type { Place, SetupField } from './adminApi';
 import { FormEditor } from './FormEditor';
 
 const field = (id: string, label: string, type: string, place: Place = 'main', changes: Partial<SetupField> = {}): SetupField => ({
+  width: '',
   id,
   label,
   custom: '',

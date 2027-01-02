@@ -1,3 +1,4 @@
+import { isSmallType, typeTakesAWholeRow } from '../fieldTypes';
 import type { Field, SubField } from '../types';
 
 export interface ControlProps {
@@ -8,9 +9,9 @@ export interface ControlProps {
   hasProblem?: boolean;
 }
 
-const smallTypes = new Set(['number', 'range', 'select', 'date_picker', 'date_time_picker', 'time_picker', 'true_false', 'color_picker', 'email', 'text', 'password', 'url', 'post_object', 'user', 'taxonomy', 'terms', 'page_link']);
+export const takesAWholeRow = (field: Field | SubField): boolean => typeTakesAWholeRow(field.type);
 
-export const isSmallField = (field: Field | SubField): boolean => smallTypes.has(field.type) && field.name !== 'post_title' && field.supported;
+export const isSmallField = (field: Field | SubField): boolean => isSmallType(field.type) && field.name !== 'post_title' && field.supported;
 
 const labelledByGroup = new Set(['checkbox', 'radio', 'button_group', 'gallery', 'image', 'file', 'repeater', 'flexible_content', 'group', 'link', 'true_false', 'wysiwyg']);
 

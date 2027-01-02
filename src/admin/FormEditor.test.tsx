@@ -167,6 +167,67 @@ describe('FormEditor', () => {
     });
   });
 
+  describe('rows', () => {
+    const rowFields = [
+      makeSetupField('core:post_title', 'Title', { fixed: true, listable: false }),
+      makeSetupField('acf:city', 'City', { width: 'half' }),
+      makeSetupField('acf:country', 'Country', { width: 'half' }),
+      makeSetupField('acf:notes', 'Notes', { type: 'textarea' }),
+      makeSetupField('acf:story', 'Story', { type: 'wysiwyg' }),
+    ];
+
+    it('shows fields of half a row next to each other in a row of two columns', () => {
+      renderWithApp(<Editor start={rowFields} />);
+      expect(screen.getAllByText('Row of 2 columns')).toHaveLength(1);
+      expect(screen.queryByText('Drop a field')).not.toBeInTheDocument();
+    });
+
+    it('changes a width from the keyboard and says it', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={rowFields} onFields={onFields} />);
+      await user.click(button('Width of Notes: Whole row'));
+      await user.click(screen.getByRole('menuitem', { name: 'Half a row' }));
+      expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:notes').width).toBe('half');
+      expect(screen.getByText('Notes: Half a row')).toBeInTheDocument();
+      expect(screen.getByText('Drop a field')).toBeInTheDocument();
+    });
+
+    it('offers no width for the title and a wysiwyg, which take a whole row', () => {
+      renderWithApp(<Editor start={rowFields} />);
+      expect(screen.queryByRole('button', { name: /Width of Title/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /Width of Story/ })).not.toBeInTheDocument();
+    });
+
+    it('adds an empty row and drops a field into it', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={rowFields} onFields={onFields} />);
+      await user.click(button('Add row'));
+      await user.click(screen.getByRole('menuitem', { name: 'Row of 3 columns' }));
+      expect(screen.getAllByText('Drop a field')).toHaveLength(3);
+      const notes = column('Form').getAllByRole('listitem')[3];
+      fireEvent.pointerDown(notes.querySelector('[aria-hidden]') as HTMLElement);
+      fireEvent.dragStart(notes, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
+      fireEvent.dragOver(screen.getAllByText('Drop a field')[0]);
+      fireEvent.dragEnd(notes);
+      const sent = onFields.mock.lastCall?.[0] as SetupField[];
+      expect(sent.map((field) => field.id)).toEqual(['core:post_title', 'acf:city', 'acf:country', 'acf:story', 'acf:notes']);
+      expect(sent.find((field) => field.id === 'acf:notes')?.width).toBe('third');
+    });
+
+    it('gives a field dropped next to another the width of that one', () => {
+      const onFields = vi.fn();
+      renderWithApp(<Editor start={rowFields} onFields={onFields} />);
+      const [, city, , notes] = column('Form').getAllByRole('listitem');
+      fireEvent.pointerDown(notes.querySelector('[aria-hidden]') as HTMLElement);
+      fireEvent.dragStart(notes, { dataTransfer: { setData: vi.fn(), effectAllowed: '' } });
+      vi.spyOn(city, 'getBoundingClientRect').mockReturnValue({ left: 0, width: 100 } as DOMRect);
+      fireEvent(city, Object.assign(createEvent.dragOver(city), { clientX: 80 }));
+      const sent = onFields.mock.lastCall?.[0] as SetupField[];
+      expect(sent.map((field) => field.id)).toEqual(['core:post_title', 'acf:city', 'acf:notes', 'acf:country', 'acf:story']);
+      expect(sent.find((field) => field.id === 'acf:notes')?.width).toBe('half');
+    });
+  });
+
   describe('showing and naming', () => {
     it('hides a field and shows it again, but never the title', async () => {
       const { user } = renderWithApp(<Editor />);

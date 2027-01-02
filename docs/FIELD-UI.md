@@ -50,7 +50,7 @@ add_action( 'init', function () {
 | Key | Value |
 |---|---|
 | `label`, `instructions` | Text |
-| `width` | `full`, `half`, `third`, or `auto` (the default: small fields a third, large ones full). On a narrow screen fields grow by themselves |
+| `width` | `full`, `half`, `third`, or `auto` (the default: small fields a third, large ones full). It wins over a width from Setup or from ACF. A wysiwyg, group, repeater or flexible content field always takes a whole row. On a narrow screen fields grow by themselves |
 | `placement` | `main`, or `aside` for the column beside the form |
 | `section` | A heading; fields with the same heading are grouped under it |
 | `before`, `after` | The id of a field to move next to |
