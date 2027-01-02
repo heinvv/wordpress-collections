@@ -15,7 +15,7 @@ import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { cleanThemeSettings, fonts as fontFamilies, textSizes, withoutAccent, type Mode, type ThemeSettings } from '../design/themes';
 import { lightColor } from '../design/tokens';
-import { adminConfig, adminRequest, useAdminChange, useAppearance, type AppearanceState, type Brand, type SlotContent, type Told } from './adminApi';
+import { adminRequest, useAdminChange, useAppearance, type AppearanceState, type Brand, type SlotContent, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row } from './AdminLayout.styles';
 import { BrandPicker } from './appearance/BrandPicker';
@@ -43,7 +43,7 @@ const radiusVariableNames = ['tag', 'item', 'control', 'panel', 'dialog'].map((t
 
 const themeWithAccentAsColours = (theme: unknown) => withoutAccent(cleanThemeSettings(theme));
 
-const appearanceTabs = { look: __('Look', 'collections-dashboard'), places: __('Places in the app', 'collections-dashboard'), css: __('Custom CSS', 'collections-dashboard') } as const;
+const appearanceTabs = { look: __('Look', 'collections-dashboard'), brand: __('Logo and name', 'collections-dashboard'), places: __('Places in the app', 'collections-dashboard'), css: __('Custom CSS', 'collections-dashboard') } as const;
 type AppearanceTab = keyof typeof appearanceTabs;
 
 const isAppearanceTab = (name: string): name is AppearanceTab => Object.hasOwn(appearanceTabs, name);
@@ -227,22 +227,12 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
                   <Options label={__('Menu', 'collections-dashboard')} value={theme.layout} options={layoutNames} onChange={(layout) => change({ layout })} />
                 </Choices>
               </AdminSection>
-
-              <AdminSection title={__('Logo and name', 'collections-dashboard')} labelId="wpc-brand" text={__('At the top of the sidebar, linking to the website.', 'collections-dashboard')}>
-                <BrandPicker brand={brand} images={images} site={state.site} onChange={(next, nextImages) => (setBrand(next), setImages(nextImages))} />
-              </AdminSection>
-
-              <AdminSection
-                title={__('Sign-in page', 'collections-dashboard')}
-                labelId="wpc-sign-in"
-                text={__('Where people sign in to Collections takes the template’s colours, font and logo. Its picture, texts and layout have a page of their own.', 'collections-dashboard')}
-                aside={
-                  <Button size="small" variant="outlined" href={adminConfig.urls?.signIn}>
-                    {__('Edit the sign-in page', 'collections-dashboard')}
-                  </Button>
-                }
-              />
             </>
+          )}
+          {tab === 'brand' && (
+            <AdminSection title={__('Logo and name', 'collections-dashboard')} labelId="wpc-brand" text={__('At the top of the sidebar, linking to the website.', 'collections-dashboard')}>
+              <BrandPicker brand={brand} images={images} site={state.site} onChange={(next, nextImages) => (setBrand(next), setImages(nextImages))} />
+            </AdminSection>
           )}
           {tab === 'places' && (
             <AdminSection title={__('Places in the app', 'collections-dashboard')} labelId="wpc-places" text={__('Put a short text, a link or a picture in a place in the app, such as a support line at the bottom of every screen. No code needed. The preview shows it once you save.', 'collections-dashboard')}>
