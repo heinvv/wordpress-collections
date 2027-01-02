@@ -4,6 +4,7 @@ import { dropField, moveField, positionOf } from './fieldOrder';
 
 const field = (id: string, place: Place = 'main'): SetupField => ({
   width: '',
+  section: '',
   id,
   label: id,
   custom: '',

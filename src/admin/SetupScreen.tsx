@@ -42,6 +42,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
       ...(typeof collection.data?.icon === 'string' && { icon }),
       fields: arrange(fields).map((field) => ({ id: field.id, form: field.inForm, list: field.inList, label: field.custom, place: field.place })),
       widths: Object.fromEntries(fields.map((field) => [field.id, field.width])),
+      sections: Object.fromEntries(fields.map((field) => [field.id, field.section])),
     }),
   );
 
