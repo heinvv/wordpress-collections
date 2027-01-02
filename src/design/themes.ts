@@ -21,6 +21,12 @@ export const menuIconChoices = ['shown', 'hidden'] as const;
 export type MenuIcons = (typeof menuIconChoices)[number];
 export const menuGroupChoices = ['open', 'collapsible'] as const;
 export type MenuGroups = (typeof menuGroupChoices)[number];
+export const sidebarWidths = ['narrow', 'default', 'wide'] as const;
+export type SidebarWidth = (typeof sidebarWidths)[number];
+export const headerStyles = ['plain', 'tinted', 'line'] as const;
+export type HeaderStyle = (typeof headerStyles)[number];
+export const sidebarColourChoices = ['page', 'own'] as const;
+export type SidebarColours = (typeof sidebarColourChoices)[number];
 export type Mode = 'light' | 'dark';
 
 type Palette = Record<ColorToken, string>;
@@ -39,6 +45,9 @@ export interface ThemeSettings {
   phoneMenu: PhoneMenu;
   menuIcons: MenuIcons;
   menuGroups: MenuGroups;
+  sidebarWidth: SidebarWidth;
+  header: HeaderStyle;
+  sidebarColors: SidebarColours;
   accent: string;
   colors: ColorOverrides;
 }
@@ -182,6 +191,9 @@ export const defaultThemeSettings: ThemeSettings = {
   phoneMenu: 'menu-button',
   menuIcons: 'shown',
   menuGroups: 'open',
+  sidebarWidth: 'default',
+  header: 'plain',
+  sidebarColors: 'page',
   accent: '',
   colors: { light: {}, dark: {} },
 };
@@ -283,6 +295,9 @@ export const cleanThemeSettings = (saved: unknown): ThemeSettings => {
     phoneMenu: pick(value.phoneMenu, phoneMenus, defaultThemeSettings.phoneMenu),
     menuIcons: pick(value.menuIcons, menuIconChoices, defaultThemeSettings.menuIcons),
     menuGroups: pick(value.menuGroups, menuGroupChoices, defaultThemeSettings.menuGroups),
+    sidebarWidth: pick(value.sidebarWidth, sidebarWidths, defaultThemeSettings.sidebarWidth),
+    header: pick(value.header, headerStyles, defaultThemeSettings.header),
+    sidebarColors: pick(value.sidebarColors, sidebarColourChoices, defaultThemeSettings.sidebarColors),
     accent: typeof value.accent === 'string' && isHexColor(value.accent) ? value.accent.toLowerCase() : '',
     colors: cleanOwnColorsPerMode(value.colors),
   };
@@ -310,11 +325,19 @@ const withDerivedColors = (palette: Palette, own: Partial<Palette>): Palette => 
   return { ...next, ...derived, ...own };
 };
 
+const withSidebarFollowingThePage = (palette: Palette, given: Partial<Palette>): Palette => ({
+  ...palette,
+  sidebarText: given.sidebarText ?? palette.ink,
+  sidebarSelected: given.sidebarSelected ?? palette.selected,
+});
+
 export const resolveTheme = (settings: ThemeSettings): ResolvedTheme => {
   const preset: Preset = presets[settings.preset];
+  const paletteOf = (base: Palette, presetColours: Partial<Palette>, own: Partial<Palette>) =>
+    withSidebarFollowingThePage(withDerivedColors(withAccent({ ...base, ...presetColours }, settings.accent), own), { ...presetColours, ...own });
   return {
-    light: withDerivedColors(withAccent({ ...lightColor, ...preset.light }, settings.accent), settings.colors.light),
-    dark: withDerivedColors(withAccent({ ...darkColor, ...preset.dark }, settings.accent), settings.colors.dark),
+    light: paletteOf(lightColor, preset.light, settings.colors.light),
+    dark: paletteOf(darkColor, preset.dark, settings.colors.dark),
     radius: cornerScales[settings.corners],
     density: settings.density,
     fontFamily: fonts[settings.font],
@@ -334,6 +357,7 @@ export const contrastOf = (palette: Palette): Partial<Record<ColorToken, number>
     sidebar: contrast(palette.ink, palette.sidebar),
     textSecondary: Math.min(contrast(palette.textSecondary, palette.background), contrast(palette.textSecondary, palette.sidebar)),
     primary: contrast(palette.primaryText, palette.primary),
+    sidebarText: contrast(palette.sidebarText, palette.sidebar),
   };
 };
 

@@ -45,6 +45,9 @@ final class AppearanceTest extends RestTestCase {
 				'phoneMenu' => 'burger',
 				'menuIcons' => 'sometimes',
 				'menuGroups' => 'folded',
+				'sidebarWidth' => 'huge',
+				'header' => 'neon',
+				'sidebarColors' => 'rainbow',
 				'accent'   => '#2563EB',
 				'colors'   => array(
 					'light' => array(
@@ -71,6 +74,9 @@ final class AppearanceTest extends RestTestCase {
 				'phoneMenu' => 'menu-button',
 				'menuIcons' => 'shown',
 				'menuGroups' => 'open',
+				'sidebarWidth' => 'default',
+				'header' => 'plain',
+				'sidebarColors' => 'page',
 				'accent'   => '#2563eb',
 				'colors'   => array(
 					'light' => array( 'primary' => '#0055aa' ),
@@ -102,6 +108,18 @@ final class AppearanceTest extends RestTestCase {
 		$this->assertSame( 'hidden', Appearance::theme()['menuIcons'] );
 		$this->save_theme_and_css_if_sent( array( 'menuGroups' => 'collapsible' ) );
 		$this->assertSame( 'collapsible', Appearance::theme()['menuGroups'] );
+		$this->save_theme_and_css_if_sent(
+			array(
+				'sidebarWidth'  => 'wide',
+				'header'        => 'line',
+				'sidebarColors' => 'own',
+				'colors'        => array(
+					'light' => array( 'sidebarText' => '#FFFFFF' ),
+					'dark'  => array(),
+				),
+			)
+		);
+		$this->assertSame( array( 'wide', 'line', 'own', array( 'sidebarText' => '#ffffff' ) ), array( Appearance::theme()['sidebarWidth'], Appearance::theme()['header'], Appearance::theme()['sidebarColors'], Appearance::theme()['colors']['light'] ) );
 	}
 
 	public function test_templates_are_saved_by_name(): void {

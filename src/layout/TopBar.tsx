@@ -118,7 +118,7 @@ const GroupInBar = ({ group }: { group: MenuGroup }) => {
 };
 
 export const TopBar = ({ start }: { start: StartData }) => (
-  <Bar data-area="top-bar">
+  <Bar data-area="top-bar" data-colours={useShownThemeSettings().sidebarColors}>
     <Tooltip title={__('Open the website', 'collections-dashboard')}>
       <BarSite href={start.siteUrl} target="_blank" rel="noreferrer" data-area="site">
         <SiteMark aria-hidden>

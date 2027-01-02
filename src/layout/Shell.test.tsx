@@ -126,6 +126,21 @@ describe('Shell', () => {
     window.localStorage.removeItem('collections-dashboard-closed-groups');
   });
 
+  it('gives the menu its own colours, width and the header style when they are chosen', async () => {
+    window.collectionsDashboardTheme = { sidebarColors: 'own', sidebarWidth: 'wide', header: 'tinted' };
+    api.answer('GET /start', 200, makeStart());
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const { container } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    expect(container.querySelector('[data-area="sidebar"] nav')).toHaveAttribute('data-colours', 'own');
+    expect(container.querySelector('[data-area="sidebar"]')).toHaveStyle({ width: '296px' });
+    expect(container.querySelector('[data-area="main"]')).toHaveAttribute('data-header', 'tinted');
+  });
+
   it('shows the menu as a bar across the top, with a menu per group', async () => {
     const { container, user } = await renderShellWithLayout(
       'top-bar',

@@ -3,13 +3,15 @@ import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import { styled, type Theme } from '@mui/material/styles';
 import { NavLink } from 'react-router';
-import type { Layout } from '../design/themes';
+import type { Layout, SidebarWidth } from '../design/themes';
 import { color, radius } from '../design/tokens';
+import { ownMenuColours } from './menuColours';
 
-const sidebarWidth = 252;
+const pixelsOfSidebarWidth: Record<SidebarWidth, number> = { narrow: 220, default: 252, wide: 296 };
+const extraWidthOfPhoneMenu = 28;
 const railWidth = 68;
 
-const withoutLayoutProps = { shouldForwardProp: (prop: string) => prop !== 'layout' && prop !== 'isNarrow' };
+const withoutLayoutProps = { shouldForwardProp: (prop: string) => prop !== 'layout' && prop !== 'isNarrow' && prop !== 'sidebarWidth' };
 
 const directionOfLayout: Record<Layout, 'row' | 'row-reverse' | 'column'> = { 'sidebar-left': 'row', 'sidebar-right': 'row-reverse', 'top-bar': 'column', 'icon-rail': 'row' };
 
@@ -20,8 +22,8 @@ export const Frame = styled('div', withoutLayoutProps)<{ layout: Layout }>(({ th
   [theme.breakpoints.down('md')]: { flexDirection: 'row' },
 }));
 
-export const DesktopSidebar = styled('div', withoutLayoutProps)<{ layout: Layout; isNarrow: boolean }>(({ theme, layout, isNarrow }) => ({
-  width: isNarrow ? railWidth : sidebarWidth,
+export const DesktopSidebar = styled('div', withoutLayoutProps)<{ layout: Layout; isNarrow: boolean; sidebarWidth: SidebarWidth }>(({ theme, layout, isNarrow, sidebarWidth }) => ({
+  width: isNarrow ? railWidth : pixelsOfSidebarWidth[sidebarWidth],
   flex: 'none',
   position: 'sticky',
   top: 0,
@@ -30,7 +32,7 @@ export const DesktopSidebar = styled('div', withoutLayoutProps)<{ layout: Layout
   [theme.breakpoints.down('md')]: { display: 'none' },
 }));
 
-export const PhoneSidebar = styled(Drawer)({ '& .MuiDrawer-paper': { width: sidebarWidth + 28 } });
+export const PhoneSidebar = styled(Drawer, withoutLayoutProps)<{ sidebarWidth: SidebarWidth }>(({ sidebarWidth }) => ({ '& .MuiDrawer-paper': { width: pixelsOfSidebarWidth[sidebarWidth] + extraWidthOfPhoneMenu } }));
 
 export const Main = styled('main')({ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' });
 
@@ -52,6 +54,7 @@ export const Sidebar = styled('nav')(({ theme }) => ({
   padding: theme.spacing(2, 1.5),
   overflowY: 'auto',
   backgroundColor: theme.vars.palette.surface.sidebar,
+  ...ownMenuColours,
   '&[data-icons="hidden"] :is(a, button) > :is(svg, .wpc-icon):first-child': { display: 'none' },
   '&[data-narrow="true"]': {
     alignItems: 'center',

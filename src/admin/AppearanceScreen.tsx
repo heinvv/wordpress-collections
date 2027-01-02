@@ -36,6 +36,10 @@ const densities = { comfortable: __('Comfortable', 'collections-dashboard'), com
 const headings = { regular: _x('Regular', 'headings', 'collections-dashboard'), bold: __('Bold', 'collections-dashboard') } as const;
 const menuIconNames = { shown: __('Show', 'collections-dashboard'), hidden: __('Hide', 'collections-dashboard') } as const;
 const menuGroupNames = { open: __('Always open', 'collections-dashboard'), collapsible: __('Open and close', 'collections-dashboard') } as const;
+const sidebarWidthNames = { narrow: __('Narrow', 'collections-dashboard'), default: _x('Default', 'sidebar width', 'collections-dashboard'), wide: __('Wide', 'collections-dashboard') } as const;
+const headerNames = { plain: __('Plain', 'collections-dashboard'), tinted: __('Tinted', 'collections-dashboard'), line: __('With a line', 'collections-dashboard') } as const;
+const sidebarColourNames = { page: __('Like the page', 'collections-dashboard'), own: __('Own colours', 'collections-dashboard') } as const;
+const sidebarColourTokens = ['sidebar', 'sidebarText', 'sidebarSelected'] as const;
 const phoneMenuNames = { 'menu-button': __('Menu button', 'collections-dashboard'), 'tab-bar': __('Tab bar at the bottom', 'collections-dashboard') } as const;
 const layoutNames = { 'sidebar-left': __('Left', 'collections-dashboard'), 'sidebar-right': __('Right', 'collections-dashboard'), 'top-bar': __('Top bar', 'collections-dashboard'), 'icon-rail': __('Icon rail', 'collections-dashboard') } as const;
 const styles = { flat: __('Flat, with lines', 'collections-dashboard'), material: __('Material, raised', 'collections-dashboard') } as const;
@@ -229,9 +233,23 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
                 <Choices>
                   <Options label={__('Menu', 'collections-dashboard')} value={theme.layout} options={layoutNames} onChange={(layout) => change({ layout })} />
                   <Options label={__('Menu on a phone', 'collections-dashboard')} value={theme.phoneMenu} options={phoneMenuNames} onChange={(phoneMenu) => change({ phoneMenu })} />
+                  <Options label={__('Sidebar width', 'collections-dashboard')} value={theme.sidebarWidth} options={sidebarWidthNames} onChange={(sidebarWidth) => change({ sidebarWidth })} />
+                  <Options label={__('Header', 'collections-dashboard')} value={theme.header} options={headerNames} onChange={(header) => change({ header })} />
+                </Choices>
+              </AdminSection>
+
+              <AdminSection title={__('Menu', 'collections-dashboard')} labelId="wpc-menu">
+                <Choices>
                   <Options label={__('Icons in the menu', 'collections-dashboard')} value={theme.menuIcons} options={menuIconNames} onChange={(menuIcons) => change({ menuIcons })} />
                   <Options label={__('Groups in the menu', 'collections-dashboard')} value={theme.menuGroups} options={menuGroupNames} onChange={(menuGroups) => change({ menuGroups })} />
                 </Choices>
+              </AdminSection>
+
+              <AdminSection title={__('Sidebar colours', 'collections-dashboard')} labelId="wpc-sidebar-colours">
+                <Choices>
+                  <Options label={__('Sidebar', 'collections-dashboard')} value={theme.sidebarColors} options={sidebarColourNames} onChange={(sidebarColors) => change({ sidebarColors })} />
+                </Choices>
+                {theme.sidebarColors === 'own' && <ColorEditor theme={theme} mode={previewMode ?? 'light'} onMode={setPreviewMode} onChange={(colors) => change({ colors })} only={sidebarColourTokens} />}
               </AdminSection>
 
               <AdminSection title={__('Logo and name', 'collections-dashboard')} labelId="wpc-brand" text={__('At the top of the sidebar, linking to the website.', 'collections-dashboard')}>
