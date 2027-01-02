@@ -39,6 +39,7 @@ const menuGroupNames = { open: __('Always open', 'collections-dashboard'), colla
 const sidebarWidthNames = { narrow: __('Narrow', 'collections-dashboard'), default: _x('Default', 'sidebar width', 'collections-dashboard'), wide: __('Wide', 'collections-dashboard') } as const;
 const headerNames = { plain: __('Plain', 'collections-dashboard'), tinted: __('Tinted', 'collections-dashboard'), line: __('With a line', 'collections-dashboard') } as const;
 const sidebarColourNames = { page: __('Like the page', 'collections-dashboard'), own: __('Own colours', 'collections-dashboard') } as const;
+const sidebarShapeNames = { attached: __('Against the edge', 'collections-dashboard'), floating: __('Floating card', 'collections-dashboard') } as const;
 const menuSearchNames = { hidden: __('Hide', 'collections-dashboard'), top: __('At the top', 'collections-dashboard') } as const;
 const sidebarColourTokens = ['sidebar', 'sidebarText', 'sidebarSelected'] as const;
 const phoneMenuNames = { 'menu-button': __('Menu button', 'collections-dashboard'), 'tab-bar': __('Tab bar at the bottom', 'collections-dashboard') } as const;
@@ -231,6 +232,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
                   <Options label={__('Menu', 'collections-dashboard')} value={theme.layout} options={layoutNames} onChange={(layout) => change({ layout })} />
                   <Options label={__('Menu on a phone', 'collections-dashboard')} value={theme.phoneMenu} options={phoneMenuNames} onChange={(phoneMenu) => change({ phoneMenu })} />
                   <Options label={__('Sidebar width', 'collections-dashboard')} value={theme.sidebarWidth} options={sidebarWidthNames} onChange={(sidebarWidth) => change({ sidebarWidth })} />
+                  <Options label={__('Sidebar shape', 'collections-dashboard')} value={theme.sidebarShape} options={sidebarShapeNames} onChange={(sidebarShape) => change({ sidebarShape })} />
                   <Options label={__('Header', 'collections-dashboard')} value={theme.header} options={headerNames} onChange={(header) => change({ header })} />
                 </Choices>
               </AdminSection>

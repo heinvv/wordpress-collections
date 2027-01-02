@@ -10,6 +10,7 @@ import { ownMenuColours } from './menuColours';
 const pixelsOfSidebarWidth: Record<SidebarWidth, number> = { narrow: 220, default: 252, wide: 296 };
 const extraWidthOfPhoneMenu = 28;
 const railWidth = 68;
+const floatingSidebarMargin = 12;
 
 const withoutLayoutProps = { shouldForwardProp: (prop: string) => prop !== 'layout' && prop !== 'isNarrow' && prop !== 'sidebarWidth' };
 
@@ -20,6 +21,17 @@ export const Frame = styled('div', withoutLayoutProps)<{ layout: Layout }>(({ th
   flexDirection: directionOfLayout[layout],
   minHeight: '100dvh',
   [theme.breakpoints.down('md')]: { flexDirection: 'row' },
+  '&[data-sidebar-shape="floating"] > [data-area="sidebar"]': {
+    top: floatingSidebarMargin,
+    height: `calc(100dvh - ${floatingSidebarMargin * 2}px)`,
+    margin: floatingSidebarMargin,
+    marginRight: layout === 'sidebar-right' ? floatingSidebarMargin : 0,
+    marginLeft: layout === 'sidebar-right' ? 0 : floatingSidebarMargin,
+    overflow: 'hidden',
+    border: `1px solid ${theme.vars.palette.divider}`,
+    borderRadius: radius.dialog,
+    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.06)',
+  },
 }));
 
 export const DesktopSidebar = styled('div', withoutLayoutProps)<{ layout: Layout; isNarrow: boolean; sidebarWidth: SidebarWidth }>(({ theme, layout, isNarrow, sidebarWidth }) => ({

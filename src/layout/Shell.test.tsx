@@ -126,6 +126,19 @@ describe('Shell', () => {
     window.localStorage.removeItem('collections-dashboard-closed-groups');
   });
 
+  it('marks the frame with the shape of the sidebar, for the floating card and for custom CSS', async () => {
+    window.collectionsDashboardTheme = { sidebarShape: 'floating' };
+    api.answer('GET /start', 200, makeStart());
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const { container } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    expect(container.querySelector('[data-sidebar-shape="floating"] > [data-area="sidebar"]')).not.toBeNull();
+  });
+
   it('gives the menu its own colours, width and the header style when they are chosen', async () => {
     window.collectionsDashboardTheme = { sidebarColors: 'own', sidebarWidth: 'wide', header: 'tinted' };
     api.answer('GET /start', 200, makeStart());

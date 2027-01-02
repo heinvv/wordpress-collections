@@ -22,7 +22,7 @@ export const Shell = () => {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearching, setIsSearching] = useState(false);
-  const { layout, phoneMenu, sidebarWidth, header } = useShownThemeSettings();
+  const { layout, phoneMenu, sidebarWidth, header, sidebarShape } = useShownThemeSettings();
   const railWidth = useRailWidth();
   const isRail = layout === 'icon-rail';
 
@@ -52,7 +52,7 @@ export const Shell = () => {
 
   return (
     <OpenSearchProvider value={openSearch}>
-      <Frame data-layout={layout} layout={layout}>
+      <Frame data-layout={layout} data-sidebar-shape={sidebarShape} layout={layout}>
         {layout === 'top-bar' ? (
           <TopBar start={start.data} />
         ) : (

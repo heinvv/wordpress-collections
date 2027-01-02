@@ -25,6 +25,7 @@ final class Appearance {
 	public const HEADERS = array( 'plain', 'tinted', 'line' );
 	public const SIDEBAR_COLORS = array( 'page', 'own' );
 	public const MENU_SEARCH    = array( 'hidden', 'top' );
+	public const SIDEBAR_SHAPES = array( 'attached', 'floating' );
 
 	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'sidebarText', 'sidebarSelected', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
 
@@ -50,7 +51,7 @@ final class Appearance {
 		);
 	}
 
-	public const LAYOUT_SETTINGS = array( 'layout', 'phoneMenu', 'menuIcons', 'menuGroups', 'sidebarWidth', 'header', 'sidebarColors', 'menuSearch' );
+	public const LAYOUT_SETTINGS = array( 'layout', 'phoneMenu', 'menuIcons', 'menuGroups', 'sidebarWidth', 'header', 'sidebarColors', 'menuSearch', 'sidebarShape' );
 
 	public const LAYOUT_A_TEMPLATE_SETS = array(
 		'night'      => array( 'layout' => 'sidebar-left', 'sidebarColors' => 'own', 'menuGroups' => 'open' ),
@@ -87,6 +88,7 @@ final class Appearance {
 			'header' => 'plain',
 			'sidebarColors' => 'page',
 			'menuSearch' => 'hidden',
+			'sidebarShape' => 'attached',
 			'accent'   => '',
 			'colors'   => array(
 				'light' => array(),
@@ -137,6 +139,7 @@ final class Appearance {
 			'header' => $pick( 'header', self::HEADERS ),
 			'sidebarColors' => $pick( 'sidebarColors', self::SIDEBAR_COLORS ),
 			'menuSearch' => $pick( 'menuSearch', self::MENU_SEARCH ),
+			'sidebarShape' => $pick( 'sidebarShape', self::SIDEBAR_SHAPES ),
 			'accent'   => self::lowercase_six_digit_hex_or_empty( $theme['accent'] ?? null ),
 			'colors'   => self::known_color_tokens( $theme['colors'] ?? null ),
 		);
