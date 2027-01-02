@@ -18,6 +18,7 @@ final class Appearance {
 	public const HEADINGS   = array( 'regular', 'bold' );
 	public const STYLES     = array( 'flat', 'material' );
 	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar' );
+	public const PHONE_MENUS = array( 'menu-button', 'tab-bar' );
 
 	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
 
@@ -47,6 +48,7 @@ final class Appearance {
 			'headings' => 'regular',
 			'style'    => 'flat',
 			'layout'   => 'sidebar-left',
+			'phoneMenu' => 'menu-button',
 			'accent'   => '',
 			'colors'   => array(
 				'light' => array(),
@@ -90,6 +92,7 @@ final class Appearance {
 			'headings' => $pick( 'headings', self::HEADINGS ),
 			'style'    => $pick( 'style', self::STYLES ),
 			'layout'   => $pick( 'layout', self::LAYOUTS ),
+			'phoneMenu' => $pick( 'phoneMenu', self::PHONE_MENUS ),
 			'accent'   => self::lowercase_six_digit_hex_or_empty( $theme['accent'] ?? null ),
 			'colors'   => self::known_color_tokens( $theme['colors'] ?? null ),
 		);
