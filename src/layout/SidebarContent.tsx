@@ -19,6 +19,7 @@ import { useLocation } from 'react-router';
 import { config } from '../api';
 import { useShownThemeSettings } from '../design/shownThemeSettings';
 import { SidebarBottomArea, SidebarTopArea, Slot } from './Slot';
+import { SearchButton } from './MenuSearch';
 import { useClosedGroups } from './useClosedGroups';
 import { Version } from './Version';
 import type { StartData } from '../types';
@@ -101,7 +102,7 @@ interface RailWidth {
 }
 
 export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailWidth }) => {
-  const { menuIcons, menuGroups, sidebarColors } = useShownThemeSettings();
+  const { menuIcons, menuGroups, menuSearch, sidebarColors } = useShownThemeSettings();
   const narrow = rail?.isNarrow ?? false;
   const closedGroups = useClosedGroups();
   const { pathname } = useLocation();
@@ -140,6 +141,7 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
           )}
         </SiteLink>
       </Tooltip>
+      {menuSearch === 'top' && <SearchButton narrow={narrow} />}
       {!narrow && <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />}
 
       <Group {...group('collections', pathname.startsWith('/content/'))} label={__('Collections', 'collections-dashboard')}>
