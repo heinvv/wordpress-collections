@@ -233,11 +233,12 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
       ? sprintf(/* translators: 1: a field group, such as "Home page", 2: which entries it is for, such as "Page is Home" */ __('%1$s, only where %2$s', 'collections-dashboard'), field.group, field.where)
       : field.group;
 
+  const sitsBesideOthers = (field: SetupField) => field.place === 'main' && widthOf(field) !== 'full';
+
   const finishDragOnDrop = (event: DragEvent) => (event.preventDefault(), dragEnd());
 
-  const card = (field: SetupField, sideways = false) => {
+  const card = (field: SetupField) => {
     const name = nameInTheApp(field);
-    const offersWidth = field.place === 'main' && !alwaysTakesAWholeRow(field);
     return (
       <Card
         key={field.id}
@@ -249,7 +250,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
           event.dataTransfer.setData('text/plain', name);
           setDragged(field.id);
         }}
-        onDragOver={(event) => dragOver(event, { id: field.id, sideways })}
+        onDragOver={(event) => dragOver(event, { id: field.id, sideways: sitsBesideOthers(field) })}
         onDragEnd={dragEnd}
       >
         <CardTop>
@@ -290,7 +291,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
                 {__('In list', 'collections-dashboard')}
               </ListToggle>
             )}
-            {offersWidth && (
+            {field.place === 'main' && !alwaysTakesAWholeRow(field) && (
               <IconButton
                 size="small"
                 aria-haspopup="menu"
@@ -346,7 +347,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
       <Row key={`row-${inRow[0].id}`}>
         <RowName aria-hidden>{rowName(columns)}</RowName>
         <RowColumns columns={columns}>
-          {inRow.map((field) => card(field, true))}
+          {inRow.map(card)}
           {slots(columns - inRow.length, inRow[inRow.length - 1], columns)}
         </RowColumns>
       </Row>
@@ -363,7 +364,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
           {columnNames[place]}
         </ColumnName>
         <Column role="list" aria-labelledby={nameId}>
-          {isMain ? rowsOf(shown).map(row) : shown.map((field) => card(field))}
+          {isMain ? rowsOf(shown).map(row) : shown.map(card)}
         </Column>
         {isMain &&
           newRows.map((newRow) => (
