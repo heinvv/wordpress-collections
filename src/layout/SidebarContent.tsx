@@ -180,9 +180,11 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
         {!narrow && (
           <Stacked>
             <Typography variant="subtitle2">{start.person.name}</Typography>
-            <Typography variant="caption" color="textSecondary">
-              {start.person.role || (start.canAdminister ? __('Administrator', 'collections-dashboard') : __('Data manager', 'collections-dashboard'))}
-            </Typography>
+            {(start.person.role || start.canAdminister) && (
+              <Typography variant="caption" color="textSecondary">
+                {start.person.role || __('Administrator', 'collections-dashboard')}
+              </Typography>
+            )}
           </Stacked>
         )}
         <ColorModeMenu />
