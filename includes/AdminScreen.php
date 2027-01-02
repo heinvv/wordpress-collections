@@ -9,7 +9,6 @@ final class AdminScreen {
 		'setup'       => SetupAdmin::SLUG,
 		'appearance'  => AppearanceAdmin::SLUG,
 		'sign-in'     => AppearanceAdmin::SIGN_IN,
-		'guide'       => SetupGuide::SLUG,
 	);
 
 	private const ROOT_ELEMENT_ID = 'wpcollections-admin';
@@ -95,9 +94,7 @@ final class AdminScreen {
 				'appearance'  => AppearanceAdmin::url(),
 				'signIn'      => AppearanceAdmin::sign_in_url(),
 				'users'       => admin_url( 'users.php' ),
-				'guide'       => SetupGuide::url(),
 			),
-			'guide'      => SetupGuide::state(),
 		);
 		return 'window.collectionsDashboard = ' . wp_json_encode( $config, JSON_HEX_TAG | JSON_HEX_AMP ) . ";\n"
 			. 'window.collectionsDashboardTheme = ' . wp_json_encode( Appearance::theme(), JSON_HEX_TAG | JSON_HEX_AMP ) . ";\n"

@@ -13,6 +13,7 @@ export const ItemHeader = styled('header')(({ theme }) => ({
   padding: theme.spacing(1.5, 4),
   borderBottom: `1px solid ${theme.vars.palette.divider}`,
   backgroundColor: theme.vars.palette.background.paper,
+  '[data-header="tinted"] &': { backgroundColor: color.subtle },
   [theme.breakpoints.down('md')]: { paddingInline: theme.spacing(2) },
 }));
 

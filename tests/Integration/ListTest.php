@@ -2,8 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
-
 final class ListTest extends RestTestCase {
 
 	private array $post_ids_by_title = array();
@@ -21,7 +19,7 @@ final class ListTest extends RestTestCase {
 			);
 		}
 		wp_set_post_categories( $this->post_ids_by_title['Cherry'], array( $this->category ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	private function titles( array $query ): array {

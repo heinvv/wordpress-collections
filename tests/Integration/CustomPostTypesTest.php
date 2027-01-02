@@ -105,7 +105,7 @@ final class CustomPostTypesTest extends RestTestCase {
 	}
 
 	public function test_a_data_manager_cannot_open_an_internal_post_type(): void {
-		$this->person( \CollectionsDashboard\Role::NAME );
+		$this->person( 'editor' );
 		$ticket = self::factory()->post->create( array( 'post_type' => 'ticket' ) );
 
 		$this->assertSame( 404, $this->call( 'GET', '/collections/ticket/entries' )->get_status() );

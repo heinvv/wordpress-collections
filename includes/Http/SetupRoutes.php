@@ -7,6 +7,7 @@ use WP_REST_Request;
 use CollectionsDashboard\FieldCustomizer;
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;
+use CollectionsDashboard\CollectionIcons;
 use CollectionsDashboard\SetupAdmin;
 use CollectionsDashboard\SetupListPreview;
 use CollectionsDashboard\Sources\SeoPlugins;
@@ -102,6 +103,9 @@ final class SetupRoutes extends AdminRoutes {
 			'single'    => str_starts_with( $name, 'options:' ),
 			'seo'       => $seo_switch,
 			'seoPlugin' => SeoPlugins::label(),
+			'icon'      => str_starts_with( $name, 'options:' ) ? null : $this->settings->collection_icon( $name ),
+			'wordpressIcon' => str_starts_with( $name, 'options:' ) ? null : CollectionIcons::from_wordpress( $name ),
+			'iconChoices'   => CollectionIcons::CHOICES,
 			'fields'    => $fields,
 			'entries'   => str_starts_with( $name, 'options:' ) ? array() : $this->entries_to_show_the_form_of( $name ),
 			'sample'    => str_starts_with( $name, 'options:' ) ? array() : $this->list_preview->rows( $name, $this->setup->fields_of( $name ) ),

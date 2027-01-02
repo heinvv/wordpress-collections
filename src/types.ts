@@ -201,6 +201,7 @@ export interface CollectionSummary {
   singular: string;
   enabled: boolean;
   count: number;
+  icon?: string;
   canCreate?: boolean;
   canPublish?: boolean;
 }

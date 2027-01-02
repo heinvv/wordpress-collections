@@ -3,7 +3,6 @@
 namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\FieldValues;
-use CollectionsDashboard\Role;
 
 final class ImageEditingTest extends RestTestCase {
 
@@ -11,7 +10,7 @@ final class ImageEditingTest extends RestTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$red_left_half_blue_right_half = imagecreatetruecolor( 40, 20 );
 		imagefilledrectangle( $red_left_half_blue_right_half, 0, 0, 19, 19, imagecolorallocate( $red_left_half_blue_right_half, 255, 0, 0 ) );
 		imagefilledrectangle( $red_left_half_blue_right_half, 20, 0, 39, 19, imagecolorallocate( $red_left_half_blue_right_half, 0, 0, 255 ) );

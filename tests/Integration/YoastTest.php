@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\Sources\SeoPlugins;
 
@@ -39,7 +38,7 @@ final class YoastTest extends RestTestCase {
 	}
 
 	public function test_the_seo_tab_is_there_as_soon_as_yoast_is_active(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$fields = array_column( $this->detail()['fields'], null, 'id' );
 
@@ -50,7 +49,7 @@ final class YoastTest extends RestTestCase {
 	}
 
 	public function test_fields_that_can_take_a_page_out_of_search_engines_wait_for_an_admin(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$ids = array_column( $this->detail()['fields'], 'id' );
 		foreach ( array( 'yoast:meta-robots-noindex', 'yoast:meta-robots-nofollow', 'yoast:canonical' ) as $id ) {
 			$this->assertNotContains( $id, $ids );
@@ -63,14 +62,14 @@ final class YoastTest extends RestTestCase {
 
 	public function test_an_admin_can_turn_the_tab_off(): void {
 		self::set_up_fields_and_seo_tab( array(), false );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->assertSame( array(), array_values( array_filter( array_column( $this->detail()['fields'], 'tab' ) ) ) );
 	}
 
 	public function test_publishing_writes_yoast_meta(): void {
 		self::set_up_fields_and_seo_tab( array( 'yoast:meta-robots-noindex' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->publish(
 			array(
@@ -93,7 +92,7 @@ final class YoastTest extends RestTestCase {
 	}
 
 	public function test_the_social_image_keeps_its_address_too(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
 		$this->publish( array( 'yoast:opengraph-image-id' => $image ) );

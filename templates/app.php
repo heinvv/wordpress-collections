@@ -16,7 +16,7 @@ $wpcollections_config    = array(
 	'slots'      => (object) CollectionsDashboard\Slots::for_app(),
 );
 
-wp_register_style( 'collections-dashboard', $wpcollections_build_url . 'app.css', array(), $wpcollections_version( 'app.css' ) );
+wp_register_style( 'collections-dashboard', $wpcollections_build_url . 'app.css', array( 'dashicons' ), $wpcollections_version( 'app.css' ) );
 wp_enqueue_script_module( 'collections-dashboard', $wpcollections_build_url . 'app.js', array(), $wpcollections_version( 'app.js' ) );
 wp_enqueue_script( 'collections-dashboard-react', $wpcollections_build_url . 'react.js', array(), $wpcollections_version( 'react.js' ), true );
 CollectionsDashboard\Translations::attach( 'collections-dashboard-react' );

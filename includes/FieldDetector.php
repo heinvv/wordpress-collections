@@ -116,6 +116,7 @@ final class FieldDetector {
 				'label'    => $post_type->labels->name,
 				'singular' => $post_type->labels->singular_name,
 				'enabled'  => $enabled,
+				'icon'     => ( new CollectionIcons( $this->settings ) )->of( $post_type->name ),
 				'count'    => array_sum( array_intersect_key( array_map( 'intval', $counts ), array_flip( Entries::STATUSES ) ) ),
 			);
 		}

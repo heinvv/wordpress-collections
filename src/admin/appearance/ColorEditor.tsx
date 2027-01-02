@@ -14,6 +14,8 @@ import { ColorRow, ColorRows, ColourInput, Ratio } from '../AppearanceScreen.sty
 const colorNames: Record<ColorToken, string> = {
   background: __('Background', 'collections-dashboard'),
   sidebar: __('Sidebar', 'collections-dashboard'),
+  sidebarText: __('Text in the sidebar', 'collections-dashboard'),
+  sidebarSelected: __('Selected in the sidebar', 'collections-dashboard'),
   ink: __('Text', 'collections-dashboard'),
   textSecondary: __('Secondary text', 'collections-dashboard'),
   line: __('Lines', 'collections-dashboard'),
@@ -37,7 +39,17 @@ const colorNames: Record<ColorToken, string> = {
 
 const allColors = Object.keys(colorNames) as ColorToken[];
 
-export const ColorEditor = ({ theme, mode, onMode, onChange }: { theme: ThemeSettings; mode: Mode; onMode: (mode: Mode) => void; onChange: (colors: ThemeSettings['colors']) => void }) => {
+interface ColorEditorProps {
+  theme: ThemeSettings;
+  mode: Mode;
+  onMode: (mode: Mode) => void;
+  onChange: (colors: ThemeSettings['colors']) => void;
+  only?: readonly ColorToken[];
+}
+
+const sidebarOnlyTokens: readonly ColorToken[] = ['sidebarText', 'sidebarSelected'];
+
+export const ColorEditor = ({ theme, mode, onMode, onChange, only }: ColorEditorProps) => {
   const [showsAll, setShowsAll] = useState(false);
   const resolved = resolveTheme(theme);
   const palette = resolved[mode];
@@ -52,7 +64,9 @@ export const ColorEditor = ({ theme, mode, onMode, onChange }: { theme: ThemeSet
     }
     onChange({ ...theme.colors, [mode]: next });
   };
-  const tokens = showsAll ? [...keyColors, ...allColors.filter((token) => !(keyColors as readonly string[]).includes(token))] : keyColors;
+  const pageColours = allColors.filter((token) => !sidebarOnlyTokens.includes(token));
+  const everyPageColour = [...keyColors, ...pageColours.filter((token) => !(keyColors as readonly string[]).includes(token))];
+  const tokens = only ?? (showsAll ? everyPageColour : keyColors);
 
   return (
     <>
@@ -93,19 +107,21 @@ export const ColorEditor = ({ theme, mode, onMode, onChange }: { theme: ThemeSet
           );
         })}
       </ColorRows>
-      <Row>
-        <FormControlLabel control={<Switch checked={showsAll} onChange={(event) => setShowsAll(event.target.checked)} />} label={__('All 21 colours', 'collections-dashboard')} />
-        {mode === 'dark' && (
-          <Button size="small" onClick={() => set(darkFromLight(resolved.light))}>
-            {__('Make dark mode from light', 'collections-dashboard')}
-          </Button>
-        )}
-        {Object.keys(own).length > 0 && (
-          <Button size="small" variant="text" onClick={() => onChange({ ...theme.colors, [mode]: {} })}>
-            {mode === 'light' ? __('Template’s light colours', 'collections-dashboard') : __('Template’s dark colours', 'collections-dashboard')}
-          </Button>
-        )}
-      </Row>
+      {!only && (
+        <Row>
+          <FormControlLabel control={<Switch checked={showsAll} onChange={(event) => setShowsAll(event.target.checked)} />} label={__('All 21 colours', 'collections-dashboard')} />
+          {mode === 'dark' && (
+            <Button size="small" onClick={() => set(darkFromLight(resolved.light))}>
+              {__('Make dark mode from light', 'collections-dashboard')}
+            </Button>
+          )}
+          {Object.keys(own).length > 0 && (
+            <Button size="small" variant="text" onClick={() => onChange({ ...theme.colors, [mode]: {} })}>
+              {mode === 'light' ? __('Template’s light colours', 'collections-dashboard') : __('Template’s dark colours', 'collections-dashboard')}
+            </Button>
+          )}
+        </Row>
+      )}
     </>
   );
 };

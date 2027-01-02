@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\Sources\RankMathSource;
 use CollectionsDashboard\Sources\SeoPlugins;
@@ -46,7 +45,7 @@ final class RankMathTest extends RestTestCase {
 	}
 
 	public function test_the_seo_tab_has_rank_maths_fields(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$fields = array_column( $this->detail()['fields'], null, 'id' );
 
@@ -59,7 +58,7 @@ final class RankMathTest extends RestTestCase {
 	}
 
 	public function test_fields_that_can_take_a_page_out_of_search_engines_wait_for_an_admin(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$ids = array_column( $this->detail()['fields'], 'id' );
 		foreach ( array( 'rankmath:noindex', 'rankmath:nofollow', 'rankmath:canonical_url' ) as $id ) {
 			$this->assertNotContains( $id, $ids );
@@ -72,14 +71,14 @@ final class RankMathTest extends RestTestCase {
 
 	public function test_an_admin_can_turn_the_tab_off(): void {
 		self::set_up_fields_and_seo_tab( array(), false );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->assertSame( array(), array_values( array_filter( array_column( $this->detail()['fields'], 'tab' ) ) ) );
 	}
 
 	public function test_publishing_writes_rank_math_meta(): void {
 		self::set_up_fields_and_seo_tab( array( 'rankmath:canonical_url' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
 		$this->publish(
@@ -115,7 +114,7 @@ final class RankMathTest extends RestTestCase {
 
 	public function test_the_robots_fields_write_one_list_together(): void {
 		self::set_up_fields_and_seo_tab( array( 'rankmath:noindex', 'rankmath:nofollow' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->publish( array( 'rankmath:nofollow' => 'nofollow' ) );
 		$this->assertEqualsCanonicalizing( array( 'index', 'nofollow' ), get_post_meta( $this->page, 'rank_math_robots', true ), 'Starts from the collection: shown.' );
@@ -139,7 +138,7 @@ final class RankMathTest extends RestTestCase {
 	public function test_other_robots_stay(): void {
 		self::set_up_fields_and_seo_tab( array( 'rankmath:noindex' ) );
 		update_post_meta( $this->page, 'rank_math_robots', array( 'index', 'noarchive' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->publish( array( 'rankmath:noindex' => 'noindex' ) );
 
@@ -150,7 +149,7 @@ final class RankMathTest extends RestTestCase {
 		self::set_titles_and_meta_setting( 'pt_page_custom_robots', 'on' );
 		self::set_titles_and_meta_setting( 'pt_page_robots', array( 'noindex' ) );
 		self::set_up_fields_and_seo_tab( array( 'rankmath:noindex' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$fields = array_column( $this->detail()['fields'], null, 'id' );
 
