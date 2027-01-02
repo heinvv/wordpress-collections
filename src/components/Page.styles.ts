@@ -1,5 +1,5 @@
 import { styled } from '@mui/material/styles';
-import { radius } from '../design/tokens';
+import { color, radius } from '../design/tokens';
 
 export const PageBody = styled('div')(({ theme }) => ({
   display: 'flex',
@@ -14,6 +14,14 @@ export const PageTop = styled('div')(({ theme }) => ({
   flexWrap: 'wrap',
   alignItems: 'center',
   gap: theme.spacing(1.5),
+  '[data-header="line"] &:first-child': { paddingBottom: theme.spacing(2), borderBottom: `1px solid ${theme.vars.palette.divider}` },
+  '[data-header="tinted"] &:first-child': {
+    margin: theme.spacing(-4, -4, 0),
+    padding: theme.spacing(3, 4),
+    borderBottom: `1px solid ${theme.vars.palette.divider}`,
+    backgroundColor: color.subtle,
+    [theme.breakpoints.down('md')]: { margin: theme.spacing(-2, -2, 0), padding: theme.spacing(2) },
+  },
 }));
 
 export const Grow = styled('div')({ flex: '1 1 200px', minWidth: 0 });

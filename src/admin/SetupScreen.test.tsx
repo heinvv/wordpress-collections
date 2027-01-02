@@ -102,8 +102,10 @@ describe('SetupScreen', () => {
       const { user } = await openSetup();
       const address = screen.getByRole('textbox', { name: 'Address of Collections' });
       expect(screen.getByRole('button', { name: 'Change address' })).toBeDisabled();
+      expect(screen.queryByText('Links people saved to the old address stop working.')).not.toBeInTheDocument();
       await user.clear(address);
       await user.type(address, 'content');
+      expect(screen.getByText('Links people saved to the old address stop working.')).toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Change address' }));
 
       expect(await screen.findByText('The address is now /content.')).toBeInTheDocument();
@@ -135,6 +137,23 @@ describe('SetupScreen', () => {
         },
       ]);
       expect(saveButton()).toBeDisabled();
+    });
+
+    it('saves the icon chosen for the menu, or the one from WordPress again', async () => {
+      api.answer('GET /admin/setup/event', 200, makeCollection({ icon: '', wordpressIcon: 'dashicons-admin-post', iconChoices: ['dashicons-calendar-alt', 'dashicons-cart'] }));
+      api.answer('PUT /admin/setup/event', 200, { message: 'Setup saved.', kind: 'success' });
+      const { user } = await openSetup();
+      await user.click(screen.getByRole('button', { name: 'Icon in the menu' }));
+      await user.click(await screen.findByRole('button', { name: 'calendar alt' }));
+      await user.click(saveButton());
+      await screen.findByText('Setup saved.');
+      expect(api.sent('PUT /admin/setup/event')[0]).toMatchObject({ icon: 'dashicons-calendar-alt' });
+    });
+
+    it('offers no icon for a single entry', async () => {
+      api.answer('GET /admin/setup/event', 200, makeCollection({ icon: null }));
+      await openSetup();
+      expect(screen.queryByRole('button', { name: 'Icon in the menu' })).toBeNull();
     });
 
     it('sends no SEO setting when SEO cannot be offered', async () => {

@@ -76,6 +76,9 @@ export interface SampleRow {
 export interface SetupCollection extends SetupItem {
   seo: boolean | null;
   seoPlugin: string | null;
+  icon?: string | null;
+  wordpressIcon?: string | null;
+  iconChoices?: string[];
   fields: SetupField[];
   entries: { id: number; title: string }[];
   sample?: SampleRow[];

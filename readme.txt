@@ -33,13 +33,13 @@ Setup chooses the address and, per collection, which fields are shown in the for
 
 = § Your look, not ours =
 
-Eight templates, colours for light and dark mode, fonts, text size, corners, density and style, a logo and name, and a sign-in page of its own, tried live before saving, plus custom CSS. The app takes your brand, not the plugin's (screenshot 6).
+Fourteen templates, colours for light and dark mode, fonts, text size, corners, density and style, a logo and name, and a sign-in page of its own, tried live before saving, plus custom CSS. The app takes your brand, not the plugin's (screenshot 6).
 
 With WooCommerce, products are a collection with their prices, SKU, stock and gallery.
 
 == For developers ==
 
-* WordPress abilities (6.9+) for AI assistants and automations: list, read, save, create, publish and discard content, with the same checks as the app. Filter `wpcollections_ability` changes or removes one. See docs/ABILITIES.md.
+* WordPress abilities (6.9+) for AI assistants and automations: list, read, save, create, publish and discard content, with the same checks as the app, and for administrators, read and change the appearance and apply or save templates. Filter `wpcollections_ability` changes or removes one. See docs/ABILITIES.md.
 * Filter `wpcollections_post_types` (WP_Post_Type[]): add or remove collections.
 * Action `wpcollections_published` ($kind, $object_id): runs after something went live, for clearing a cache or starting a build.
 * Filters `wpcollections_fields`, `wpcollections_read_value`, `wpcollections_read_only_reason` and `wpcollections_entry_problems`, and action `wpcollections_write_value`: add fields with a source of your own. See docs/COLLECTIONS.md.

@@ -1,21 +1,20 @@
-import Button from '@mui/material/Button';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import InputAdornment from '@mui/material/InputAdornment';
 import Switch from '@mui/material/Switch';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
-import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { __, sprintf } from '@wordpress/i18n';
 import { useEffect, useState, type FormEvent } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
-import { adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, type SetupField, type SetupOverview, type Told } from './adminApi';
+import { adminRequest, useAdminChange, useSetup, useSetupCollection, useSetupEntry, type SetupField, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
-import { Row, StickyTabs, Switches } from './AdminLayout.styles';
+import { AddressSection } from './AddressSection';
+import { StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
 import { FormEditor } from './FormEditor';
+import { IconPicker } from './IconPicker';
 import { arrange } from './fieldOrder';
 
 const collectionInUrl = () => new URLSearchParams(window.location.search).get('collection') ?? '';
@@ -26,46 +25,13 @@ const keepCollectionInAddress = (name: string) => {
   window.history.replaceState(null, '', url);
 };
 
-const AddressSection = ({ overview }: { overview: SetupOverview }) => {
-  const { tell, tellProblem } = useMessages();
-  const [path, setPath] = useState(overview.path);
-  const save = useAdminChange((next: string) => adminRequest<Told & { path: string }>('PUT', '/admin/setup/address', { path: next }));
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    save.mutate(path, { onSuccess: (answer) => (setPath(answer.path), tell(answer.message)), onError: tellProblem });
-  };
-  return (
-    <AdminSection
-      title={__('Address', 'collections-dashboard')}
-      labelId="wpc-address"
-      text={
-        <>
-          {/* translators: followed by the current address */ __('Now at', 'collections-dashboard')} <a href={overview.url}>{overview.url.replace(/^https?:\/{2}/, '')}</a>
-        </>
-      }
-    >
-      <Row as="form" onSubmit={submit}>
-        <TextField
-          label={__('Address of Collections', 'collections-dashboard')}
-          value={path}
-          onChange={(event) => setPath(event.target.value)}
-          required
-          slotProps={{ input: { startAdornment: <InputAdornment position="start">{overview.home}</InputAdornment> } }}
-        />
-        <Button type="submit" disabled={save.isPending || path === overview.path}>
-          {__('Change address', 'collections-dashboard')}
-        </Button>
-      </Row>
-    </AdminSection>
-  );
-};
-
 const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: boolean) => void }) => {
   const { tell, tellProblem } = useMessages();
   const collection = useSetupCollection(name);
   const [fields, setFields] = useState<SetupField[]>([]);
   const [isEnabled, setIsEnabled] = useState(true);
   const [hasSeoTab, setHasSeoTab] = useState(false);
+  const [icon, setIcon] = useState('');
   const [isDirty, setIsDirty] = useState(false);
   const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
   const entryFields = useSetupEntry(name, entry?.id ?? null);
@@ -73,6 +39,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
     adminRequest<Told>('PUT', `/admin/setup/${encodeURIComponent(name)}`, {
       enabled: isEnabled,
       ...(collection.data?.seo !== null && { seo: hasSeoTab }),
+      ...(typeof collection.data?.icon === 'string' && { icon }),
       fields: arrange(fields).map((field) => ({ id: field.id, form: field.inForm, list: field.inList, label: field.custom, place: field.place })),
     }),
   );
@@ -82,6 +49,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
       setFields(arrange(collection.data.fields));
       setIsEnabled(collection.data.enabled);
       setHasSeoTab(collection.data.seo === true);
+      setIcon(collection.data.icon ?? '');
       setIsDirty(false);
     }
   }, [collection.data]);
@@ -92,6 +60,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
       setFields(arrange(collection.data.fields));
       setIsEnabled(collection.data.enabled);
       setHasSeoTab(collection.data.seo === true);
+      setIcon(collection.data.icon ?? '');
     }
     setIsDirty(false);
   };
@@ -130,6 +99,9 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
                 control={<Switch checked={hasSeoTab} onChange={(event) => (setHasSeoTab(event.target.checked), setIsDirty(true))} />}
                 label={sprintf(/* translators: %s: an SEO plugin, such as Yoast SEO */ __('SEO tab with the fields of %s', 'collections-dashboard'), collection.data.seoPlugin ?? 'SEO')}
               />
+            )}
+            {typeof collection.data.icon === 'string' && (
+              <IconPicker icon={icon} wordpressIcon={collection.data.wordpressIcon ?? ''} choices={collection.data.iconChoices ?? []} onChange={(next) => (setIcon(next), setIsDirty(true))} />
             )}
           </Switches>
         }

@@ -16,6 +16,7 @@ final class Plugin {
 		$entries        = new Entries( $field_detector, $field_values, $staged_changes, $permissions );
 		$entries->preview_changes()->register();
 		( new Abilities( $field_detector, $entries ) )->register();
+		( new AppearanceAbilities() )->register();
 
 		( new Access( $settings ) )->register();
 		( new Screen( $settings ) )->register();
