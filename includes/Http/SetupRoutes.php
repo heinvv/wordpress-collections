@@ -156,6 +156,7 @@ final class SetupRoutes extends AdminRoutes {
 					),
 					'fields'         => 'ids',
 					's'              => $search,
+					'search_columns' => '' === $search ? array() : array( 'post_title' ),
 				)
 			)
 		);

@@ -4,10 +4,10 @@ namespace CollectionsDashboard\Tests\Integration;
 
 final class SetupEntrySearchTest extends RestTestCase {
 
-	public function test_setup_finds_entries_by_their_title_to_show_the_form_of_one(): void {
+	public function test_setup_finds_entries_by_their_title_only_to_show_the_form_of_one(): void {
 		$this->person( 'administrator' );
 		$spring = self::factory()->post->create( array( 'post_title' => 'Spring menu' ) );
-		self::factory()->post->create( array( 'post_title' => 'Winter menu' ) );
+		self::factory()->post->create( array( 'post_title' => 'Winter menu', 'post_content' => 'Better than the spring menu' ) );
 		$draft = self::factory()->post->create( array( 'post_title' => 'Spring drinks', 'post_status' => 'draft' ) );
 
 		$found = $this->call( 'GET', '/admin/setup/post/entries', array( 'search' => 'spring' ) )->get_data();
