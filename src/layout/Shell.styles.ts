@@ -1,24 +1,27 @@
+import ButtonBase from '@mui/material/ButtonBase';
 import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
 import { styled, type Theme } from '@mui/material/styles';
 import { NavLink } from 'react-router';
 import type { Layout } from '../design/themes';
 import { color, radius } from '../design/tokens';
 
 const sidebarWidth = 252;
+const railWidth = 68;
 
-const withoutLayoutProp = { shouldForwardProp: (prop: string) => prop !== 'layout' };
+const withoutLayoutProps = { shouldForwardProp: (prop: string) => prop !== 'layout' && prop !== 'isNarrow' };
 
-const directionOfLayout: Record<Layout, 'row' | 'row-reverse' | 'column'> = { 'sidebar-left': 'row', 'sidebar-right': 'row-reverse', 'top-bar': 'column' };
+const directionOfLayout: Record<Layout, 'row' | 'row-reverse' | 'column'> = { 'sidebar-left': 'row', 'sidebar-right': 'row-reverse', 'top-bar': 'column', 'icon-rail': 'row' };
 
-export const Frame = styled('div', withoutLayoutProp)<{ layout: Layout }>(({ theme, layout }) => ({
+export const Frame = styled('div', withoutLayoutProps)<{ layout: Layout }>(({ theme, layout }) => ({
   display: 'flex',
   flexDirection: directionOfLayout[layout],
   minHeight: '100dvh',
   [theme.breakpoints.down('md')]: { flexDirection: 'row' },
 }));
 
-export const DesktopSidebar = styled('div', withoutLayoutProp)<{ layout: Layout }>(({ theme, layout }) => ({
-  width: sidebarWidth,
+export const DesktopSidebar = styled('div', withoutLayoutProps)<{ layout: Layout; isNarrow: boolean }>(({ theme, layout, isNarrow }) => ({
+  width: isNarrow ? railWidth : sidebarWidth,
   flex: 'none',
   position: 'sticky',
   top: 0,
@@ -50,7 +53,18 @@ export const Sidebar = styled('nav')(({ theme }) => ({
   overflowY: 'auto',
   backgroundColor: theme.vars.palette.surface.sidebar,
   '&[data-icons="hidden"] :is(a, button) > :is(svg, .wpc-icon):first-child': { display: 'none' },
+  '&[data-narrow="true"]': {
+    alignItems: 'center',
+    gap: theme.spacing(2),
+    paddingInline: theme.spacing(1),
+    '& > a[data-area="site"]': { padding: theme.spacing(0.5), border: 0, backgroundColor: 'transparent' },
+    '& [data-nav-item]': { width: 44, justifyContent: 'center', paddingInline: 0 },
+    '& [data-nav-item] :is(svg, .wpc-icon)': { fontSize: 20 },
+    '& [data-area="person"]': { flexDirection: 'column', padding: theme.spacing(1, 0, 0) },
+  },
 }));
+
+export const RailToggle = styled(IconButton)(({ theme }) => ({ alignSelf: 'flex-start', marginTop: 'auto', marginLeft: theme.spacing(0.5), color: theme.vars.palette.text.secondary, '[data-narrow="true"] > &': { alignSelf: 'center', marginLeft: 0 }, '& + [data-area="person"]': { marginTop: 0 } }));
 
 export const SiteLink = styled('a')(({ theme }) => ({
   display: 'flex',
@@ -84,6 +98,18 @@ export const Stacked = styled('span')({ flex: 1, minWidth: 0, display: 'flex', f
 export const NavGroup = styled('div')({ display: 'flex', flexDirection: 'column' });
 
 export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.5, 1), color: theme.vars.palette.text.secondary }));
+
+export const NavGroupToggle = styled(ButtonBase)(({ theme }) => ({
+  ...theme.typography.caption,
+  justifyContent: 'space-between',
+  margin: theme.spacing(0, 0, 0.5),
+  padding: theme.spacing(0.5, 1.5),
+  borderRadius: radius.item,
+  color: theme.vars.palette.text.secondary,
+  '&:hover': { color: color.ink, background: color.hover },
+  '& svg': { fontSize: 16, transition: 'transform 150ms' },
+  '&[aria-expanded="false"] svg': { transform: 'rotate(-90deg)' },
+}));
 
 export const navItem = ({ theme }: { theme: Theme }) => ({
   ...theme.typography.body1,

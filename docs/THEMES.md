@@ -25,8 +25,9 @@ The page has four tabs. **Look** holds the template, colours, type and shape, an
 | Density | Comfortable, Compact | Compact uses smaller controls, text and table cells, so more rows fit. |
 | Style | Flat, with lines; Material, raised | Material raises panels with a shadow instead of a line, and sets button text in capitals, like MUI's own look. |
 | Logo and name | Two images and a name | Shown at the top of the sidebar instead of the site icon and title. The dark-mode logo is optional. |
-| Menu | Left (default), Right, Top bar | Under Layout. Left and Right are a sidebar. On the right, the phone menu slides in from the right too. In the top bar, each menu group opens as a dropdown, and a group with one link (Media, or a site with one collection) is a plain link. On a phone every layout shows the menu button, unless Menu on a phone says otherwise. The places in the sidebar (`sidebar.top`, `sidebar.bottom`, with the Made by card) show only in the phone menu with the top bar. Choosing a template keeps it. |
+| Menu | Left (default), Right, Top bar, Icon rail | Under Layout. Left and Right are a sidebar. The icon rail is a narrow sidebar with the icons only and the names as tooltips; a button at its foot widens it to the whole sidebar, and the browser remembers that per person. The icon rail always shows the icons. On the right, the phone menu slides in from the right too. In the top bar, each menu group opens as a dropdown, and a group with one link (Media, or a site with one collection) is a plain link. On a phone every layout shows the menu button, unless Menu on a phone says otherwise. The places in the sidebar (`sidebar.top`, `sidebar.bottom`, with the Made by card) show only in the phone menu with the top bar. Choosing a template keeps it. |
 | Icons in the menu | Show (default), Hide | Under Layout. Hides the icons in the sidebar and in the top bar's dropdowns; the tab bar keeps them. Each collection's icon is set in Setup, see [COLLECTIONS.md](COLLECTIONS.md). Choosing a template keeps it. |
+| Groups in the menu | Always open (default), Open and close | Under Layout. With Open and close, each group in the sidebar has a button to close it; the browser remembers which groups each person closed. The group of the page on show stays open, and the icon rail and the top bar are not changed. Choosing a template keeps it. |
 | Menu on a phone | Menu button (default), Tab bar at the bottom | Under Layout. The tab bar holds the first collections and Media, four at most, and a Menu tab that opens the whole menu. It is not shown on the edit page, which has its own bar at the bottom, nor on a computer. Choosing a template keeps it. |
 | Places in the app | A Made by card, and HTML per place | On its own tab. The Made by card sits at the bottom of the sidebar, for the agency or person who looks after the website; the other places take text, links or pictures, without code. See [SLOTS.md](SLOTS.md). |
 | Custom CSS | Any CSS | On its own tab. Added after the app's own styles. Only shown to users with the `edit_css` capability, the same one the Customizer's Additional CSS uses. |
@@ -69,7 +70,7 @@ The form posts to wp-login.php with `log`, `pwd`, `rememberme` and `redirect_to`
 
 Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css, brand, login, templates }`. The Appearance screen (`src/admin/AppearanceScreen.tsx`) reads and saves it through `GET` and `PUT /admin/appearance`, and saves and deletes templates through `POST /admin/appearance/templates` and `DELETE /admin/appearance/templates/{id}`. All need the administrator permission.
 
-A theme is `preset`, `corners`, `density`, `font`, `textSize`, `headings`, `style`, `layout` (`sidebar-left`, `sidebar-right` or `top-bar`), `phoneMenu` (`menu-button` or `tab-bar`), `menuIcons` (`shown` or `hidden`), `accent` (an older setting: one accent colour for both modes, turned into colours when the page is opened) and `colors`, `{ light: {…}, dark: {…} }` with colour names as below, without `--wpc-`, in camel case: `{ "textSecondary": "#55524c" }`.
+A theme is `preset`, `corners`, `density`, `font`, `textSize`, `headings`, `style`, `layout` (`sidebar-left`, `sidebar-right`, `top-bar` or `icon-rail`), `phoneMenu` (`menu-button` or `tab-bar`), `menuIcons` (`shown` or `hidden`), `menuGroups` (`open` or `collapsible`), `accent` (an older setting: one accent colour for both modes, turned into colours when the page is opened) and `colors`, `{ light: {…}, dark: {…} }` with colour names as below, without `--wpc-`, in camel case: `{ "textSecondary": "#55524c" }`.
 
 ## CSS variables
 
@@ -101,8 +102,9 @@ The frame of the app has attributes that stay the same between versions, so CSS 
 
 | Attribute | What it marks |
 | --- | --- |
-| `[data-layout="sidebar-left"]` | The frame around the menu and the page. The value says which layout is on: `sidebar-left`, `sidebar-right` or `top-bar`, as set under Layout on the Appearance page |
+| `[data-layout="sidebar-left"]` | The frame around the menu and the page. The value says which layout is on: `sidebar-left`, `sidebar-right`, `top-bar` or `icon-rail`, as set under Layout on the Appearance page |
 | `[data-area="sidebar"]` | The sidebar on a computer (on a phone it opens as a menu instead) |
+| `[data-narrow="true"]` | On the menu inside the sidebar while the icon rail is narrow |
 | `[data-area="site"]` | The site's logo, name and address at the top of the sidebar |
 | `[data-area="person"]` | The row with the person's name, the colour mode and Sign out |
 | `[data-area="top-bar"]` | The menu across the top on a computer, in the `top-bar` layout, instead of the sidebar |

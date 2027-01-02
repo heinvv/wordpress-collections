@@ -17,9 +17,10 @@ final class Appearance {
 	public const TEXT_SIZES = array( 15, 16, 17, 18 );
 	public const HEADINGS   = array( 'regular', 'bold' );
 	public const STYLES     = array( 'flat', 'material' );
-	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar' );
+	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar', 'icon-rail' );
 	public const PHONE_MENUS = array( 'menu-button', 'tab-bar' );
 	public const MENU_ICONS  = array( 'shown', 'hidden' );
+	public const MENU_GROUPS = array( 'open', 'collapsible' );
 
 	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
 
@@ -51,6 +52,7 @@ final class Appearance {
 			'layout'   => 'sidebar-left',
 			'phoneMenu' => 'menu-button',
 			'menuIcons' => 'shown',
+			'menuGroups' => 'open',
 			'accent'   => '',
 			'colors'   => array(
 				'light' => array(),
@@ -96,6 +98,7 @@ final class Appearance {
 			'layout'   => $pick( 'layout', self::LAYOUTS ),
 			'phoneMenu' => $pick( 'phoneMenu', self::PHONE_MENUS ),
 			'menuIcons' => $pick( 'menuIcons', self::MENU_ICONS ),
+			'menuGroups' => $pick( 'menuGroups', self::MENU_GROUPS ),
 			'accent'   => self::lowercase_six_digit_hex_or_empty( $theme['accent'] ?? null ),
 			'colors'   => self::known_color_tokens( $theme['colors'] ?? null ),
 		);
