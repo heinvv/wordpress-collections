@@ -37,6 +37,15 @@ final class Appearance {
 		);
 	}
 
+	public static function theme_of_preset( string $preset, array $current ): array {
+		[ , , $corners, $density, $font, $style, $headings ] = self::preset_details()[ $preset ];
+		return array(
+			'preset'   => $preset,
+			'textSize' => $current['textSize'],
+			'sidebar'  => $current['sidebar'],
+		) + compact( 'corners', 'density', 'font', 'style', 'headings' ) + self::defaults();
+	}
+
 	public static function defaults(): array {
 		return array(
 			'preset'   => 'repository',

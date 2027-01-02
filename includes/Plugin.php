@@ -17,6 +17,7 @@ final class Plugin {
 		$entries->preview_changes()->register();
 		$people         = new People( $settings );
 		( new Abilities( $field_detector, $entries ) )->register();
+		( new AppearanceAbilities() )->register();
 
 		( new Access( $settings ) )->register();
 		( new Screen( $settings ) )->register();
