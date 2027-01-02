@@ -192,10 +192,12 @@ export const ListColumns: Story = {
 
 export const FormOfOneEntry: Story = {
   args: { hasEntries: true },
-  parameters: { docs: { description: { story: 'Field groups can be for some entries only, such as one page. Picking an entry shows only the fields it gets; the order and labels stay the same for all.' } } },
+  parameters: { docs: { description: { story: 'Field groups can be for some entries only, such as one page. One entry has a search to find an entry; it then shows only the fields that entry gets. The order and labels stay the same for all.' } } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Rename Story' })).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: 'About us' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'One entry' }));
+    await userEvent.type(canvas.getByRole('combobox', { name: 'Entry to see the form of' }), 'abo');
+    await userEvent.click(await within(document.body).findByRole('option', { name: 'About us' }));
     await expect(canvas.queryByRole('button', { name: 'Rename Story' })).not.toBeInTheDocument();
     const showCareButton = canvas.queryByRole('button', { name: 'Show Care in the form' });
     await expect(showCareButton).not.toBeInTheDocument();
