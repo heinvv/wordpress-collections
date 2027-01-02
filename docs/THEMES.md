@@ -12,11 +12,11 @@ Eight templates, the six colours that set the look in light and dark mode, six f
 
 ## What an administrator can choose
 
-The page has three tabs. **Look** holds the template, colours, type and shape, layout, logo and name, and a link to the sign-in page. **Places in the app** holds the Made by card and your own content, and **Custom CSS** holds the CSS. Changes on all three are saved together, and the tab shows in the address (`#places`, `#css`), so a link can open it.
+The page has four tabs. **Look** holds the template, colours, type and shape, and layout. **Logo and name** holds the logo and name, **Places in the app** the Made by card and your own content, and **Custom CSS** the CSS. Changes on all four are saved together, and the tab shows in the address (`#brand`, `#places`, `#css`), so a link can open it. The sign-in page has a page of its own, see below.
 
 | Setting | Values | What it does |
 | --- | --- | --- |
-| Template | Repository (default), Paper, Slate, Contrast, Compact, Ocean, Typewriter, Material | Sets the colours for light and dark mode, and the corners, density, font, style and headings that suit it. Choosing one starts again from it: colours someone set are cleared; the text size, sidebar side, logo and custom CSS stay. |
+| Template | Repository (default), Paper, Slate, Contrast, Compact, Ocean, Typewriter, Material | Sets the colours for light and dark mode, and the corners, density, font, style and headings that suit it. Choosing one starts again from it: colours someone set are cleared; the text size, the Layout choices, logo and custom CSS stay. |
 | Colours | A hex colour per colour and mode | Background, Sidebar, Text, Secondary text, Lines and Accent come first; **All 21 colours** shows the rest. The shades in between (hover, selected, softer text, field borders, the accent under the pointer, text on the accent) follow the six unless they are set too. Each shows its contrast with the text, in red under 4.5:1. **Make dark mode from light** fills in the dark colours from the light ones. |
 | Font | Geist, System, Humanist, Serif, Typewriter, Roboto | None is downloaded: Geist comes with the plugin; the others are font stacks of fonts on people's devices (Typewriter is Courier, Roboto falls back to Helvetica or Arial). |
 | Text size | 15, 16 (default), 17, 18 px | The size of reading text; all other text scales with it. A site that saved 13 or 14 px before gets 16 px. |
@@ -25,7 +25,10 @@ The page has three tabs. **Look** holds the template, colours, type and shape, l
 | Density | Comfortable, Compact | Compact uses smaller controls, text and table cells, so more rows fit. |
 | Style | Flat, with lines; Material, raised | Material raises panels with a shadow instead of a line, and sets button text in capitals, like MUI's own look. |
 | Logo and name | Two images and a name | Shown at the top of the sidebar instead of the site icon and title. The dark-mode logo is optional. |
-| Sidebar | Left (default), Right | Under Layout. On a phone the menu slides in from the same side. Choosing a template keeps it. |
+| Menu | Left (default), Right, Top bar, Icon rail | Under Layout. Left and Right are a sidebar. The icon rail is a narrow sidebar with the icons only and the names as tooltips; a button at its foot widens it to the whole sidebar, and the browser remembers that per person. The icon rail always shows the icons. On the right, the phone menu slides in from the right too. In the top bar, each menu group opens as a dropdown, and a group with one link (Media, or a site with one collection) is a plain link. On a phone every layout shows the menu button, unless Menu on a phone says otherwise. The places in the sidebar (`sidebar.top`, `sidebar.bottom`, with the Made by card) show only in the phone menu with the top bar. Choosing a template keeps it. |
+| Icons in the menu | Show (default), Hide | Under Layout. Hides the icons in the sidebar and in the top bar's dropdowns; the tab bar keeps them. Each collection's icon is set in Setup, see [COLLECTIONS.md](COLLECTIONS.md). Choosing a template keeps it. |
+| Groups in the menu | Always open (default), Open and close | Under Layout. With Open and close, each group in the sidebar has a button to close it; the browser remembers which groups each person closed. The group of the page on show stays open, and the icon rail and the top bar are not changed. Choosing a template keeps it. |
+| Menu on a phone | Menu button (default), Tab bar at the bottom | Under Layout. The tab bar holds the first collections and Media, four at most, and a Menu tab that opens the whole menu. It is not shown on the edit page, which has its own bar at the bottom, nor on a computer. Choosing a template keeps it. |
 | Places in the app | A Made by card, and HTML per place | On its own tab. The Made by card sits at the bottom of the sidebar, for the agency or person who looks after the website; the other places take text, links or pictures, without code. See [SLOTS.md](SLOTS.md). |
 | Custom CSS | Any CSS | On its own tab. Added after the app's own styles. Only shown to users with the `edit_css` capability, the same one the Customizer's Additional CSS uses. |
 
@@ -67,7 +70,7 @@ The form posts to wp-login.php with `log`, `pwd`, `rememberme` and `redirect_to`
 
 Everything is stored in one option, `wpcollections_appearance`, as `{ theme, css, brand, login, templates }`. The Appearance screen (`src/admin/AppearanceScreen.tsx`) reads and saves it through `GET` and `PUT /admin/appearance`, and saves and deletes templates through `POST /admin/appearance/templates` and `DELETE /admin/appearance/templates/{id}`. All need the administrator permission.
 
-A theme is `preset`, `corners`, `density`, `font`, `textSize`, `headings`, `style`, `sidebar` (`left` or `right`), `accent` (an older setting: one accent colour for both modes, turned into colours when the page is opened) and `colors`, `{ light: {…}, dark: {…} }` with colour names as below, without `--wpc-`, in camel case: `{ "textSecondary": "#55524c" }`.
+A theme is `preset`, `corners`, `density`, `font`, `textSize`, `headings`, `style`, `layout` (`sidebar-left`, `sidebar-right`, `top-bar` or `icon-rail`), `phoneMenu` (`menu-button` or `tab-bar`), `menuIcons` (`shown` or `hidden`), `menuGroups` (`open` or `collapsible`), `accent` (an older setting: one accent colour for both modes, turned into colours when the page is opened) and `colors`, `{ light: {…}, dark: {…} }` with colour names as below, without `--wpc-`, in camel case: `{ "textSecondary": "#55524c" }`.
 
 ## CSS variables
 
@@ -99,13 +102,16 @@ The frame of the app has attributes that stay the same between versions, so CSS 
 
 | Attribute | What it marks |
 | --- | --- |
-| `[data-layout="sidebar-left"]` | The frame around the sidebar and the page. The value says which layout is on: `sidebar-left` or `sidebar-right`, as set under Layout on the Appearance page |
+| `[data-layout="sidebar-left"]` | The frame around the menu and the page. The value says which layout is on: `sidebar-left`, `sidebar-right`, `top-bar` or `icon-rail`, as set under Layout on the Appearance page |
 | `[data-area="sidebar"]` | The sidebar on a computer (on a phone it opens as a menu instead) |
+| `[data-narrow="true"]` | On the menu inside the sidebar while the icon rail is narrow |
 | `[data-area="site"]` | The site's logo, name and address at the top of the sidebar |
 | `[data-area="person"]` | The row with the person's name, the colour mode and Sign out |
-| `[data-area="main"]` | Everything right of the sidebar: the page, with the header and footer slots |
+| `[data-area="top-bar"]` | The menu across the top on a computer, in the `top-bar` layout, instead of the sidebar |
+| `[data-area="main"]` | Everything beside or under the menu: the page, with the header and footer slots |
 | `[data-area="phone-bar"]` | The bar with the menu button, shown only on a phone |
-| `[data-nav-group="collections"]` | A group in the menu: `collections`, `singles`, `files` or `administrator` |
+| `[data-area="tab-bar"]` | The tab bar at the bottom on a phone, when Menu on a phone is set to it. Its links have `data-nav-item` |
+| `[data-nav-group="collections"]` | A group in the menu: `collections`, `singles`, `files` or `administrator`. In the top bar it is on the button that opens the group; the links open in a menu of their own, outside the bar |
 | `[data-nav-item="product"]` | A link in the menu: the collection or single entry by its name (the post type), or `media`, `permissions`, `setup`, `appearance` |
 
 The places for your own content have `data-slot`, see [SLOTS.md](SLOTS.md).

@@ -13,7 +13,14 @@ export type FontChoice = 'geist' | 'system' | 'humanist' | 'serif' | 'typewriter
 export type TextSize = 15 | 16 | 17 | 18;
 export type Headings = 'regular' | 'bold';
 export type SurfaceStyle = 'flat' | 'material';
-export type SidebarSide = 'left' | 'right';
+export const layouts = ['sidebar-left', 'sidebar-right', 'top-bar', 'icon-rail'] as const;
+export type Layout = (typeof layouts)[number];
+export const phoneMenus = ['menu-button', 'tab-bar'] as const;
+export type PhoneMenu = (typeof phoneMenus)[number];
+export const menuIconChoices = ['shown', 'hidden'] as const;
+export type MenuIcons = (typeof menuIconChoices)[number];
+export const menuGroupChoices = ['open', 'collapsible'] as const;
+export type MenuGroups = (typeof menuGroupChoices)[number];
 export type Mode = 'light' | 'dark';
 
 type Palette = Record<ColorToken, string>;
@@ -28,7 +35,10 @@ export interface ThemeSettings {
   textSize: TextSize;
   headings: Headings;
   style: SurfaceStyle;
-  sidebar: SidebarSide;
+  layout: Layout;
+  phoneMenu: PhoneMenu;
+  menuIcons: MenuIcons;
+  menuGroups: MenuGroups;
   accent: string;
   colors: ColorOverrides;
 }
@@ -168,7 +178,10 @@ export const defaultThemeSettings: ThemeSettings = {
   textSize: 16,
   headings: 'regular',
   style: 'flat',
-  sidebar: 'left',
+  layout: 'sidebar-left',
+  phoneMenu: 'menu-button',
+  menuIcons: 'shown',
+  menuGroups: 'open',
   accent: '',
   colors: { light: {}, dark: {} },
 };
@@ -266,7 +279,10 @@ export const cleanThemeSettings = (saved: unknown): ThemeSettings => {
     textSize: pick(Number(value.textSize), textSizes, defaultThemeSettings.textSize),
     headings: pick(value.headings, ['regular', 'bold'] as const, defaultThemeSettings.headings),
     style: pick(value.style, ['flat', 'material'] as const, defaultThemeSettings.style),
-    sidebar: pick(value.sidebar, ['left', 'right'] as const, defaultThemeSettings.sidebar),
+    layout: pick(value.layout, layouts, defaultThemeSettings.layout),
+    phoneMenu: pick(value.phoneMenu, phoneMenus, defaultThemeSettings.phoneMenu),
+    menuIcons: pick(value.menuIcons, menuIconChoices, defaultThemeSettings.menuIcons),
+    menuGroups: pick(value.menuGroups, menuGroupChoices, defaultThemeSettings.menuGroups),
     accent: typeof value.accent === 'string' && isHexColor(value.accent) ? value.accent.toLowerCase() : '',
     colors: cleanOwnColorsPerMode(value.colors),
   };

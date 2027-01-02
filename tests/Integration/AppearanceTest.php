@@ -41,7 +41,10 @@ final class AppearanceTest extends RestTestCase {
 				'textSize' => 22,
 				'headings' => 'bold',
 				'style'    => 'brutalist',
-				'sidebar'  => 'middle',
+				'layout'   => 'sidebar-middle',
+				'phoneMenu' => 'burger',
+				'menuIcons' => 'sometimes',
+				'menuGroups' => 'folded',
 				'accent'   => '#2563EB',
 				'colors'   => array(
 					'light' => array(
@@ -64,7 +67,10 @@ final class AppearanceTest extends RestTestCase {
 				'textSize' => 16,
 				'headings' => 'bold',
 				'style'    => 'flat',
-				'sidebar'  => 'left',
+				'layout'   => 'sidebar-left',
+				'phoneMenu' => 'menu-button',
+				'menuIcons' => 'shown',
+				'menuGroups' => 'open',
 				'accent'   => '#2563eb',
 				'colors'   => array(
 					'light' => array( 'primary' => '#0055aa' ),
@@ -84,10 +90,18 @@ final class AppearanceTest extends RestTestCase {
 		$this->assertSame( Appearance::PRESETS, array_keys( Appearance::preset_details() ) );
 	}
 
-	public function test_the_sidebar_can_go_on_the_right(): void {
+	public function test_every_layout_can_be_chosen(): void {
 		$this->person( 'administrator' );
-		$this->save_theme_and_css_if_sent( array( 'sidebar' => 'right' ) );
-		$this->assertSame( 'right', Appearance::theme()['sidebar'] );
+		foreach ( Appearance::LAYOUTS as $layout ) {
+			$this->save_theme_and_css_if_sent( compact( 'layout' ) );
+			$this->assertSame( $layout, Appearance::theme()['layout'] );
+		}
+		$this->save_theme_and_css_if_sent( array( 'phoneMenu' => 'tab-bar' ) );
+		$this->assertSame( 'tab-bar', Appearance::theme()['phoneMenu'] );
+		$this->save_theme_and_css_if_sent( array( 'menuIcons' => 'hidden' ) );
+		$this->assertSame( 'hidden', Appearance::theme()['menuIcons'] );
+		$this->save_theme_and_css_if_sent( array( 'menuGroups' => 'collapsible' ) );
+		$this->assertSame( 'collapsible', Appearance::theme()['menuGroups'] );
 	}
 
 	public function test_templates_are_saved_by_name(): void {

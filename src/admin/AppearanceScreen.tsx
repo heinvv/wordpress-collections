@@ -15,7 +15,7 @@ import { useMessages } from '../components/Messages';
 import { Loading, Problem } from '../components/Notices';
 import { cleanThemeSettings, fonts as fontFamilies, textSizes, withoutAccent, type Mode, type ThemeSettings } from '../design/themes';
 import { lightColor } from '../design/tokens';
-import { adminConfig, adminRequest, useAdminChange, useAppearance, type AppearanceState, type Brand, type SlotContent, type Told } from './adminApi';
+import { adminRequest, useAdminChange, useAppearance, type AppearanceState, type Brand, type SlotContent, type Told } from './adminApi';
 import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row } from './AdminLayout.styles';
 import { BrandPicker } from './appearance/BrandPicker';
@@ -34,7 +34,10 @@ const themesDoc = 'https://github.com/heinvv/wordpress-collections/blob/main/doc
 const corners = { square: __('Square', 'collections-dashboard'), default: _x('Default', 'corners', 'collections-dashboard'), round: __('Round', 'collections-dashboard') } as const;
 const densities = { comfortable: __('Comfortable', 'collections-dashboard'), compact: __('Compact', 'collections-dashboard') } as const;
 const headings = { regular: _x('Regular', 'headings', 'collections-dashboard'), bold: __('Bold', 'collections-dashboard') } as const;
-const sidebarSides = { left: __('Left', 'collections-dashboard'), right: __('Right', 'collections-dashboard') } as const;
+const menuIconNames = { shown: __('Show', 'collections-dashboard'), hidden: __('Hide', 'collections-dashboard') } as const;
+const menuGroupNames = { open: __('Always open', 'collections-dashboard'), collapsible: __('Open and close', 'collections-dashboard') } as const;
+const phoneMenuNames = { 'menu-button': __('Menu button', 'collections-dashboard'), 'tab-bar': __('Tab bar at the bottom', 'collections-dashboard') } as const;
+const layoutNames = { 'sidebar-left': __('Left', 'collections-dashboard'), 'sidebar-right': __('Right', 'collections-dashboard'), 'top-bar': __('Top bar', 'collections-dashboard'), 'icon-rail': __('Icon rail', 'collections-dashboard') } as const;
 const styles = { flat: __('Flat, with lines', 'collections-dashboard'), material: __('Material, raised', 'collections-dashboard') } as const;
 const sizes = Object.fromEntries(textSizes.map((value) => [String(value), sprintf(/* translators: %d: a number of pixels */ __('%d px', 'collections-dashboard'), value)])) as Record<string, string>;
 
@@ -43,7 +46,7 @@ const radiusVariableNames = ['tag', 'item', 'control', 'panel', 'dialog'].map((t
 
 const themeWithAccentAsColours = (theme: unknown) => withoutAccent(cleanThemeSettings(theme));
 
-const appearanceTabs = { look: __('Look', 'collections-dashboard'), places: __('Places in the app', 'collections-dashboard'), css: __('Custom CSS', 'collections-dashboard') } as const;
+const appearanceTabs = { look: __('Look', 'collections-dashboard'), brand: __('Logo and name', 'collections-dashboard'), places: __('Places in the app', 'collections-dashboard'), css: __('Custom CSS', 'collections-dashboard') } as const;
 type AppearanceTab = keyof typeof appearanceTabs;
 
 const isAppearanceTab = (name: string): name is AppearanceTab => Object.hasOwn(appearanceTabs, name);
@@ -220,25 +223,18 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
 
               <AdminSection title={__('Layout', 'collections-dashboard')} labelId="wpc-layout">
                 <Choices>
-                  <Options label={__('Sidebar', 'collections-dashboard')} value={theme.sidebar} options={sidebarSides} onChange={(sidebar) => change({ sidebar })} />
+                  <Options label={__('Menu', 'collections-dashboard')} value={theme.layout} options={layoutNames} onChange={(layout) => change({ layout })} />
+                  <Options label={__('Menu on a phone', 'collections-dashboard')} value={theme.phoneMenu} options={phoneMenuNames} onChange={(phoneMenu) => change({ phoneMenu })} />
+                  <Options label={__('Icons in the menu', 'collections-dashboard')} value={theme.menuIcons} options={menuIconNames} onChange={(menuIcons) => change({ menuIcons })} />
+                  <Options label={__('Groups in the menu', 'collections-dashboard')} value={theme.menuGroups} options={menuGroupNames} onChange={(menuGroups) => change({ menuGroups })} />
                 </Choices>
               </AdminSection>
-
-              <AdminSection title={__('Logo and name', 'collections-dashboard')} labelId="wpc-brand" text={__('At the top of the sidebar, linking to the website.', 'collections-dashboard')}>
-                <BrandPicker brand={brand} images={images} site={state.site} onChange={(next, nextImages) => (setBrand(next), setImages(nextImages))} />
-              </AdminSection>
-
-              <AdminSection
-                title={__('Sign-in page', 'collections-dashboard')}
-                labelId="wpc-sign-in"
-                text={__('Where people sign in to Collections takes the template’s colours, font and logo. Its picture, texts and layout have a page of their own.', 'collections-dashboard')}
-                aside={
-                  <Button size="small" variant="outlined" href={adminConfig.urls?.signIn}>
-                    {__('Edit the sign-in page', 'collections-dashboard')}
-                  </Button>
-                }
-              />
             </>
+          )}
+          {tab === 'brand' && (
+            <AdminSection title={__('Logo and name', 'collections-dashboard')} labelId="wpc-brand" text={__('At the top of the sidebar, linking to the website.', 'collections-dashboard')}>
+              <BrandPicker brand={brand} images={images} site={state.site} onChange={(next, nextImages) => (setBrand(next), setImages(nextImages))} />
+            </AdminSection>
           )}
           {tab === 'places' && (
             <AdminSection title={__('Places in the app', 'collections-dashboard')} labelId="wpc-places">

@@ -89,7 +89,8 @@ final class SetupAdmin {
 			);
 		}
 		$seo = isset( $sent['seo'] ) && $this->offers_seo_tab( $name ) ? (bool) $sent['seo'] : null;
-		$this->settings->save_collection( $name, ! empty( $sent['enabled'] ), $choice, $order, $seo );
+		$icon = isset( $sent['icon'] ) && ! str_starts_with( $name, 'options:' ) ? CollectionIcons::chosen_or_empty( $sent['icon'] ) : null;
+		$this->settings->save_collection( $name, ! empty( $sent['enabled'] ), $choice, $order, $seo, $icon );
 		return array( 'success', __( 'Setup saved.', 'collections-dashboard' ) );
 	}
 

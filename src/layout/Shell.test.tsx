@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { config } from '../api';
@@ -51,17 +51,102 @@ describe('Shell', () => {
     expect(sidebar.querySelector('[data-nav-item="setup"]')).not.toBeNull();
   });
 
-  it('puts the sidebar on the right when the look says so', async () => {
-    window.collectionsDashboardTheme = { sidebar: 'right' };
-    api.answer('GET /start', 200, makeStart());
-    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ index: true, element: <PageShowingSite /> }] }]);
-    const { container } = renderWithApp(
+  const renderShellWithLayout = async (layout: string, start = makeStart()) => {
+    window.collectionsDashboardTheme = { layout };
+    api.answer('GET /start', 200, start);
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }, { index: true, element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const rendered = renderWithApp(
       <AppThemeProvider>
         <RouterProvider router={router} />
       </AppThemeProvider>,
     );
     await screen.findByText('Page of Harbour Festival');
+    return rendered;
+  };
+
+  it('puts the sidebar on the right when the look says so', async () => {
+    const { container } = await renderShellWithLayout('sidebar-right');
     expect(container.querySelector('[data-layout="sidebar-right"]')).toHaveStyle({ flexDirection: 'row-reverse' });
+  });
+
+  it('shows a tab bar at the bottom on a phone when the look says so, but not while editing', async () => {
+    window.collectionsDashboardTheme = { phoneMenu: 'tab-bar' };
+    api.answer('GET /start', 200, makeStart());
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const { container, user } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    const tabs = container.querySelector('[data-area="tab-bar"]') as HTMLElement;
+    expect([...tabs.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['/content/event', '/media']);
+    expect(screen.queryByRole('button', { name: 'Show menu', hidden: true })).toBeNull();
+    await user.click(within(tabs).getByRole('button', { name: 'Menu', hidden: true }));
+    expect(await screen.findByRole('presentation')).toBeInTheDocument();
+    await act(() => router.navigate('/content/event/12'));
+    expect(container.querySelector('[data-area="tab-bar"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Show menu', hidden: true })).toBeInTheDocument();
+  });
+
+  it('shows a narrow rail of icons, widened with a button that the browser remembers', async () => {
+    window.localStorage.removeItem('collections-dashboard-rail');
+    const { container, user } = await renderShellWithLayout('icon-rail');
+    const sidebar = container.querySelector('[data-area="sidebar"]') as HTMLElement;
+    expect(within(sidebar).getByRole('link', { name: 'Events' })).toHaveAttribute('href', '/content/event');
+    expect(within(sidebar).queryByText('Collections')).toBeNull();
+    await user.click(within(sidebar).getByRole('button', { name: 'Widen the menu' }));
+    expect(within(sidebar).getByText('Collections')).toBeInTheDocument();
+    expect(window.localStorage.getItem('collections-dashboard-rail')).toBe('wide');
+    await user.click(within(sidebar).getByRole('button', { name: 'Narrow the menu' }));
+    expect(window.localStorage.getItem('collections-dashboard-rail')).toBe('narrow');
+  });
+
+  it('opens and closes the menu groups, remembered by the browser, but keeps the group of the current page open', async () => {
+    window.localStorage.removeItem('collections-dashboard-closed-groups');
+    window.collectionsDashboardTheme = { menuGroups: 'collapsible' };
+    api.answer('GET /start', 200, makeStart({ canAdminister: true }));
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const { container, user } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    const sidebar = container.querySelector('[data-area="sidebar"]') as HTMLElement;
+    expect(within(sidebar).queryByRole('button', { name: 'Collections' })).toBeNull();
+    const administrator = within(sidebar).getByRole('button', { name: 'Administrator' });
+    expect(administrator).toHaveAttribute('aria-expanded', 'true');
+    await user.click(administrator);
+    expect(administrator).toHaveAttribute('aria-expanded', 'false');
+    expect(within(sidebar).queryByRole('link', { name: 'Setup' })).toBeNull();
+    expect(window.localStorage.getItem('collections-dashboard-closed-groups')).toBe('["administrator"]');
+    await user.click(administrator);
+    expect(within(sidebar).getByRole('link', { name: 'Setup' })).toBeInTheDocument();
+    window.localStorage.removeItem('collections-dashboard-closed-groups');
+  });
+
+  it('shows the menu as a bar across the top, with a menu per group', async () => {
+    const { container, user } = await renderShellWithLayout(
+      'top-bar',
+      makeStart({
+        canAdminister: true,
+        collections: [
+          { name: 'event', label: 'Events', singular: 'Event', enabled: true, count: 12, canPublish: true },
+          { name: 'product', label: 'Products', singular: 'Product', enabled: true, count: 3, canPublish: true },
+        ],
+      }),
+    );
+    expect(container.querySelector('[data-area="sidebar"]')).toBeNull();
+    const bar = container.querySelector('[data-area="top-bar"]') as HTMLElement;
+    expect(within(bar).getByRole('link', { name: 'Media' })).toHaveAttribute('href', '/media');
+    const collections = within(bar).getByRole('button', { name: 'Collections' });
+    expect(collections).toHaveAttribute('data-current', 'true');
+    await user.click(collections);
+    expect(await screen.findByRole('menuitem', { name: 'Events 12' })).toHaveAttribute('href', '/content/event');
+    await user.keyboard('{Escape}');
+    await user.click(within(bar).getByRole('button', { name: 'Administrator' }));
+    expect(await screen.findByRole('menuitem', { name: 'Setup' })).toHaveAttribute('data-nav-item', 'setup');
   });
 
   it('says what went wrong and tries again', async () => {

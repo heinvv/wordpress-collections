@@ -9,6 +9,9 @@ import { useShownThemeSettings } from '../design/shownThemeSettings';
 import { useStart } from '../queries';
 import { DesktopSidebar, Frame, Main, PhoneBar, PhoneSidebar } from './Shell.styles';
 import { SidebarContent } from './SidebarContent';
+import { TabBar } from './TabBar';
+import { TopBar } from './TopBar';
+import { useRailWidth } from './useRailWidth';
 import { FooterArea, HeaderArea, Slot } from './Slot';
 import { WaitingBar } from './WaitingBar';
 import { WordPressClosedNote } from './WordPressClosedNote';
@@ -17,7 +20,9 @@ export const Shell = () => {
   const start = useStart();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { sidebar } = useShownThemeSettings();
+  const { layout, phoneMenu } = useShownThemeSettings();
+  const railWidth = useRailWidth();
+  const isRail = layout === 'icon-rail';
 
   useEffect(() => setIsMenuOpen(false), [location.pathname]);
 
@@ -29,21 +34,28 @@ export const Shell = () => {
   }
 
   const isEditing = /^\/(content\/[^/]+\/|single\/)/.test(location.pathname);
+  const showsTabBar = phoneMenu === 'tab-bar' && !isEditing;
   const showsWaiting = start.data.waiting > 0 && !isEditing && location.pathname !== '/changes';
 
   return (
-    <Frame data-layout={`sidebar-${sidebar}`} sidebar={sidebar}>
-      <DesktopSidebar data-area="sidebar" sidebar={sidebar}>
-        <SidebarContent start={start.data} />
-      </DesktopSidebar>
-      <PhoneSidebar anchor={sidebar} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
+    <Frame data-layout={layout} layout={layout}>
+      {layout === 'top-bar' ? (
+        <TopBar start={start.data} />
+      ) : (
+        <DesktopSidebar data-area="sidebar" layout={layout} isNarrow={isRail && railWidth.isNarrow}>
+          <SidebarContent start={start.data} rail={isRail ? railWidth : undefined} />
+        </DesktopSidebar>
+      )}
+      <PhoneSidebar anchor={layout === 'sidebar-right' ? 'right' : 'left'} open={isMenuOpen} onClose={() => setIsMenuOpen(false)}>
         <SidebarContent start={start.data} />
       </PhoneSidebar>
       <Main data-area="main">
         <PhoneBar data-area="phone-bar">
-          <IconButton aria-label={__('Show menu', 'collections-dashboard')} onClick={() => setIsMenuOpen(true)}>
-            <MenuIcon />
-          </IconButton>
+          {!showsTabBar && (
+            <IconButton aria-label={__('Show menu', 'collections-dashboard')} onClick={() => setIsMenuOpen(true)}>
+              <MenuIcon />
+            </IconButton>
+          )}
           <Typography variant="h3" component="span">
             {start.data.siteName}
           </Typography>
@@ -53,6 +65,7 @@ export const Shell = () => {
         {showsWaiting && <WaitingBar count={start.data.waiting} />}
         <Outlet context={start.data} />
         <Slot name="footer" start={start.data} wrap={(content) => <FooterArea>{content}</FooterArea>} />
+        {showsTabBar && <TabBar start={start.data} onMenu={() => setIsMenuOpen(true)} />}
       </Main>
       <ScrollRestoration />
     </Frame>

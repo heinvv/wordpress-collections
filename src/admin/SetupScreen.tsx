@@ -16,6 +16,7 @@ import { AdminScreen, AdminSection } from './AdminLayout';
 import { Row, StickyTabs, Switches } from './AdminLayout.styles';
 import { useHeaderSave } from './headerSave';
 import { FormEditor } from './FormEditor';
+import { IconPicker } from './IconPicker';
 import { arrange } from './fieldOrder';
 
 const collectionInUrl = () => new URLSearchParams(window.location.search).get('collection') ?? '';
@@ -66,6 +67,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
   const [fields, setFields] = useState<SetupField[]>([]);
   const [isEnabled, setIsEnabled] = useState(true);
   const [hasSeoTab, setHasSeoTab] = useState(false);
+  const [icon, setIcon] = useState('');
   const [isDirty, setIsDirty] = useState(false);
   const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
   const entryFields = useSetupEntry(name, entry?.id ?? null);
@@ -73,6 +75,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
     adminRequest<Told>('PUT', `/admin/setup/${encodeURIComponent(name)}`, {
       enabled: isEnabled,
       ...(collection.data?.seo !== null && { seo: hasSeoTab }),
+      ...(typeof collection.data?.icon === 'string' && { icon }),
       fields: arrange(fields).map((field) => ({ id: field.id, form: field.inForm, list: field.inList, label: field.custom, place: field.place })),
     }),
   );
@@ -82,6 +85,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
       setFields(arrange(collection.data.fields));
       setIsEnabled(collection.data.enabled);
       setHasSeoTab(collection.data.seo === true);
+      setIcon(collection.data.icon ?? '');
       setIsDirty(false);
     }
   }, [collection.data]);
@@ -92,6 +96,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
       setFields(arrange(collection.data.fields));
       setIsEnabled(collection.data.enabled);
       setHasSeoTab(collection.data.seo === true);
+      setIcon(collection.data.icon ?? '');
     }
     setIsDirty(false);
   };
@@ -130,6 +135,9 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
                 control={<Switch checked={hasSeoTab} onChange={(event) => (setHasSeoTab(event.target.checked), setIsDirty(true))} />}
                 label={sprintf(/* translators: %s: an SEO plugin, such as Yoast SEO */ __('SEO tab with the fields of %s', 'collections-dashboard'), collection.data.seoPlugin ?? 'SEO')}
               />
+            )}
+            {typeof collection.data.icon === 'string' && (
+              <IconPicker icon={icon} wordpressIcon={collection.data.wordpressIcon ?? ''} choices={collection.data.iconChoices ?? []} onChange={(next) => (setIcon(next), setIsDirty(true))} />
             )}
           </Switches>
         }
