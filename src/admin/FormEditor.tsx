@@ -448,7 +448,9 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const section = (inSection: FormSection, index: number) => (
     <Fragment key={`section-${inSection.heading}`}>
       {heading(inSection.heading, index === 0, inSection)}
-      {rowsOf(inSection.fields).map(row)}
+      <Column role="list" {...(inSection.heading ? { 'aria-label': inSection.heading } : { 'aria-labelledby': 'wpc-column-main' })}>
+        {rowsOf(inSection.fields).map(row)}
+      </Column>
     </Fragment>
   );
 
@@ -463,9 +465,15 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
         <ColumnName id={nameId} onDragOver={(event) => dragOver(event, { place })}>
           {columnNames[place]}
         </ColumnName>
-        <Column role="list" aria-labelledby={nameId}>
-          {isMain ? sectionsOf(shown, headingOf).map(section) : shown.map(card)}
-        </Column>
+        {isMain ? (
+          <Column role="group" aria-labelledby={nameId}>
+            {sectionsOf(shown, headingOf).map(section)}
+          </Column>
+        ) : (
+          <Column role="list" aria-labelledby={nameId}>
+            {shown.map(card)}
+          </Column>
+        )}
         {isMain &&
           newRows.map((newRow) => (
             <Row key={`new-row-${newRow.key}`}>

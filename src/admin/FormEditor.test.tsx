@@ -53,7 +53,7 @@ const Editor = ({
   );
 };
 
-const column = (name: string) => within(screen.getByRole('list', { name }));
+const column = (name: string) => within(screen.queryByRole('group', { name }) ?? screen.getByRole('list', { name }));
 const namesIn = (name: string) => column(name).queryAllByRole('listitem').map((item) => within(item).getAllByRole('button')[0].textContent);
 const button = (name: string) => screen.getByRole('button', { name });
 
