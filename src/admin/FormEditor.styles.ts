@@ -289,6 +289,6 @@ export const SectionWithoutHeading = styled('div')(({ theme }) => ({
 
 export const ViewTabs = styled('div')(({ theme }) => ({ padding: theme.spacing(0, 3), borderBottom: `1px solid ${color.line}`, [theme.breakpoints.down('md')]: { padding: theme.spacing(0, 2) } }));
 
-export const ViewPanel = styled('div')({ minWidth: 0 });
+export const FormPanel = styled('div')({ minWidth: 0 });
 
 export const ColumnChoices = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing(0.75) }));

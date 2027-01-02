@@ -73,7 +73,7 @@ import {
   Slot,
   StripHint,
   StripName,
-  ViewPanel,
+  FormPanel,
   ViewTabs,
   Was,
 } from './FormEditor.styles';
@@ -525,13 +525,69 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
       {hasAside && (
         <ViewTabs>
           <Tabs value={view} onChange={(_event, next: 'form' | 'list') => setView(next)} aria-label={sprintf(/* translators: %s: a collection, such as Pages */ __('Set up %s', 'collections-dashboard'), collectionLabel)}>
-            <Tab value="form" label={__('Form', 'collections-dashboard')} id="wpc-view-form" aria-controls="wpc-view-panel" />
-            <Tab value="list" label={__('List', 'collections-dashboard')} id="wpc-view-list" aria-controls="wpc-view-panel" />
+            <Tab value="form" label={__('Form', 'collections-dashboard')} id="wpc-view-form" aria-controls="wpc-view-form-panel" />
+            <Tab value="list" label={__('List', 'collections-dashboard')} id="wpc-view-list" aria-controls="wpc-view-list-panel" />
           </Tabs>
         </ViewTabs>
       )}
-      <ViewPanel role={hasAside ? 'tabpanel' : undefined} id="wpc-view-panel" aria-labelledby={hasAside ? `wpc-view-${view}` : undefined}>
-        {view === 'form' && onEntry && entries.length > 0 && (
+      {hasAside && view === 'list' && (
+        <ListPreview role="tabpanel" id="wpc-view-list-panel" aria-labelledby="wpc-view-list">
+          <ListPreviewTop>
+            <StripName id="wpc-list-preview">{sprintf(/* translators: %s: a collection, such as Pages */ __('The list of %s', 'collections-dashboard'), collectionLabel)}</StripName>
+            <StripHint>{sprintf(/* translators: %s: a collection, such as pages */ __('How the list of %s looks in Collections, before people open an entry.', 'collections-dashboard'), collectionLabel.toLowerCase())}</StripHint>
+          </ListPreviewTop>
+          <PreviewFrame>
+            <PreviewTable aria-labelledby="wpc-list-preview">
+              <thead>
+                <tr>
+                  <th scope="col">{__('Name', 'collections-dashboard')}</th>
+                  {listed.map((field) => (
+                    <th scope="col" key={field.id}>
+                      <ColumnHead>
+                        {nameInTheApp(field)}
+                        <IconButton size="small" onClick={() => update(field.id, { inList: false })} aria-label={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameInTheApp(field))}>
+                          <RemoveIcon sx={{ fontSize: 14 }} />
+                        </IconButton>
+                      </ColumnHead>
+                    </th>
+                  ))}
+                  <th scope="col">{__('Last edited', 'collections-dashboard')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sample.map((row) => (
+                  <tr key={row.id}>
+                    <th scope="row">{row.title}</th>
+                    {listed.map((field) => (
+                      <td key={field.id}>{row.values[field.id] || <EmptyValue>—</EmptyValue>}</td>
+                    ))}
+                    <td>
+                      <EmptyValue>{row.edited}</EmptyValue>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </PreviewTable>
+          </PreviewFrame>
+          <ColumnChoices role="group" aria-labelledby="wpc-list-columns">
+            <StripName id="wpc-list-columns">{__('Columns', 'collections-dashboard')}</StripName>
+            {listable.map((field) => (
+              <ListToggle key={field.id} type="button" aria-pressed={field.inList} onClick={() => update(field.id, { inList: !field.inList })}>
+                {nameInTheApp(field)}
+                {field.inList && <CheckIcon aria-hidden sx={{ fontSize: 14 }} />}
+              </ListToggle>
+            ))}
+          </ColumnChoices>
+          <StripHint>
+            {sample.length === 0
+              ? __('No entries yet. The columns come in the order of the form. Name and Last edited are always there.', 'collections-dashboard')
+              : __('The columns come in the order of the form. Name and Last edited are always there.', 'collections-dashboard')}
+          </StripHint>
+        </ListPreview>
+      )}
+      {view === 'form' && (
+        <FormPanel role={hasAside ? 'tabpanel' : undefined} id="wpc-view-form-panel" aria-labelledby={hasAside ? 'wpc-view-form' : undefined}>
+        {onEntry && entries.length > 0 && (
           <EntryBar>
             <EntryPills role="group" aria-label={__('See the form of', 'collections-dashboard')}>
               <StripName>{__('See the form of', 'collections-dashboard')}</StripName>
@@ -558,62 +614,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
             </EntryPills>
           </EntryBar>
         )}
-        {hasAside && view === 'list' && (
-          <ListPreview aria-labelledby="wpc-list-preview">
-            <ListPreviewTop>
-              <StripName id="wpc-list-preview">{sprintf(/* translators: %s: a collection, such as Pages */ __('The list of %s', 'collections-dashboard'), collectionLabel)}</StripName>
-              <StripHint>{sprintf(/* translators: %s: a collection, such as pages */ __('How the list of %s looks in Collections, before people open an entry.', 'collections-dashboard'), collectionLabel.toLowerCase())}</StripHint>
-            </ListPreviewTop>
-            <PreviewFrame>
-              <PreviewTable aria-labelledby="wpc-list-preview">
-                <thead>
-                  <tr>
-                    <th scope="col">{__('Name', 'collections-dashboard')}</th>
-                    {listed.map((field) => (
-                      <th scope="col" key={field.id}>
-                        <ColumnHead>
-                          {nameInTheApp(field)}
-                          <IconButton size="small" onClick={() => update(field.id, { inList: false })} aria-label={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameInTheApp(field))}>
-                            <RemoveIcon sx={{ fontSize: 14 }} />
-                          </IconButton>
-                        </ColumnHead>
-                      </th>
-                    ))}
-                    <th scope="col">{__('Last edited', 'collections-dashboard')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sample.map((row) => (
-                    <tr key={row.id}>
-                      <th scope="row">{row.title}</th>
-                      {listed.map((field) => (
-                        <td key={field.id}>{row.values[field.id] || <EmptyValue>—</EmptyValue>}</td>
-                      ))}
-                      <td>
-                        <EmptyValue>{row.edited}</EmptyValue>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </PreviewTable>
-            </PreviewFrame>
-            <ColumnChoices role="group" aria-labelledby="wpc-list-columns">
-              <StripName id="wpc-list-columns">{__('Columns', 'collections-dashboard')}</StripName>
-              {listable.map((field) => (
-                <ListToggle key={field.id} type="button" aria-pressed={field.inList} onClick={() => update(field.id, { inList: !field.inList })}>
-                  {nameInTheApp(field)}
-                  {field.inList && <CheckIcon aria-hidden sx={{ fontSize: 14 }} />}
-                </ListToggle>
-              ))}
-            </ColumnChoices>
-            <StripHint>
-              {sample.length === 0
-                ? __('No entries yet. The columns come in the order of the form. Name and Last edited are always there.', 'collections-dashboard')
-                : __('The columns come in the order of the form. Name and Last edited are always there.', 'collections-dashboard')}
-            </StripHint>
-          </ListPreview>
-        )}
-        {view === 'list' ? null : entry ? (
+        {entry ? (
           <>
             <EntryFrame aria-label={sprintf(/* translators: %s: an entry, such as a page */ __('The form of %s', 'collections-dashboard'), entry.title)}>
               <EntryFrameTop>
@@ -639,7 +640,8 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
         ) : (
           formColumns
         )}
-      </ViewPanel>
+        </FormPanel>
+      )}
       <Menu
         anchorEl={arranging?.anchor}
         open={Boolean(arranged)}
