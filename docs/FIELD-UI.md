@@ -52,7 +52,7 @@ add_action( 'init', function () {
 | `label`, `instructions` | Text |
 | `width` | `full`, `half`, `third`, or `auto` (the default: small fields a third, large ones full). It wins over a width from Setup or from ACF. A wysiwyg, group, repeater or flexible content field always takes a whole row. On a narrow screen fields grow by themselves |
 | `placement` | `main`, or `aside` for the column beside the form |
-| `section` | A heading; fields with the same heading are grouped under it |
+| `section` | A heading; fields with the same heading are grouped under it. It wins over a heading from Setup or ACF |
 | `before`, `after` | The id of a field to move next to |
 | `control` | A built-in type to show it as (`button_group`, `radio`, `textarea`, `text`, …), or the name of a control registered in JavaScript |
 | `read_only` | A reason. The field shows the reason and can only be changed in WordPress |

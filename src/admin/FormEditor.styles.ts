@@ -108,6 +108,9 @@ export const ListToggle = styled('button')(({ theme }) => ({
   color: color.textSecondary,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: theme.spacing(0.5),
   '&[aria-pressed="true"]': { borderColor: color.primary, backgroundColor: color.primary, color: color.primaryText },
 }));
 
@@ -200,8 +203,6 @@ export const ListPreview = styled('section')(({ theme }) => ({
   flexDirection: 'column',
   gap: theme.spacing(1.25),
   padding: theme.spacing(2, 3),
-  borderBottom: `1px solid ${color.line}`,
-  backgroundColor: color.selected,
   [theme.breakpoints.down('md')]: { padding: theme.spacing(2) },
 }));
 
@@ -251,3 +252,43 @@ export const Slot = styled('div')(({ theme }) => ({
   borderRadius: theme.spacing(1),
   color: color.textSecondary,
 }));
+
+export const SectionHeading = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  paddingTop: theme.spacing(1.5),
+  borderBottom: `1px solid ${color.line}`,
+  paddingBottom: theme.spacing(0.5),
+}));
+
+export const SectionHeadingButton = styled('button')(({ theme }) => ({
+  ...theme.typography.subtitle1,
+  fontWeight: 600,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: theme.spacing(0.75),
+  padding: theme.spacing(0.25, 0.5),
+  border: 0,
+  borderRadius: theme.spacing(0.5),
+  background: 'none',
+  color: color.ink,
+  cursor: 'text',
+  textAlign: 'left',
+  '& > svg': { flex: 'none', color: color.textSecondary },
+  '&:hover': { backgroundColor: color.hover },
+}));
+
+export const SectionWithoutHeading = styled('div')(({ theme }) => ({
+  ...theme.typography.caption,
+  paddingTop: theme.spacing(1.5),
+  paddingBottom: theme.spacing(0.5),
+  borderBottom: `1px dashed ${color.line}`,
+  color: color.textSecondary,
+}));
+
+export const ViewTabs = styled('div')(({ theme }) => ({ padding: theme.spacing(0, 3), borderBottom: `1px solid ${color.line}`, [theme.breakpoints.down('md')]: { padding: theme.spacing(0, 2) } }));
+
+export const FormPanel = styled('div')({ minWidth: 0 });
+
+export const ColumnChoices = styled('div')(({ theme }) => ({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: theme.spacing(0.75) }));

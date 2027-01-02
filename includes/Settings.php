@@ -52,6 +52,11 @@ final class Settings {
 		return (string) ( $this->all()['collections'][ $collection ]['fields'][ $field_id ]['label'] ?? '' );
 	}
 
+	public function field_section( string $collection, string $field_id ): ?string {
+		$choice = $this->all()['collections'][ $collection ]['fields'][ $field_id ] ?? array();
+		return isset( $choice['section'] ) ? (string) $choice['section'] : null;
+	}
+
 	public function field_width( string $collection, string $field_id ): string {
 		return (string) ( $this->all()['collections'][ $collection ]['fields'][ $field_id ]['width'] ?? '' );
 	}
@@ -120,7 +125,7 @@ final class Settings {
 				'icon'    => '' === $icon_as_sent_or_as_it_was ? null : $icon_as_sent_or_as_it_was,
 				'order'   => array_values( array_unique( array_filter( $order, 'is_string' ) ) ),
 				'fields'  => array_map(
-					static fn( $choice ) => array(
+					static fn( $choice ) => self::with_section_if_chosen( $choice ) + array(
 						'form'  => (bool) ( $choice['form'] ?? false ),
 						'list'  => (bool) ( $choice['list'] ?? false ),
 						'label' => (string) ( $choice['label'] ?? '' ),
@@ -133,5 +138,9 @@ final class Settings {
 			static fn( $value ) => null !== $value
 		);
 		update_option( self::OPTION_NAME, $settings );
+	}
+
+	private static function with_section_if_chosen( array $choice ): array {
+		return isset( $choice['section'] ) && is_string( $choice['section'] ) ? array( 'section' => $choice['section'] ) : array();
 	}
 }

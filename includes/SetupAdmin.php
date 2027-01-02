@@ -88,6 +88,9 @@ final class SetupAdmin {
 				'place' => sanitize_key( (string) ( $sent_field['place'] ?? '' ) ),
 				'width' => sanitize_key( (string) ( $sent_field['width'] ?? '' ) ),
 			);
+			if ( isset( $sent_field['section'] ) && is_string( $sent_field['section'] ) ) {
+				$choice[ $field['id'] ]['section'] = mb_substr( sanitize_text_field( $sent_field['section'] ), 0, self::FIELD_LABEL_MAX_LENGTH );
+			}
 		}
 		$seo = isset( $sent['seo'] ) && $this->offers_seo_tab( $name ) ? (bool) $sent['seo'] : null;
 		$icon = isset( $sent['icon'] ) && ! str_starts_with( $name, 'options:' ) ? CollectionIcons::chosen_or_empty( $sent['icon'] ) : null;
