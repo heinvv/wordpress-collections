@@ -122,6 +122,7 @@ final class AppearanceAbilities {
 			'sidebarWidth'  => Appearance::SIDEBAR_WIDTHS,
 			'header'        => Appearance::HEADERS,
 			'sidebarColors' => Appearance::SIDEBAR_COLORS,
+			'menuSearch'    => Appearance::MENU_SEARCH,
 			'colors'   => array(
 				'modes'  => array( 'light', 'dark' ),
 				'tokens' => Appearance::COLOR_TOKENS,

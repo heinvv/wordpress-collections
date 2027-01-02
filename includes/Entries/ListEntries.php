@@ -52,6 +52,24 @@ final class ListEntries {
 		);
 	}
 
+	public function find( string $words, int $most_in_one_collection ): array {
+		$found = array();
+		foreach ( $this->items->post_types() as $post_type ) {
+			$query = $this->query->run( $post_type, array(), array( 'search' => $words ) );
+			$shown = 0;
+			foreach ( $query->posts as $post ) {
+				$item = $this->items->get( 'entry', (string) $post->ID );
+				if ( $shown >= $most_in_one_collection || ! $this->items->is_available( $item ) ) {
+					continue;
+				}
+				$summary = $item->summary( $this->items->change( $item ) );
+				$found[] = array_intersect_key( $summary, array_flip( array( 'id', 'collection', 'title', 'state' ) ) );
+				++$shown;
+			}
+		}
+		return $found;
+	}
+
 	private function value( array $field, Item $item, Change $change ): mixed {
 		return $change->value( $field['id'], fn() => $this->values->read( $field, $item->object_id() ) );
 	}
