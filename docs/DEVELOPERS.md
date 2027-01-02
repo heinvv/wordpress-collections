@@ -451,6 +451,7 @@ add_filter( 'wpcollections_translation_directories', function ( array $directori
 | Action `wpcollections_register_field_types` | `$types` | `$types->add( FieldType )`: a new field type, or a new way for a built-in one | 0.1.0 |
 | Filter `wpcollections_post_types` | `$post_types` | Add or remove post types before anything else | 0.1.0 |
 | Filter `wpcollections_enabled_by_default` | `$on, $post_type` | Whether a collection is on before an administrator saves Setup | 0.1.0 |
+| Filter `wpcollections_menu` | `$groups, $collections` | The menu groups of your own (`label`, `collections`) that come before Collections in the sidebar; `$collections` are the names of all collections. A collection a person may not open is left out of the menu anyway | 0.1.0 |
 | Filter `wpcollections_fields` | `$fields, $post_type, $post_id` | Add, remove or rename fields from any source | 0.1.0 |
 | Filter `wpcollections_read_value` | `$value, $field, $object_id` | The value of a field added with `wpcollections_fields` and a `source` of its own | 0.1.0 |
 | Action `wpcollections_write_value` | `$field, $object_id, $value` | Store the value of such a field when it is published | 0.1.0 |

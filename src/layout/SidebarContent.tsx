@@ -12,17 +12,20 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { __ } from '@wordpress/i18n';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CollectionIcon } from '../components/CollectionIcon';
+import { collectionGroupsOf, type CollectionGroup } from './collectionGroups';
+import { MenuTabs, tabIdOf, tabPanelIdOf } from './MenuTabs';
 import { ColorModeMenu } from './ColorModeMenu';
 import { useLocation } from 'react-router';
 import { config } from '../api';
 import { useShownThemeSettings } from '../design/shownThemeSettings';
 import { SidebarBottomArea, SidebarTopArea, Slot } from './Slot';
+import { SearchButton } from './MenuSearch';
 import { useClosedGroups } from './useClosedGroups';
 import { Version } from './Version';
 import type { StartData } from '../types';
-import { NavExternal, NavGroup, NavGroupToggle, NavItem, NavLabel, NavName, PersonRow, RailToggle, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
+import { NavExternal, NavGroup, NavGroupToggle, NavItem, NavLabel, NavName, PersonRow, RailToggle, Sidebar, SiteLink, SiteMark, Stacked, GroupRail, TwoLevelFrame } from './Shell.styles';
 
 interface ItemProps {
   name: string;
@@ -73,12 +76,22 @@ interface GroupProps {
   narrow: boolean;
   mayClose: boolean;
   isOpen: boolean;
+  isTab: boolean;
+  namesTheTab?: boolean;
   onToggle: () => void;
   children: ReactNode;
 }
 
-const Group = ({ name, label, narrow, mayClose, isOpen, onToggle, children }: GroupProps) => {
-  const itemsId = `wpc-menu-group-${name}`;
+const Group = ({ name, label, narrow, mayClose, isOpen, isTab, namesTheTab = false, onToggle, children }: GroupProps) => {
+  const itemsId = tabPanelIdOf(name);
+  if (isTab) {
+    return isOpen ? (
+      <NavGroup data-nav-group={name} id={itemsId} role="tabpanel" aria-labelledby={tabIdOf(name)}>
+        {namesTheTab && <NavLabel aria-hidden>{label}</NavLabel>}
+        {children}
+      </NavGroup>
+    ) : null;
+  }
   const heading = mayClose ? (
     <NavGroupToggle aria-expanded={isOpen} aria-controls={itemsId} onClick={onToggle}>
       <span>{label}</span>
@@ -95,23 +108,38 @@ const Group = ({ name, label, narrow, mayClose, isOpen, onToggle, children }: Gr
   );
 };
 
+const isPageOf = (pathname: string, collection: string) => pathname === `/content/${collection}` || pathname.startsWith(`/content/${collection}/`);
+
 interface RailWidth {
   isNarrow: boolean;
   toggle: () => void;
 }
 
-export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailWidth }) => {
-  const { menuIcons, menuGroups, sidebarColors } = useShownThemeSettings();
+export const SidebarContent = ({ start, rail, hasTwoLevels = false }: { start: StartData; rail?: RailWidth; hasTwoLevels?: boolean }) => {
+  const { menuIcons, menuGroups, menuSearch, sidebarColors } = useShownThemeSettings();
   const narrow = rail?.isNarrow ?? false;
   const closedGroups = useClosedGroups();
   const { pathname } = useLocation();
+  const [chosenTab, setChosenTab] = useState<string | null>(null);
+  useEffect(() => setChosenTab(null), [pathname]);
   const groupsOpenAndClose = menuGroups === 'collapsible' && !narrow;
+  const groupsAreTabs = (menuGroups === 'tabs' || hasTwoLevels) && !narrow;
+  const collectionGroups = collectionGroupsOf(start);
+  const holdsPage = (collectionGroup: CollectionGroup) => collectionGroup.collections.some((collection) => isPageOf(pathname, collection.name));
+  const menuTabs = [
+    ...collectionGroups.map((collectionGroup) => ({ name: collectionGroup.name, label: collectionGroup.label, icon: <CollectionIcon icon={collectionGroup.name === 'collections' ? null : collectionGroup.collections[0].icon} />, holdsCurrentPage: holdsPage(collectionGroup) })),
+    ...(start.singles.length > 0 ? [{ name: 'singles', label: __('Single entries', 'collections-dashboard'), icon: <ArticleIcon />, holdsCurrentPage: pathname.startsWith('/single/') }] : []),
+    { name: 'files', label: __('Files', 'collections-dashboard'), icon: <ImageIcon />, holdsCurrentPage: pathname.startsWith('/media') },
+    ...(start.canAdminister ? [{ name: 'administrator', label: __('Administrator', 'collections-dashboard'), icon: <TuneIcon />, holdsCurrentPage: false }] : []),
+  ];
+  const shownTab = menuTabs.find((tab) => tab.name === chosenTab)?.name ?? menuTabs.find((tab) => tab.holdsCurrentPage)?.name ?? menuTabs[0].name;
   const group = (name: string, holdsCurrentPage: boolean) => {
     const mayClose = groupsOpenAndClose && !holdsCurrentPage;
-    return { name, narrow, mayClose, isOpen: !mayClose || !closedGroups.isClosed(name), onToggle: () => closedGroups.toggle(name) };
+    const isOpen = groupsAreTabs ? name === shownTab : !mayClose || !closedGroups.isClosed(name);
+    return { name, narrow, mayClose, isOpen, isTab: groupsAreTabs, namesTheTab: hasTwoLevels, onToggle: () => closedGroups.toggle(name) };
   };
 
-  return (
+  const sidebar = (
     <Sidebar aria-label={__('Content', 'collections-dashboard')} data-icons={rail ? 'shown' : menuIcons} data-narrow={narrow ? 'true' : undefined} data-colours={sidebarColors}>
       <Tooltip title={__('Open the website', 'collections-dashboard')} placement={narrow ? 'right' : 'bottom'}>
         <SiteLink href={start.siteUrl} target="_blank" rel="noreferrer" data-area="site">
@@ -140,13 +168,17 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
           )}
         </SiteLink>
       </Tooltip>
+      {menuSearch === 'top' && <SearchButton narrow={narrow} />}
       {!narrow && <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />}
 
-      <Group {...group('collections', pathname.startsWith('/content/'))} label={__('Collections', 'collections-dashboard')}>
-        {start.collections.map((collection) => (
-          <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<CollectionIcon icon={collection.icon} />} label={collection.label} count={collection.count} narrow={narrow} />
-        ))}
-      </Group>
+      {groupsAreTabs && !hasTwoLevels && <MenuTabs tabs={menuTabs} shown={shownTab} onShow={setChosenTab} />}
+      {collectionGroups.map((collectionGroup) => (
+        <Group key={collectionGroup.name} {...group(collectionGroup.name, holdsPage(collectionGroup))} label={collectionGroup.label}>
+          {collectionGroup.collections.map((collection) => (
+            <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<CollectionIcon icon={collection.icon} />} label={collection.label} count={collection.count} narrow={narrow} />
+          ))}
+        </Group>
+      ))}
 
       {start.singles.length > 0 && (
         <Group {...group('singles', pathname.startsWith('/single/'))} label={__('Single entries', 'collections-dashboard')}>
@@ -194,5 +226,15 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
       </PersonRow>
       {!narrow && <Version version={config.version} />}
     </Sidebar>
+  );
+  return hasTwoLevels ? (
+    <TwoLevelFrame>
+      <GroupRail data-area="group-rail" data-colours={sidebarColors}>
+        <MenuTabs tabs={menuTabs} shown={shownTab} onShow={setChosenTab} inRail />
+      </GroupRail>
+      {sidebar}
+    </TwoLevelFrame>
+  ) : (
+    sidebar
   );
 };

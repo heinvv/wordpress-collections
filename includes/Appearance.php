@@ -17,13 +17,14 @@ final class Appearance {
 	public const TEXT_SIZES = array( 15, 16, 17, 18 );
 	public const HEADINGS   = array( 'regular', 'bold' );
 	public const STYLES     = array( 'flat', 'material' );
-	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar', 'icon-rail' );
+	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar', 'icon-rail', 'two-levels' );
 	public const PHONE_MENUS = array( 'menu-button', 'tab-bar' );
 	public const MENU_ICONS  = array( 'shown', 'hidden' );
-	public const MENU_GROUPS = array( 'open', 'collapsible' );
+	public const MENU_GROUPS = array( 'open', 'collapsible', 'tabs' );
 	public const SIDEBAR_WIDTHS = array( 'narrow', 'default', 'wide' );
 	public const HEADERS = array( 'plain', 'tinted', 'line' );
 	public const SIDEBAR_COLORS = array( 'page', 'own' );
+	public const MENU_SEARCH    = array( 'hidden', 'top' );
 
 	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'sidebarText', 'sidebarSelected', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
 
@@ -49,13 +50,24 @@ final class Appearance {
 		);
 	}
 
+	public const LAYOUT_SETTINGS = array( 'layout', 'phoneMenu', 'menuIcons', 'menuGroups', 'sidebarWidth', 'header', 'sidebarColors', 'menuSearch' );
+
+	public const LAYOUT_A_TEMPLATE_SETS = array(
+		'night'      => array( 'layout' => 'sidebar-left', 'sidebarColors' => 'own', 'menuGroups' => 'open' ),
+		'signal'     => array( 'layout' => 'top-bar', 'sidebarColors' => 'own', 'menuGroups' => 'open' ),
+		'terracotta' => array( 'layout' => 'sidebar-left', 'sidebarColors' => 'page', 'menuGroups' => 'collapsible' ),
+		'playground' => array( 'layout' => 'icon-rail', 'phoneMenu' => 'tab-bar', 'sidebarColors' => 'own', 'menuGroups' => 'open' ),
+		'broadsheet' => array( 'layout' => 'top-bar', 'sidebarColors' => 'page', 'header' => 'line', 'menuGroups' => 'open' ),
+		'ledger'     => array( 'layout' => 'icon-rail', 'sidebarColors' => 'page', 'menuGroups' => 'collapsible' ),
+	);
+
 	public static function theme_of_preset( string $preset, array $current ): array {
 		[ , , $corners, $density, $font, $style, $headings ] = self::preset_details()[ $preset ];
-		return array(
-			'preset'   => $preset,
-			'textSize' => $current['textSize'],
-			'sidebar'  => $current['sidebar'],
-		) + compact( 'corners', 'density', 'font', 'style', 'headings' ) + self::defaults();
+		$defaults        = self::defaults();
+		$layout_kept     = array_intersect_key( $current + $defaults, array_flip( self::LAYOUT_SETTINGS ) );
+		$text_size_kept  = array( 'textSize' => $current['textSize'] ?? $defaults['textSize'] );
+		$from_the_preset = array( 'preset' => $preset ) + compact( 'corners', 'density', 'font', 'style', 'headings' );
+		return array_merge( $defaults, $layout_kept, $text_size_kept, $from_the_preset, self::LAYOUT_A_TEMPLATE_SETS[ $preset ] ?? array() );
 	}
 
 	public static function defaults(): array {
@@ -74,6 +86,7 @@ final class Appearance {
 			'sidebarWidth' => 'default',
 			'header' => 'plain',
 			'sidebarColors' => 'page',
+			'menuSearch' => 'hidden',
 			'accent'   => '',
 			'colors'   => array(
 				'light' => array(),
@@ -123,6 +136,7 @@ final class Appearance {
 			'sidebarWidth' => $pick( 'sidebarWidth', self::SIDEBAR_WIDTHS ),
 			'header' => $pick( 'header', self::HEADERS ),
 			'sidebarColors' => $pick( 'sidebarColors', self::SIDEBAR_COLORS ),
+			'menuSearch' => $pick( 'menuSearch', self::MENU_SEARCH ),
 			'accent'   => self::lowercase_six_digit_hex_or_empty( $theme['accent'] ?? null ),
 			'colors'   => self::known_color_tokens( $theme['colors'] ?? null ),
 		);

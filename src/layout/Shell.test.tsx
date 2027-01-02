@@ -126,6 +126,59 @@ describe('Shell', () => {
     window.localStorage.removeItem('collections-dashboard-closed-groups');
   });
 
+  it('shows one menu group at a time as tabs, starting with the group of the current page', async () => {
+    window.collectionsDashboardTheme = { menuGroups: 'tabs' };
+    api.answer('GET /start', 200, makeStart({ canAdminister: true }));
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/media'] });
+    const { container, user } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    const sidebar = within(container.querySelector('[data-area="sidebar"]') as HTMLElement);
+    expect(sidebar.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Collections', 'Files', 'Administrator']);
+    const files = sidebar.getByRole('tab', { name: 'Files' });
+    expect(files).toHaveAttribute('aria-selected', 'true');
+    expect(sidebar.getByRole('tabpanel', { name: 'Files' })).toHaveTextContent('Media');
+    expect(sidebar.queryByRole('link', { name: /Events/ })).toBeNull();
+
+    await user.click(sidebar.getByRole('tab', { name: 'Collections' }));
+    expect(sidebar.getByRole('link', { name: 'Events 12' })).toBeInTheDocument();
+    expect(sidebar.queryByRole('link', { name: /Media/ })).toBeNull();
+
+    await user.keyboard('{End}');
+    expect(sidebar.getByRole('tab', { name: 'Administrator' })).toHaveFocus();
+    expect(sidebar.getByRole('link', { name: 'Setup' })).toBeInTheDocument();
+    await user.keyboard('{ArrowRight}');
+    expect(sidebar.getByRole('tab', { name: 'Collections' })).toHaveAttribute('aria-selected', 'true');
+    await user.keyboard('{ArrowLeft}{Home}');
+    expect(sidebar.getByRole('tab', { name: 'Collections' })).toHaveFocus();
+  });
+
+  it('shows the groups in a rail and the links of the chosen group beside it, with Two levels', async () => {
+    window.collectionsDashboardTheme = { layout: 'two-levels' };
+    api.answer('GET /start', 200, makeStart({ canAdminister: true }));
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const { container, user } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    const sidebar = container.querySelector('[data-area="sidebar"]') as HTMLElement;
+    const rail = within(sidebar.querySelector('[data-area="group-rail"]') as HTMLElement);
+    expect(rail.getByRole('tablist')).toHaveAttribute('aria-orientation', 'vertical');
+    expect(rail.getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Collections', 'Files', 'Administrator']);
+    expect(rail.getByRole('tab', { name: 'Collections' })).toHaveAttribute('aria-selected', 'true');
+    expect(within(sidebar).getByRole('tabpanel', { name: 'Collections' })).toHaveTextContent('Events');
+
+    await user.click(rail.getByRole('tab', { name: 'Files' }));
+    await user.keyboard('{ArrowDown}');
+    expect(rail.getByRole('tab', { name: 'Administrator' })).toHaveFocus();
+    expect(within(sidebar).getByRole('link', { name: 'Setup' })).toBeInTheDocument();
+  });
+
   it('gives the menu its own colours, width and the header style when they are chosen', async () => {
     window.collectionsDashboardTheme = { sidebarColors: 'own', sidebarWidth: 'wide', header: 'tinted' };
     api.answer('GET /start', 200, makeStart());
