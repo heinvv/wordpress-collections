@@ -12,7 +12,7 @@ Eight templates, the six colours that set the look in light and dark mode, six f
 
 ## What an administrator can choose
 
-The page has three tabs. **Look** holds the template, colours, type and shape, layout, logo and name, and a link to the sign-in page. **Places in the app** holds the Made by card and your own content, and **Custom CSS** holds the CSS. Changes on all three are saved together, and the tab shows in the address (`#places`, `#css`), so a link can open it.
+The page has four tabs. **Look** holds the template, colours, type and shape, and layout. **Logo and name** holds the logo and name, **Places in the app** the Made by card and your own content, and **Custom CSS** the CSS. Changes on all four are saved together, and the tab shows in the address (`#brand`, `#places`, `#css`), so a link can open it. The sign-in page has a page of its own, see below.
 
 | Setting | Values | What it does |
 | --- | --- | --- |

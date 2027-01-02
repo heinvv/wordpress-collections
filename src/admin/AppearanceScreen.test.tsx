@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultThemeSettings } from '../design/themes';
-import { adminUrls, makeAppearance, renderAdmin, withAdminConfig } from '../test/adminFixtures';
+import { makeAppearance, renderAdmin, withAdminConfig } from '../test/adminFixtures';
 import { fakeApi, type FakeApi } from '../test/fakeApi';
 import type { AppearanceState } from './adminApi';
 import { AppearanceScreen } from './AppearanceScreen';
@@ -55,10 +55,13 @@ describe('AppearanceScreen', () => {
     expect(screen.getByText(/changes the theme with the wpcollections_theme filter/)).toBeInTheDocument();
   });
 
-  it('shows a preview and links to the sign-in page', async () => {
-    await open();
+  it('shows a preview, with the logo and name on a tab of their own', async () => {
+    const { user } = await open();
     expect(screen.getByTitle('Preview of Collections')).toHaveAttribute('src', 'https://example.test/data/?preview=1');
-    expect(screen.getByRole('link', { name: 'Edit the sign-in page' })).toHaveAttribute('href', adminUrls.signIn);
+    expect(screen.queryByRole('region', { name: 'Logo and name' })).toBeNull();
+    await openTab(user, 'Logo and name');
+    expect(region('Logo and name')).toBeInTheDocument();
+    expect(window.location.hash).toBe('#brand');
   });
 
   it('saves a made-by card and HTML for a place in the app', async () => {
@@ -123,6 +126,7 @@ describe('AppearanceScreen', () => {
     await user.click(screen.getByRole('button', { name: 'Material, raised' }));
     await user.click(screen.getByRole('button', { name: '18 px' }));
     await user.click(screen.getByRole('button', { name: 'Serif' }));
+    await openTab(user, 'Logo and name');
     await user.type(within(region('Logo and name')).getByRole('textbox', { name: 'Name' }), 'Shop');
     await openTab(user, 'Custom CSS');
     fireEvent.change(within(region('Custom CSS')).getByRole('textbox'), { target: { value: ':root {}' } });
@@ -167,6 +171,7 @@ describe('AppearanceScreen', () => {
   it('puts everything back on Discard', async () => {
     const { user } = await open();
     await user.click(screen.getByRole('button', { name: 'Round' }));
+    await openTab(user, 'Logo and name');
     await user.type(within(region('Logo and name')).getByRole('textbox', { name: 'Name' }), 'Shop');
     await user.click(screen.getByRole('button', { name: 'Discard' }));
     expect(screen.getByRole('status')).toHaveTextContent('All changes saved');
