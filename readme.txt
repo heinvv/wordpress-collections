@@ -33,7 +33,7 @@ Setup chooses the address and, per collection, which fields are shown in the for
 
 = § Your look, not ours =
 
-Eight templates, colours for light and dark mode, fonts, text size, corners, density and style, a logo and name, and a sign-in page of its own, tried live before saving, plus custom CSS. The app takes your brand, not the plugin's (screenshot 6).
+Fourteen templates, colours for light and dark mode, fonts, text size, corners, density and style, a logo and name, and a sign-in page of its own, tried live before saving, plus custom CSS. The app takes your brand, not the plugin's (screenshot 6).
 
 With WooCommerce, products are a collection with their prices, SKU, stock and gallery.
 
