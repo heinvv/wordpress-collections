@@ -23,7 +23,13 @@ final class WooCommerceTest extends RestTestCase {
 			)
 		);
 		$this->product = $product->save();
-		$this->person( Role::NAME );
+		get_role( 'shop_manager' )->add_cap( Role::ACCESS );
+		$this->person( 'shop_manager' );
+	}
+
+	public function tear_down(): void {
+		get_role( 'shop_manager' )?->remove_cap( Role::ACCESS );
+		parent::tear_down();
 	}
 
 	private function fields(): array {

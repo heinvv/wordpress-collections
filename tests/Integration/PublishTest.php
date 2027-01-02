@@ -2,8 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
-
 final class PublishTest extends RestTestCase {
 
 	private int $post;
@@ -11,7 +9,7 @@ final class PublishTest extends RestTestCase {
 	public function set_up(): void {
 		parent::set_up();
 		$this->post = self::factory()->post->create( array( 'post_title' => 'Live title', 'post_status' => 'publish' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	private function save_title( string $title ): void {

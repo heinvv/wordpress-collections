@@ -2,8 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
-
 final class AbilitiesTest extends RestTestCase {
 
 	private int $post;
@@ -43,7 +41,7 @@ final class AbilitiesTest extends RestTestCase {
 	}
 
 	public function test_saving_waits_until_publishing(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$fields = array_column( $this->run_ability( 'get-fields', array( 'collection' => 'post' ) )['fields'], null, 'id' );
 		$this->assertTrue( $fields['core:post_title']['required'] );
@@ -65,7 +63,7 @@ final class AbilitiesTest extends RestTestCase {
 	}
 
 	public function test_problems_come_back_per_field(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$result = $this->run_ability(
 			'save-entry',
 			array(
@@ -78,7 +76,7 @@ final class AbilitiesTest extends RestTestCase {
 	}
 
 	public function test_a_new_entry_stays_off_the_website(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$created = $this->run_ability(
 			'create-entry',
 			array(
@@ -94,13 +92,13 @@ final class AbilitiesTest extends RestTestCase {
 	}
 
 	public function test_collections_that_are_off_are_not_reachable(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$this->assertWPError( $this->run_ability( 'list-entries', array( 'collection' => 'nav_menu_item' ) ) );
 		$this->assertWPError( $this->run_ability( 'get-entry', array( 'id' => '999999' ) ) );
 	}
 
 	public function test_they_run_over_the_rest_api(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$response = rest_do_request( new \WP_REST_Request( 'GET', '/wp-abilities/v1/abilities/collections-dashboard/list-collections/run' ) );
 		$this->assertSame( 200, $response->get_status(), (string) wp_json_encode( $response->get_data() ) );
 		$this->assertContains( 'post', array_column( $response->get_data()['collections'], 'name' ) );

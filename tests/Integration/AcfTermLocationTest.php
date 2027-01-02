@@ -3,7 +3,6 @@
 namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Conditions;
-use CollectionsDashboard\Role;
 
 final class AcfTermLocationTest extends RestTestCase {
 
@@ -27,7 +26,7 @@ final class AcfTermLocationTest extends RestTestCase {
 				'location' => array( array( array( 'param' => 'post_category', 'operator' => '==', 'value' => 'category:' . get_term( $this->news )->slug ) ) ),
 			)
 		);
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	public function tear_down(): void {

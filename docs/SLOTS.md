@@ -14,6 +14,8 @@ Slots are places in the Collections app where a site or an agency adds its own c
 | `collection.top` | On the list of a collection, under the search and filters |
 | `review.top` | On "Changes to publish", above the changes |
 
+With the top bar (Appearance → Layout → Menu), the two sidebar places show only in the phone menu.
+
 An empty slot takes no space. The dev site fills three of them (`docker/mu-plugins/fixture-slots.php`).
 
 ## Without code, in Appearance

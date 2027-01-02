@@ -34,14 +34,14 @@ final class MediaUploadsTest extends RestTestCase {
 	}
 
 	public function test_an_upload_needs_a_file_that_arrived_whole(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->assertSame( 'No file arrived. It may be too large for this site.', $this->send( '/media', null )->get_data()['message'] );
 		$this->assertStringStartsWith( 'This file is too large. The most this site accepts is ', $this->send( '/media', self::sent_file( 'canola.jpg', UPLOAD_ERR_INI_SIZE ) )->get_data()['message'] );
 	}
 
 	public function test_a_file_that_wordpress_refuses_is_not_uploaded(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		add_filter( 'wp_handle_upload_prefilter', static fn( array $file ) => array( 'error' => 'Files like this are not allowed.' ) + $file );
 
 		$answer = $this->send( '/media', self::sent_file() );
@@ -58,7 +58,7 @@ final class MediaUploadsTest extends RestTestCase {
 	}
 
 	public function test_a_file_is_replaced_through_its_route_only_when_one_arrived(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
 		$this->assertSame( 422, $this->send( '/media/' . $image . '/file', null )->get_status() );
@@ -66,7 +66,7 @@ final class MediaUploadsTest extends RestTestCase {
 	}
 
 	public function test_where_a_file_is_used_is_only_asked_of_files(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$post  = self::factory()->post->create( array( 'post_title' => 'With a picture' ) );
 		set_post_thumbnail( $post, $image );
@@ -76,7 +76,7 @@ final class MediaUploadsTest extends RestTestCase {
 	}
 
 	public function test_an_edited_image_can_be_restored_through_its_route(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$this->call( 'POST', '/media/' . $image . '/edit', array( 'rotate' => 90 ) );
 
@@ -84,7 +84,7 @@ final class MediaUploadsTest extends RestTestCase {
 	}
 
 	public function test_only_files_get_new_details_or_a_new_file(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$post = self::factory()->post->create();
 
 		$this->assertSame( 404, $this->call( 'PUT', '/media/' . $post, array( 'title' => 'Not a file' ) )->get_status() );
@@ -92,7 +92,7 @@ final class MediaUploadsTest extends RestTestCase {
 	}
 
 	public function test_a_file_is_not_replaced_by_a_kind_of_file_the_site_does_not_allow(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$image  = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 		$script = self::sent_file();
 		$script['name'] = 'run.exe';
@@ -101,7 +101,7 @@ final class MediaUploadsTest extends RestTestCase {
 	}
 
 	public function test_a_replacement_that_wordpress_refuses_to_move_says_why(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
 		$this->assertSame( 'Specified file failed upload test.', $this->send( '/media/' . $image . '/file', self::sent_file( '33772.jpg' ) )->get_data()['message'] );

@@ -2,7 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 
 final class PageSettingsTest extends RestTestCase {
@@ -18,7 +17,7 @@ final class PageSettingsTest extends RestTestCase {
 				'post_status' => 'publish',
 			)
 		);
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	private function save_and_publish( int $post_id, array $values ): array {

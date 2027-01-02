@@ -5,18 +5,13 @@ namespace CollectionsDashboard\Tests\Integration;
 use CollectionsDashboard\AdminScreen;
 use CollectionsDashboard\Appearance;
 use CollectionsDashboard\Role;
-use CollectionsDashboard\Roles;
 use CollectionsDashboard\SetupListPreview;
 
 final class AdminRoutesTest extends RestTestCase {
 
 	public function tear_down(): void {
-		foreach ( ( new Roles() )->custom() as $name ) {
-			remove_role( $name );
-		}
-		delete_option( 'wpcollections_custom_roles' );
 		delete_option( 'wpcollections_appearance' );
-		get_role( 'editor' )->remove_cap( Role::ACCESS );
+		get_role( 'editor' )->add_cap( Role::ACCESS );
 		parent::tear_down();
 	}
 
@@ -27,19 +22,14 @@ final class AdminRoutesTest extends RestTestCase {
 			array( 'PUT', '/admin/setup/address' ),
 			array( 'GET', '/admin/permissions' ),
 			array( 'PUT', '/admin/roles' ),
-			array( 'POST', '/admin/people' ),
-			array( 'POST', '/admin/invitations' ),
 			array( 'GET', '/admin/appearance' ),
 			array( 'PUT', '/admin/appearance' ),
-			array( 'GET', '/admin/guide' ),
-			array( 'PUT', '/admin/guide' ),
-			array( 'PUT', '/admin/guide/people' ),
 		);
 	}
 
 	#[\PHPUnit\Framework\Attributes\DataProvider( 'routes' )]
-	public function test_data_managers_cannot_use_them( string $method, string $route ): void {
-		$this->person( Role::NAME );
+	public function test_people_who_only_use_collections_cannot_use_them( string $method, string $route ): void {
+		$this->person( 'editor' );
 
 		$this->assertSame( 403, $this->call( $method, $route, array() )->get_status() );
 	}
@@ -49,7 +39,7 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertSame( 'permissions', AdminScreen::screen_of( 'toplevel_page_collections-dashboard' ) );
 		$this->assertSame( 'appearance', AdminScreen::screen_of( 'collections_page_collections-dashboard-appearance' ) );
 		$this->assertSame( 'sign-in', AdminScreen::screen_of( 'collections_page_collections-dashboard-sign-in' ) );
-		$this->assertSame( 'guide', AdminScreen::screen_of( 'admin_page_collections-dashboard-guide' ) );
+		$this->assertNull( AdminScreen::screen_of( 'admin_page_collections-dashboard-guide' ) );
 		$this->assertNull( AdminScreen::screen_of( 'edit.php' ) );
 	}
 
@@ -98,40 +88,6 @@ final class AdminRoutesTest extends RestTestCase {
 		$this->assertFalse( $this->call( 'GET', '/admin/permissions' )->get_data()['canChangeRoles'] );
 		remove_filter( 'map_meta_cap', $no_promote, 10 );
 		$this->assertTrue( get_role( 'editor' )->has_cap( Role::ACCESS ), 'Nothing changed.' );
-	}
-
-	public function test_a_role_is_added_changed_and_removed(): void {
-		$this->person( 'administrator' );
-		$name = $this->call( 'POST', '/admin/roles', array( 'label' => 'Shop staff', 'basedOn' => 'author' ) )->get_data()['role'];
-
-		$role = $this->call( 'GET', '/admin/roles/' . $name )->get_data();
-		$this->assertSame( 'Shop staff', $role['label'] );
-		$this->assertTrue( $role['custom'] );
-		$this->assertSame( 200, $this->call( 'PUT', '/admin/roles/' . $name, array( 'capabilities' => array( 'edit_posts', 'upload_files' ) ) )->get_status() );
-		$this->assertFalse( get_role( $name )->has_cap( 'publish_posts' ) );
-		$this->assertSame( 200, $this->call( 'DELETE', '/admin/roles/' . $name )->get_status() );
-		$this->assertNull( get_role( $name ) );
-		$this->assertSame( 404, $this->call( 'GET', '/admin/roles/administrator' )->get_status(), 'The administrator role is not changed here.' );
-	}
-
-	public function test_someone_becomes_a_data_manager_and_loses_it_again(): void {
-		$this->person( 'administrator' );
-		$author = self::factory()->user->create( array( 'role' => 'author' ) );
-		$this->assertContains( $author, array_column( $this->call( 'GET', '/admin/permissions' )->get_data()['candidates'], 'id' ) );
-
-		$answer = $this->call( 'POST', '/admin/people', array( 'user' => $author ) );
-		$this->assertSame( 200, $answer->get_status() );
-		$this->assertContains( $author, array_column( $this->call( 'GET', '/admin/permissions' )->get_data()['people'], 'id' ) );
-		$this->assertSame( 200, $this->call( 'DELETE', '/admin/people/' . $author )->get_status() );
-		$this->assertNotContains( Role::NAME, get_userdata( $author )->roles );
-	}
-
-	public function test_role_errors_without_a_status_answer_422(): void {
-		$this->person( 'administrator' );
-		$answer = $this->call( 'POST', '/admin/roles', array( 'label' => '', 'basedOn' => 'author' ) );
-
-		$this->assertSame( 422, $answer->get_status() );
-		$this->assertSame( 'Give the role a name.', $answer->get_data()['message'] );
 	}
 
 	public function test_appearance_is_saved_and_custom_css_needs_its_capability(): void {

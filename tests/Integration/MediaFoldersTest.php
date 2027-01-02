@@ -4,7 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\MediaFolders\Folders;
 use CollectionsDashboard\MediaFolders\TableFolders;
-use CollectionsDashboard\Role;
 
 final class MediaFoldersTest extends RestTestCase {
 
@@ -14,7 +13,7 @@ final class MediaFoldersTest extends RestTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$this->first  = self::factory()->attachment->create( array( 'post_mime_type' => 'image/png', 'file' => 'first.png' ) );
 		$this->second = self::factory()->attachment->create( array( 'post_mime_type' => 'image/png', 'file' => 'second.png' ) );
 	}

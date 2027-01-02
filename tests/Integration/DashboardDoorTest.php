@@ -24,7 +24,7 @@ final class DashboardDoorTest extends RestTestCase {
 	}
 
 	private function data_manager(): \WP_User {
-		return get_user_by( 'id', $this->person( Role::NAME ) );
+		return get_user_by( 'id', $this->person( 'editor' ) );
 	}
 
 	public function test_a_data_manager_who_opens_wp_admin_is_sent_to_the_app(): void {

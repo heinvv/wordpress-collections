@@ -3,7 +3,6 @@
 namespace CollectionsDashboard\Tests\Integration;
 
 use AIOSEO\Plugin\Common\Models\Post as AioseoPost;
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\Sources\AioseoSource;
 use CollectionsDashboard\Sources\SeoPlugins;
@@ -56,7 +55,7 @@ final class AioseoTest extends RestTestCase {
 	}
 
 	public function test_the_seo_tab_has_aioseos_fields(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$fields = array_column( $this->detail()['fields'], null, 'id' );
 
@@ -68,7 +67,7 @@ final class AioseoTest extends RestTestCase {
 	}
 
 	public function test_fields_that_can_take_a_page_out_of_search_engines_wait_for_an_admin(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$ids = array_column( $this->detail()['fields'], 'id' );
 		foreach ( array( 'aioseo:noindex', 'aioseo:nofollow', 'aioseo:canonical_url' ) as $id ) {
 			$this->assertNotContains( $id, $ids );
@@ -81,14 +80,14 @@ final class AioseoTest extends RestTestCase {
 
 	public function test_an_admin_can_turn_the_tab_off(): void {
 		self::set_up_fields_and_seo_tab( array(), false );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->assertSame( array(), array_values( array_filter( array_column( $this->detail()['fields'], 'tab' ) ) ) );
 	}
 
 	public function test_publishing_saves_through_aioseo(): void {
 		self::set_up_fields_and_seo_tab( array( 'aioseo:canonical_url' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
 		$this->publish(
@@ -128,7 +127,7 @@ final class AioseoTest extends RestTestCase {
 
 	public function test_the_robots_fields_write_one_set_together(): void {
 		self::set_up_fields_and_seo_tab( array( 'aioseo:noindex', 'aioseo:nofollow' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->publish( array( 'aioseo:nofollow' => 'nofollow' ) );
 		$saved = $this->saved();

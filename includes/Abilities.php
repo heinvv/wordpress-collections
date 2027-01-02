@@ -4,8 +4,8 @@ namespace CollectionsDashboard;
 
 final class Abilities {
 
-	public const CATEGORY             = 'collections';
-	private const ABILITY_NAME_PREFIX = 'collections-dashboard/';
+	public const CATEGORY            = 'collections';
+	public const ABILITY_NAME_PREFIX = 'collections-dashboard/';
 
 	public function __construct(
 		private FieldDetector $detector,
@@ -193,6 +193,10 @@ final class Abilities {
 		if ( $input ) {
 			$arguments['input_schema'] = $input;
 		}
+		self::register_unless_filtered_out( $name, $arguments );
+	}
+
+	public static function register_unless_filtered_out( string $name, array $arguments ): void {
 		$arguments = apply_filters( 'wpcollections_ability', $arguments, self::ABILITY_NAME_PREFIX . $name );
 		if ( is_array( $arguments ) ) {
 			wp_register_ability( self::ABILITY_NAME_PREFIX . $name, $arguments );

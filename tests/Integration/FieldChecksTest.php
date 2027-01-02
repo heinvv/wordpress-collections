@@ -2,8 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
-
 final class FieldChecksTest extends RestTestCase {
 
 	private const GROUP = 'group_field_checks';
@@ -45,7 +43,7 @@ final class FieldChecksTest extends RestTestCase {
 		update_option( 'wpcollections_settings', array( 'collections' => array(), 'test' => $this->name() ) );
 		$this->post    = self::factory()->post->create( array( 'post_title' => 'Checked' ) );
 		$this->related = self::factory()->post->create_many( 3 );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	public function tear_down(): void {

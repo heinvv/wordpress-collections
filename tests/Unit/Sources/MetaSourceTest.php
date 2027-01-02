@@ -4,6 +4,7 @@ namespace CollectionsDashboard\Tests\Unit\Sources;
 
 use Brain\Monkey\Functions;
 use PHPUnit\Framework\Attributes\CoversClass;
+use CollectionsDashboard\Role;
 use CollectionsDashboard\Sources\MetaSource;
 use CollectionsDashboard\Tests\Unit\TestCase;
 
@@ -68,16 +69,16 @@ final class MetaSourceTest extends TestCase {
 		( new MetaSource() )->write( array( 'name' => 'related_ids', 'type' => 'relationship' ), 7, array( '3', 4 ) );
 	}
 
-	public function test_a_data_manager_is_held_to_a_keys_own_auth_callback(): void {
-		$this->as_data_manager();
+	public function test_an_administrator_is_held_to_a_keys_own_auth_callback(): void {
+		$this->as_administrator();
 		$this->registered( 'note', static fn( bool $allowed, string $key, int $post_id ) => 99 === $post_id );
 
 		$this->assertNotSame( '', MetaSource::read_only_reason( array( 'name' => 'note' ), 7, 'post' ) );
 		$this->assertSame( '', MetaSource::read_only_reason( array( 'name' => 'note' ), 99, 'post' ) );
 	}
 
-	public function test_a_data_manager_skips_the_default_auth_callback_of_a_protected_key(): void {
-		$this->as_data_manager();
+	public function test_an_administrator_skips_the_default_auth_callback_of_a_protected_key(): void {
+		$this->as_administrator();
 		$this->registered( '_note', '__return_false' );
 
 		$this->assertSame( '', MetaSource::read_only_reason( array( 'name' => '_note' ), 7, 'post' ) );
@@ -91,9 +92,9 @@ final class MetaSourceTest extends TestCase {
 		$this->assertSame( '', MetaSource::read_only_reason( array( 'name' => 'note' ), 8, 'post' ) );
 	}
 
-	private function as_data_manager(): void {
-		Functions\when( 'current_user_can' )->justReturn( false );
-		Functions\when( 'wp_get_current_user' )->justReturn( (object) array( 'roles' => array( 'data_manager' ) ) );
+	private function as_administrator(): void {
+		Functions\when( 'current_user_can' )->alias( static fn( string $capability ) => Role::ADMINISTER === $capability );
+		Functions\when( 'wp_get_current_user' )->justReturn( (object) array( 'roles' => array( 'administrator' ) ) );
 		Functions\when( 'get_option' )->justReturn( false );
 		Functions\when( 'get_current_user_id' )->justReturn( 5 );
 	}

@@ -10,16 +10,22 @@ final class Appearance {
 
 	private const LOGIN_TEXT_MAX_LENGTH = 200;
 
-	public const PRESETS    = array( 'repository', 'paper', 'slate', 'contrast', 'compact', 'ocean', 'typewriter', 'material' );
+	public const PRESETS    = array( 'repository', 'paper', 'slate', 'contrast', 'compact', 'ocean', 'typewriter', 'material', 'night', 'signal', 'terracotta', 'playground', 'broadsheet', 'ledger' );
 	public const CORNERS    = array( 'square', 'default', 'round' );
 	public const DENSITY    = array( 'comfortable', 'compact' );
 	public const FONTS      = array( 'geist', 'system', 'humanist', 'serif', 'typewriter', 'roboto' );
 	public const TEXT_SIZES = array( 15, 16, 17, 18 );
 	public const HEADINGS   = array( 'regular', 'bold' );
 	public const STYLES     = array( 'flat', 'material' );
-	public const SIDEBARS   = array( 'left', 'right' );
+	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar', 'icon-rail' );
+	public const PHONE_MENUS = array( 'menu-button', 'tab-bar' );
+	public const MENU_ICONS  = array( 'shown', 'hidden' );
+	public const MENU_GROUPS = array( 'open', 'collapsible' );
+	public const SIDEBAR_WIDTHS = array( 'narrow', 'default', 'wide' );
+	public const HEADERS = array( 'plain', 'tinted', 'line' );
+	public const SIDEBAR_COLORS = array( 'page', 'own' );
 
-	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
+	public const COLOR_TOKENS = array( 'ink', 'inkHover', 'inkSoft', 'textSecondary', 'dot', 'dashed', 'lineHover', 'lineStrong', 'line', 'hover', 'selected', 'sidebar', 'sidebarText', 'sidebarSelected', 'subtle', 'background', 'error', 'waiting', 'waitingText', 'waitingBackground', 'primary', 'primaryHover', 'primaryText' );
 
 	public const TEMPLATE_FORMAT = 'collections-dashboard-template';
 
@@ -34,7 +40,22 @@ final class Appearance {
 			'ocean'      => array( __( 'Ocean', 'collections-dashboard' ), __( 'Blue from top to bottom: sky-blue surfaces, deep blue buttons.', 'collections-dashboard' ), 'round', 'comfortable', ...$geist_flat_regular ),
 			'typewriter' => array( __( 'Typewriter', 'collections-dashboard' ), __( 'Courier on cream paper, ink-black lines and square corners.', 'collections-dashboard' ), 'square', 'comfortable', 'typewriter', 'flat', 'bold' ),
 			'material'   => array( __( 'Material', 'collections-dashboard' ), __( 'The MUI look: Roboto, blue, raised cards and buttons in capitals.', 'collections-dashboard' ), 'default', 'comfortable', 'roboto', 'material', 'regular' ),
+			'night'      => array( __( 'Night shift', 'collections-dashboard' ), __( 'A near-black sidebar beside a white page, with electric blue.', 'collections-dashboard' ), 'default', 'comfortable', ...$geist_flat_regular ),
+			'signal'     => array( __( 'Signal', 'collections-dashboard' ), __( 'Bold violet from top to bottom, round corners and a bar across the top.', 'collections-dashboard' ), 'round', 'comfortable', 'geist', 'flat', 'bold' ),
+			'terracotta' => array( __( 'Terracotta', 'collections-dashboard' ), __( 'Cream paper, a sand sidebar and clay buttons. Warm and calm.', 'collections-dashboard' ), 'round', 'comfortable', 'humanist', 'flat', 'regular' ),
+			'playground' => array( __( 'Playground', 'collections-dashboard' ), __( 'Mint and raspberry, very round, with the icon rail and a tab bar on phones.', 'collections-dashboard' ), 'round', 'comfortable', 'humanist', 'flat', 'bold' ),
+			'broadsheet' => array( __( 'Broadsheet', 'collections-dashboard' ), __( 'Serif headings, black on white, square corners and one newspaper red.', 'collections-dashboard' ), 'square', 'comfortable', 'serif', 'flat', 'bold' ),
+			'ledger'     => array( __( 'Ledger', 'collections-dashboard' ), __( 'Small type, tight rows, square corners and the icon rail: as many entries as fit.', 'collections-dashboard' ), 'square', 'compact', 'system', 'flat', 'regular' ),
 		);
+	}
+
+	public static function theme_of_preset( string $preset, array $current ): array {
+		[ , , $corners, $density, $font, $style, $headings ] = self::preset_details()[ $preset ];
+		return array(
+			'preset'   => $preset,
+			'textSize' => $current['textSize'],
+			'sidebar'  => $current['sidebar'],
+		) + compact( 'corners', 'density', 'font', 'style', 'headings' ) + self::defaults();
 	}
 
 	public static function defaults(): array {
@@ -46,7 +67,13 @@ final class Appearance {
 			'textSize' => 16,
 			'headings' => 'regular',
 			'style'    => 'flat',
-			'sidebar'  => 'left',
+			'layout'   => 'sidebar-left',
+			'phoneMenu' => 'menu-button',
+			'menuIcons' => 'shown',
+			'menuGroups' => 'open',
+			'sidebarWidth' => 'default',
+			'header' => 'plain',
+			'sidebarColors' => 'page',
 			'accent'   => '',
 			'colors'   => array(
 				'light' => array(),
@@ -89,7 +116,13 @@ final class Appearance {
 			'textSize' => in_array( $size, self::TEXT_SIZES, true ) ? $size : $defaults['textSize'],
 			'headings' => $pick( 'headings', self::HEADINGS ),
 			'style'    => $pick( 'style', self::STYLES ),
-			'sidebar'  => $pick( 'sidebar', self::SIDEBARS ),
+			'layout'   => $pick( 'layout', self::LAYOUTS ),
+			'phoneMenu' => $pick( 'phoneMenu', self::PHONE_MENUS ),
+			'menuIcons' => $pick( 'menuIcons', self::MENU_ICONS ),
+			'menuGroups' => $pick( 'menuGroups', self::MENU_GROUPS ),
+			'sidebarWidth' => $pick( 'sidebarWidth', self::SIDEBAR_WIDTHS ),
+			'header' => $pick( 'header', self::HEADERS ),
+			'sidebarColors' => $pick( 'sidebarColors', self::SIDEBAR_COLORS ),
 			'accent'   => self::lowercase_six_digit_hex_or_empty( $theme['accent'] ?? null ),
 			'colors'   => self::known_color_tokens( $theme['colors'] ?? null ),
 		);

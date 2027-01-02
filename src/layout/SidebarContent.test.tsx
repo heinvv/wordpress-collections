@@ -30,6 +30,19 @@ describe('SidebarContent', () => {
     expect(screen.getByRole('link', { name: 'Media 40' })).toHaveAttribute('href', '/media');
   });
 
+  it('shows the icon of each collection, or a folder without one', () => {
+    const { container } = renderSidebar(
+      makeStart({
+        collections: [
+          { name: 'event', label: 'Events', singular: 'Event', enabled: true, count: 12, icon: 'dashicons-calendar-alt' },
+          { name: 'note', label: 'Notes', singular: 'Note', enabled: true, count: 1 },
+        ],
+      }),
+    );
+    expect(container.querySelector('[data-nav-item="event"] .dashicons-calendar-alt')).not.toBeNull();
+    expect(container.querySelector('[data-nav-item="note"] svg')).not.toBeNull();
+  });
+
   it('shows the site icon, with its own version for dark mode', () => {
     const { container } = renderSidebar(makeStart({ icon: '/light.png', iconDark: '/dark.png' }));
     expect(container.querySelector('img[data-mode="light"]')).toHaveAttribute('src', '/light.png');
