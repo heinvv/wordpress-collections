@@ -48,6 +48,8 @@ final class AppearanceTest extends RestTestCase {
 				'sidebarWidth' => 'huge',
 				'header' => 'neon',
 				'sidebarColors' => 'rainbow',
+				'menuSearch' => 'everywhere',
+				'sidebarShape' => 'blob',
 				'accent'   => '#2563EB',
 				'colors'   => array(
 					'light' => array(
@@ -77,6 +79,8 @@ final class AppearanceTest extends RestTestCase {
 				'sidebarWidth' => 'default',
 				'header' => 'plain',
 				'sidebarColors' => 'page',
+				'menuSearch' => 'hidden',
+				'sidebarShape' => 'attached',
 				'accent'   => '#2563eb',
 				'colors'   => array(
 					'light' => array( 'primary' => '#0055aa' ),
@@ -104,6 +108,10 @@ final class AppearanceTest extends RestTestCase {
 		}
 		$this->save_theme_and_css_if_sent( array( 'phoneMenu' => 'tab-bar' ) );
 		$this->assertSame( 'tab-bar', Appearance::theme()['phoneMenu'] );
+		$this->save_theme_and_css_if_sent( array( 'menuSearch' => 'top' ) );
+		$this->assertSame( 'top', Appearance::theme()['menuSearch'] );
+		$this->save_theme_and_css_if_sent( array( 'sidebarShape' => 'floating' ) );
+		$this->assertSame( 'floating', Appearance::theme()['sidebarShape'] );
 		$this->save_theme_and_css_if_sent( array( 'menuIcons' => 'hidden' ) );
 		$this->assertSame( 'hidden', Appearance::theme()['menuIcons'] );
 		$this->save_theme_and_css_if_sent( array( 'menuGroups' => 'collapsible' ) );

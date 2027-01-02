@@ -27,6 +27,10 @@ export const headerStyles = ['plain', 'tinted', 'line'] as const;
 export type HeaderStyle = (typeof headerStyles)[number];
 export const sidebarColourChoices = ['page', 'own'] as const;
 export type SidebarColours = (typeof sidebarColourChoices)[number];
+export const menuSearchChoices = ['hidden', 'top'] as const;
+export type MenuSearch = (typeof menuSearchChoices)[number];
+export const sidebarShapes = ['attached', 'floating'] as const;
+export type SidebarShape = (typeof sidebarShapes)[number];
 export type Mode = 'light' | 'dark';
 
 type Palette = Record<ColorToken, string>;
@@ -48,6 +52,8 @@ export interface ThemeSettings {
   sidebarWidth: SidebarWidth;
   header: HeaderStyle;
   sidebarColors: SidebarColours;
+  menuSearch: MenuSearch;
+  sidebarShape: SidebarShape;
   accent: string;
   colors: ColorOverrides;
 }
@@ -250,6 +256,8 @@ export const defaultThemeSettings: ThemeSettings = {
   sidebarWidth: 'default',
   header: 'plain',
   sidebarColors: 'page',
+  menuSearch: 'hidden',
+  sidebarShape: 'attached',
   accent: '',
   colors: { light: {}, dark: {} },
 };
@@ -354,6 +362,8 @@ export const cleanThemeSettings = (saved: unknown): ThemeSettings => {
     sidebarWidth: pick(value.sidebarWidth, sidebarWidths, defaultThemeSettings.sidebarWidth),
     header: pick(value.header, headerStyles, defaultThemeSettings.header),
     sidebarColors: pick(value.sidebarColors, sidebarColourChoices, defaultThemeSettings.sidebarColors),
+    menuSearch: pick(value.menuSearch, menuSearchChoices, defaultThemeSettings.menuSearch),
+    sidebarShape: pick(value.sidebarShape, sidebarShapes, defaultThemeSettings.sidebarShape),
     accent: typeof value.accent === 'string' && isHexColor(value.accent) ? value.accent.toLowerCase() : '',
     colors: cleanOwnColorsPerMode(value.colors),
   };

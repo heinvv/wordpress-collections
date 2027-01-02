@@ -16,6 +16,7 @@ import { config } from '../api';
 import { useShownThemeSettings } from '../design/shownThemeSettings';
 import type { StartData } from '../types';
 import { CollectionIcon } from '../components/CollectionIcon';
+import { SearchButton } from './MenuSearch';
 import { ColorModeMenu } from './ColorModeMenu';
 import { NavName, SiteMark } from './Shell.styles';
 import { Bar, BarGroupButton, BarLink, BarMenuItem, BarNav, BarPerson, BarSite } from './TopBar.styles';
@@ -141,6 +142,7 @@ export const TopBar = ({ start }: { start: StartData }) => (
         <GroupInBar key={group.name} group={group} />
       ))}
     </BarNav>
+    {useShownThemeSettings().menuSearch === 'top' && <SearchButton narrow tooltipPlacement="bottom" />}
     <BarPerson data-area="person">
       <Typography variant="subtitle2" noWrap>
         {start.person.name}

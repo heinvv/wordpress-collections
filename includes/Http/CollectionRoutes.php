@@ -10,6 +10,10 @@ use CollectionsDashboard\FieldDetector;
 
 final class CollectionRoutes extends Routes {
 
+	private const FEWEST_LETTERS_TO_SEARCH = 2;
+
+	private const MOST_FOUND_IN_ONE_COLLECTION = 5;
+
 	public function __construct(
 		private FieldDetector $detector,
 		private Entries $entries
@@ -19,6 +23,15 @@ final class CollectionRoutes extends Routes {
 		$this->route( 'GET', self::COLLECTION, array( $this, 'collection' ) );
 		$this->route( 'GET', self::COLLECTION . '/entries', array( $this, 'list_entries' ) );
 		$this->route( 'POST', self::COLLECTION . '/entries', array( $this, 'create_entry' ) );
+		$this->route( 'GET', '/search', array( $this, 'search' ) );
+	}
+
+	public function search( WP_REST_Request $request ): array {
+		$words = trim( sanitize_text_field( (string) ( $request['words'] ?? '' ) ) );
+		if ( mb_strlen( $words ) < self::FEWEST_LETTERS_TO_SEARCH ) {
+			return array( 'entries' => array() );
+		}
+		return array( 'entries' => $this->entries->find( $words, self::MOST_FOUND_IN_ONE_COLLECTION ) );
 	}
 
 	public function collection( WP_REST_Request $request ): array|WP_Error {

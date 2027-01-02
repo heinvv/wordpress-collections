@@ -64,6 +64,10 @@ final class Entries {
 		return $this->list_entries->list( $post_type, $request );
 	}
 
+	public function find( string $words, int $most_in_one_collection ): array {
+		return $this->list_entries->find( $words, $most_in_one_collection );
+	}
+
 	public function detail( string $kind, string $id ): array {
 		return $this->open_entry->open( $this->items->get( $kind, $id ) );
 	}
