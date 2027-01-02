@@ -49,13 +49,24 @@ final class Appearance {
 		);
 	}
 
+	public const LAYOUT_SETTINGS = array( 'layout', 'phoneMenu', 'menuIcons', 'menuGroups', 'sidebarWidth', 'header', 'sidebarColors' );
+
+	public const LAYOUT_A_TEMPLATE_SETS = array(
+		'night'      => array( 'layout' => 'sidebar-left', 'sidebarColors' => 'own', 'menuGroups' => 'open' ),
+		'signal'     => array( 'layout' => 'top-bar', 'sidebarColors' => 'own', 'menuGroups' => 'open' ),
+		'terracotta' => array( 'layout' => 'sidebar-left', 'sidebarColors' => 'page', 'menuGroups' => 'collapsible' ),
+		'playground' => array( 'layout' => 'icon-rail', 'phoneMenu' => 'tab-bar', 'sidebarColors' => 'own', 'menuGroups' => 'open' ),
+		'broadsheet' => array( 'layout' => 'top-bar', 'sidebarColors' => 'page', 'header' => 'line', 'menuGroups' => 'open' ),
+		'ledger'     => array( 'layout' => 'icon-rail', 'sidebarColors' => 'page', 'menuGroups' => 'collapsible' ),
+	);
+
 	public static function theme_of_preset( string $preset, array $current ): array {
 		[ , , $corners, $density, $font, $style, $headings ] = self::preset_details()[ $preset ];
-		return array(
-			'preset'   => $preset,
-			'textSize' => $current['textSize'],
-			'sidebar'  => $current['sidebar'],
-		) + compact( 'corners', 'density', 'font', 'style', 'headings' ) + self::defaults();
+		$defaults        = self::defaults();
+		$layout_kept     = array_intersect_key( $current + $defaults, array_flip( self::LAYOUT_SETTINGS ) );
+		$text_size_kept  = array( 'textSize' => $current['textSize'] ?? $defaults['textSize'] );
+		$from_the_preset = array( 'preset' => $preset ) + compact( 'corners', 'density', 'font', 'style', 'headings' );
+		return array_merge( $defaults, $layout_kept, $text_size_kept, $from_the_preset, self::LAYOUT_A_TEMPLATE_SETS[ $preset ] ?? array() );
 	}
 
 	public static function defaults(): array {
