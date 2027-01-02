@@ -16,6 +16,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { CollectionIcon } from '../components/CollectionIcon';
 import { collectionGroupsOf, type CollectionGroup } from './collectionGroups';
 import { MenuTabs, tabIdOf, tabPanelIdOf } from './MenuTabs';
+import { SearchButton } from './MenuSearch';
 import { ColorModeMenu } from './ColorModeMenu';
 import { useLocation } from 'react-router';
 import { config } from '../api';
@@ -115,7 +116,7 @@ interface RailWidth {
 }
 
 export const SidebarContent = ({ start, rail, hasTwoLevels = false }: { start: StartData; rail?: RailWidth; hasTwoLevels?: boolean }) => {
-  const { menuIcons, menuGroups, sidebarColors } = useShownThemeSettings();
+  const { menuIcons, menuGroups, menuSearch, sidebarColors } = useShownThemeSettings();
   const narrow = rail?.isNarrow ?? false;
   const closedGroups = useClosedGroups();
   const { pathname } = useLocation();
@@ -167,6 +168,7 @@ export const SidebarContent = ({ start, rail, hasTwoLevels = false }: { start: S
           )}
         </SiteLink>
       </Tooltip>
+      {menuSearch === 'top' && <SearchButton narrow={narrow} />}
       {!narrow && <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />}
 
       {groupsAreTabs && !hasTwoLevels && <MenuTabs tabs={menuTabs} shown={shownTab} onShow={setChosenTab} />}

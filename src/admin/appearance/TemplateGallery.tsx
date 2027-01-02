@@ -41,6 +41,7 @@ export const presetTheme = (preset: Preset, current: ThemeSettings): ThemeSettin
   sidebarWidth: current.sidebarWidth,
   header: current.header,
   sidebarColors: current.sidebarColors,
+  menuSearch: current.menuSearch,
   ...(presets[preset.name] as Template).sets,
 });
 

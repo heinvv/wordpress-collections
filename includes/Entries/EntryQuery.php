@@ -35,6 +35,7 @@ final class EntryQuery {
 			);
 		}
 
+		$titles_only = ! empty( $request['titlesOnly'] );
 		return $this->query_with_extra_clauses(
 			array(
 				'post_type'        => $post_type,
@@ -42,6 +43,7 @@ final class EntryQuery {
 				'posts_per_page'   => self::PER_PAGE,
 				'paged'            => self::page( $request ),
 				's'                => sanitize_text_field( $request['search'] ?? '' ),
+				'search_columns'   => $titles_only ? array( 'post_title' ) : array(),
 				'meta_query'       => array_merge( $filters['meta_query'], $sorting['meta_query'] ), // phpcs:ignore WordPress.DB.SlowDBQuery
 				'tax_query'        => $filters['tax_query'], // phpcs:ignore WordPress.DB.SlowDBQuery
 				'orderby'          => $sorting['orderby'],

@@ -39,6 +39,7 @@ const menuGroupNames = { open: __('Always open', 'collections-dashboard'), colla
 const sidebarWidthNames = { narrow: __('Narrow', 'collections-dashboard'), default: _x('Default', 'sidebar width', 'collections-dashboard'), wide: __('Wide', 'collections-dashboard') } as const;
 const headerNames = { plain: __('Plain', 'collections-dashboard'), tinted: __('Tinted', 'collections-dashboard'), line: __('With a line', 'collections-dashboard') } as const;
 const sidebarColourNames = { page: __('Like the page', 'collections-dashboard'), own: __('Own colours', 'collections-dashboard') } as const;
+const menuSearchNames = { hidden: __('Hide', 'collections-dashboard'), top: __('At the top', 'collections-dashboard') } as const;
 const sidebarColourTokens = ['sidebar', 'sidebarText', 'sidebarSelected'] as const;
 const phoneMenuNames = { 'menu-button': __('Menu button', 'collections-dashboard'), 'tab-bar': __('Tab bar at the bottom', 'collections-dashboard') } as const;
 const layoutNames = { 'sidebar-left': __('Left', 'collections-dashboard'), 'sidebar-right': __('Right', 'collections-dashboard'), 'top-bar': __('Top bar', 'collections-dashboard'), 'icon-rail': __('Icon rail', 'collections-dashboard'), 'two-levels': __('Two levels', 'collections-dashboard') } as const;
@@ -238,6 +239,7 @@ const AppearanceForm = ({ state }: { state: AppearanceState }) => {
                 <Choices>
                   <Options label={__('Icons in the menu', 'collections-dashboard')} value={theme.menuIcons} options={menuIconNames} onChange={(menuIcons) => change({ menuIcons })} />
                   <Options label={__('Groups in the menu', 'collections-dashboard')} value={theme.menuGroups} options={menuGroupNames} onChange={(menuGroups) => change({ menuGroups })} />
+                  <Options label={__('Search in the menu', 'collections-dashboard')} value={theme.menuSearch} options={menuSearchNames} onChange={(menuSearch) => change({ menuSearch })} />
                 </Choices>
               </AdminSection>
 

@@ -91,6 +91,28 @@ final class AppearanceAbilitiesTest extends RestTestCase {
 		$this->assertSame( 18, $applied['theme']['textSize'] );
 	}
 
+	public function test_a_built_in_template_keeps_the_layout_unless_it_sets_one_itself(): void {
+		$this->administrator();
+		$this->run_ability( 'change-appearance', array( 'theme' => array( 'layout' => 'sidebar-right', 'sidebarWidth' => 'wide' ) ) );
+
+		$typewriter = $this->run_ability( 'apply-template', array( 'template' => 'typewriter' ) )['theme'];
+		$this->assertSame( 'sidebar-right', $typewriter['layout'] );
+		$this->assertSame( 'wide', $typewriter['sidebarWidth'] );
+
+		$signal = $this->run_ability( 'apply-template', array( 'template' => 'signal' ) )['theme'];
+		$this->assertSame( 'top-bar', $signal['layout'] );
+		$this->assertSame( 'own', $signal['sidebarColors'] );
+		$this->assertSame( 'wide', $signal['sidebarWidth'] );
+	}
+
+	public function test_it_offers_the_layout_choices(): void {
+		$this->administrator();
+		$choices = $this->run_ability( 'get-appearance' )['choices'];
+		$this->assertContains( 'icon-rail', $choices['layout'] );
+		$this->assertContains( 'tab-bar', $choices['phoneMenu'] );
+		$this->assertArrayNotHasKey( 'sidebar', $choices );
+	}
+
 	public function test_a_saved_template_can_be_applied_again(): void {
 		$this->administrator();
 		$this->run_ability( 'change-appearance', array( 'theme' => array( 'density' => 'compact' ) ) );

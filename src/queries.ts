@@ -114,6 +114,23 @@ export const useChoices = (fieldKey: string, search: string, isOpen: boolean) =>
     placeholderData: keepPreviousData,
   });
 
+export interface FoundEntry {
+  id: number;
+  collection: string;
+  title: string;
+  state: string;
+}
+
+export const useSearch = (words: string) =>
+  useQuery({
+    queryKey: ['search', words],
+    queryFn: () => request<{ entries: FoundEntry[] }>('GET', `/search?words=${encodeURIComponent(words)}`),
+    enabled: words.length >= FEWEST_LETTERS_TO_SEARCH,
+    placeholderData: keepPreviousData,
+  });
+
+export const FEWEST_LETTERS_TO_SEARCH = 2;
+
 export interface MediaFilters {
   kind: MediaKindFilter;
   search: string;
