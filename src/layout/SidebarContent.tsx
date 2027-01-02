@@ -1,3 +1,4 @@
+import ChevronIcon from '@mui/icons-material/ExpandMoreOutlined';
 import ArticleIcon from '@mui/icons-material/InsertDriveFileOutlined';
 import ImageIcon from '@mui/icons-material/ImageOutlined';
 import LogoutIcon from '@mui/icons-material/LogoutOutlined';
@@ -14,12 +15,14 @@ import { __ } from '@wordpress/i18n';
 import type { ReactNode } from 'react';
 import { CollectionIcon } from '../components/CollectionIcon';
 import { ColorModeMenu } from './ColorModeMenu';
+import { useLocation } from 'react-router';
 import { config } from '../api';
 import { useShownThemeSettings } from '../design/shownThemeSettings';
 import { SidebarBottomArea, SidebarTopArea, Slot } from './Slot';
+import { useClosedGroups } from './useClosedGroups';
 import { Version } from './Version';
 import type { StartData } from '../types';
-import { NavExternal, NavGroup, NavItem, NavLabel, NavName, PersonRow, RailToggle, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
+import { NavExternal, NavGroup, NavGroupToggle, NavItem, NavLabel, NavName, PersonRow, RailToggle, Sidebar, SiteLink, SiteMark, Stacked } from './Shell.styles';
 
 interface ItemProps {
   name: string;
@@ -64,15 +67,49 @@ const Item = ({ name, to, href, icon, label, count, narrow }: ItemProps) => {
   );
 };
 
+interface GroupProps {
+  name: string;
+  label: string;
+  narrow: boolean;
+  mayClose: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}
+
+const Group = ({ name, label, narrow, mayClose, isOpen, onToggle, children }: GroupProps) => {
+  const itemsId = `wpc-menu-group-${name}`;
+  const heading = mayClose ? (
+    <NavGroupToggle aria-expanded={isOpen} aria-controls={itemsId} onClick={onToggle}>
+      <span>{label}</span>
+      <ChevronIcon />
+    </NavGroupToggle>
+  ) : (
+    <NavLabel>{label}</NavLabel>
+  );
+  return (
+    <NavGroup data-nav-group={name}>
+      {!narrow && heading}
+      {isOpen && <NavGroup id={itemsId}>{children}</NavGroup>}
+    </NavGroup>
+  );
+};
+
 interface RailWidth {
   isNarrow: boolean;
   toggle: () => void;
 }
 
 export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailWidth }) => {
-  const { menuIcons } = useShownThemeSettings();
+  const { menuIcons, menuGroups } = useShownThemeSettings();
   const narrow = rail?.isNarrow ?? false;
-  const groupLabel = (label: string) => !narrow && <NavLabel>{label}</NavLabel>;
+  const closedGroups = useClosedGroups();
+  const { pathname } = useLocation();
+  const groupsOpenAndClose = menuGroups === 'collapsible' && !narrow;
+  const group = (name: string, holdsCurrentPage: boolean) => {
+    const mayClose = groupsOpenAndClose && !holdsCurrentPage;
+    return { name, narrow, mayClose, isOpen: !mayClose || !closedGroups.isClosed(name), onToggle: () => closedGroups.toggle(name) };
+  };
 
   return (
     <Sidebar aria-label={__('Content', 'collections-dashboard')} data-icons={rail ? 'shown' : menuIcons} data-narrow={narrow ? 'true' : undefined}>
@@ -105,34 +142,30 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
       </Tooltip>
       {!narrow && <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />}
 
-      <NavGroup data-nav-group="collections">
-        {groupLabel(__('Collections', 'collections-dashboard'))}
+      <Group {...group('collections', pathname.startsWith('/content/'))} label={__('Collections', 'collections-dashboard')}>
         {start.collections.map((collection) => (
           <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<CollectionIcon icon={collection.icon} />} label={collection.label} count={collection.count} narrow={narrow} />
         ))}
-      </NavGroup>
+      </Group>
 
       {start.singles.length > 0 && (
-        <NavGroup data-nav-group="singles">
-          {groupLabel(__('Single entries', 'collections-dashboard'))}
+        <Group {...group('singles', pathname.startsWith('/single/'))} label={__('Single entries', 'collections-dashboard')}>
           {start.singles.map((single) => (
             <Item key={single.name} name={single.name} to={`/single/${single.name}`} icon={<ArticleIcon />} label={single.label} narrow={narrow} />
           ))}
-        </NavGroup>
+        </Group>
       )}
 
-      <NavGroup data-nav-group="files">
-        {groupLabel(__('Files', 'collections-dashboard'))}
+      <Group {...group('files', pathname.startsWith('/media'))} label={__('Files', 'collections-dashboard')}>
         <Item name="media" to="/media" icon={<ImageIcon />} label={__('Media', 'collections-dashboard')} count={start.mediaCount} narrow={narrow} />
-      </NavGroup>
+      </Group>
 
       {start.canAdminister && (
-        <NavGroup data-nav-group="administrator">
-          {groupLabel(__('Administrator', 'collections-dashboard'))}
+        <Group {...group('administrator', false)} label={__('Administrator', 'collections-dashboard')}>
           <Item name="permissions" href={start.permissionsUrl} icon={<PeopleIcon />} label={__('Permissions', 'collections-dashboard')} narrow={narrow} />
           <Item name="setup" href={start.setupUrl} icon={<TuneIcon />} label={__('Setup', 'collections-dashboard')} narrow={narrow} />
           <Item name="appearance" href={start.appearanceUrl} icon={<PaletteIcon />} label={__('Appearance', 'collections-dashboard')} narrow={narrow} />
-        </NavGroup>
+        </Group>
       )}
 
       {!narrow && <Slot name="sidebar.bottom" start={start} wrap={(content) => <SidebarBottomArea>{content}</SidebarBottomArea>} />}

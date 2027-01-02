@@ -1,3 +1,4 @@
+import ButtonBase from '@mui/material/ButtonBase';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import { styled, type Theme } from '@mui/material/styles';
@@ -97,6 +98,18 @@ export const Stacked = styled('span')({ flex: 1, minWidth: 0, display: 'flex', f
 export const NavGroup = styled('div')({ display: 'flex', flexDirection: 'column' });
 
 export const NavLabel = styled('div')(({ theme }) => ({ ...theme.typography.caption, padding: theme.spacing(0, 1.5, 1), color: theme.vars.palette.text.secondary }));
+
+export const NavGroupToggle = styled(ButtonBase)(({ theme }) => ({
+  ...theme.typography.caption,
+  justifyContent: 'space-between',
+  margin: theme.spacing(0, 0, 0.5),
+  padding: theme.spacing(0.5, 1.5),
+  borderRadius: radius.item,
+  color: theme.vars.palette.text.secondary,
+  '&:hover': { color: color.ink, background: color.hover },
+  '& svg': { fontSize: 16, transition: 'transform 150ms' },
+  '&[aria-expanded="false"] svg': { transform: 'rotate(-90deg)' },
+}));
 
 export const navItem = ({ theme }: { theme: Theme }) => ({
   ...theme.typography.body1,
