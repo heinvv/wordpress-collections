@@ -6,7 +6,6 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { adminConfig } from './adminApi';
 import { HeaderSaveContext, useWarnBeforeLeaving, type HeaderSave } from './headerSave';
 import { DashboardLogo } from './DashboardLogo';
-import { GuideResumeCard } from './GuideResumeCard';
 import { BAR_HEIGHT, Eyebrow, HeaderActions, Logo, PageName, Screen, Section, SectionText, SectionTop, Separator, Status, Sticky, TitleBlock, UnsavedDot } from './AdminLayout.styles';
 
 const pageName = () =>
@@ -15,7 +14,6 @@ const pageName = () =>
     appearance: __('Appearance', 'collections-dashboard'),
     'sign-in': __('Sign-in page', 'collections-dashboard'),
     permissions: __('Permissions', 'collections-dashboard'),
-    guide: __('Setup guide', 'collections-dashboard'),
   })[adminConfig.screen ?? 'setup'];
 
 const statusText = (changes: HeaderSave['changes']) =>
@@ -74,7 +72,6 @@ export const AdminScreen = ({ title, intro, before, children }: { title: string;
     <HeaderSaveContext.Provider value={setSave}>
       <AdminBar save={save} />
       <Screen>
-        {adminConfig.screen !== 'guide' && <GuideResumeCard />}
         <TitleBlock>
           {before}
           <Eyebrow>{__('Settings', 'collections-dashboard')}</Eyebrow>

@@ -4,43 +4,13 @@ import type { ThemeSettings } from '../design/themes';
 import type { SignInSettings } from '../sign-in/signInConfig';
 
 interface AdminConfig {
-  screen?: 'permissions' | 'setup' | 'appearance' | 'sign-in' | 'guide';
+  screen?: 'permissions' | 'setup' | 'appearance' | 'sign-in';
   adminUrl?: string;
   appUrl?: string;
-  urls?: { permissions: string; setup: string; appearance: string; signIn: string; users: string; guide?: string };
-  guide?: GuideProgress;
-}
-
-export interface GuideProgress {
-  step: number;
-  finished: boolean;
+  urls?: { permissions: string; setup: string; appearance: string; signIn: string; users: string };
 }
 
 export type WhereRoleWorks = 'collections' | 'both' | 'none';
-
-export interface GuideRole {
-  name: string;
-  label: string;
-  people: number;
-  worksIn: WhereRoleWorks;
-  byDefault: WhereRoleWorks;
-}
-
-export interface GuideCollection {
-  name: string;
-  label: string;
-  enabled: boolean;
-  entries: number | null;
-}
-
-export interface GuideState extends GuideProgress {
-  roles: GuideRole[];
-  dataManager: { label: string; people: number } | null;
-  collections: GuideCollection[];
-  path: string;
-  home: string;
-  canChangeRoles: boolean;
-}
 
 export const adminConfig = window.collectionsDashboard as typeof window.collectionsDashboard & AdminConfig;
 
@@ -150,7 +120,6 @@ export interface PermissionsOverview {
   candidates: Candidate[];
   canChangeRoles: boolean;
   canCreateUsers: boolean;
-  guideUrl?: string;
   permissions: PermissionGroup[];
 }
 
@@ -228,7 +197,6 @@ export const useSetupEntry = (name: string, id: number | null) =>
 
 export const usePermissions = () => useQuery({ queryKey: ['admin', 'permissions'], queryFn: () => request<PermissionsOverview>('GET', '/admin/permissions') });
 
-export const useGuide = () => useQuery({ queryKey: ['admin', 'guide'], queryFn: () => request<GuideState>('GET', '/admin/guide') });
 
 export const useRole = (name: string) => useQuery({ queryKey: ['admin', 'role', name], queryFn: () => request<RoleDetail>('GET', `/admin/roles/${name}`) });
 
