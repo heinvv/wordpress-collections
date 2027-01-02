@@ -136,7 +136,7 @@ export const SkipsHiddenFields: Story = {
   parameters: { docs: { description: { story: 'A hidden field keeps its spot, but the arrows step past it: one click always moves the field you can see.' } } },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Move Story up' }));
-    const form = within(canvas.getByRole('list', { name: 'Form' })).getAllByRole('listitem');
+    const form = within(canvas.getByRole('group', { name: 'Form' })).getAllByRole('listitem');
     await expect(form[2]).toHaveTextContent('Story');
     await expect(form[3]).toHaveTextContent('Country of origin');
   },
@@ -183,7 +183,7 @@ export const FormOfOneEntry: Story = {
     const showCareButton = canvas.queryByRole('button', { name: 'Show Care in the form' });
     await expect(showCareButton).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Move Price down' }));
-    const form = within(canvas.getByRole('list', { name: 'Form' })).getAllByRole('listitem');
+    const form = within(canvas.getByRole('group', { name: 'Form' })).getAllByRole('listitem');
     const placePastCountryOfOrigin = form[2];
     await expect(placePastCountryOfOrigin).toHaveTextContent('Price');
   },
