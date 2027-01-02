@@ -16,7 +16,7 @@ $check  = static function ( string $what, bool $passed, string $detail = '' ) us
 	WP_CLI::line( ( $passed ? 'ok    ' : 'FAIL  ' ) . $what . ( $passed || '' === $detail ? '' : "\n      $detail" ) );
 };
 
-wp_set_current_user( get_user_by( 'login', 'data_manager' )->ID );
+wp_set_current_user( get_user_by( 'login', 'admin' )->ID );
 
 $detector = new FieldDetector( new Settings() );
 $values   = new FieldValues();

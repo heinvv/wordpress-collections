@@ -3,7 +3,6 @@
 namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\FieldDetector;
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 
 final class MetaFieldGuessesTest extends RestTestCase {
@@ -131,7 +130,7 @@ final class MetaFieldGuessesTest extends RestTestCase {
 	public function test_a_relationship_in_meta_is_saved_as_a_list_of_ids(): void {
 		$this->register( 'related', array( 'type' => 'array', 'single' => true, 'show_in_rest' => array( 'schema' => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ) ) ) ) );
 		add_filter( 'wpcollections_meta_relation', static fn() => array( 'page' ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$gadget = $this->gadget_with( array() );
 		$page   = self::factory()->post->create( array( 'post_type' => 'page' ) );
 

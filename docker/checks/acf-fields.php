@@ -12,7 +12,7 @@ $check  = static function ( string $what, bool $passed, string $detail = '' ) us
 	WP_CLI::line( ( $passed ? 'ok    ' : 'FAIL  ' ) . $what . ( $passed || '' === $detail ? '' : "\n      $detail" ) );
 };
 
-wp_set_current_user( get_user_by( 'login', 'data_manager' )->ID );
+wp_set_current_user( get_user_by( 'login', 'admin' )->ID );
 
 $fields = array();
 foreach ( ( new FieldDetector( new Settings() ) )->fields( 'field_test' ) as $field ) {

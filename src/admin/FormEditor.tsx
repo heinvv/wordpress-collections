@@ -65,7 +65,7 @@ import {
 
 const columnNames: Record<Place, string> = { main: __('Form', 'collections-dashboard'), aside: __('Side column', 'collections-dashboard'), seo: __('SEO tab', 'collections-dashboard') };
 
-const nameDataManagersSee = (field: SetupField) => field.custom.trim() || field.label;
+const nameInTheApp = (field: SetupField) => field.custom.trim() || field.label;
 
 const isShown = (field: SetupField) => field.inForm || field.fixed;
 
@@ -196,7 +196,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const hide = (field: SetupField) => {
     update(field.id, { inForm: false });
     /* translators: %s: a field */
-    setAnnouncement(sprintf(__('%s is hidden from the form', 'collections-dashboard'), nameDataManagersSee(field)));
+    setAnnouncement(sprintf(__('%s is hidden from the form', 'collections-dashboard'), nameInTheApp(field)));
   };
   const show = (field: SetupField) => {
     update(field.id, { inForm: true });
@@ -206,7 +206,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const listed = fields.filter((field) => field.listable && field.inList);
   const addable = fields.filter((field) => field.listable && !field.inList);
   const pillEntries = entries.slice(0, ENTRIES_AS_PILLS);
-  const fieldsNotOnThisEntry = entry ? fields.filter((field) => isShown(field) && !onEntryForm(field)).map(nameDataManagersSee) : [];
+  const fieldsNotOnThisEntry = entry ? fields.filter((field) => isShown(field) && !onEntryForm(field)).map(nameInTheApp) : [];
   const hidden = fields.filter((field) => !isShown(field) && onEntryForm(field) && (field.place !== 'seo' || hasTabs));
   const detailed = details && fields.find((field) => field.id === details.id);
   const hasSeveralFieldGroups = new Set(fields.map((field) => field.group).filter(Boolean)).size > 1;
@@ -220,7 +220,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const finishDragOnDrop = (event: DragEvent) => (event.preventDefault(), dragEnd());
 
   const card = (field: SetupField) => {
-    const name = nameDataManagersSee(field);
+    const name = nameInTheApp(field);
     return (
       <Card
         key={field.id}
@@ -324,9 +324,9 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
             size="small"
             startIcon={<HiddenIcon />}
             onClick={() => show(field)}
-            aria-label={sprintf(/* translators: %s: a field */ __('Show %s in the form', 'collections-dashboard'), nameDataManagersSee(field))}
+            aria-label={sprintf(/* translators: %s: a field */ __('Show %s in the form', 'collections-dashboard'), nameInTheApp(field))}
           >
-            {nameDataManagersSee(field)}
+            {nameInTheApp(field)}
           </Button>
         ))}
       </HiddenList>
@@ -395,8 +395,8 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
                   {listed.map((field) => (
                     <th scope="col" key={field.id}>
                       <ColumnHead>
-                        {nameDataManagersSee(field)}
-                        <IconButton size="small" onClick={() => update(field.id, { inList: false })} aria-label={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameDataManagersSee(field))}>
+                        {nameInTheApp(field)}
+                        <IconButton size="small" onClick={() => update(field.id, { inList: false })} aria-label={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameInTheApp(field))}>
                           <RemoveIcon sx={{ fontSize: 14 }} />
                         </IconButton>
                       </ColumnHead>
@@ -428,7 +428,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
           <Menu anchorEl={adding} open={adding !== null} onClose={() => setAdding(null)}>
             {addable.map((field) => (
               <MenuItem key={field.id} onClick={() => (update(field.id, { inList: true }), setAdding(null))}>
-                {nameDataManagersSee(field)}
+                {nameInTheApp(field)}
               </MenuItem>
             ))}
           </Menu>

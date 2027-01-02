@@ -16,7 +16,7 @@ final class MediaTest extends RestTestCase {
 
 	public function set_up(): void {
 		parent::set_up();
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$this->image = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 	}
 

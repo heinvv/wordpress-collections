@@ -3,7 +3,6 @@
 namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Appearance;
-use CollectionsDashboard\Role;
 
 final class AppearanceAbilitiesTest extends RestTestCase {
 
@@ -27,7 +26,7 @@ final class AppearanceAbilitiesTest extends RestTestCase {
 	}
 
 	public function test_only_administrators_may_change_the_appearance(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$this->assertWPError( $this->run_ability( 'get-appearance' ) );
 		$this->assertWPError( $this->run_ability( 'change-appearance', array( 'theme' => array( 'font' => 'serif' ) ) ) );
 		$this->assertSame( 'geist', Appearance::stored()['theme']['font'] );

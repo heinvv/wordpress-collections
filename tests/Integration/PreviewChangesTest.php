@@ -8,7 +8,6 @@ use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\FieldTypes\FieldTypes;
 use CollectionsDashboard\FieldValues;
 use CollectionsDashboard\Permissions;
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\Sources\FieldSources;
 use CollectionsDashboard\StagedChanges;
@@ -36,7 +35,7 @@ final class PreviewChangesTest extends RestTestCase {
 		$this->post = self::factory()->post->create( array( 'post_title' => 'Live title' ) );
 		update_field( 'venue', 'Church', $this->post );
 		update_field( 'room', 'Hall', $this->post );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$this->call(
 			'PUT',
 			'/items/entry/' . $this->post,

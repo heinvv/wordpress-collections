@@ -2,14 +2,6 @@
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 
-foreach ( get_users( array( 'role' => 'data_manager' ) ) as $collections_dashboard_user ) {
-	$collections_dashboard_user->remove_role( 'data_manager' );
-	if ( ! $collections_dashboard_user->roles ) {
-		$collections_dashboard_user->set_role( 'subscriber' );
-	}
-}
-remove_role( 'data_manager' );
-
 foreach ( array_keys( wp_roles()->roles ) as $collections_dashboard_role_name ) {
 	$collections_dashboard_role_object = get_role( $collections_dashboard_role_name );
 	if ( $collections_dashboard_role_object ) {
@@ -28,3 +20,5 @@ delete_option( 'wpcollections_setup_guide' );
 delete_option( 'wpcollections_setup_guide_open' );
 delete_metadata( 'user', 0, 'wpcollections_saw_wordpress_closed_note', '', true );
 delete_option( 'wpcollections_data_manager_follows_permissions' );
+delete_option( 'wpcollections_data_manager_is_ordinary' );
+delete_option( 'wpcollections_custom_roles' );

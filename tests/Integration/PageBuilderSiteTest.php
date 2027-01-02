@@ -3,7 +3,6 @@
 namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Elementor;
-use CollectionsDashboard\Role;
 
 final class PageBuilderSiteTest extends RestTestCase {
 
@@ -35,7 +34,7 @@ final class PageBuilderSiteTest extends RestTestCase {
 				)
 			);
 		}
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	public function tear_down(): void {

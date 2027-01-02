@@ -2,8 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
-
 final class ReadOnlyFieldsTest extends RestTestCase {
 
 	private const GROUP = 'group_read_only';
@@ -38,13 +36,13 @@ final class ReadOnlyFieldsTest extends RestTestCase {
 	}
 
 	public function test_a_kind_of_field_the_app_cannot_edit_says_so(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->assertSame( 'This kind of field can only be changed in WordPress.', $this->notices( self::factory()->post->create() )['acf:field_ro_map'] );
 	}
 
 	public function test_content_made_with_blocks_or_elementor_is_changed_in_wordpress(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$blocks    = self::factory()->post->create( array( 'post_content' => '<!-- wp:paragraph --><p>Hi</p><!-- /wp:paragraph -->' ) );
 		$elementor = self::factory()->post->create( array( 'post_content' => 'Designed' ) );
 		update_post_meta( $elementor, '_elementor_edit_mode', 'builder' );
@@ -60,8 +58,11 @@ final class ReadOnlyFieldsTest extends RestTestCase {
 		update_post_meta( $post, 'notes', 'A form: <form action="/x"></form>' );
 		update_post_meta( $post, '_notes', 'field_ro_notes' );
 
-		$this->person( Role::NAME );
+		$editor_without_unfiltered_html = static fn( array $caps, string $cap ) => 'unfiltered_html' === $cap ? array( 'do_not_allow' ) : $caps;
+		add_filter( 'map_meta_cap', $editor_without_unfiltered_html, 10, 2 );
+		$this->person( 'editor' );
 		$notices = $this->notices( $post );
+		remove_filter( 'map_meta_cap', $editor_without_unfiltered_html, 10 );
 		$this->assertStringContainsString( 'embedded code', $notices['core:post_content'] );
 		$this->assertStringContainsString( 'embedded code', $notices['acf:field_ro_notes'] );
 
@@ -74,7 +75,7 @@ final class ReadOnlyFieldsTest extends RestTestCase {
 		register_post_meta( 'post', 'locked_code', array( 'type' => 'string', 'single' => true, 'show_in_rest' => true, 'auth_callback' => static fn() => false ) );
 		$post = self::factory()->post->create();
 		update_post_meta( $post, 'locked_code', 'ABC' );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$this->assertSame( 'The plugin or theme that added this field does not let you change it.', $this->notices( $post )['meta:locked_code'] );
 	}

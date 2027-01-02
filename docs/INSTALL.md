@@ -18,9 +18,7 @@ Want another address than `/data`? Change it in the WordPress admin, under Colle
 
 ## Give people access
 
-In the WordPress admin, under Collections, Permissions, **Give access** makes someone with an account a data manager, or sends someone new an invitation by email. Data manager is added next to their own role. They can then manage content in Collections, and the WordPress dashboard stays closed for them.
-
-Which roles can use Collections is set in the WordPress admin, under Collections, Permissions.
+Collections works with the roles of your site. In the WordPress admin, under Collections, Permissions, choose per role where it works: in Collections only, in Collections and WP-Admin, or not in Collections. Add people, or give them another role, under Users, as always. Need a role of your own? Make it with a role plugin, such as Members or User Role Editor; it shows up on the Permissions page by itself.
 
 ## Make your first change
 

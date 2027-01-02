@@ -6,7 +6,6 @@ use CollectionsDashboard\Entries;
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\FieldValues;
 use CollectionsDashboard\Permissions;
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\Sources\Field;
 use CollectionsDashboard\Sources\FieldSource;
@@ -72,7 +71,7 @@ final class FieldSourcesTest extends RestTestCase {
 	public function test_an_add_on_field_is_shown_saved_and_published_through_its_source(): void {
 		$post = self::factory()->post->create( array( 'post_title' => 'Rated' ) );
 		update_option( 'ratings_' . $post, '3' );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$entries = $this->entries( new FieldSources( new WordPressSource(), self::add_on_source_using_option() ) );
 
 		$detail = $entries->detail( 'entry', (string) $post );

@@ -53,3 +53,5 @@ $install_woocommerce = static function (): void {
 tests_add_filter( 'setup_theme', $install_woocommerce );
 
 require $tests_dir . '/includes/bootstrap.php';
+
+get_role( 'editor' )->add_cap( \CollectionsDashboard\Role::ACCESS );

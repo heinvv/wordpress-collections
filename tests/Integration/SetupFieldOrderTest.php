@@ -4,7 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\FieldCustomizer;
 use CollectionsDashboard\FieldDetector;
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\SetupAdmin;
 
@@ -55,7 +54,7 @@ final class SetupFieldOrderTest extends RestTestCase {
 	}
 
 	private function form(): array {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		return $this->call( 'GET', '/items/entry/' . $this->post )->get_data()['fields'];
 	}
 
