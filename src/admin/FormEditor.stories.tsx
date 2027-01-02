@@ -80,8 +80,21 @@ const entryFields: Record<number, string[]> = {
   2: fields.map((each) => each.id).filter(isInAboutUsGroups),
 };
 
-const Stateful = ({ hasAside, hasSeoTab = false, hasEntries = false, nested = false }: { hasAside: boolean; hasSeoTab?: boolean; hasEntries?: boolean; nested?: boolean }) => {
-  const start = nested ? nestedFields : hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
+const Stateful = ({
+  hasAside,
+  hasSeoTab = false,
+  hasEntries = false,
+  nested = false,
+  oneFieldGroup = false,
+}: {
+  hasAside: boolean;
+  hasSeoTab?: boolean;
+  hasEntries?: boolean;
+  nested?: boolean;
+  oneFieldGroup?: boolean;
+}) => {
+  const inTheirGroups = nested ? nestedFields : hasAside ? [...fields, ...(hasSeoTab ? seoFields : [])] : fields.map((each) => ({ ...each, place: 'main' as const }));
+  const start = oneFieldGroup ? inTheirGroups.map((each) => ({ ...each, group: '', where: '' })) : inTheirGroups;
   const [shown, setShown] = useState(start);
   const [entry, setEntry] = useState<{ id: number; title: string } | null>(null);
   return hasEntries ? (
@@ -133,6 +146,7 @@ export const MovesIntoTheSideColumn: Story = {
 };
 
 export const SkipsHiddenFields: Story = {
+  args: { hasAside: true, oneFieldGroup: true },
   parameters: { docs: { description: { story: 'A hidden field keeps its spot, but the arrows step past it: one click always moves the field you can see.' } } },
   play: async ({ canvas }) => {
     await userEvent.click(canvas.getByRole('button', { name: 'Move Story up' }));
