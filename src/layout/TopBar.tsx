@@ -18,6 +18,7 @@ import type { StartData } from '../types';
 import { CollectionIcon } from '../components/CollectionIcon';
 import { ColorModeMenu } from './ColorModeMenu';
 import { NavName, SiteMark } from './Shell.styles';
+import { collectionGroupsOf } from './collectionGroups';
 import { Bar, BarGroupButton, BarLink, BarMenuItem, BarNav, BarPerson, BarSite } from './TopBar.styles';
 
 interface MenuLink {
@@ -37,11 +38,11 @@ interface MenuGroup {
 
 const menuGroupsOf = (start: StartData): MenuGroup[] =>
   [
-    {
-      name: 'collections',
-      label: __('Collections', 'collections-dashboard'),
-      links: start.collections.map((collection) => ({ name: collection.name, label: collection.label, icon: <CollectionIcon icon={collection.icon} />, to: `/content/${collection.name}`, count: collection.count })),
-    },
+    ...collectionGroupsOf(start).map((group) => ({
+      name: group.name,
+      label: group.label,
+      links: group.collections.map((collection) => ({ name: collection.name, label: collection.label, icon: <CollectionIcon icon={collection.icon} />, to: `/content/${collection.name}`, count: collection.count })),
+    })),
     {
       name: 'singles',
       label: __('Single entries', 'collections-dashboard'),

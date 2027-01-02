@@ -212,6 +212,11 @@ export interface SingleSummary {
   enabled: boolean;
 }
 
+export interface MenuGroupSetting {
+  label: string;
+  collections: string[];
+}
+
 export interface StartData {
   siteName: string;
   siteUrl: string;
@@ -225,6 +230,7 @@ export interface StartData {
   appearanceUrl: string;
   hasAcf: boolean;
   collections: CollectionSummary[];
+  menu?: MenuGroupSetting[];
   singles: SingleSummary[];
   mediaCount: number;
   waiting: number;

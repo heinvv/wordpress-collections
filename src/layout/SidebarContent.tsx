@@ -12,8 +12,10 @@ import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import { __ } from '@wordpress/i18n';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { CollectionIcon } from '../components/CollectionIcon';
+import { collectionGroupsOf, type CollectionGroup } from './collectionGroups';
+import { MenuTabs, tabIdOf, tabPanelIdOf } from './MenuTabs';
 import { ColorModeMenu } from './ColorModeMenu';
 import { useLocation } from 'react-router';
 import { config } from '../api';
@@ -73,12 +75,20 @@ interface GroupProps {
   narrow: boolean;
   mayClose: boolean;
   isOpen: boolean;
+  isTab: boolean;
   onToggle: () => void;
   children: ReactNode;
 }
 
-const Group = ({ name, label, narrow, mayClose, isOpen, onToggle, children }: GroupProps) => {
-  const itemsId = `wpc-menu-group-${name}`;
+const Group = ({ name, label, narrow, mayClose, isOpen, isTab, onToggle, children }: GroupProps) => {
+  const itemsId = tabPanelIdOf(name);
+  if (isTab) {
+    return isOpen ? (
+      <NavGroup data-nav-group={name} id={itemsId} role="tabpanel" aria-labelledby={tabIdOf(name)}>
+        {children}
+      </NavGroup>
+    ) : null;
+  }
   const heading = mayClose ? (
     <NavGroupToggle aria-expanded={isOpen} aria-controls={itemsId} onClick={onToggle}>
       <span>{label}</span>
@@ -95,6 +105,8 @@ const Group = ({ name, label, narrow, mayClose, isOpen, onToggle, children }: Gr
   );
 };
 
+const isPageOf = (pathname: string, collection: string) => pathname === `/content/${collection}` || pathname.startsWith(`/content/${collection}/`);
+
 interface RailWidth {
   isNarrow: boolean;
   toggle: () => void;
@@ -105,10 +117,23 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
   const narrow = rail?.isNarrow ?? false;
   const closedGroups = useClosedGroups();
   const { pathname } = useLocation();
+  const [chosenTab, setChosenTab] = useState<string | null>(null);
+  useEffect(() => setChosenTab(null), [pathname]);
   const groupsOpenAndClose = menuGroups === 'collapsible' && !narrow;
+  const groupsAreTabs = menuGroups === 'tabs' && !narrow;
+  const collectionGroups = collectionGroupsOf(start);
+  const holdsPage = (collectionGroup: CollectionGroup) => collectionGroup.collections.some((collection) => isPageOf(pathname, collection.name));
+  const menuTabs = [
+    ...collectionGroups.map((collectionGroup) => ({ name: collectionGroup.name, label: collectionGroup.label, holdsCurrentPage: holdsPage(collectionGroup) })),
+    ...(start.singles.length > 0 ? [{ name: 'singles', label: __('Single entries', 'collections-dashboard'), holdsCurrentPage: pathname.startsWith('/single/') }] : []),
+    { name: 'files', label: __('Files', 'collections-dashboard'), holdsCurrentPage: pathname.startsWith('/media') },
+    ...(start.canAdminister ? [{ name: 'administrator', label: __('Administrator', 'collections-dashboard'), holdsCurrentPage: false }] : []),
+  ];
+  const shownTab = menuTabs.find((tab) => tab.name === chosenTab)?.name ?? menuTabs.find((tab) => tab.holdsCurrentPage)?.name ?? menuTabs[0].name;
   const group = (name: string, holdsCurrentPage: boolean) => {
     const mayClose = groupsOpenAndClose && !holdsCurrentPage;
-    return { name, narrow, mayClose, isOpen: !mayClose || !closedGroups.isClosed(name), onToggle: () => closedGroups.toggle(name) };
+    const isOpen = groupsAreTabs ? name === shownTab : !mayClose || !closedGroups.isClosed(name);
+    return { name, narrow, mayClose, isOpen, isTab: groupsAreTabs, onToggle: () => closedGroups.toggle(name) };
   };
 
   return (
@@ -142,11 +167,14 @@ export const SidebarContent = ({ start, rail }: { start: StartData; rail?: RailW
       </Tooltip>
       {!narrow && <Slot name="sidebar.top" start={start} wrap={(content) => <SidebarTopArea>{content}</SidebarTopArea>} />}
 
-      <Group {...group('collections', pathname.startsWith('/content/'))} label={__('Collections', 'collections-dashboard')}>
-        {start.collections.map((collection) => (
-          <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<CollectionIcon icon={collection.icon} />} label={collection.label} count={collection.count} narrow={narrow} />
-        ))}
-      </Group>
+      {groupsAreTabs && <MenuTabs tabs={menuTabs} shown={shownTab} onShow={setChosenTab} />}
+      {collectionGroups.map((collectionGroup) => (
+        <Group key={collectionGroup.name} {...group(collectionGroup.name, holdsPage(collectionGroup))} label={collectionGroup.label}>
+          {collectionGroup.collections.map((collection) => (
+            <Item key={collection.name} name={collection.name} to={`/content/${collection.name}`} icon={<CollectionIcon icon={collection.icon} />} label={collection.label} count={collection.count} narrow={narrow} />
+          ))}
+        </Group>
+      ))}
 
       {start.singles.length > 0 && (
         <Group {...group('singles', pathname.startsWith('/single/'))} label={__('Single entries', 'collections-dashboard')}>

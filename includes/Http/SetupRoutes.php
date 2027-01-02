@@ -28,6 +28,7 @@ final class SetupRoutes extends AdminRoutes {
 	public function register(): void {
 		$this->admin_route( 'GET', '/admin/setup', array( $this, 'setup' ) );
 		$this->admin_route( 'PUT', '/admin/setup/address', array( $this, 'save_address' ) );
+		$this->admin_route( 'PUT', '/admin/menu', array( $this, 'save_menu' ) );
 		$this->admin_route( 'GET', '/admin/setup/(?P<name>[\w:-]+)', array( $this, 'setup_collection' ) );
 		$this->admin_route( 'GET', '/admin/setup/(?P<name>[\w-]+)/entries/(?P<id>\d+)', array( $this, 'setup_entry' ) );
 		$this->admin_route( 'PUT', '/admin/setup/(?P<name>[\w:-]+)', array( $this, 'save_setup_collection' ) );
@@ -48,6 +49,17 @@ final class SetupRoutes extends AdminRoutes {
 			'url'   => $this->settings->url(),
 			'home'  => preg_replace( '#^https?://#', '', home_url( '/' ) ),
 			'items' => $items,
+			'menu'  => $this->settings->menu_groups(),
+		);
+	}
+
+	public function save_menu( WP_REST_Request $request ): array {
+		$collections = array_keys( array_filter( $this->setup->items(), static fn( string $name ) => ! str_starts_with( $name, 'options:' ), ARRAY_FILTER_USE_KEY ) );
+		$this->settings->save_menu_groups( (array) ( $request['groups'] ?? array() ), $collections );
+		return array(
+			'message' => __( 'Menu saved.', 'collections-dashboard' ),
+			'kind'    => 'success',
+			'menu'    => $this->settings->menu_groups(),
 		);
 	}
 

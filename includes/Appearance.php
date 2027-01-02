@@ -20,7 +20,7 @@ final class Appearance {
 	public const LAYOUTS    = array( 'sidebar-left', 'sidebar-right', 'top-bar', 'icon-rail' );
 	public const PHONE_MENUS = array( 'menu-button', 'tab-bar' );
 	public const MENU_ICONS  = array( 'shown', 'hidden' );
-	public const MENU_GROUPS = array( 'open', 'collapsible' );
+	public const MENU_GROUPS = array( 'open', 'collapsible', 'tabs' );
 	public const SIDEBAR_WIDTHS = array( 'narrow', 'default', 'wide' );
 	public const HEADERS = array( 'plain', 'tinted', 'line' );
 	public const SIDEBAR_COLORS = array( 'page', 'own' );
