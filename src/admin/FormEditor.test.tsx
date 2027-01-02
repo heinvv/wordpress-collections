@@ -112,7 +112,7 @@ describe('FormEditor', () => {
     });
 
     it('steps past a hidden field', async () => {
-      const { user } = renderWithApp(<Editor />);
+      const { user } = renderWithApp(<Editor start={fields.map((field) => ({ ...field, group: '' }))} />);
       await user.click(button('Move Story up'));
       expect(namesIn('Form')).toEqual(['Title', 'Price', 'Story', 'Country of origin']);
     });
@@ -185,17 +185,18 @@ describe('FormEditor', () => {
     it('changes a width from the keyboard and says it', async () => {
       const onFields = vi.fn();
       const { user } = renderWithApp(<Editor start={rowFields} onFields={onFields} />);
-      await user.click(button('Width of Notes: Whole row'));
+      await user.click(button('Width and heading of Notes'));
       await user.click(screen.getByRole('menuitem', { name: 'Half a row' }));
       expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:notes').width).toBe('half');
       expect(screen.getByText('Notes: Half a row')).toBeInTheDocument();
       expect(screen.getByText('Drop a field')).toBeInTheDocument();
     });
 
-    it('offers no width for the title and a wysiwyg, which take a whole row', () => {
-      renderWithApp(<Editor start={rowFields} />);
-      expect(screen.queryByRole('button', { name: /Width of Title/ })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Width of Story/ })).not.toBeInTheDocument();
+    it('offers no width for the title and a wysiwyg, which take a whole row', async () => {
+      const { user } = renderWithApp(<Editor start={rowFields} />);
+      await user.click(button('Width and heading of Story'));
+      expect(screen.queryByRole('menuitem', { name: 'Half a row' })).not.toBeInTheDocument();
+      expect(screen.getByRole('menuitem', { name: 'New heading' })).toBeInTheDocument();
     });
 
     it('adds an empty row and drops a field into it', async () => {
@@ -225,6 +226,66 @@ describe('FormEditor', () => {
       const sent = onFields.mock.lastCall?.[0] as SetupField[];
       expect(sent.map((field) => field.id)).toEqual(['core:post_title', 'acf:city', 'acf:notes', 'acf:country', 'acf:story']);
       expect(sent.find((field) => field.id === 'acf:notes')?.width).toBe('half');
+    });
+  });
+
+  describe('headings', () => {
+    const sectionFields = [
+      makeSetupField('core:post_title', 'Title', { fixed: true, listable: false }),
+      makeSetupField('acf:size', 'Size', { type: 'textarea', section: 'Details' }),
+      makeSetupField('acf:colour', 'Colour', { type: 'textarea', section: 'Details' }),
+      makeSetupField('acf:stock', 'Stock', { type: 'textarea', section: 'Shop' }),
+    ];
+    const headings = () => screen.queryAllByRole('button', { name: /^Rename the heading/ }).map((heading) => heading.textContent);
+
+    it('shows the headings from ACF above their fields', () => {
+      renderWithApp(<Editor start={sectionFields} />);
+      expect(headings()).toEqual(['Details', 'Shop']);
+    });
+
+    it('moves a field under the next heading with its arrow, and says it', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Move Colour down'));
+      expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:colour').section).toBe('Shop');
+      expect(screen.getByText('Colour is under the heading Shop')).toBeInTheDocument();
+    });
+
+    it('renames a heading for all its fields', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Rename the heading Details'));
+      const input = screen.getByRole('textbox', { name: 'Heading Details' });
+      await user.clear(input);
+      await user.type(input, 'Sizes{Enter}');
+      const sent = onFields.mock.lastCall?.[0] as SetupField[];
+      expect(sent.filter((field) => field.section === 'Sizes').map((field) => field.id)).toEqual(['acf:size', 'acf:colour']);
+      expect(headings()).toEqual(['Sizes', 'Shop']);
+    });
+
+    it('puts a field under another heading, or a new one, from its menu', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Width and heading of Stock'));
+      await user.click(screen.getByRole('menuitem', { name: 'Details' }));
+      expect(headings()).toEqual(['Details']);
+      await user.click(button('Width and heading of Size'));
+      await user.click(screen.getByRole('menuitem', { name: 'New heading' }));
+      expect(screen.getByRole('textbox', { name: 'Heading New heading' })).toHaveFocus();
+      expect(onFields.mock.lastCall?.[0].find((field: SetupField) => field.id === 'acf:size').section).toBe('New heading');
+    });
+
+    it('puts a field at the end of the heading it goes under', async () => {
+      const onFields = vi.fn();
+      const { user } = renderWithApp(<Editor start={sectionFields} onFields={onFields} />);
+      await user.click(button('Width and heading of Size'));
+      await user.click(screen.getByRole('menuitem', { name: 'Shop' }));
+      expect((onFields.mock.lastCall?.[0] as SetupField[]).map((field) => field.id)).toEqual(['core:post_title', 'acf:colour', 'acf:stock', 'acf:size']);
+    });
+
+    it('uses the field groups as headings when there are several, as the form does', () => {
+      renderWithApp(<Editor />);
+      expect(headings()).toEqual(['Product details', 'Home page']);
     });
   });
 

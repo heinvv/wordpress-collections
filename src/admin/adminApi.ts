@@ -80,6 +80,7 @@ export interface SetupField {
   listable: boolean;
   place: Place;
   width: SetupWidth;
+  section: string;
   fixed: boolean;
   group: string;
   where: string;

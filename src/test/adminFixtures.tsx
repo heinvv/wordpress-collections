@@ -41,6 +41,7 @@ export const renderAdmin = (ui: ReactElement) => renderWithApp(<MessageProvider>
 
 export const makeSetupField = (id: string, label: string, changes: Partial<SetupField> = {}): SetupField => ({
   width: '',
+  section: '',
   id,
   label,
   custom: '',

@@ -86,6 +86,7 @@ final class SetupRoutes extends AdminRoutes {
 				'inForm'   => $field['inForm'],
 				'inList'   => $field['inList'],
 				'listable' => $field['listable'],
+				'section'  => (string) ( $field['section'] ?? '' ),
 				'width'    => in_array( $field['width'] ?? '', FieldCustomizer::WIDTHS_SETUP_OFFERS, true ) ? $field['width'] : '',
 				'place'    => isset( $field['tab'] ) ? (string) $field['tab'] : ( FieldDetector::is_aside( $field ) ? 'aside' : 'main' ),
 				'fixed'    => 'core:post_title' === $field['id'],
@@ -166,8 +167,9 @@ final class SetupRoutes extends AdminRoutes {
 	}
 
 	public function save_setup_collection( WP_REST_Request $request ): array|WP_Error {
-		$fields = array();
-		$widths = (array) ( $request['widths'] ?? array() );
+		$fields   = array();
+		$widths   = (array) ( $request['widths'] ?? array() );
+		$sections = (array) ( $request['sections'] ?? array() );
 		foreach ( (array) ( $request['fields'] ?? array() ) as $field ) {
 			if ( is_array( $field ) && is_string( $field['id'] ?? null ) ) {
 				$fields[ $field['id'] ] = array(
@@ -177,6 +179,9 @@ final class SetupRoutes extends AdminRoutes {
 					'place' => (string) ( $field['place'] ?? '' ),
 					'width' => (string) ( $widths[ $field['id'] ] ?? '' ),
 				);
+				if ( isset( $sections[ $field['id'] ] ) && is_string( $sections[ $field['id'] ] ) ) {
+					$fields[ $field['id'] ]['section'] = $sections[ $field['id'] ];
+				}
 			}
 		}
 		$notice = $this->setup->save(

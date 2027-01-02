@@ -215,6 +215,10 @@ final class FieldDetector {
 			if ( '' !== $place ) {
 				$field['placement'] = $place;
 			}
+			$section = $this->settings->field_section( $collection, $field['id'] );
+			if ( null !== $section ) {
+				$field['section'] = $section;
+			}
 			$width = $this->settings->field_width( $collection, $field['id'] );
 			if ( '' !== $width ) {
 				$field['width'] = $width;

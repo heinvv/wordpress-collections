@@ -251,3 +251,36 @@ export const Slot = styled('div')(({ theme }) => ({
   borderRadius: theme.spacing(1),
   color: color.textSecondary,
 }));
+
+export const SectionHeading = styled('div')(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  gap: theme.spacing(1),
+  paddingTop: theme.spacing(1.5),
+  borderBottom: `1px solid ${color.line}`,
+  paddingBottom: theme.spacing(0.5),
+}));
+
+export const SectionHeadingButton = styled('button')(({ theme }) => ({
+  ...theme.typography.h6,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: theme.spacing(0.75),
+  padding: theme.spacing(0.25, 0.5),
+  border: 0,
+  borderRadius: theme.spacing(0.5),
+  background: 'none',
+  color: color.ink,
+  cursor: 'text',
+  textAlign: 'left',
+  '& > svg': { flex: 'none', color: color.textSecondary },
+  '&:hover': { backgroundColor: color.hover },
+}));
+
+export const SectionWithoutHeading = styled('div')(({ theme }) => ({
+  ...theme.typography.caption,
+  paddingTop: theme.spacing(1.5),
+  paddingBottom: theme.spacing(0.5),
+  borderBottom: `1px dashed ${color.line}`,
+  color: color.textSecondary,
+}));

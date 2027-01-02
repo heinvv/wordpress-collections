@@ -39,6 +39,7 @@ const CollectionSetup = ({ name, onDirty }: { name: string; onDirty: (isDirty: b
       ...(collection.data?.seo !== null && { seo: hasSeoTab }),
       fields: arrange(fields).map((field) => ({ id: field.id, form: field.inForm, list: field.inList, label: field.custom, place: field.place })),
       widths: Object.fromEntries(fields.map((field) => [field.id, field.width])),
+      sections: Object.fromEntries(fields.map((field) => [field.id, field.section])),
     }),
   );
 

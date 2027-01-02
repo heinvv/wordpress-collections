@@ -117,6 +117,36 @@ final class SetupFieldOrderTest extends RestTestCase {
 		$this->assertSame( '', ( new Settings() )->field_width( 'post', 'core:post_title' ) );
 	}
 
+	public function test_a_heading_from_setup_puts_fields_under_it(): void {
+		$this->save_post_setup(
+			array(),
+			array(
+				'meta:price'  => array( 'section' => 'Shop' ),
+				'meta:origin' => array( 'section' => '  <b>Where</b> from ' ),
+			)
+		);
+
+		$fields = array_column( $this->form(), null, 'id' );
+		$this->assertSame( 'Shop', $fields['meta:price']['section'] );
+		$this->assertSame( 'Where from', $fields['meta:origin']['section'] );
+	}
+
+	public function test_a_heading_in_code_still_wins_over_setup(): void {
+		wpcollections_customize_field( array( 'name' => 'price' ), array( 'section' => 'Money' ) );
+		$this->save_post_setup( array(), array( 'meta:price' => array( 'section' => 'Shop' ) ) );
+
+		$this->assertSame( 'Money', array_column( $this->form(), null, 'id' )['meta:price']['section'] );
+	}
+
+	public function test_the_setup_screen_sends_the_headings_apart_from_the_fields(): void {
+		$this->person( 'administrator' );
+		$sent = array( array( 'id' => 'meta:price', 'form' => true, 'place' => 'main' ) );
+		$this->call( 'PUT', '/admin/setup/post', array( 'enabled' => true, 'fields' => $sent, 'sections' => array( 'meta:price' => 'Shop' ) ) );
+
+		$this->assertSame( 'Shop', ( new Settings() )->field_section( 'post', 'meta:price' ) );
+		$this->assertNull( ( new Settings() )->field_section( 'post', 'meta:origin' ), 'A field Setup sent no heading for keeps the heading of its source.' );
+	}
+
 	public function test_a_width_in_code_still_wins_over_setup(): void {
 		wpcollections_customize_field( array( 'name' => 'price' ), array( 'width' => 'third' ) );
 		$this->save_post_setup( array(), array( 'meta:price' => array( 'width' => 'half' ) ) );
