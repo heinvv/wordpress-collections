@@ -84,6 +84,7 @@ export const MenuSearchDialog = ({ start, isOpen, onClose }: { start: StartData;
       <Autocomplete
         open={trimmed !== ''}
         disablePortal
+        forcePopupIcon={false}
         options={options}
         groupBy={(option) => option.group}
         getOptionLabel={(option) => option.label}

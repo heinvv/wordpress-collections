@@ -55,7 +55,7 @@ final class ListEntries {
 	public function find( string $words, int $most_in_one_collection ): array {
 		$found = array();
 		foreach ( $this->items->post_types() as $post_type ) {
-			$query = $this->query->run( $post_type, array(), array( 'search' => $words ) );
+			$query = $this->query->run( $post_type, array(), array( 'search' => $words, 'titlesOnly' => true ) );
 			$shown = 0;
 			foreach ( $query->posts as $post ) {
 				$item = $this->items->get( 'entry', (string) $post->ID );

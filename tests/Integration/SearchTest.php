@@ -50,6 +50,18 @@ final class SearchTest extends RestTestCase {
 		$this->assertCount( 5, $this->found( 'concert' ) );
 	}
 
+	public function test_it_looks_at_titles_only(): void {
+		$this->person( 'administrator' );
+		self::factory()->post->create(
+			array(
+				'post_title'   => 'Opening hours',
+				'post_content' => 'Harbour',
+			)
+		);
+
+		$this->assertSame( array(), $this->found( 'harbour' ) );
+	}
+
 	public function test_it_needs_two_letters(): void {
 		$this->person( 'administrator' );
 		$this->entry( 'A' );
