@@ -1,4 +1,5 @@
 import AddIcon from '@mui/icons-material/Add';
+import CheckIcon from '@mui/icons-material/Check';
 import RemoveIcon from '@mui/icons-material/Cancel';
 import DragIcon from '@mui/icons-material/DragIndicator';
 import EditIcon from '@mui/icons-material/EditOutlined';
@@ -16,6 +17,8 @@ import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Popover from '@mui/material/Popover';
+import Tab from '@mui/material/Tab';
+import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import { __, _n, sprintf } from '@wordpress/i18n';
 import { Fragment, useRef, useState, type DragEvent, type ReactNode } from 'react';
@@ -30,6 +33,7 @@ import {
   Column,
   ColumnName,
   Columns,
+  ColumnChoices,
   ColumnHead,
   Crumb,
   Details,
@@ -69,6 +73,8 @@ import {
   Slot,
   StripHint,
   StripName,
+  ViewPanel,
+  ViewTabs,
   Was,
 } from './FormEditor.styles';
 import { FieldSample } from './FieldSample';
@@ -143,7 +149,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const [handleHeld, setHandleHeld] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [details, setDetails] = useState<{ id: string; anchor: HTMLElement } | null>(null);
-  const [adding, setAdding] = useState<HTMLElement | null>(null);
+  const [view, setView] = useState<'form' | 'list'>('form');
   const [arranging, setArranging] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const [renamingHeading, setRenamingHeading] = useState<string | null>(null);
   const headingToRenameOnceTheMenuIsClosed = useRef<string | null>(null);
@@ -268,7 +274,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   };
 
   const listed = fields.filter((field) => field.listable && field.inList);
-  const addable = fields.filter((field) => field.listable && !field.inList);
+  const listable = fields.filter((field) => field.listable);
   const pillEntries = entries.slice(0, ENTRIES_AS_PILLS);
   const fieldsNotOnThisEntry = entry ? fields.filter((field) => isShown(field) && !onEntryForm(field)).map(nameInTheApp) : [];
   const hidden = fields.filter((field) => !isShown(field) && onEntryForm(field) && (field.place !== 'seo' || hasTabs));
@@ -331,16 +337,6 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
           )}
           {name !== field.label && renaming !== field.id && <Was>{sprintf(/* translators: %s: a field's own name */ __('was %s', 'collections-dashboard'), field.label)}</Was>}
           <CardActions>
-            {hasAside && field.listable && (
-              <ListToggle
-                type="button"
-                aria-pressed={field.inList}
-                aria-label={sprintf(/* translators: %s: a field. A toggle: whether the field is a column of the list. */ __('In list: %s', 'collections-dashboard'), name)}
-                onClick={() => update(field.id, { inList: !field.inList })}
-              >
-                {__('In list', 'collections-dashboard')}
-              </ListToggle>
-            )}
             {field.place === 'main' && (
               <IconButton
                 size="small"
@@ -526,117 +522,124 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
 
   return (
     <Editor>
-      {onEntry && entries.length > 0 && (
-        <EntryBar>
-          <EntryPills role="group" aria-label={__('See the form of', 'collections-dashboard')}>
-            <StripName>{__('See the form of', 'collections-dashboard')}</StripName>
-            <Button size="small" variant={entry ? 'outlined' : 'contained'} aria-pressed={!entry} onClick={() => onEntry(null)}>
-              {sprintf(/* translators: %s: a collection, such as Pages */ __('All %s', 'collections-dashboard'), collectionLabel.toLowerCase())}
-            </Button>
-            {pillEntries.map((option) => (
-              <Button key={option.id} size="small" variant={entry?.id === option.id ? 'contained' : 'outlined'} aria-pressed={entry?.id === option.id} onClick={() => onEntry(option)}>
-                {option.title}
-              </Button>
-            ))}
-            {entries.length > ENTRIES_AS_PILLS && (
-              <Autocomplete
-                size="small"
-                options={entries.slice(ENTRIES_AS_PILLS)}
-                value={entry && !pillEntries.some((option) => option.id === entry.id) ? entry : null}
-                onChange={(_event, next) => onEntry(next)}
-                getOptionLabel={(option) => option.title}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                renderInput={(params) => <TextField {...params} label={__('Form of another entry', 'collections-dashboard')} />}
-                sx={{ width: 240, maxWidth: '100%' }}
-              />
-            )}
-          </EntryPills>
-        </EntryBar>
-      )}
       {hasAside && (
-        <ListPreview aria-labelledby="wpc-list-preview">
-          <ListPreviewTop>
-            <StripName id="wpc-list-preview">{sprintf(/* translators: %s: a collection, such as Pages */ __('The list of %s', 'collections-dashboard'), collectionLabel)}</StripName>
-            <StripHint>{__('What people see first, before they open an entry', 'collections-dashboard')}</StripHint>
-            {addable.length > 0 && (
-              <Button size="small" variant="text" startIcon={<AddIcon />} onClick={(event) => setAdding(event.currentTarget)} aria-haspopup="menu">
-                {__('Add column', 'collections-dashboard')}
+        <ViewTabs>
+          <Tabs value={view} onChange={(_event, next: 'form' | 'list') => setView(next)} aria-label={sprintf(/* translators: %s: a collection, such as Pages */ __('Set up %s', 'collections-dashboard'), collectionLabel)}>
+            <Tab value="form" label={__('Form', 'collections-dashboard')} id="wpc-view-form" aria-controls="wpc-view-panel" />
+            <Tab value="list" label={__('List', 'collections-dashboard')} id="wpc-view-list" aria-controls="wpc-view-panel" />
+          </Tabs>
+        </ViewTabs>
+      )}
+      <ViewPanel role={hasAside ? 'tabpanel' : undefined} id="wpc-view-panel" aria-labelledby={hasAside ? `wpc-view-${view}` : undefined}>
+        {view === 'form' && onEntry && entries.length > 0 && (
+          <EntryBar>
+            <EntryPills role="group" aria-label={__('See the form of', 'collections-dashboard')}>
+              <StripName>{__('See the form of', 'collections-dashboard')}</StripName>
+              <Button size="small" variant={entry ? 'outlined' : 'contained'} aria-pressed={!entry} onClick={() => onEntry(null)}>
+                {sprintf(/* translators: %s: a collection, such as Pages */ __('All %s', 'collections-dashboard'), collectionLabel.toLowerCase())}
               </Button>
-            )}
-          </ListPreviewTop>
-          <PreviewFrame>
-            <PreviewTable aria-labelledby="wpc-list-preview">
-              <thead>
-                <tr>
-                  <th scope="col">{__('Name', 'collections-dashboard')}</th>
-                  {listed.map((field) => (
-                    <th scope="col" key={field.id}>
-                      <ColumnHead>
-                        {nameInTheApp(field)}
-                        <IconButton size="small" onClick={() => update(field.id, { inList: false })} aria-label={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameInTheApp(field))}>
-                          <RemoveIcon sx={{ fontSize: 14 }} />
-                        </IconButton>
-                      </ColumnHead>
-                    </th>
-                  ))}
-                  <th scope="col">{__('Last edited', 'collections-dashboard')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sample.map((row) => (
-                  <tr key={row.id}>
-                    <th scope="row">{row.title}</th>
+              {pillEntries.map((option) => (
+                <Button key={option.id} size="small" variant={entry?.id === option.id ? 'contained' : 'outlined'} aria-pressed={entry?.id === option.id} onClick={() => onEntry(option)}>
+                  {option.title}
+                </Button>
+              ))}
+              {entries.length > ENTRIES_AS_PILLS && (
+                <Autocomplete
+                  size="small"
+                  options={entries.slice(ENTRIES_AS_PILLS)}
+                  value={entry && !pillEntries.some((option) => option.id === entry.id) ? entry : null}
+                  onChange={(_event, next) => onEntry(next)}
+                  getOptionLabel={(option) => option.title}
+                  isOptionEqualToValue={(option, value) => option.id === value.id}
+                  renderInput={(params) => <TextField {...params} label={__('Form of another entry', 'collections-dashboard')} />}
+                  sx={{ width: 240, maxWidth: '100%' }}
+                />
+              )}
+            </EntryPills>
+          </EntryBar>
+        )}
+        {hasAside && view === 'list' && (
+          <ListPreview aria-labelledby="wpc-list-preview">
+            <ListPreviewTop>
+              <StripName id="wpc-list-preview">{sprintf(/* translators: %s: a collection, such as Pages */ __('The list of %s', 'collections-dashboard'), collectionLabel)}</StripName>
+              <StripHint>{sprintf(/* translators: %s: a collection, such as pages */ __('How the list of %s looks in Collections, before people open an entry.', 'collections-dashboard'), collectionLabel.toLowerCase())}</StripHint>
+            </ListPreviewTop>
+            <PreviewFrame>
+              <PreviewTable aria-labelledby="wpc-list-preview">
+                <thead>
+                  <tr>
+                    <th scope="col">{__('Name', 'collections-dashboard')}</th>
                     {listed.map((field) => (
-                      <td key={field.id}>{row.values[field.id] || <EmptyValue>—</EmptyValue>}</td>
+                      <th scope="col" key={field.id}>
+                        <ColumnHead>
+                          {nameInTheApp(field)}
+                          <IconButton size="small" onClick={() => update(field.id, { inList: false })} aria-label={sprintf(/* translators: %s: a field */ __('Take %s out of the list', 'collections-dashboard'), nameInTheApp(field))}>
+                            <RemoveIcon sx={{ fontSize: 14 }} />
+                          </IconButton>
+                        </ColumnHead>
+                      </th>
                     ))}
-                    <td>
-                      <EmptyValue>{row.edited}</EmptyValue>
-                    </td>
+                    <th scope="col">{__('Last edited', 'collections-dashboard')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </PreviewTable>
-          </PreviewFrame>
-          <StripHint>
-            {sample.length === 0
-              ? __('No entries yet. A column per field with In list on, in the order of the form. Name and Last edited are always there.', 'collections-dashboard')
-              : __('A column per field with In list on, in the order of the form. Name and Last edited are always there.', 'collections-dashboard')}
-          </StripHint>
-          <Menu anchorEl={adding} open={adding !== null} onClose={() => setAdding(null)}>
-            {addable.map((field) => (
-              <MenuItem key={field.id} onClick={() => (update(field.id, { inList: true }), setAdding(null))}>
-                {nameInTheApp(field)}
-              </MenuItem>
-            ))}
-          </Menu>
-        </ListPreview>
-      )}
-      {entry ? (
-        <>
-          <EntryFrame aria-label={sprintf(/* translators: %s: an entry, such as a page */ __('The form of %s', 'collections-dashboard'), entry.title)}>
-            <EntryFrameTop>
-              <Crumb>{collectionLabel}</Crumb>
-              <Crumb aria-hidden>›</Crumb>
-              <strong>{entry.title}</strong>
-              <span>{sprintf(/* translators: %s: an entry, such as a page */ __('As it shows in Collections when editing %s', 'collections-dashboard'), entry.title)}</span>
-            </EntryFrameTop>
-            {formColumns}
-          </EntryFrame>
-          <NotOnThisEntry>
-            {fieldsNotOnThisEntry.length > 0
-              ? sprintf(
-                  /* translators: 1: names of fields, 2: an entry, such as a page, 3: a collection, such as pages */
-                  __('Not on %2$s: %1$s. Pick All %3$s to arrange every field. The order and labels are the same for all.', 'collections-dashboard'),
-                  fieldsNotOnThisEntry.join(', '),
-                  entry.title,
-                  collectionLabel.toLowerCase(),
-                )
-              : sprintf(/* translators: %s: an entry, such as a page */ __('%s gets every field. The order and labels are the same for all.', 'collections-dashboard'), entry.title)}
-          </NotOnThisEntry>
-        </>
-      ) : (
-        formColumns
-      )}
+                </thead>
+                <tbody>
+                  {sample.map((row) => (
+                    <tr key={row.id}>
+                      <th scope="row">{row.title}</th>
+                      {listed.map((field) => (
+                        <td key={field.id}>{row.values[field.id] || <EmptyValue>—</EmptyValue>}</td>
+                      ))}
+                      <td>
+                        <EmptyValue>{row.edited}</EmptyValue>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </PreviewTable>
+            </PreviewFrame>
+            <ColumnChoices role="group" aria-labelledby="wpc-list-columns">
+              <StripName id="wpc-list-columns">{__('Columns', 'collections-dashboard')}</StripName>
+              {listable.map((field) => (
+                <ListToggle key={field.id} type="button" aria-pressed={field.inList} onClick={() => update(field.id, { inList: !field.inList })}>
+                  {nameInTheApp(field)}
+                  {field.inList && <CheckIcon aria-hidden sx={{ fontSize: 14 }} />}
+                </ListToggle>
+              ))}
+            </ColumnChoices>
+            <StripHint>
+              {sample.length === 0
+                ? __('No entries yet. The columns come in the order of the form. Name and Last edited are always there.', 'collections-dashboard')
+                : __('The columns come in the order of the form. Name and Last edited are always there.', 'collections-dashboard')}
+            </StripHint>
+          </ListPreview>
+        )}
+        {view === 'list' ? null : entry ? (
+          <>
+            <EntryFrame aria-label={sprintf(/* translators: %s: an entry, such as a page */ __('The form of %s', 'collections-dashboard'), entry.title)}>
+              <EntryFrameTop>
+                <Crumb>{collectionLabel}</Crumb>
+                <Crumb aria-hidden>›</Crumb>
+                <strong>{entry.title}</strong>
+                <span>{sprintf(/* translators: %s: an entry, such as a page */ __('As it shows in Collections when editing %s', 'collections-dashboard'), entry.title)}</span>
+              </EntryFrameTop>
+              {formColumns}
+            </EntryFrame>
+            <NotOnThisEntry>
+              {fieldsNotOnThisEntry.length > 0
+                ? sprintf(
+                    /* translators: 1: names of fields, 2: an entry, such as a page, 3: a collection, such as pages */
+                    __('Not on %2$s: %1$s. Pick All %3$s to arrange every field. The order and labels are the same for all.', 'collections-dashboard'),
+                    fieldsNotOnThisEntry.join(', '),
+                    entry.title,
+                    collectionLabel.toLowerCase(),
+                  )
+                : sprintf(/* translators: %s: an entry, such as a page */ __('%s gets every field. The order and labels are the same for all.', 'collections-dashboard'), entry.title)}
+            </NotOnThisEntry>
+          </>
+        ) : (
+          formColumns
+        )}
+      </ViewPanel>
       <Menu
         anchorEl={arranging?.anchor}
         open={Boolean(arranged)}

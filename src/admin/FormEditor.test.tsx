@@ -331,39 +331,54 @@ describe('FormEditor', () => {
     });
   });
 
-  describe('list columns', () => {
-    it('adds a field to the list and takes it out again', async () => {
+  describe('the list', () => {
+    const openList = async (user: { click: (element: Element) => Promise<void> }) => user.click(screen.getByRole('tab', { name: 'List' }));
+    const chip = (name: string) => within(screen.getByRole('group', { name: 'Columns' })).getByRole('button', { name });
+
+    it('puts the form and the list on two tabs', async () => {
       const { user } = renderWithApp(<Editor />);
-      await user.click(button('In list: Story'));
-      expect(button('In list: Story')).toHaveAttribute('aria-pressed', 'true');
-      await user.click(button('Take Price out of the list'));
-      expect(button('In list: Price')).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByRole('tab', { name: 'Form' })).toHaveAttribute('aria-selected', 'true');
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      await openList(user);
+      expect(screen.getByRole('tabpanel')).toContainElement(screen.getByRole('table', { name: 'The list of Pages' }));
+      expect(screen.queryByRole('list', { name: 'Form' })).not.toBeInTheDocument();
     });
 
-    it('adds a column from the menu', async () => {
+    it('turns a column on and off with its chip, and takes it out from its header', async () => {
       const { user } = renderWithApp(<Editor />);
-      await user.click(button('Add column'));
-      await user.click(screen.getByRole('menuitem', { name: 'Country of origin' }));
-      expect(button('In list: Country of origin')).toHaveAttribute('aria-pressed', 'true');
-      expect(button('Take Country of origin out of the list')).toBeInTheDocument();
+      await openList(user);
+      await user.click(chip('Story'));
+      expect(chip('Story')).toHaveAttribute('aria-pressed', 'true');
+      await user.click(screen.getByRole('button', { name: 'Take Price out of the list' }));
+      expect(chip('Price')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('offers a chip only for fields that can be a column', async () => {
+      const { user } = renderWithApp(<Editor />);
+      await openList(user);
+      const chips = within(screen.getByRole('group', { name: 'Columns' })).getAllByRole('button').map((button) => button.textContent);
+      expect(chips).not.toContain('Title');
+      expect(chips).not.toContain('Featured image');
     });
 
     it('shows the list as it shows in Collections, with sample rows', async () => {
       const { user } = renderWithApp(<Editor />);
+      await openList(user);
       const list = within(screen.getByRole('table', { name: 'The list of Pages' }));
       expect(list.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Name', 'Price', 'Last edited']);
       expect(list.getByRole('rowheader', { name: 'Home' }).closest('tr')).toHaveTextContent('Home122 days ago');
       expect(list.getByRole('rowheader', { name: 'About us' }).closest('tr')).toHaveTextContent('About us—1 hour ago');
 
-      await user.click(button('In list: Country of origin'));
+      await user.click(chip('Country of origin'));
 
       expect(list.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(['Name', 'Price', 'Country of origin', 'Last edited']);
       expect(list.getByRole('rowheader', { name: 'Home' }).closest('tr')).toHaveTextContent('Kenya');
     });
 
-    it('offers no column to add when all are in the list', () => {
-      renderWithApp(<Editor start={[makeSetupField('acf:price', 'Price', { inList: true })]} />);
-      expect(screen.queryByRole('button', { name: 'Add column' })).not.toBeInTheDocument();
+    it('has no list tab for a collection without a list', () => {
+      renderWithApp(<Editor hasAside={false} />);
+      expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+      expect(screen.getByRole('list', { name: 'Form' })).toBeInTheDocument();
     });
   });
 
