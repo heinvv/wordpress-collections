@@ -1,6 +1,6 @@
 import Typography from '@mui/material/Typography';
 import { __ } from '@wordpress/i18n';
-import { defaultThemeSettings, resolveTheme, solid, type ThemeSettings } from '../../design/themes';
+import { defaultThemeSettings, presets, resolveTheme, solid, type Preset as Template, type ThemeSettings } from '../../design/themes';
 import type { Preset } from '../adminApi';
 import { Swatch, SwatchMode, TemplateCard, TemplateGrid, TemplateName } from '../AppearanceScreen.styles';
 
@@ -34,7 +34,14 @@ export const presetTheme = (preset: Preset, current: ThemeSettings): ThemeSettin
   style: preset.style,
   headings: preset.headings,
   textSize: current.textSize,
-  sidebar: current.sidebar,
+  layout: current.layout,
+  phoneMenu: current.phoneMenu,
+  menuIcons: current.menuIcons,
+  menuGroups: current.menuGroups,
+  sidebarWidth: current.sidebarWidth,
+  header: current.header,
+  sidebarColors: current.sidebarColors,
+  ...(presets[preset.name] as Template).sets,
 });
 
 export const TemplateGallery = ({ presets, theme, onChoose }: { presets: Preset[]; theme: ThemeSettings; onChoose: (theme: ThemeSettings) => void }) => (

@@ -32,12 +32,12 @@ $check( 'a list reads back as rows', array( array( 'value' => 'green' ), array( 
 $values->write( $fields['related_ids'], $post_id, array( $post_id ) );
 $check( 'a relationship is stored as an array of ids', array( $post_id ) === get_post_meta( $post_id, 'related_ids', true ) );
 
-$data_manager = get_user_by( 'login', 'data_manager' );
-$editor       = get_users( array( 'role' => 'editor', 'number' => 1 ) )[0] ?? null;
-$previous     = get_current_user_id();
-wp_set_current_user( $data_manager->ID );
-$check( "a data manager is held to the key's own auth_callback", '' !== CollectionsDashboard\Sources\MetaSource::read_only_reason( $fields['_editor_note'], $post_id, 'post' ) );
-$check( 'a data manager may change a key without its own auth_callback', '' === CollectionsDashboard\Sources\MetaSource::read_only_reason( $fields['subtitle'], $post_id, 'post' ) );
+$administrator = get_user_by( 'login', 'admin' );
+$editor        = get_users( array( 'role' => 'editor', 'number' => 1 ) )[0] ?? null;
+$previous      = get_current_user_id();
+wp_set_current_user( $administrator->ID );
+$check( "an administrator is held to the key's own auth_callback", '' !== CollectionsDashboard\Sources\MetaSource::read_only_reason( $fields['_editor_note'], $post_id, 'post' ) );
+$check( 'an administrator may change a key without its own auth_callback', '' === CollectionsDashboard\Sources\MetaSource::read_only_reason( $fields['subtitle'], $post_id, 'post' ) );
 if ( $editor ) {
 	wp_set_current_user( $editor->ID );
 	$check( 'an editor is asked through edit_post_meta', '' === CollectionsDashboard\Sources\MetaSource::read_only_reason( $fields['_editor_note'], $post_id, 'post' ) );

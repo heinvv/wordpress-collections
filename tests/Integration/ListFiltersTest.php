@@ -55,7 +55,7 @@ final class ListFiltersTest extends RestTestCase {
 				update_post_meta( $this->posts[ $title ], $key, $value );
 			}
 		}
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	public function tear_down(): void {

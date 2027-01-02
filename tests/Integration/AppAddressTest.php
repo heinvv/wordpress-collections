@@ -4,7 +4,6 @@ namespace CollectionsDashboard\Tests\Integration;
 
 use CollectionsDashboard\Appearance;
 use CollectionsDashboard\AppearanceAdmin;
-use CollectionsDashboard\Role;
 use CollectionsDashboard\Screen;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\Tests\Integration\Support\FollowsThePage;
@@ -88,7 +87,7 @@ final class AppAddressTest extends RestTestCase {
 	}
 
 	public function test_a_data_manager_gets_the_app(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$this->visit( '/data/content/post' );
 		$this->stop_at( 'wp_print_footer_scripts' );
 
@@ -162,7 +161,7 @@ final class AppAddressTest extends RestTestCase {
 	}
 
 	public function test_someone_signed_in_already_skips_the_sign_in_page(): void {
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 		$this->visit( '/data/sign-in' );
 		$_GET['redirect_to'] = home_url( '/data/content/page' );
 

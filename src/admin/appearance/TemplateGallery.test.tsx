@@ -21,6 +21,13 @@ describe('presetTheme', () => {
       textSize: 18,
     });
   });
+
+  it('keeps the menu settings, unless the template sets them', () => {
+    const current: ThemeSettings = { ...defaultThemeSettings, layout: 'top-bar', header: 'tinted', sidebarColors: 'own' };
+    expect(presetTheme(paper, current)).toMatchObject({ layout: 'top-bar', header: 'tinted', sidebarColors: 'own' });
+    const ledger = makePreset({ name: 'ledger', label: 'Ledger', corners: 'square', density: 'compact', font: 'system' });
+    expect(presetTheme(ledger, current)).toMatchObject({ layout: 'icon-rail', header: 'tinted', sidebarColors: 'page', menuGroups: 'collapsible', density: 'compact' });
+  });
 });
 
 describe('TemplateGallery', () => {

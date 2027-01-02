@@ -4,43 +4,13 @@ import type { ThemeSettings } from '../design/themes';
 import type { SignInSettings } from '../sign-in/signInConfig';
 
 interface AdminConfig {
-  screen?: 'permissions' | 'setup' | 'appearance' | 'sign-in' | 'guide';
+  screen?: 'permissions' | 'setup' | 'appearance' | 'sign-in';
   adminUrl?: string;
   appUrl?: string;
-  urls?: { permissions: string; setup: string; appearance: string; signIn: string; users: string; guide?: string };
-  guide?: GuideProgress;
-}
-
-export interface GuideProgress {
-  step: number;
-  finished: boolean;
+  urls?: { permissions: string; setup: string; appearance: string; signIn: string; users: string };
 }
 
 export type WhereRoleWorks = 'collections' | 'both' | 'none';
-
-export interface GuideRole {
-  name: string;
-  label: string;
-  people: number;
-  worksIn: WhereRoleWorks;
-  byDefault: WhereRoleWorks;
-}
-
-export interface GuideCollection {
-  name: string;
-  label: string;
-  enabled: boolean;
-  entries: number | null;
-}
-
-export interface GuideState extends GuideProgress {
-  roles: GuideRole[];
-  dataManager: { label: string; people: number } | null;
-  collections: GuideCollection[];
-  path: string;
-  home: string;
-  canChangeRoles: boolean;
-}
 
 export const adminConfig = window.collectionsDashboard as typeof window.collectionsDashboard & AdminConfig;
 
@@ -110,6 +80,9 @@ export interface SampleRow {
 export interface SetupCollection extends SetupItem {
   seo: boolean | null;
   seoPlugin: string | null;
+  icon?: string | null;
+  wordpressIcon?: string | null;
+  iconChoices?: string[];
   fields: SetupField[];
   entries: { id: number; title: string }[];
   sample?: SampleRow[];
@@ -121,51 +94,14 @@ export interface AdminRole {
   people: number;
   access: boolean;
   dashboard: 'open' | 'closed';
-  fixed: boolean;
-  custom: boolean;
   byDefault?: WhereRoleWorks;
-  granted: string[];
-  everything: boolean;
-}
-
-export interface PermissionGroup {
-  label: string;
-  capabilities: { name: string; label: string }[];
-}
-
-export interface Person {
-  id: number;
-  name: string;
-  email: string;
-  editUrl: string;
-}
-
-export interface Candidate {
-  id: number;
-  name: string;
-  login: string;
 }
 
 export interface PermissionsOverview {
   url: string;
   address: string;
   roles: AdminRole[];
-  people: Person[];
-  candidates: Candidate[];
   canChangeRoles: boolean;
-  canCreateUsers: boolean;
-  guideUrl?: string;
-  permissions: PermissionGroup[];
-}
-
-export interface RoleDetail {
-  name: string;
-  label: string;
-  custom: boolean;
-  people: number;
-  isDataManager: boolean;
-  everything: boolean;
-  groups: { label: string; capabilities: { name: string; label: string; granted: boolean }[] }[];
 }
 
 export interface Preset {
@@ -239,9 +175,7 @@ export const useSetupEntrySearch = (name: string, search: string) =>
 
 export const usePermissions = () => useQuery({ queryKey: ['admin', 'permissions'], queryFn: () => request<PermissionsOverview>('GET', '/admin/permissions') });
 
-export const useGuide = () => useQuery({ queryKey: ['admin', 'guide'], queryFn: () => request<GuideState>('GET', '/admin/guide') });
 
-export const useRole = (name: string) => useQuery({ queryKey: ['admin', 'role', name], queryFn: () => request<RoleDetail>('GET', `/admin/roles/${name}`) });
 
 export const useAppearance = () => useQuery({ queryKey: ['admin', 'appearance'], queryFn: () => request<AppearanceState>('GET', '/admin/appearance') });
 

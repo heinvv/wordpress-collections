@@ -2,8 +2,6 @@
 
 namespace CollectionsDashboard\Tests\Integration;
 
-use CollectionsDashboard\Role;
-
 final class PickerChoicesTest extends RestTestCase {
 
 	private const GROUP = 'group_pickers';
@@ -33,7 +31,7 @@ final class PickerChoicesTest extends RestTestCase {
 			)
 		);
 		update_option( 'wpcollections_settings', array( 'collections' => array(), 'test' => $this->name() ) );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 	}
 
 	public function tear_down(): void {

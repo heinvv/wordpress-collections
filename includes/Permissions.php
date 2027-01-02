@@ -9,8 +9,7 @@ final class Permissions {
 	public function __construct( private FieldDetector $detector ) {}
 
 	public static function has_full_access(): bool {
-		$is_data_manager = in_array( Role::NAME, (array) wp_get_current_user()->roles, true );
-		return current_user_can( Role::ADMINISTER ) || ( $is_data_manager && Role::data_manager_may_do_everything() );
+		return current_user_can( Role::ADMINISTER );
 	}
 
 	public function can( string $action, string $kind, string $id ): bool {

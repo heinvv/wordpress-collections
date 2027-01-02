@@ -121,7 +121,7 @@ final class EntryPermissionsTest extends RestTestCase {
 
 	public function test_a_data_manager_still_changes_every_entry(): void {
 		$theirs = $this->entry( $this->someone_else );
-		$this->person( Role::NAME );
+		$this->person( 'editor' );
 
 		$detail = $this->call( 'GET', '/items/entry/' . $theirs )->get_data();
 
