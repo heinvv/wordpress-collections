@@ -177,13 +177,16 @@ export const Renames: Story = {
 };
 
 export const ListColumns: Story = {
+  parameters: { docs: { description: { story: 'The list has a tab of its own: the columns as they show in Collections, and a chip per field to turn its column on and off.' } } },
   play: async ({ canvas }) => {
-    await userEvent.click(canvas.getByRole('button', { name: 'In list: Story' }));
-    await expect(canvas.getByRole('button', { name: 'In list: Story' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(canvas.getByRole('tab', { name: 'List' }));
+    const chips = within(canvas.getByRole('group', { name: 'Columns' }));
+    await userEvent.click(chips.getByRole('button', { name: 'Story' }));
+    await expect(chips.getByRole('button', { name: 'Story' })).toHaveAttribute('aria-pressed', 'true');
     const columnOfStoryInTheListPreview = canvas.getByRole('button', { name: 'Take Story out of the list' });
     await expect(columnOfStoryInTheListPreview).toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Take Price out of the list' }));
-    await expect(canvas.getByRole('button', { name: 'In list: Price' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(chips.getByRole('button', { name: 'Price' })).toHaveAttribute('aria-pressed', 'false');
   },
 };
 
