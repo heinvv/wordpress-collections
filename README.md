@@ -24,7 +24,7 @@ What the plugin stands for, and how it should look and sound: [docs/IDENTITY.md]
 | `includes/RestController.php`, `includes/Http/` | `collections-dashboard/v1`, the only door to the data, one class per area |
 | `includes/WooCommerce.php` | Prices, stock and SKUs of products, through WooCommerce's own product API |
 | `includes/FieldCustomizer.php`, `includes/Slots.php` | What sites and agencies change: field labels, widths and controls; content in the sidebar, header and footer |
-| `includes/Abilities.php`, `AppearanceAbilities.php` | The same work as WordPress abilities, for AI assistants and automations, and the appearance for administrators |
+| `includes/Abilities.php` | The same work as WordPress abilities, for AI assistants and automations |
 | `includes/AdminMenu.php`, `AdminScreen.php`, `SetupAdmin.php`, `AppearanceAdmin.php`, `SetupGuide.php`, `Settings.php` | The Collections menu in wp-admin, its settings screens, the setup guide and the stored settings |
 | `includes/Appearance.php`, `SlotContent.php` | The stored look, the sign-in page's settings and the content of the places in the app |
 | `src/` | React, TypeScript and MUI; styles in `.styles.ts` files. `src/admin/` holds the settings screens in wp-admin (Setup, Appearance, Sign-in page, Permissions and the setup guide), with the app's theme and parts |
