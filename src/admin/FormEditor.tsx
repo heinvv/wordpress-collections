@@ -587,59 +587,59 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
       )}
       {view === 'form' && (
         <FormPanel role={hasAside ? 'tabpanel' : undefined} id="wpc-view-form-panel" aria-labelledby={hasAside ? 'wpc-view-form' : undefined}>
-        {onEntry && entries.length > 0 && (
-          <EntryBar>
-            <EntryPills role="group" aria-label={__('See the form of', 'collections-dashboard')}>
-              <StripName>{__('See the form of', 'collections-dashboard')}</StripName>
-              <Button size="small" variant={entry ? 'outlined' : 'contained'} aria-pressed={!entry} onClick={() => onEntry(null)}>
-                {sprintf(/* translators: %s: a collection, such as Pages */ __('All %s', 'collections-dashboard'), collectionLabel.toLowerCase())}
-              </Button>
-              {pillEntries.map((option) => (
-                <Button key={option.id} size="small" variant={entry?.id === option.id ? 'contained' : 'outlined'} aria-pressed={entry?.id === option.id} onClick={() => onEntry(option)}>
-                  {option.title}
+          {onEntry && entries.length > 0 && (
+            <EntryBar>
+              <EntryPills role="group" aria-label={__('See the form of', 'collections-dashboard')}>
+                <StripName>{__('See the form of', 'collections-dashboard')}</StripName>
+                <Button size="small" variant={entry ? 'outlined' : 'contained'} aria-pressed={!entry} onClick={() => onEntry(null)}>
+                  {sprintf(/* translators: %s: a collection, such as Pages */ __('All %s', 'collections-dashboard'), collectionLabel.toLowerCase())}
                 </Button>
-              ))}
-              {entries.length > ENTRIES_AS_PILLS && (
-                <Autocomplete
-                  size="small"
-                  options={entries.slice(ENTRIES_AS_PILLS)}
-                  value={entry && !pillEntries.some((option) => option.id === entry.id) ? entry : null}
-                  onChange={(_event, next) => onEntry(next)}
-                  getOptionLabel={(option) => option.title}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  renderInput={(params) => <TextField {...params} label={__('Form of another entry', 'collections-dashboard')} />}
-                  sx={{ width: 240, maxWidth: '100%' }}
-                />
-              )}
-            </EntryPills>
-          </EntryBar>
-        )}
-        {entry ? (
-          <>
-            <EntryFrame aria-label={sprintf(/* translators: %s: an entry, such as a page */ __('The form of %s', 'collections-dashboard'), entry.title)}>
-              <EntryFrameTop>
-                <Crumb>{collectionLabel}</Crumb>
-                <Crumb aria-hidden>›</Crumb>
-                <strong>{entry.title}</strong>
-                <span>{sprintf(/* translators: %s: an entry, such as a page */ __('As it shows in Collections when editing %s', 'collections-dashboard'), entry.title)}</span>
-              </EntryFrameTop>
-              {formColumns}
-            </EntryFrame>
-            <NotOnThisEntry>
-              {fieldsNotOnThisEntry.length > 0
-                ? sprintf(
-                    /* translators: 1: names of fields, 2: an entry, such as a page, 3: a collection, such as pages */
-                    __('Not on %2$s: %1$s. Pick All %3$s to arrange every field. The order and labels are the same for all.', 'collections-dashboard'),
-                    fieldsNotOnThisEntry.join(', '),
-                    entry.title,
-                    collectionLabel.toLowerCase(),
-                  )
-                : sprintf(/* translators: %s: an entry, such as a page */ __('%s gets every field. The order and labels are the same for all.', 'collections-dashboard'), entry.title)}
-            </NotOnThisEntry>
-          </>
-        ) : (
-          formColumns
-        )}
+                {pillEntries.map((option) => (
+                  <Button key={option.id} size="small" variant={entry?.id === option.id ? 'contained' : 'outlined'} aria-pressed={entry?.id === option.id} onClick={() => onEntry(option)}>
+                    {option.title}
+                  </Button>
+                ))}
+                {entries.length > ENTRIES_AS_PILLS && (
+                  <Autocomplete
+                    size="small"
+                    options={entries.slice(ENTRIES_AS_PILLS)}
+                    value={entry && !pillEntries.some((option) => option.id === entry.id) ? entry : null}
+                    onChange={(_event, next) => onEntry(next)}
+                    getOptionLabel={(option) => option.title}
+                    isOptionEqualToValue={(option, value) => option.id === value.id}
+                    renderInput={(params) => <TextField {...params} label={__('Form of another entry', 'collections-dashboard')} />}
+                    sx={{ width: 240, maxWidth: '100%' }}
+                  />
+                )}
+              </EntryPills>
+            </EntryBar>
+          )}
+          {entry ? (
+            <>
+              <EntryFrame aria-label={sprintf(/* translators: %s: an entry, such as a page */ __('The form of %s', 'collections-dashboard'), entry.title)}>
+                <EntryFrameTop>
+                  <Crumb>{collectionLabel}</Crumb>
+                  <Crumb aria-hidden>›</Crumb>
+                  <strong>{entry.title}</strong>
+                  <span>{sprintf(/* translators: %s: an entry, such as a page */ __('As it shows in Collections when editing %s', 'collections-dashboard'), entry.title)}</span>
+                </EntryFrameTop>
+                {formColumns}
+              </EntryFrame>
+              <NotOnThisEntry>
+                {fieldsNotOnThisEntry.length > 0
+                  ? sprintf(
+                      /* translators: 1: names of fields, 2: an entry, such as a page, 3: a collection, such as pages */
+                      __('Not on %2$s: %1$s. Pick All %3$s to arrange every field. The order and labels are the same for all.', 'collections-dashboard'),
+                      fieldsNotOnThisEntry.join(', '),
+                      entry.title,
+                      collectionLabel.toLowerCase(),
+                    )
+                  : sprintf(/* translators: %s: an entry, such as a page */ __('%s gets every field. The order and labels are the same for all.', 'collections-dashboard'), entry.title)}
+              </NotOnThisEntry>
+            </>
+          ) : (
+            formColumns
+          )}
         </FormPanel>
       )}
       <Menu
