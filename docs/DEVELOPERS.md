@@ -201,7 +201,7 @@ add_filter( 'wpcollections_read_only_reason', function ( string $reason, array $
 
 ### Registered post meta
 
-Keys registered with `register_post_meta()` show with their label, description, default and REST schema `enum`. A key that is not `single`, of strings or numbers, is a list of values. Whoever may change a key is decided as in WordPress: `edit_post_meta`, which runs the key's `auth_callback`. Data managers cannot edit posts in WordPress, so for them only an `auth_callback` of your own is asked.
+Keys registered with `register_post_meta()` show with their label, description, default and REST schema `enum`. A key that is not `single`, of strings or numbers, is a list of values. Whoever may change a key is decided as in WordPress: `edit_post_meta`, which runs the key's `auth_callback`. For administrators, and for a new entry that has no ID yet, only an `auth_callback` of your own is asked.
 
 An array of integers can hold anything, so it stays read-only until you say which entries the ids point to:
 
