@@ -167,6 +167,7 @@ final class SetupRoutes extends AdminRoutes {
 
 	public function save_setup_collection( WP_REST_Request $request ): array|WP_Error {
 		$fields = array();
+		$widths = (array) ( $request['widths'] ?? array() );
 		foreach ( (array) ( $request['fields'] ?? array() ) as $field ) {
 			if ( is_array( $field ) && is_string( $field['id'] ?? null ) ) {
 				$fields[ $field['id'] ] = array(
@@ -174,7 +175,7 @@ final class SetupRoutes extends AdminRoutes {
 					'list'  => ! empty( $field['list'] ),
 					'label' => (string) ( $field['label'] ?? '' ),
 					'place' => (string) ( $field['place'] ?? '' ),
-					'width' => (string) ( $field['width'] ?? '' ),
+					'width' => (string) ( $widths[ $field['id'] ] ?? '' ),
 				);
 			}
 		}

@@ -129,11 +129,12 @@ describe('SetupScreen', () => {
           enabled: false,
           seo: true,
           fields: [
-            { id: 'core:post_title', form: true, list: false, label: '', place: 'main', width: '' },
-            { id: 'acf:venue', form: false, list: true, label: '', place: 'main', width: '' },
-            { id: 'acf:poster', form: true, list: false, label: '', place: 'aside', width: '' },
-            { id: 'yoast:title', form: true, list: false, label: '', place: 'seo', width: '' },
+            { id: 'core:post_title', form: true, list: false, label: '', place: 'main' },
+            { id: 'acf:venue', form: false, list: true, label: '', place: 'main' },
+            { id: 'acf:poster', form: true, list: false, label: '', place: 'aside' },
+            { id: 'yoast:title', form: true, list: false, label: '', place: 'seo' },
           ],
+          widths: { 'core:post_title': '', 'acf:venue': '', 'acf:poster': '', 'yoast:title': '' },
         },
       ]);
       expect(saveButton()).toBeDisabled();

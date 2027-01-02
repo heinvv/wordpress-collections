@@ -105,6 +105,18 @@ final class SetupFieldOrderTest extends RestTestCase {
 		$this->assertArrayNotHasKey( 'width', $fields['meta:origin'], 'A width Setup does not offer is not saved.' );
 	}
 
+	public function test_the_setup_screen_sends_the_widths_apart_from_the_fields(): void {
+		$this->person( 'administrator' );
+		$sent = array(
+			array( 'id' => 'core:post_title', 'form' => true, 'place' => 'main' ),
+			array( 'id' => 'meta:price', 'form' => true, 'place' => 'main' ),
+		);
+		$this->call( 'PUT', '/admin/setup/post', array( 'enabled' => true, 'fields' => $sent, 'widths' => array( 'meta:price' => 'half' ) ) );
+
+		$this->assertSame( 'half', ( new Settings() )->field_width( 'post', 'meta:price' ) );
+		$this->assertSame( '', ( new Settings() )->field_width( 'post', 'core:post_title' ) );
+	}
+
 	public function test_a_width_in_code_still_wins_over_setup(): void {
 		wpcollections_customize_field( array( 'name' => 'price' ), array( 'width' => 'third' ) );
 		$this->save_post_setup( array(), array( 'meta:price' => array( 'width' => 'half' ) ) );
