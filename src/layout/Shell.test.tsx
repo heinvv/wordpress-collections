@@ -37,6 +37,19 @@ describe('Shell', () => {
     expect(screen.getAllByRole('navigation', { name: 'Content' }).length).toBeGreaterThan(0);
   });
 
+  it('marks the frame with the shape of the sidebar, for the floating card and for custom CSS', async () => {
+    window.collectionsDashboardTheme = { sidebarShape: 'floating' };
+    api.answer('GET /start', 200, makeStart());
+    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
+    const { container } = renderWithApp(
+      <AppThemeProvider>
+        <RouterProvider router={router} />
+      </AppThemeProvider>,
+    );
+    await screen.findByText('Page of Harbour Festival');
+    expect(container.querySelector('[data-sidebar-shape="floating"] > [data-area="sidebar"]')).not.toBeNull();
+  });
+
   it('marks its areas, menu groups and menu items with stable attributes for CSS', async () => {
     api.answer('GET /start', 200, makeStart({ canAdminister: true, singles: [{ name: 'contact', label: 'Contact details', enabled: true }] }));
     const { container } = renderShell();
@@ -124,19 +137,6 @@ describe('Shell', () => {
     await user.click(administrator);
     expect(within(sidebar).getByRole('link', { name: 'Setup' })).toBeInTheDocument();
     window.localStorage.removeItem('collections-dashboard-closed-groups');
-  });
-
-  it('marks the frame with the shape of the sidebar, for the floating card and for custom CSS', async () => {
-    window.collectionsDashboardTheme = { sidebarShape: 'floating' };
-    api.answer('GET /start', 200, makeStart());
-    const router = createMemoryRouter([{ path: '/', element: <Shell />, children: [{ path: '*', element: <PageShowingSite /> }] }], { initialEntries: ['/content/event'] });
-    const { container } = renderWithApp(
-      <AppThemeProvider>
-        <RouterProvider router={router} />
-      </AppThemeProvider>,
-    );
-    await screen.findByText('Page of Harbour Festival');
-    expect(container.querySelector('[data-sidebar-shape="floating"] > [data-area="sidebar"]')).not.toBeNull();
   });
 
   it('gives the menu its own colours, width and the header style when they are chosen', async () => {
