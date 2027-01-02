@@ -4,8 +4,9 @@ namespace CollectionsDashboard;
 
 final class FieldCustomizer {
 
-	public const WIDTHS     = array( 'auto', 'full', 'half', 'third' );
-	public const PLACEMENTS = array( 'main', 'aside' );
+	public const WIDTHS              = array( 'auto', 'full', 'half', 'third' );
+	public const WIDTHS_SETUP_OFFERS = array( 'full', 'half', 'third' );
+	public const PLACEMENTS          = array( 'main', 'aside' );
 
 	private const MATCH_KEYS = array( 'collection', 'id', 'name', 'type', 'source' );
 

@@ -3,6 +3,7 @@ import type { Place, SetupField } from './adminApi';
 import { dropField, moveField, positionOf } from './fieldOrder';
 
 const field = (id: string, place: Place = 'main'): SetupField => ({
+  width: '',
   id,
   label: id,
   custom: '',

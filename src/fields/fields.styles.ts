@@ -20,6 +20,7 @@ export const FormGrid = styled('div')(({ theme }) => ({
   '& > div > *': { gridColumn: 'span 2' },
   '& > div > [data-width="half"]': { gridColumn: 'span 3' },
   '& > div > [data-width="full"]': { gridColumn: '1 / -1' },
+  '& > div > :is([data-width="third"], [data-width="small"]) + [data-width="half"], & > div > [data-width="half"] + :is([data-width="third"], [data-width="small"])': { gridColumnStart: 1 },
   '@container (max-width: 640px)': { '& > div > [data-width="small"], & > div > [data-width="third"]': { gridColumn: 'span 3' } },
   '@container (max-width: 420px)': { '& > div > *': { gridColumn: '1 / -1' } },
 }));

@@ -4,6 +4,7 @@ namespace CollectionsDashboard\Http;
 
 use WP_Error;
 use WP_REST_Request;
+use CollectionsDashboard\FieldCustomizer;
 use CollectionsDashboard\FieldDetector;
 use CollectionsDashboard\Settings;
 use CollectionsDashboard\CollectionIcons;
@@ -86,6 +87,7 @@ final class SetupRoutes extends AdminRoutes {
 				'inForm'   => $field['inForm'],
 				'inList'   => $field['inList'],
 				'listable' => $field['listable'],
+				'width'    => in_array( $field['width'] ?? '', FieldCustomizer::WIDTHS_SETUP_OFFERS, true ) ? $field['width'] : '',
 				'place'    => isset( $field['tab'] ) ? (string) $field['tab'] : ( FieldDetector::is_aside( $field ) ? 'aside' : 'main' ),
 				'fixed'    => 'core:post_title' === $field['id'],
 				'group'    => (string) ( $field['group'] ?? '' ),
@@ -169,6 +171,7 @@ final class SetupRoutes extends AdminRoutes {
 
 	public function save_setup_collection( WP_REST_Request $request ): array|WP_Error {
 		$fields = array();
+		$widths = (array) ( $request['widths'] ?? array() );
 		foreach ( (array) ( $request['fields'] ?? array() ) as $field ) {
 			if ( is_array( $field ) && is_string( $field['id'] ?? null ) ) {
 				$fields[ $field['id'] ] = array(
@@ -176,6 +179,7 @@ final class SetupRoutes extends AdminRoutes {
 					'list'  => ! empty( $field['list'] ),
 					'label' => (string) ( $field['label'] ?? '' ),
 					'place' => (string) ( $field['place'] ?? '' ),
+					'width' => (string) ( $widths[ $field['id'] ] ?? '' ),
 				);
 			}
 		}

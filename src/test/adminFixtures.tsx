@@ -34,6 +34,7 @@ export const withAdminConfig = (screen: NonNullable<typeof adminConfig.screen>) 
 export const renderAdmin = (ui: ReactElement) => renderWithApp(<MessageProvider>{ui}</MessageProvider>);
 
 export const makeSetupField = (id: string, label: string, changes: Partial<SetupField> = {}): SetupField => ({
+  width: '',
   id,
   label,
   custom: '',

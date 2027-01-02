@@ -86,6 +86,7 @@ final class SetupAdmin {
 				'list'  => ! empty( $sent_field['list'] ),
 				'label' => $custom_label,
 				'place' => sanitize_key( (string) ( $sent_field['place'] ?? '' ) ),
+				'width' => sanitize_key( (string) ( $sent_field['width'] ?? '' ) ),
 			);
 		}
 		$seo = isset( $sent['seo'] ) && $this->offers_seo_tab( $name ) ? (bool) $sent['seo'] : null;

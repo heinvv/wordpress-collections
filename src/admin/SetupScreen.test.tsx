@@ -134,6 +134,7 @@ describe('SetupScreen', () => {
             { id: 'acf:poster', form: true, list: false, label: '', place: 'aside' },
             { id: 'yoast:title', form: true, list: false, label: '', place: 'seo' },
           ],
+          widths: { 'core:post_title': '', 'acf:venue': '', 'acf:poster': '', 'yoast:title': '' },
         },
       ]);
       expect(saveButton()).toBeDisabled();

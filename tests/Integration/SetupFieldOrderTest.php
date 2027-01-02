@@ -90,6 +90,39 @@ final class SetupFieldOrderTest extends RestTestCase {
 		$this->assertSame( '', ( new Settings() )->field_label( 'post', 'meta:origin' ), 'A label that is the field’s own name is not saved.' );
 	}
 
+	public function test_a_width_from_setup_sets_how_much_of_a_row_a_field_takes(): void {
+		$this->save_post_setup(
+			array(),
+			array(
+				'meta:price'  => array( 'width' => 'half' ),
+				'meta:origin' => array( 'width' => 'wide' ),
+			)
+		);
+
+		$fields = array_column( $this->form(), null, 'id' );
+		$this->assertSame( 'half', $fields['meta:price']['width'] );
+		$this->assertArrayNotHasKey( 'width', $fields['meta:origin'], 'A width Setup does not offer is not saved.' );
+	}
+
+	public function test_the_setup_screen_sends_the_widths_apart_from_the_fields(): void {
+		$this->person( 'administrator' );
+		$sent = array(
+			array( 'id' => 'core:post_title', 'form' => true, 'place' => 'main' ),
+			array( 'id' => 'meta:price', 'form' => true, 'place' => 'main' ),
+		);
+		$this->call( 'PUT', '/admin/setup/post', array( 'enabled' => true, 'fields' => $sent, 'widths' => array( 'meta:price' => 'half' ) ) );
+
+		$this->assertSame( 'half', ( new Settings() )->field_width( 'post', 'meta:price' ) );
+		$this->assertSame( '', ( new Settings() )->field_width( 'post', 'core:post_title' ) );
+	}
+
+	public function test_a_width_in_code_still_wins_over_setup(): void {
+		wpcollections_customize_field( array( 'name' => 'price' ), array( 'width' => 'third' ) );
+		$this->save_post_setup( array(), array( 'meta:price' => array( 'width' => 'half' ) ) );
+
+		$this->assertSame( 'third', array_column( $this->form(), null, 'id' )['meta:price']['width'] );
+	}
+
 	public function test_fields_move_between_the_form_and_the_side_column(): void {
 		$this->save_post_setup(
 			array(),

@@ -3,6 +3,7 @@ import RemoveIcon from '@mui/icons-material/Cancel';
 import DragIcon from '@mui/icons-material/DragIndicator';
 import EditIcon from '@mui/icons-material/EditOutlined';
 import InfoIcon from '@mui/icons-material/InfoOutlined';
+import WidthIcon from '@mui/icons-material/ViewColumnOutlined';
 import DownIcon from '@mui/icons-material/KeyboardArrowDown';
 import UpIcon from '@mui/icons-material/KeyboardArrowUp';
 import ShownIcon from '@mui/icons-material/VisibilityOutlined';
@@ -14,10 +15,11 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Popover from '@mui/material/Popover';
 import TextField from '@mui/material/TextField';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _n, sprintf } from '@wordpress/i18n';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import type { InnerField, Place, SampleRow, SetupField } from './adminApi';
 import { arrange, dropField, moveField, positionOf } from './fieldOrder';
+import { alwaysTakesAWholeRow, type FormRow, type RowWidth, rowsOf, widthOf, widthOfColumns, withWidth } from './formRows';
 import {
   Card,
   CardActions,
@@ -55,11 +57,23 @@ import {
   NotOnThisEntry,
   PreviewFrame,
   PreviewTable,
+  Row,
+  RowColumns,
+  RowName,
+  Slot,
   StripHint,
   StripName,
   Was,
 } from './FormEditor.styles';
 import { FieldSample } from './FieldSample';
+
+const widthNames: Record<RowWidth, string> = {
+  full: __('Whole row', 'collections-dashboard'),
+  half: __('Half a row', 'collections-dashboard'),
+  third: __('A third of a row', 'collections-dashboard'),
+};
+
+const NEW_ROW_COLUMN_CHOICES = [2, 3];
 
 const columnNames: Record<Place, string> = { main: __('Form', 'collections-dashboard'), aside: __('Side column', 'collections-dashboard'), seo: __('SEO tab', 'collections-dashboard') };
 
@@ -124,6 +138,10 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
   const [renaming, setRenaming] = useState<string | null>(null);
   const [details, setDetails] = useState<{ id: string; anchor: HTMLElement } | null>(null);
   const [adding, setAdding] = useState<HTMLElement | null>(null);
+  const [choosingWidth, setChoosingWidth] = useState<{ id: string; anchor: HTMLElement } | null>(null);
+  const [addingRow, setAddingRow] = useState<HTMLElement | null>(null);
+  const [newRows, setNewRows] = useState<{ key: number; columns: number }[]>([]);
+  const newRowCount = useRef(0);
   const [announcement, setAnnouncement] = useState('');
   const latest = useRef(fields);
   latest.current = fields;
@@ -144,17 +162,45 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
     onChange(next);
     announce(next, id);
   };
-  const dragOver = (event: DragEvent, target: { id: string } | { place: Place }) => {
+  const dragOver = (event: DragEvent, target: { id: string; sideways?: boolean } | { place: Place }) => {
     if (!dragged) {
       return;
     }
     event.preventDefault();
     if ('id' in target) {
       const box = event.currentTarget.getBoundingClientRect();
-      onChange(dropField(latest.current, dragged, { id: target.id, after: event.clientY > box.top + box.height / 2 }));
+      const after = target.sideways ? event.clientX > box.left + box.width / 2 : event.clientY > box.top + box.height / 2;
+      const moved = dropField(latest.current, dragged, { id: target.id, after });
+      const targetField = moved.find((field) => field.id === target.id);
+      onChange(targetField?.place === 'main' ? withWidth(moved, dragged, widthOf(targetField)) : moved);
     } else {
       onChange(dropField(latest.current, dragged, target));
     }
+  };
+  const dragIntoRow = (event: DragEvent, lastOfRow: SetupField | undefined, columns: number) => {
+    if (!dragged) {
+      return;
+    }
+    event.preventDefault();
+    const mainFields = arrange(latest.current).filter((field) => field.place === 'main' && field.id !== dragged);
+    const after = lastOfRow ?? mainFields[mainFields.length - 1];
+    const moved = after ? dropField(latest.current, dragged, { id: after.id, after: true }) : dropField(latest.current, dragged, { place: 'main' });
+    onChange(withWidth(moved, dragged, widthOfColumns[columns]));
+  };
+  const chooseWidth = (id: string, width: RowWidth) => {
+    const next = withWidth(fields, id, width);
+    onChange(next);
+    setChoosingWidth(null);
+    const field = next.find((each) => each.id === id);
+    if (field) {
+      /* translators: 1: a field, 2: how wide it is, such as Half a row */
+      setAnnouncement(sprintf(__('%1$s: %2$s', 'collections-dashboard'), nameInTheApp(field), widthNames[width]));
+    }
+  };
+  const addRow = (columns: number) => {
+    newRowCount.current += 1;
+    setNewRows((rows) => [...rows, { key: newRowCount.current, columns }]);
+    setAddingRow(null);
   };
   const dragEnd = () => {
     if (dragged) {
@@ -187,6 +233,8 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
       ? sprintf(/* translators: 1: a field group, such as "Home page", 2: which entries it is for, such as "Page is Home" */ __('%1$s, only where %2$s', 'collections-dashboard'), field.group, field.where)
       : field.group;
 
+  const sitsBesideOthers = (field: SetupField) => field.place === 'main' && widthOf(field) !== 'full';
+
   const finishDragOnDrop = (event: DragEvent) => (event.preventDefault(), dragEnd());
 
   const card = (field: SetupField) => {
@@ -202,7 +250,7 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
           event.dataTransfer.setData('text/plain', name);
           setDragged(field.id);
         }}
-        onDragOver={(event) => dragOver(event, { id: field.id })}
+        onDragOver={(event) => dragOver(event, { id: field.id, sideways: sitsBesideOthers(field) })}
         onDragEnd={dragEnd}
       >
         <CardTop>
@@ -243,6 +291,16 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
                 {__('In list', 'collections-dashboard')}
               </ListToggle>
             )}
+            {field.place === 'main' && !alwaysTakesAWholeRow(field) && (
+              <IconButton
+                size="small"
+                aria-haspopup="menu"
+                aria-label={sprintf(/* translators: 1: a field, 2: how wide it is, such as Half a row */ __('Width of %1$s: %2$s', 'collections-dashboard'), name, widthNames[widthOf(field)])}
+                onClick={(event) => setChoosingWidth({ id: field.id, anchor: event.currentTarget })}
+              >
+                <WidthIcon fontSize="small" />
+              </IconButton>
+            )}
             <IconButton size="small" aria-label={sprintf(/* translators: %s: a field */ __('Details of %s', 'collections-dashboard'), name)} onClick={(event) => setDetails({ id: field.id, anchor: event.currentTarget })}>
               <InfoIcon fontSize="small" />
             </IconButton>
@@ -266,17 +324,62 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
     );
   };
 
+  const rowName = (columns: number) => sprintf(/* translators: %d: how many fields fit next to each other in a row */ _n('Row of %d column', 'Row of %d columns', columns, 'collections-dashboard'), columns);
+
+  const slots = (count: number, lastOfRow: SetupField | undefined, columns: number, whenDropped?: () => void) =>
+    Array.from({ length: count }, (_unused, index) => (
+      <Slot
+        key={`slot-${index}`}
+        onDragOver={(event) => {
+          dragIntoRow(event, lastOfRow, columns);
+          whenDropped?.();
+        }}
+      >
+        {__('Drop a field', 'collections-dashboard')}
+      </Slot>
+    ));
+
+  const row = ({ columns, fields: inRow }: FormRow) => {
+    if (columns === 1) {
+      return card(inRow[0]);
+    }
+    return (
+      <Row key={`row-${inRow[0].id}`}>
+        <RowName aria-hidden>{rowName(columns)}</RowName>
+        <RowColumns columns={columns}>
+          {inRow.map(card)}
+          {slots(columns - inRow.length, inRow[inRow.length - 1], columns)}
+        </RowColumns>
+      </Row>
+    );
+  };
+
   const column = (place: Place, extra?: ReactNode) => {
     const shown = fields.filter((field) => field.place === place && isVisible(field));
     const nameId = `wpc-column-${place}`;
+    const isMain = place === 'main';
     return (
       <Column>
         <ColumnName id={nameId} onDragOver={(event) => dragOver(event, { place })}>
           {columnNames[place]}
         </ColumnName>
         <Column role="list" aria-labelledby={nameId}>
-          {shown.map(card)}
+          {isMain ? rowsOf(shown).map(row) : shown.map(card)}
         </Column>
+        {isMain &&
+          newRows.map((newRow) => (
+            <Row key={`new-row-${newRow.key}`}>
+              <RowName>{rowName(newRow.columns)}</RowName>
+              <RowColumns columns={newRow.columns}>{slots(newRow.columns, undefined, newRow.columns, () => setNewRows((rows) => rows.filter((each) => each.key !== newRow.key)))}</RowColumns>
+            </Row>
+          ))}
+        {isMain && (
+          <div>
+            <Button size="small" variant="outlined" startIcon={<AddIcon />} aria-haspopup="menu" onClick={(event) => setAddingRow(event.currentTarget)}>
+              {__('Add row', 'collections-dashboard')}
+            </Button>
+          </div>
+        )}
         {shown.length === 0 && <EmptyColumn onDragOver={(event) => dragOver(event, { place })}>{__('Drag a field here', 'collections-dashboard')}</EmptyColumn>}
         {extra}
       </Column>
@@ -430,6 +533,23 @@ export const FormEditor = ({ fields, hasAside, showsTabs = true, onChange, entri
       ) : (
         formColumns
       )}
+      <Menu anchorEl={choosingWidth?.anchor} open={choosingWidth !== null} onClose={() => setChoosingWidth(null)}>
+        {(Object.keys(widthNames) as RowWidth[]).map((width) => {
+          const chosen = fields.find((field) => field.id === choosingWidth?.id);
+          return (
+            <MenuItem key={width} selected={chosen ? widthOf(chosen) === width : false} onClick={() => choosingWidth && chooseWidth(choosingWidth.id, width)}>
+              {widthNames[width]}
+            </MenuItem>
+          );
+        })}
+      </Menu>
+      <Menu anchorEl={addingRow} open={addingRow !== null} onClose={() => setAddingRow(null)}>
+        {NEW_ROW_COLUMN_CHOICES.map((columns) => (
+          <MenuItem key={columns} onClick={() => addRow(columns)}>
+            {rowName(columns)}
+          </MenuItem>
+        ))}
+      </Menu>
       <Popover open={Boolean(detailed)} anchorEl={details?.anchor} onClose={() => setDetails(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
         {detailed && (
           <Details>
